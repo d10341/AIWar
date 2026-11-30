@@ -1,7 +1,2 @@
-﻿# Map backups (large, binary)
-backup_before_aiw/
-backup_original/
-__pycache__/
+﻿__pycache__/
 *.pyc
-# export bundles
-*.zip
