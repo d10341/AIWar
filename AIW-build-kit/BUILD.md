@@ -1,0 +1,82 @@
+# Cách build AIW (AIWar) vào map
+
+Tài liệu này mô tả cách các map `(12)*_6v6_AI.w3x` được tạo ra từ map gốc, để bạn build lại hoặc dùng ở nơi khác.
+Đã kiểm tra: build lại từ `backup_before_aiw` cho ra **12 map giống từng byte** với các map hiện tại trong repo.
+
+## 1. Cần gì
+
+| Thứ cần | Chi tiết |
+|---|---|
+| Python 3 | Chỉ dùng thư viện chuẩn (`struct`, `zlib`, `bz2`, `re`...), không cần `pip install`. |
+| Map gốc **chưa vá** | 12 file `(12)*_6v6_AI.w3x` trước khi cài AIW (trên máy gốc: `backup_before_aiw\`). **Không nằm trong repo** (khoảng 263 MB). Map đã vá sẽ báo lỗi `already patched`. |
+| pjass (không bắt buộc) | Trình kiểm tra cú pháp JASS đi kèm game 1.31 (`JassHelper\pjass.exe`). Đặt biến `AIW_PJASS` hoặc để `pjass` trong PATH. Không có thì bước kiểm cú pháp bị bỏ qua. |
+| Game 1.31 CASC (không bắt buộc) | Chỉ cần nếu muốn lấy lại file tham chiếu `ref_131` bằng `tools\casc.py`. Các file này đã có sẵn trong repo. |
+
+## 2. Chạy nhanh
+
+```powershell
+cd _aiw_src
+$env:AIW_PJASS = "C:\đường\dẫn\pjass.exe"      # tùy chọn
+python -I install_all.py <thư mục map gốc> [thư mục xuất]
+```
+
+- `<thư mục map gốc>`: thư mục chứa các `(12)*_6v6_AI.w3x` chưa vá.
+- `[thư mục xuất]`: nơi ghi map đã vá. Mặc định là thư mục cha của `_aiw_src`, tức **ghi đè** map ở đó, nên nên chỉ định một thư mục khác.
+- Mỗi map in một dòng `OK` hoặc `FAIL`; kết thúc bằng `failed: 0` là đạt. Exit code khác 0 nếu có map lỗi.
+
+Build một map riêng, có thêm nhãn trước tên lobby:
+
+```powershell
+python -I gen_ai.py                       # tạo out\human.ai, orc.ai, undead.ai, elf.ai
+python -I patch_map.py <map gốc.w3x> <map ra.w3x> "[AIW test]"
+```
+
+## 3. Pipeline làm gì
+
+`install_all.py` chạy lần lượt:
+
+1. **`gen_ai.py`** — sinh `out\<race>.ai` (human/orc/undead/elf) từ AI chủng tộc gốc của Blizzard 1.31 (`ref_131\*_ai.txt`, `common.ai`).
+   Giữ build order và skill hero của Blizzard; thay luồng tấn công bằng `AIW_Attack` (nghe lệnh commander qua `CommandAI`) và thêm `AIW_Extra` (farm trước supply, thêm nhà sản xuất, quân tăng theo thời gian và tiền).
+2. **`patch_map.build()`** cho từng map:
+   - đọc MPQ bằng `tools\mpq.py`, lấy `war3map.j`;
+   - `patch_script()` chèn vào script của map: `aw_globals.j` + `dn_globals.j` (biến global), `aw_code.j` (AW team commander), `hl_code.j` (giới hạn hero theo cấp town hall), `dn_code.j` (spell Denathrius); sửa các điểm nối bằng thay chuỗi có kiểm tra (`sub1` — mỗi anchor phải xuất hiện đúng 1 lần, nếu không sẽ dừng);
+   - `//@@ITEMS@@` được thay bằng danh sách item shop lấy từ `war3map.w3t` (`tools\w3t.py`);
+   - đặt `FOOD_CAP_CEILING` 300 và thêm `war3mapMisc.txt` (`FoodCeiling=300`);
+   - `dn_data.apply()` sửa `war3map.w3a` (ability) và `war3map.w3u` (unit) qua `tools\w3a.py` (đọc/ghi lossless) — hero Denathrius → Count of Death;
+   - thêm `Scripts\human.ai`, `orc.ai`, `undead.ai`, `elf.ai` từ `out\`;
+   - ghi MPQ mới bằng `tools\mpqwrite.py` (giữ nguyên các file khác).
+3. **Kiểm tra** `last_war3map.j` (script vừa ghi): pjass phải báo `Parse successful`, và mọi `ExecuteFunc("X")` phải có `function X`.
+   Cả hai kiểm tra đều cần: pjass **không** bắt lỗi ExecuteFunc thiếu target, và `force` là tên kiểu dành riêng của JASS nên không được đặt làm tên biến.
+
+## 4. Các file
+
+```
+_aiw_src/
+  install_all.py     build tất cả map + kiểm tra (điểm vào chính)
+  patch_map.py       vá một map (script, object data, .ai, misc)
+  gen_ai.py          sinh Scripts\<race>.ai
+  out/*.ai           kết quả của gen_ai.py (đã commit để tiện xem)
+  aw_globals.j       biến global của commander
+  aw_code.j          AW: team commander (hành quân, focus-fire, feint, shop ảo, tầm nhìn...)
+  hl_code.j          giới hạn số hero theo town hall
+  dn_globals.j       biến global của hero Denathrius mới
+  dn_code.j          code spell Count of Death
+  dn_data.py         object data (w3a/w3u) của Count of Death
+  last_war3map.j     script đã vá của map build cuối (để đọc/diff, không phải input)
+  ref_131/           file tham chiếu Blizzard 1.31 (common.j, Blizzard.j, common.ai, *_ai.txt)
+  tools/             mpq.py (đọc), mpqwrite.py (ghi), w3a.py, w3t.py, casc.py
+```
+
+## 5. Sửa đổi thường gặp
+
+- **Đổi hành vi AI** (build order, quân, thời điểm giao tranh): sửa `gen_ai.py` (phần `.ai`) hoặc `aw_code.j` (commander), rồi chạy lại `install_all.py`.
+- **Đổi hero / skill**: theo mẫu Denathrius — object data trong `dn_data.py`, logic trong `dn_code.j`, nối vào script bằng `patch_denathrius()` trong `patch_map.py`. Giữ nguyên id ability để `uhab` của hero và bảng AI (`chOrd/chKind`) vẫn đúng.
+- **Đổi thời điểm giao tranh** (Insane 220s, Normal 380s, Easy 600s) hoặc trần food: tìm trong `aw_code.j` / `patch_map.py` (`FoodCeiling`, `FOOD_CAP_CEILING`).
+
+## 6. Dùng cho map khác
+
+Bước vá `war3map.j` dựa trên các **anchor** có sẵn trong họ map "AI Wars" 6v6 này (ví dụ `function CM_Slow2`, `function CH_Hire`, `CM_Supply`, `Nav_Creeps`...). Với map thuộc họ khác, `sub1` sẽ dừng ở anchor đầu tiên không khớp; khi đó phải sửa danh sách anchor trong `patch_script()`. Phần độc lập với map: `gen_ai.py` (script `.ai`), `tools\` (MPQ/w3a/w3t), và code `.j` của commander (nếu script đích có các hàm CH_*/CM_* tương ứng).
+
+## 7. Chưa kiểm chứng
+
+Việc ra lệnh trực tiếp cho unit sau pha giao tranh và hero Count of Death **chưa được test trong game đầy đủ**; build chỉ đảm bảo script qua pjass và bản dựng lại giống từng byte.

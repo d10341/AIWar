@@ -1,0 +1,1061 @@
+//============================================================================
+//  Human Melee Strategic AI
+//============================================================================
+globals
+    boolean startup     = true
+
+    integer C_footmen   = 0
+    integer C_priest    = 0
+    integer C_riflemen  = 0
+    integer C_gyro      = 0
+    integer C_gryphon   = 0
+    integer C_vs_air    = 0
+
+    integer max_rifle   = 0
+    integer max_gyro    = 0
+    integer max_gryphon = 0
+
+    boolean keep        = false
+    boolean castle      = false
+    boolean mill        = false
+    boolean smith       = false
+    boolean barracks    = false
+    boolean knights     = false
+    boolean workshop    = false
+    boolean sanctum     = false
+    boolean aviary      = false
+    boolean priests     = false
+    boolean sorcery     = false
+
+    // ---- AIWar additions ----
+    integer aiw_lvl = 2
+    boolean aiw_cmd = false
+    boolean aiw_solo = false
+    boolean aiw_noCreep = false
+    integer aiw_mode = 0
+    integer aiw_tx = 0
+    integer aiw_ty = 0
+    integer aiw_hx = 0
+    integer aiw_hy = 0
+    integer aiw_sentMode = -1
+    integer aiw_sentX = 0
+    integer aiw_sentY = 0
+    integer aiw_sentTick = 0
+    integer aiw_tick = 0
+    integer aiw_ecoTicks = 0
+    integer array aiw_army
+    integer aiw_armyN = 0
+    integer array aiw_core
+    integer array aiw_coreFood
+    integer array aiw_coreW
+    integer array aiw_coreReq
+    integer aiw_coreN = 0
+    integer array aiw_hero
+    integer aiw_heroN = 0
+    integer aiw_farm = 0
+    integer aiw_farmFood = 6
+    integer aiw_factory = 0
+    integer aiw_peon = 0
+    integer aiw_peonMax = 0
+    integer aiw_keepId = 0
+    integer aiw_keepN = 0
+    unit aiw_creep = null
+    unit aiw_target = null
+    integer aiw_creepCool = 0
+endglobals
+
+//============================================================================
+//  set_skills
+//============================================================================
+function set_skills takes nothing returns nothing
+    //------------------------------------------------------------------------
+    if hero_id == PALADIN then
+    //------------------------------------------------------------------------
+        set skills1[ 1] = HOLY_BOLT
+        set skills1[ 2] = DEVOTION_AURA
+        set skills1[ 3] = HOLY_BOLT
+        set skills1[ 4] = DIVINE_SHIELD
+        set skills1[ 5] = HOLY_BOLT
+        set skills1[ 6] = RESURRECTION
+        set skills1[ 7] = DEVOTION_AURA
+        set skills1[ 8] = DEVOTION_AURA
+        set skills1[ 9] = DIVINE_SHIELD
+        set skills1[10] = DIVINE_SHIELD
+    endif
+    //------------------------------------------------------------------------
+    if hero_id2 == PALADIN then
+    //------------------------------------------------------------------------
+        set skills2[ 1] = HOLY_BOLT
+        set skills2[ 2] = DIVINE_SHIELD
+        set skills2[ 3] = HOLY_BOLT
+        set skills2[ 4] = DEVOTION_AURA
+        set skills2[ 5] = HOLY_BOLT
+        set skills2[ 6] = RESURRECTION
+        set skills2[ 7] = DEVOTION_AURA
+        set skills2[ 8] = DEVOTION_AURA
+        set skills2[ 9] = DIVINE_SHIELD
+        set skills2[10] = DIVINE_SHIELD
+    endif
+
+    //------------------------------------------------------------------------
+    if hero_id == MTN_KING then
+    //------------------------------------------------------------------------
+        set skills1[ 1] = THUNDER_BOLT
+        set skills1[ 2] = BASH
+        set skills1[ 3] = THUNDER_BOLT
+        set skills1[ 4] = THUNDER_CLAP
+        set skills1[ 5] = THUNDER_BOLT
+        set skills1[ 6] = AVATAR
+        set skills1[ 7] = BASH
+        set skills1[ 8] = BASH
+        set skills1[ 9] = THUNDER_CLAP
+        set skills1[10] = THUNDER_CLAP
+    endif
+    //------------------------------------------------------------------------
+    if hero_id2 == MTN_KING then
+    //------------------------------------------------------------------------
+        set skills2[ 1] = THUNDER_BOLT
+        set skills2[ 2] = BASH
+        set skills2[ 3] = THUNDER_BOLT
+        set skills2[ 4] = THUNDER_CLAP
+        set skills2[ 5] = THUNDER_BOLT
+        set skills2[ 6] = AVATAR
+        set skills2[ 7] = BASH
+        set skills2[ 8] = BASH
+        set skills2[ 9] = THUNDER_BOLT
+        set skills2[10] = THUNDER_BOLT
+    endif
+
+    //------------------------------------------------------------------------
+    if hero_id == ARCHMAGE then
+    //------------------------------------------------------------------------
+        set skills1[ 1] = WATER_ELEMENTAL
+        set skills1[ 2] = BRILLIANCE_AURA
+        set skills1[ 3] = WATER_ELEMENTAL
+        set skills1[ 4] = BLIZZARD
+        set skills1[ 5] = WATER_ELEMENTAL
+        set skills1[ 6] = MASS_TELEPORT
+        set skills1[ 7] = BRILLIANCE_AURA
+        set skills1[ 8] = BRILLIANCE_AURA
+        set skills1[ 9] = BLIZZARD
+        set skills1[10] = BLIZZARD
+    endif
+    //------------------------------------------------------------------------
+    if hero_id2 == ARCHMAGE then
+    //------------------------------------------------------------------------
+        set skills2[ 1] = WATER_ELEMENTAL
+        set skills2[ 2] = BRILLIANCE_AURA
+        set skills2[ 3] = WATER_ELEMENTAL
+        set skills2[ 4] = BRILLIANCE_AURA
+        set skills2[ 5] = WATER_ELEMENTAL
+        set skills2[ 6] = MASS_TELEPORT
+        set skills2[ 7] = BRILLIANCE_AURA
+        set skills2[ 8] = BLIZZARD
+        set skills2[ 9] = BLIZZARD
+        set skills2[10] = BLIZZARD
+    endif
+endfunction
+
+//============================================================================
+//  setup_force
+//============================================================================
+function setup_force takes nothing returns nothing
+    local integer foot
+    local integer knight
+
+    call AwaitMeleeHeroes()
+
+    loop
+        set foot = GetUnitCountDone(FOOTMAN)
+        exitwhen foot >= 5
+
+        set knight = GetUnitCountDone(KNIGHT)
+        exitwhen foot + 2*knight >= 6
+
+        call Sleep(2)
+    endloop
+
+    call InitAssaultGroup()
+    call RemoveInjuries()
+
+    call SetAssaultGroup( 1, 9, hero_id     )
+    call SetAssaultGroup( 0, 9, hero_id2    )
+    call SetAssaultGroup( 0, 9, FOOTMEN     )
+    call SetAssaultGroup( 0, 9, KNIGHT      )
+    call SetAssaultGroup( 0, 9, RIFLEMEN    )
+    call SetAssaultGroup( 0, 9, PRIEST      )
+    call SetAssaultGroup( 0, 9, SORCERESS   )
+    call SetAssaultGroup( 0, 9, GRYPHON     )
+    call SetAssaultGroup( 0, 9, COPTER      )
+    call SetAssaultGroup( 0, 9, MORTAR      )
+
+    call SetInitialWave(10)
+endfunction
+
+//============================================================================
+//  attack_sequence
+//============================================================================
+function attack_sequence takes nothing returns nothing
+    local boolean needs_exp
+    local boolean has_siege
+    local boolean major_ok
+    local boolean air_units
+
+    loop
+        exitwhen GetUnitCountDone(hero_id)>0
+        call Sleep(2)
+    endloop
+
+    call StaggerSleep(0,2)
+    loop
+        loop
+            exitwhen not CaptainRetreating()
+            call Sleep(2)
+        endloop
+
+        call setup_force()
+
+        set major_ok         = GetUnitCountDone(RIFLEMAN)>=2
+        set needs_exp        = take_exp and major_ok
+        set has_siege        = GetUnitCountDone(MORTAR)>0 or GetUnitCountDone(TANK)>0
+        set air_units        = GetUnitCountDone(COPTER)>0 or GetUnitCountDone(GRYPHON)>0
+        set allow_air_creeps = air_units or major_ok
+
+        call SingleMeleeAttack(needs_exp,has_siege,major_ok,air_units)
+    endloop
+endfunction
+
+//============================================================================
+//  init_booleans
+//============================================================================
+function init_booleans takes nothing returns nothing
+    set C_footmen   = GetUnitCount(FOOTMEN)
+    set C_priest    = GetUnitCount(PRIEST)
+    set C_riflemen  = GetUnitCount(RIFLEMAN)
+    set C_gyro      = GetUnitCount(COPTER)
+    set C_gryphon   = GetUnitCount(GRYPHON)
+
+    set keep        = TownCountDone(KEEP)>0
+    set castle      = GetUnitCountDone(CASTLE)>0
+    set mill        = GetUnitCountDone(LUMBER_MILL)>0
+    set smith       = GetUnitCountDone(BLACKSMITH)>0
+    set barracks    = GetUnitCountDone(BARRACKS)>0
+    set knights     = barracks and mill and smith and castle
+    set workshop    = GetUnitCountDone(WORKSHOP)>0
+    set sanctum     = GetUnitCountDone(SANCTUM)>0
+    set aviary      = GetUnitCountDone(AVIARY)>0
+    set priests     = C_priest>0
+    set sorcery     = GetUnitCount(SORCERESS)>0
+
+    if workshop and (castle or GetUpgradeLevel(UPG_BOMBS)>0) then
+        if aviary then
+            set max_rifle   = 0 //  0
+            set max_gyro    = 2 //  4
+            set max_gryphon = 2 //  8 (=12)
+        else
+            set max_rifle   = 3 //  9
+            set max_gyro    = 1 //  2
+            set max_gryphon = 0 //  0 (=11)
+        endif
+    else
+        if aviary then
+            set max_rifle   = 1 //  3
+            set max_gyro    = 0 //  0
+            set max_gryphon = 2 //  8 (=11)
+        else
+            set max_rifle   = 4 // 12
+            set max_gyro    = 0 //  0
+            set max_gryphon = 0 //  0 (=12)
+        endif
+    endif
+endfunction
+
+//============================================================================
+//  upgrade_sequence
+//============================================================================
+function upgrade_sequence takes nothing returns nothing
+
+    //*** BARRACKS UPGRADES ***
+    //
+    if barracks then
+        call SetBuildUpgr( 1, UPG_DEFEND )
+        
+        if workshop then
+            call SetBuildUpgr( 1, UPG_GUN_RANGE )
+        endif
+
+        if knights then
+            call SetBuildUpgr( 1, UPG_BREEDING )
+        endif
+    endif
+
+    //*** BLACKSMITH UPGRADES ***
+    //
+    if smith then
+        call SetBuildUpgr( 1, UPG_MELEE   )
+        call SetBuildUpgr( 1, UPG_ARMOR   )
+        call SetBuildUpgr( 1, UPG_RANGED  )
+        call SetBuildUpgr( 1, UPG_LEATHER )
+
+        if keep then
+            call SetBuildUpgr( 2, UPG_MELEE   )
+            call SetBuildUpgr( 2, UPG_ARMOR   )
+            call SetBuildUpgr( 2, UPG_RANGED  )
+            call SetBuildUpgr( 2, UPG_LEATHER )
+
+            if castle then
+                call SetBuildUpgr( 3, UPG_MELEE   )
+                call SetBuildUpgr( 3, UPG_ARMOR   )
+                call SetBuildUpgr( 3, UPG_RANGED  )
+                call SetBuildUpgr( 3, UPG_LEATHER )
+            endif
+        endif
+    endif
+
+    //*** SANCTUM UPGRADES ***
+    //
+    if sanctum and priests then
+        call SetBuildUpgr( 1, UPG_PRAYING )
+
+        if sorcery then
+            call SetBuildUpgr( 1, UPG_SORCERY )
+        endif
+
+        if castle and priests then
+            call SetBuildUpgr( 2, UPG_PRAYING  )
+
+            if sorcery then
+                call SetBuildUpgr( 2, UPG_SORCERY  )
+                call SetBuildUpgr( 1, UPG_SENTINEL )
+            endif
+        endif
+    endif
+
+    //*** LUMBER MILL UPGRADES ***
+    //
+    if mill and keep then
+        call SetBuildUpgr( 1, UPG_WOOD )
+
+        if castle then
+            call SetBuildUpgr( 2, UPG_WOOD    )
+            call SetBuildUpgr( 2, UPG_MASONRY )
+        endif
+    endif
+
+    //*** WORKSHOP UPGRADES ***
+    //
+    if workshop and C_gyro>0 then
+        call SetBuildUpgr( 1, UPG_BOMBS )
+    endif
+
+    //*** AVIARY UPGRADES ***
+    //
+    if aviary and C_gryphon>0 then
+        call SetBuildUpgr( 1, UPG_HAMMERS )
+    endif
+endfunction
+
+//============================================================================
+//  basic_range
+//============================================================================
+function basic_ranged takes integer food returns nothing
+    local integer C_rifle = GetUnitCount(COPTER)
+    local integer rifle
+    local integer gyro
+    local integer gryphon
+
+    set rifle   = (food - 2*C_gyro  - 4*C_gryphon) / 3
+    set gyro    = (food - 3*C_rifle - 4*C_gryphon) / 2
+    set gryphon = (food - 3*C_rifle - 2*C_gyro   ) / 4
+
+    if rifle > max_rifle then
+        set rifle = max_rifle
+    endif
+    if gyro > max_gyro then
+        set gyro = max_gyro
+    endif
+    if gryphon > max_gryphon then
+        set gryphon = max_gryphon
+    endif
+
+    if rifle <= max_rifle then
+        call SetBuildUnit( rifle,   RIFLEMAN )
+    endif
+    if gyro <= max_gyro then
+        call SetBuildUnit( gyro,    COPTER   )
+    endif
+    if gryphon <= max_gryphon then
+        call SetBuildUnit( gryphon, GRYPHON  )
+    endif
+endfunction
+
+//============================================================================
+//  forces_sequence
+//============================================================================
+function forces_sequence takes nothing returns nothing
+    local integer farms = GetUnitCountDone(HOUSE) + 2*TownCountDone(TOWN_HALL)
+
+    //*** MELEE FORCES ***
+    //
+    if farms < 9 then
+        return
+    endif
+    if knights then
+        call SetBuildUnit( (8 - GetUnitCount(FOOTMAN)) / 2, KNIGHT )
+    endif
+
+    //*** SIEGE FORCES ***
+    //
+    if farms < 10 then
+        return
+    endif
+    if workshop then
+        call SetBuildUnit( 2, MORTAR )
+    endif
+
+    //*** CASTER FORCES ***
+    //
+    if farms < 11 then
+        return
+    endif
+    if sanctum then
+        call SetBuildUnit( 3, PRIEST    )
+    endif
+    if farms < 12 then
+        return
+    endif
+    if sanctum then
+        if GetUpgradeLevel(UPG_SORCERY)>=2 then
+            call SetBuildUnit( 2, SORCERESS )
+        else
+            call SetBuildUnit( 1, SORCERESS )
+        endif
+    endif
+endfunction
+
+//============================================================================
+//  basic_melee
+//============================================================================
+function basic_melee takes integer food returns nothing
+    call FoodPool( food,  true,FOOTMAN,2,  knights,KNIGHT,4 )
+endfunction
+
+//============================================================================
+//  build_sequence
+//============================================================================
+
+// supply goes FIRST in the build list (the build loop stops at the first thing it cannot
+// afford, so farms placed at the end were never reached and the AI sat supply-blocked)
+function AIW_Supply takes nothing returns nothing
+    local integer used = FoodUsed()
+    local integer capEst = FoodCap() + (TownCount(aiw_farm) - TownCountDone(aiw_farm)) * aiw_farmFood
+    local integer buffer = 4 + 4 * aiw_lvl
+    if aiw_farm == 0 or aiw_ecoTicks < 40 then
+        return
+    endif
+    if capEst < used + buffer and capEst < GetPlayerState(ai_player, PLAYER_STATE_FOOD_CAP_CEILING) then
+        call SetBuildUnit(TownCount(aiw_farm) + 1, aiw_farm)
+    endif
+endfunction
+
+function build_sequence takes nothing returns nothing
+    local integer mines = GetMinesOwned()
+
+    call InitBuildArray()
+    call AIW_Supply()
+    call init_booleans()
+
+    call MeleeTownHall( 0, TOWN_HALL )
+    call MeleeTownHall( 1, TOWN_HALL )
+
+    call SetBuildUnit( 1, TOWN_HALL     )
+    call SetBuildUnit( 6, PEASANT       )
+    call BuildFactory(    BARRACKS      )
+    call SetBuildUnit( 8, PEASANT       )
+    call SetBuildUnit( 1, HOUSE         )
+    call SetBuildUnit(10, PEASANT       )
+
+    call basic_melee( 2 )
+    call SetBuildUnit( 1, HUMAN_ALTAR   )
+    call SetBuildUnit(11, PEASANT       )
+    call SetBuildUnit( 2, HOUSE         )
+
+    call basic_melee( 6 )
+    call SetBuildUnit( 1, hero_id       )
+    call SetBuildUnit( 3, HOUSE         )
+    call basic_melee( 10 )
+
+    if startup then
+        if GetUnitCountDone(FOOTMAN)<5 then
+            return
+        endif
+        set startup = false
+    endif
+
+    call SetBuildUpgr( 1, UPG_DEFEND    )
+    call SetBuildUnit( 1, BLACKSMITH    )
+    call SetBuildUnit( 1, LUMBER_MILL   )
+    call SetBuildUnit( 4, HOUSE         )
+
+    call basic_melee( 12 )
+    call basic_ranged( 3 )
+    call SetBuildUpgr( 1, UPG_ARMOR     )
+    call SetBuildUnit( 5, HOUSE         )
+
+    call basic_ranged( 6 )
+    call SetBuildUnit( 1, KEEP          )
+
+    call basic_ranged( 9 )
+    call SetBuildUpgr( 1, UPG_MELEE     )
+
+    call basic_ranged( 12 )
+    call UpgradeAll( WATCH_TOWER, GUARD_TOWER )
+
+    call SetBuildUnit( 2, WATCH_TOWER   )
+    call SetBuildUpgr( 1, UPG_RANGED    )
+
+    call BasicExpansion( mines < 2, TOWN_HALL )
+
+    call SetBuildUnit(  7, HOUSE        )
+    call SetBuildUnit( 13, PEASANT      )
+    call SetBuildUnit(  8, HOUSE        )
+
+    call GuardSecondary( 1, 2, WATCH_TOWER )
+    call GuardSecondary( 2, 2, WATCH_TOWER )
+
+    call SetBuildUpgr( 1, UPG_LEATHER   )
+    call SetBuildUpgr( 1, UPG_WOOD      )
+
+    if MeleeDifficulty() != MELEE_NEWBIE then
+        call SetBuildUnit(  1, hero_id2     )
+    endif
+
+    if mines > 1 then
+        call SetBuildUnit( 16, PEASANT  )
+    endif
+
+    call forces_sequence()
+    call upgrade_sequence()
+
+    call BuildFactory( WORKSHOP )
+
+    if GetUnitCount(MORTAR)<1 then
+        return
+    endif
+
+    call BuildFactory( SANCTUM )
+
+    call SetBuildUnit( 1, CASTLE        )
+    call SetBuildUnit(10, HOUSE         )
+    call SetBuildUnit( 1, AVIARY        )
+
+    if GetUnitCount(AVIARY)>0 and GetUnitCount(ZEPPELIN)<3 then
+        call GetZeppelin()
+    endif
+
+    call MeleeTownHall( 2, TOWN_HALL )
+
+    call BasicExpansion( mines < 3, TOWN_HALL )
+endfunction
+
+//============================================================================
+//  peon_assignment
+//============================================================================
+
+//============================================================================
+//  AIWar: shared part (generated)
+//============================================================================
+function AIW_AddArmy takes integer id returns nothing
+    set aiw_army[aiw_armyN] = id
+    set aiw_armyN = aiw_armyN + 1
+endfunction
+
+function AIW_AddCore takes integer id, integer food, integer weight, integer req returns nothing
+    set aiw_core[aiw_coreN] = id
+    set aiw_coreFood[aiw_coreN] = food
+    set aiw_coreW[aiw_coreN] = weight
+    set aiw_coreReq[aiw_coreN] = req
+    set aiw_coreN = aiw_coreN + 1
+endfunction
+
+function AIW_Decode takes integer d returns nothing
+    local integer xi = d / 8192
+    local integer yi = d - xi * 8192
+    set aiw_tx = xi * 8 - 32768
+    set aiw_ty = yi * 8 - 32768
+endfunction
+
+function AIW_HasHero takes integer id returns boolean
+    local integer i = 0
+    loop
+        exitwhen i >= aiw_heroN
+        if aiw_hero[i] == id then
+            return true
+        endif
+        set i = i + 1
+    endloop
+    return false
+endfunction
+
+// commands from the map script (CommandAI). Data of point commands = packed x/y.
+function AIW_ReadCommands takes nothing returns nothing
+    local integer c
+    local integer d
+    loop
+        exitwhen CommandsWaiting() <= 0
+        set c = GetLastCommand()
+        set d = GetLastData()
+        call PopLastCommand()
+        if c == 7001 then
+            set aiw_cmd = true
+        elseif c == 7002 then
+            set aiw_cmd = true
+            set aiw_mode = 1
+            call AIW_Decode(d)
+        elseif c == 7003 then
+            set aiw_cmd = true
+            set aiw_mode = 2
+            call AIW_Decode(d)
+        elseif c == 7004 then
+            set aiw_cmd = true
+            set aiw_mode = 3
+        elseif c == 7005 then
+            set aiw_mode = 0
+        elseif c == 7006 then
+            if aiw_heroN < 8 and not AIW_HasHero(d) then
+                set aiw_hero[aiw_heroN] = d
+                set aiw_heroN = aiw_heroN + 1
+            endif
+        elseif c == 7007 then
+            set aiw_cmd = true
+            set aiw_mode = 4
+            call AIW_Decode(d)
+        elseif c == 7008 then
+            set aiw_solo = true
+            set aiw_mode = 0
+            set aiw_creep = null
+        elseif c == 7009 then
+            set aiw_solo = false
+            set aiw_creep = null
+        elseif c == 7010 then
+            // fighting phase: the map's commander moves the army unit by unit from now on.
+            // Release everything from the attack captain and never touch it again.
+            set aiw_noCreep = true
+            set aiw_creep = null
+            call InitAssault()
+            call SetGroupsFlee(false)
+        endif
+    endloop
+endfunction
+
+function AIW_ArmyCount takes nothing returns integer
+    local integer i = 0
+    local integer c = 0
+    local integer n
+    loop
+        exitwhen i >= aiw_armyN
+        set n = GetUnitCountDone(aiw_army[i])
+        if aiw_army[i] == aiw_keepId then
+            set n = n - aiw_keepN
+        endif
+        if n > 0 then
+            set c = c + n
+        endif
+        set i = i + 1
+    endloop
+    return c
+endfunction
+
+// re-forming is worth the walk home only when the captain is home, empty, or has less
+// than half of the army with it (the rest is idle at home and must be brought along)
+function AIW_NeedForm takes nothing returns boolean
+    return CaptainIsHome() or CaptainIsEmpty() or CaptainGroupSize() * 2 < AIW_ArmyCount()
+endfunction
+
+function AIW_ArmyFood takes nothing returns integer
+    local integer i = 0
+    local integer f = 0
+    loop
+        exitwhen i >= aiw_coreN
+        set f = f + GetUnitCountDone(aiw_core[i]) * aiw_coreFood[i]
+        set i = i + 1
+    endloop
+    return f
+endfunction
+
+// put every fighting unit into the attack captain (reinforcements join on the way)
+function AIW_Form takes nothing returns nothing
+    local integer i = 0
+    local integer n
+    local integer id
+    call InitAssault()
+    loop
+        exitwhen i >= aiw_armyN
+        set id = aiw_army[i]
+        set n = GetUnitCountDone(id)
+        if id == aiw_keepId then
+            set n = n - aiw_keepN
+        endif
+        if n > 0 then
+            call AddAssault(n, id)
+        endif
+        set i = i + 1
+    endloop
+    set i = 0
+    loop
+        exitwhen i >= aiw_heroN
+        set n = GetUnitCountDone(aiw_hero[i])
+        if n > 0 then
+            call AddAssault(n, aiw_hero[i])
+        endif
+        set i = i + 1
+    endloop
+endfunction
+
+// Captain orders work like Blizzard's own attack code: form the group ONCE, give one
+// order, then leave the captain alone (it fights on its own). Re-forming every few
+// seconds makes the captain walk back home to collect units, so it is only done when
+// the order changes, or every ~40 s (reinforcements) while the group is not fighting.
+// the enemy building (else enemy unit) closest to (x, y): attacks go at a UNIT. An
+// AttackMoveXY at the centre of a town hall is not walkable, and a captain that cannot
+// find a path walks back home - that was the army turning round on its way.
+function AIW_FindTarget takes integer x, integer y returns unit
+    local group g = CreateGroup()
+    local unit u
+    local unit best = null
+    local unit bestUnit = null
+    local real d
+    local real bd = 100000000.0
+    local real bu = 100000000.0
+    call GroupEnumUnitsInRange(g, I2R(x), I2R(y), 1800.0, null)
+    loop
+        set u = FirstOfGroup(g)
+        exitwhen u == null
+        call GroupRemoveUnit(g, u)
+        if UnitAlive(u) and IsPlayerEnemy(GetOwningPlayer(u), ai_player) and GetPlayerId(GetOwningPlayer(u)) < 12 and not IsUnitHidden(u) then
+            set d = (GetUnitX(u) - I2R(x)) * (GetUnitX(u) - I2R(x)) + (GetUnitY(u) - I2R(y)) * (GetUnitY(u) - I2R(y))
+            if IsUnitType(u, UNIT_TYPE_STRUCTURE) then
+                if d < bd then
+                    set bd = d
+                    set best = u
+                endif
+            elseif d < bu then
+                set bu = d
+                set bestUnit = u
+            endif
+        endif
+    endloop
+    call DestroyGroup(g)
+    set g = null
+    if best == null then
+        set best = bestUnit
+    endif
+    set bestUnit = null
+    return best
+endfunction
+
+function AIW_Send takes integer mode, integer x, integer y returns nothing
+    local boolean changed = mode != aiw_sentMode or x != aiw_sentX or y != aiw_sentY
+    local integer w = 0
+    if mode == 2 and (aiw_target == null or not UnitAlive(aiw_target)) then
+        set changed = true
+    endif
+    if not changed then
+        if mode == 3 or mode == 4 then
+            return
+        endif
+        if aiw_tick - aiw_sentTick < 20 or CaptainInCombat(true) or not AIW_NeedForm() then
+            return
+        endif
+    endif
+    set aiw_sentMode = mode
+    set aiw_sentX = x
+    set aiw_sentY = y
+    set aiw_sentTick = aiw_tick
+    if mode == 3 then
+        call SetCaptainHome(ATTACK_CAPTAIN, I2R(aiw_hx), I2R(aiw_hy))
+        call CaptainGoHome()
+    elseif mode == 4 then
+        call SetCaptainHome(ATTACK_CAPTAIN, I2R(x), I2R(y))
+        call CaptainGoHome()
+    else
+        // while attacking the commander decides retreats: no engine "group flee"
+        call SetGroupsFlee(mode != 2)
+        call SetCaptainHome(ATTACK_CAPTAIN, I2R(aiw_hx), I2R(aiw_hy))
+        // forming makes the captain walk HOME to collect its units: only when it is home,
+        // empty, or most of the army is still at home. At home, wait (max 15 s) until
+        // the group has assembled so the army leaves together, like Blizzard's FormGroup.
+        if AIW_NeedForm() then
+            call AIW_Form()
+            if mode == 1 and aiw_lvl >= 2 then
+                call RemoveInjuries()
+            endif
+            if CaptainIsHome() then
+                loop
+                    exitwhen w >= 15 or CaptainIsFull() or CaptainInCombat(true) or CommandsWaiting() > 0
+                    call Sleep(1)
+                    set w = w + 1
+                endloop
+            endif
+        endif
+        if mode == 2 then
+            set aiw_target = AIW_FindTarget(x, y)
+        else
+            set aiw_target = null
+        endif
+        if aiw_target != null then
+            call AttackMoveKill(aiw_target)
+        else
+            call AttackMoveXY(x, y)
+        endif
+    endif
+endfunction
+
+// no orders from the commander: clear creep camps the army can handle (or, playing
+// alone, hit an enemy). Nothing to do = stay where you are, no orders at all.
+function AIW_Creep takes nothing returns nothing
+    local integer food = AIW_ArmyFood()
+    local integer maxl
+    if aiw_noCreep and not aiw_solo then
+        return
+    endif
+    if aiw_creepCool > 0 then
+        set aiw_creepCool = aiw_creepCool - 1
+        return
+    endif
+    if food < 6 + 4 * (3 - aiw_lvl) then
+        return
+    endif
+    if aiw_creep != null and UnitAlive(aiw_creep) then
+        // still on it: only after the fight ends and the group is hurt, go home to heal
+        if not CaptainInCombat(true) and CaptainReadinessHP() <= 40 then
+            set aiw_creep = null
+            set aiw_creepCool = 15
+            call AIW_Send(3, aiw_hx, aiw_hy)
+        endif
+        return
+    endif
+    set aiw_creep = null
+    if aiw_solo and food >= 50 - 8 * aiw_lvl then
+        set aiw_creep = GetMegaTarget()
+        if aiw_creep == null then
+            set aiw_creep = GetEnemyExpansion()
+        endif
+    endif
+    if aiw_creep == null then
+        if CaptainReadinessHP() <= 50 then
+            set aiw_creepCool = 5
+            return
+        endif
+        if aiw_lvl >= 3 then
+            set maxl = food * 7 / 10 + 4
+        elseif aiw_lvl == 2 then
+            set maxl = food * 6 / 10 + 2
+        else
+            set maxl = food / 2
+        endif
+        set aiw_creep = GetCreepCamp(0, maxl, food >= 30)
+    endif
+    if aiw_creep == null then
+        set aiw_creepCool = 8
+        return
+    endif
+    if AIW_NeedForm() then
+        call AIW_Form()
+    endif
+    call AttackMoveKill(aiw_creep)
+    set aiw_sentMode = 9
+    set aiw_sentTick = aiw_tick
+endfunction
+
+function AIW_RaceTick takes nothing returns nothing
+endfunction
+
+function AIW_Attack takes nothing returns nothing
+    local boolean defending = false
+    loop
+        exitwhen GetUnitCountDone(hero_id) > 0
+        call AIW_ReadCommands()
+        call Sleep(2)
+    endloop
+    call AIW_ReadCommands()
+    if not aiw_cmd then
+        call attack_sequence()
+        return
+    endif
+    loop
+        call AIW_ReadCommands()
+        call AIW_RaceTick()
+        set aiw_tick = aiw_tick + 1
+        if aiw_noCreep and not aiw_solo then
+            // the commander gives the unit orders: keep the captain empty
+            if CaptainGroupSize() > 0 then
+                call InitAssault()
+            endif
+        elseif TownThreatened() and aiw_mode != 2 then
+            if not defending then
+                set defending = true
+                set aiw_creep = null
+                call AIW_Send(1, aiw_hx, aiw_hy)
+            endif
+        elseif defending then
+            // threat over: forget the defence order so the next order is issued fresh
+            set defending = false
+            set aiw_sentMode = -1
+        elseif aiw_mode == 0 then
+            if aiw_sentMode != 9 and aiw_sentMode != 0 and aiw_sentMode != -1 then
+                set aiw_sentMode = 0
+            endif
+            call AIW_Creep()
+        else
+            set aiw_creep = null
+            call AIW_Send(aiw_mode, aiw_tx, aiw_ty)
+        endif
+        call Sleep(2)
+    endloop
+endfunction
+
+// economy on top of the stock build order: supply ahead of need, more barracks,
+// and an army that keeps growing with game time and money
+function AIW_Extra takes nothing returns nothing
+    local integer used = FoodUsed()
+    local integer ceiling = GetPlayerState(ai_player, PLAYER_STATE_FOOD_CAP_CEILING)
+    local integer minutes
+    local integer target
+    local integer capEst
+    local integer buffer
+    local integer army
+    local integer i
+    local integer r
+    local integer n
+    set aiw_ecoTicks = aiw_ecoTicks + 1
+    set minutes = aiw_ecoTicks / 20
+    if aiw_lvl >= 3 then
+        set target = 40 + minutes * 20
+        set buffer = 16
+        if target > 300 then
+            set target = 300
+        endif
+    elseif aiw_lvl == 2 then
+        set target = 30 + minutes * 12
+        set buffer = 10
+        if target > 250 then
+            set target = 250
+        endif
+    else
+        set target = 20 + minutes * 4
+        set buffer = 6
+        if target > 150 then
+            set target = 150
+        endif
+    endif
+    if ceiling > 0 and target > ceiling then
+        set target = ceiling
+    endif
+    if minutes < 3 then
+        return
+    endif
+    // workers
+    if aiw_lvl >= 2 and aiw_peonMax > 0 and GetMinesOwned() >= 2 then
+        call SetBuildUnit(aiw_peonMax, aiw_peon)
+    endif
+    // production buildings
+    if aiw_lvl >= 2 and aiw_factory != 0 then
+        set n = 1 + used / 45
+        if n > aiw_lvl + 1 then
+            set n = aiw_lvl + 1
+        endif
+        call SetBuildUnit(n, aiw_factory)
+    endif
+    // army
+    set army = target - 30
+    if army < 10 then
+        return
+    endif
+    set r = 1
+    loop
+        exitwhen r > 4
+        set i = 0
+        loop
+            exitwhen i >= aiw_coreN
+            if aiw_coreReq[i] == 0 or GetUnitCountDone(aiw_coreReq[i]) > 0 then
+                set n = army * aiw_coreW[i] / 100 * r / 4 / aiw_coreFood[i]
+                if n > 0 then
+                    call SetBuildUnit(n, aiw_core[i])
+                endif
+            endif
+            set i = i + 1
+        endloop
+        set r = r + 1
+    endloop
+endfunction
+
+function AIW_Init takes nothing returns nothing
+
+    set aiw_farm = HOUSE
+    set aiw_farmFood = 6
+    set aiw_factory = BARRACKS
+    set aiw_peon = PEASANT
+    set aiw_peonMax = 22
+    call AIW_AddArmy(FOOTMAN)
+    call AIW_AddArmy(RIFLEMAN)
+    call AIW_AddArmy(KNIGHT)
+    call AIW_AddArmy(PRIEST)
+    call AIW_AddArmy(SORCERESS)
+    call AIW_AddArmy(SPELL_BREAKER)
+    call AIW_AddArmy(MORTAR)
+    call AIW_AddArmy(COPTER)
+    call AIW_AddArmy(GRYPHON)
+    call AIW_AddArmy(DRAGON_HAWK)
+    call AIW_AddCore(FOOTMAN, 2, 20, 0)
+    call AIW_AddCore(RIFLEMAN, 3, 25, BLACKSMITH)
+    call AIW_AddCore(PRIEST, 2, 8, SANCTUM)
+    call AIW_AddCore(SORCERESS, 2, 7, SANCTUM)
+    call AIW_AddCore(MORTAR, 3, 8, WORKSHOP)
+    call AIW_AddCore(KNIGHT, 4, 22, CASTLE)
+    call AIW_AddCore(GRYPHON, 4, 10, AVIARY)
+
+    set aiw_lvl = MeleeDifficulty()
+    set aiw_hx = R2I(GetStartLocationX(GetPlayerStartLocation(Player(GetAiPlayer()))))
+    set aiw_hy = R2I(GetStartLocationY(GetPlayerStartLocation(Player(GetAiPlayer()))))
+    call AIW_AddArmy(hero_id)
+    call AIW_AddArmy(hero_id2)
+    call AIW_AddArmy(hero_id3)
+endfunction
+
+function peon_assignment takes nothing returns nothing
+    local integer halls = TownCountDone(TOWN_HALL)
+    local integer T
+    loop
+        call ClearHarvestAI()
+
+        set T = TownWithMine()
+
+        call HarvestGold(T,5)
+        call HarvestWood(0,2)
+
+        if TownCountDone(TOWN_HALL)>1 then
+            call HarvestGold(T+1,4)
+        endif
+
+        call HarvestWood(0,15)
+
+        call build_sequence()
+
+        call AIW_Extra()
+        call Sleep(3)
+    endloop
+endfunction
+
+//============================================================================
+//	main
+//============================================================================
+function main takes nothing returns nothing
+    set do_debug_cheats = GetAiPlayer()==1
+
+    call PickMeleeHero(RACE_HUMAN)
+    call set_skills()
+    call AIW_Init()
+    call StandardAI(function SkillArrays, function peon_assignment, function AIW_Attack)
+    call PlayGame()
+endfunction

@@ -1,0 +1,143 @@
+"""Denathrius -> Count of Death: object data (war3map.w3a abilities, war3map.w3u unit text).
+apply(w3a_bytes, w3u_bytes) -> (w3a_bytes, w3u_bytes)
+
+Abilities (ids kept so the hero, the AI table and the spell dispatch stay valid):
+  A0N1 Grave Call        Q passive  (base AId1)
+  A0N2 Legion of the Dead W passive (base AId1)
+  A0N3 Dominion of Death E passive aura (base AId1)
+  A0N4 Reap              R target   (base AHtb, storm bolt without damage/missile; effect in JASS)
+Dummy item abilities used by the script:
+  A0NA attack speed (3 levels)   A0NB damage (3 levels)   A0NC hero damage (40 levels, +level)
+"""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, 'tools'))
+import w3a
+
+G = '|cff40ff40%s|r'      # green number
+Y = '|cffffcc00%s|r'
+R = '|cffff4040%s|r'
+ICON = 'ReplaceableTextures\\CommandButtons\\BTN%s.blp'
+
+# raise every RAISE_EVERY seconds, skeletons live SKEL_LIFE seconds (must match dn_code.j)
+RAISE_EVERY = 5
+SKEL_LIFE = 45
+AURA_DMG = (4, 8, 12)
+AURA_AS = (15, 25, 35)
+FIRST = (2, 3, 4)            # first undead gives this much damage, each further one 10% less
+CAP = (20, 30, 40)           # limit of the series
+
+
+def passive(key, name, icon, short, texts, order_xy, hotkey):
+    m = []
+    m += [['ahky', 3, 0, 0, hotkey], ['arhk', 3, 0, 0, hotkey]]
+    m += [['abpx', 0, 0, 0, order_xy], ['abpy', 0, 0, 0, 2], ['arpx', 0, 0, 0, order_xy], ['arpy', 0, 0, 0, 0]]
+    m += [['aher', 0, 0, 0, 1], ['arlv', 0, 0, 0, 1], ['alsk', 0, 0, 0, 2]]
+    m += [['anam', 3, 0, 0, name], ['alev', 0, 0, 0, 3]]
+    m += [['aart', 3, 0, 0, icon], ['arar', 3, 0, 0, icon]]
+    m += [['aret', 3, 0, 0, 'Learn %s [%s] - [%s]' % (name, Y % hotkey, Y % 'Level %d')]]
+    m += [['arut', 3, 0, 0, short]]
+    for lv in (1, 2, 3):
+        m += [['atp1', 3, lv, 0, '%s [%s] - [%s]' % (name, Y % hotkey, Y % ('Level %d' % lv))],
+              ['aub1', 3, lv, 0, texts[lv - 1]],
+              ['Idef', 0, lv, 1, 0]]
+    return m
+
+
+def build_q():
+    t = []
+    for lv in (1, 2, 3):
+        t.append('Passive. Every %s seconds Denathrius raises up to %s %s lying within 800 range as Skeleton Warriors. '
+                 'They fight for you for %s seconds and count as undead for his other spells.'
+                 % (G % RAISE_EVERY, G % lv, 'corpse' if lv == 1 else 'corpses', G % SKEL_LIFE))
+    return passive('A0N1', 'Grave Call', ICON % 'AnimateDead',
+                   'Denathrius wakes the dead that lie around him.', t, 0, 'Q')
+
+
+def build_w():
+    t = []
+    for lv in (1, 2, 3):
+        t.append('Passive. Every undead unit you own within 900 range (raised, trained at a barracks or summoned) '
+                 'gives Denathrius bonus damage: the first gives %s, and every further one gives 10%% less than the one before, '
+                 'so the bonus grows towards a limit of %s. 1 unit: %s, 5 units: %s, 10 units: %s.'
+                 % (G % ('+%d' % FIRST[lv - 1]), G % ('+%d' % CAP[lv - 1]), G % ('+%d' % FIRST[lv - 1]),
+                    G % ('+%d' % round(sum(FIRST[lv - 1] * 0.9 ** k for k in range(5))),),
+                    G % ('+%d' % round(sum(FIRST[lv - 1] * 0.9 ** k for k in range(10))),)))
+    return passive('A0N2', 'Legion of the Dead', ICON % 'DeathPact',
+                   'The more undead stand beside him, the harder Denathrius hits.', t, 1, 'W')
+
+
+def build_e():
+    t = []
+    for lv in (1, 2, 3):
+        t.append('Passive aura. Undead allies within 900 range of Denathrius deal %s damage and attack %s faster.'
+                 % (G % ('+%d' % AURA_DMG[lv - 1]), G % ('%d%%' % AURA_AS[lv - 1])))
+    return passive('A0N3', 'Dominion of Death', ICON % 'UnholyAura',
+                   'Undead that fight beside Denathrius are stronger and faster.', t, 2, 'E')
+
+
+def build_r():
+    desc = ('Denathrius reaps the life of a target within 600 range. Compared with his own level: '
+            '|n|n%s the target dies instantly.'
+            '|n%s he takes %s of its current life and adds it to his own.'
+            '|n%s he takes %s of its current life and adds it to his own.'
+            % (Y % 'Lower level (hero or unit):', Y % 'Equal level:', R % '50%', Y % 'Higher level:', R % '10%'))
+    m = [['ahky', 3, 0, 0, 'R'], ['arhk', 3, 0, 0, 'R'],
+         ['abpx', 0, 0, 0, 3], ['abpy', 0, 0, 0, 2], ['arpx', 0, 0, 0, 3], ['arpy', 0, 0, 0, 0],
+         ['aher', 0, 0, 0, 1], ['arlv', 0, 0, 0, 6],
+         ['anam', 3, 0, 0, 'Reap'], ['alev', 0, 0, 0, 1],
+         ['aart', 3, 0, 0, ICON % 'Doom'], ['arar', 3, 0, 0, ICON % 'Doom'],
+         ['aret', 3, 0, 0, 'Learn Reap [%s] - [%s]' % (Y % 'R', Y % 'Level %d')],
+         ['arut', 3, 0, 0, 'Denathrius reaps the life of his enemy.'],
+         ['amat', 3, 0, 0, ''], ['amsp', 0, 0, 0, 5000],
+         ['atp1', 3, 1, 0, 'Reap [%s] - [%s]' % (Y % 'R', Y % 'Level 1')],
+         ['aub1', 3, 1, 0, desc + '|n|n%s 120 seconds.' % (Y % 'Cooldown:')],
+         ['amcs', 0, 1, 0, 175], ['acdn', 2, 1, 0, 120.0],
+         ['Htb1', 2, 1, 1, 0.0], ['adur', 2, 1, 0, 0.01], ['ahdu', 2, 1, 0, 0.01],
+         ['aran', 2, 1, 0, 600.0],
+         ['atar', 3, 1, 0, 'enemies,ground,neutral,organic,mechanical,air']]
+    return m
+
+
+def set_ability(recs, oid, base, mods):
+    r = recs[oid]
+    e = oid.encode('latin-1')
+    r['base'] = base
+    r['mods'] = [m + [e] for m in mods]
+
+
+def apply(w3a_bytes, w3u_bytes):
+    recs = w3a.parse(w3a_bytes)
+    set_ability(recs, 'A0N1', 'AId1', build_q())
+    set_ability(recs, 'A0N2', 'AId1', build_w())
+    set_ability(recs, 'A0N3', 'AId1', build_e())
+    set_ability(recs, 'A0N4', 'AHtb', build_r())
+    # dummy item abilities
+    w3a.new_ability(recs, 'A0NA', 'AIsx', [['anam', 3, 0, 0, 'Dominion of Death (attack speed)'], ['alev', 0, 0, 0, 3], ['aher', 0, 0, 0, 0]]
+                    + [['Isx1', 2, lv, 1, AURA_AS[lv - 1] / 100.0] for lv in (1, 2, 3)])
+    w3a.new_ability(recs, 'A0NB', 'AItc', [['anam', 3, 0, 0, 'Dominion of Death (damage)'], ['alev', 0, 0, 0, 3], ['aher', 0, 0, 0, 0]]
+                    + [['Iatt', 0, lv, 1, AURA_DMG[lv - 1]] for lv in (1, 2, 3)])
+    w3a.new_ability(recs, 'A0NC', 'AItc', [['anam', 3, 0, 0, 'Legion of the Dead (damage)'], ['alev', 0, 0, 0, 40], ['aher', 0, 0, 0, 0]]
+                    + [['Iatt', 0, lv, 1, lv] for lv in range(1, 41)])
+    out_a = w3a.write(recs)
+
+    u = w3u_bytes
+    def sub(u, old, new):
+        ob, nb = old.encode('utf-8') + b'\0', new.encode('utf-8') + b'\0'
+        assert u.count(ob) == 1, ('w3u anchor', old[:40], u.count(ob))
+        return u.replace(ob, nb, 1)
+    u = sub(u, 'Sire of Revendreth', 'Count of Death')
+    u = sub(u, 'Sire Denathrius, lord of the Venthyr. A melee hero who drags his prey to him and feeds on its blood.|n|n'
+               'Spells: Night Hunter, Cleansing Pain, Ravage and Hand of Destruction (ultimate).',
+            'Denathrius, the Count of Death. A melee hero who raises the fallen from corpses, grows stronger with every undead '
+            'at his side, empowers the undead around him and reaps the life of his enemies.|n|n'
+            'Spells: Grave Call, Legion of the Dead, Dominion of Death and Reap (ultimate).')
+    return out_a, u
+
+
+if __name__ == '__main__':
+    import re
+    from mpq import MPQ
+    m = MPQ(sys.argv[1])
+    a, u = apply(m.read('war3map.w3a'), m.read('war3map.w3u'))
+    print(len(a), len(u))

@@ -1,0 +1,124 @@
+"""Build an AIWar map: new AI scripts + team commander (AW) in war3map.j.
+usage: python -I patch_map.py <src.w3x> <dst.w3x> [label]
+label (optional) is prefixed to the lobby name, e.g. "[AIW test]".
+"""
+import os, sys, struct, re
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, 'tools'))
+from mpq import MPQ
+import mpqwrite
+
+def sub1(s, old, new):
+    assert s.count(old) == 1, ('anchor count', s.count(old), old[:80])
+    return s.replace(old, new, 1)
+
+def patch_script(j):
+    nl = '\r\n' if '\r\n' in j else '\n'
+    j = j.replace('\r\n', '\n')
+    glob = open(os.path.join(HERE, 'aw_globals.j')).read()
+    code = open(os.path.join(HERE, 'aw_code.j')).read()
+    assert 'function AW_Init' not in j, 'already patched'
+    glob += open(os.path.join(HERE, 'dn_globals.j')).read()
+    j = sub1(j, '\nendglobals\n', '\n' + glob + 'endglobals\n')
+    j = sub1(j, '\nfunction CM_Slow2 takes nothing returns nothing\n', '\n' + code + '\nfunction CM_Slow2 takes nothing returns nothing\n')
+    # hero limit (all sources) goes before CH_Hire, which uses it for the AI's recruits
+    hl = open(os.path.join(HERE, 'hl_code.j')).read()
+    j = sub1(j, '\nfunction CH_Hire takes integer p returns nothing\n', '\n' + hl + '\nfunction CH_Hire takes integer p returns nothing\n')
+    j = sub1(j, '    if have >= want or chN == 0 then\n        return\n    endif\n',
+             '    if have >= want or chN == 0 then\n        return\n    endif\n    if not HL_CanAdd(p) then\n        return\n    endif\n')
+    # the AI scripts now build and spend on their own
+    j = sub1(j, '            call CM_Supply(p)\n            call CM_Spend(p)\n', '')
+    # tell the AI about a recruited legendary hero so it takes it along
+    j = sub1(j, '    set h = CreateUnit(Player(p), id, spawnX[p], spawnY[p], 270.0)\n',
+             '    set h = CreateUnit(Player(p), id, spawnX[p], spawnY[p], 270.0)\n    call CommandAI(Player(p), 7006, id)\n')
+    # the old army code is never used: drop its path-finding timers
+    j = sub1(j, '    call ExecuteFunc("Nav_Creeps")\n', '')
+    j = sub1(j, '    call TimerStart(CreateTimer(), 0.04, true, function Nav_Work)\n', '')
+    j = sub1(j, '    call TimerStart(CreateTimer(), 20.0, true, function Nav_Creeps)\n', '')
+    j = sub1(j, '    call TimerStart(CreateTimer(), 0.75, true, function CH_Tick)\n',
+             '    call TimerStart(CreateTimer(), 0.75, true, function CH_Tick)\n    call AW_Init()\n')
+    j = re.sub(r'call Msg\("\|cffffcc00AI Commander:\|r Easy = amateur.*?"\)\n',
+               'call Msg("|cffffcc00AI Commander:|r the computers now run the AIWar AI. Easy = amateur, Normal = professional, Insane = champion: allied AIs gather and strike together, Insane also feints and baits. |cff00ccff-cmd|r status, |cff00ccff-cmd off|r each AI plays alone, |cff00ccff-cmd on|r back to team play.")\n', j, count=1)
+    # chat: -cmd off/on drive the commander; the old army switch is gone
+    j = sub1(j, '        set cmOn = false\n        call CM_Release()\n', '        call AW_SetSolo(true)\n')
+    j = sub1(j, '        set cmOn = true\n        call Msg("|cffffcc00AI Commander|r enabled.")\n',
+             '        set cmOn = true\n        call AW_SetSolo(false)\n        call Msg("|cffffcc00AI Commander|r team play enabled.")\n')
+    j = sub1(j, '    elseif s == "-cmd army on" then\n', '    elseif s == "-cmd micro" then\n        call AW_ToggleMicro()\n    elseif s == "-cmd army on-disabled" then\n')
+    j = sub1(j, '    elseif s == "-cmd army off" then\n', '    elseif s == "-cmd army off-disabled" then\n')
+    j = sub1(j, '        call Msg("|cffffcc00AI Commander|r start-up stage "', '        call AW_Status()\n        call Msg("|cffffcc00AI Commander|r start-up stage "')
+    j = patch_denathrius(j)
+    return j.replace('\n', nl)
+
+def patch_denathrius(j):
+    """Denathrius -> Count of Death: new spell code, dispatch, init and AI table (object data: dn_data.py)"""
+    code = open(os.path.join(HERE, 'dn_code.j')).read()
+    j = sub1(j, '\nfunction H6_OnSpell takes nothing returns nothing\n', '\n' + code + '\nfunction H6_OnSpell takes nothing returns nothing\n')
+    j = sub1(j, "    elseif id == 'A0N1' then\n        call DN_Hunter()\n    elseif id == 'A0N2' then\n        call DN_Pain()\n    elseif id == 'A0N3' then\n        call DN_Ravage()\n    elseif id == 'A0N4' then\n        call DN_Hand()\n",
+             "    elseif id == 'A0N4' then\n        call DN2_Reap()\n")
+    j = sub1(j, '    call JX_Init()\n    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)\n    call TriggerAddAction(t, function H6_OnSpell)\n',
+             '    call JX_Init()\n    call DN2_Init()\n    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)\n    call TriggerAddAction(t, function H6_OnSpell)\n')
+    # AI table: Q, W, E are passives now (no order, kind 0); R is a target spell
+    for k, o, kind, rg in ((65, 'frostnova', 2, '700.0'), (66, 'thunderbolt', 2, '600.0'), (67, 'thunderclap', 1, '700.0')):
+        j = sub1(j, '    set chOrd[%d] = "%s"\n    set chKind[%d] = %d\n    set chRng[%d] = %s\n' % (k, o, k, kind, k, rg), '')
+    j = sub1(j, '    set chOrd[68] = "stomp"\n    set chKind[68] = 1\n    set chRng[68] = 700.0\n',
+             '    set chOrd[68] = "thunderbolt"\n    set chKind[68] = 2\n    set chRng[68] = 600.0\n')
+    return j
+
+def rename(w3i, j, hdr, old, new):
+    ob, nb = old.encode(), new.encode()
+    assert w3i.count(ob + b'\x00') == 1, 'w3i name'
+    w3i = w3i.replace(ob + b'\x00', nb + b'\x00', 1)
+    j = sub1(j, 'call SetMapName("%s")' % old, 'call SetMapName("%s")' % new)
+    return w3i, j, hdr
+
+USELESS = {'mcri', 'ches', 'lure', 'tsct', 'stel', 'tels', 'shea', 'spro', 'sman', 'sres', 'tcas', 'tret', 'fgsk', 'fgrd', 'fgrg', 'fgfh', 'fgdg', 'wild', 'shar', 'sror', 'dust', 'gopr', 'plcl', 'sneg', 'ssil', 'wneg', 'wcyc', 'woms', 'wshs', 'wlsd', 'oflg', 'tgrh', 'pspd', 'hslv', 'pnvl'}
+
+def item_list(m, j):
+    """AW_AddItem calls: River Armory legendaries first, then marketplace items (costs from war3map.w3t)"""
+    from w3t import parse
+    items = parse(m.read('war3map.w3t'))
+    fn = j[j.index('function RandomCustomItem'):]
+    fn = fn[:fn.index('endfunction')]
+    legend = list(dict.fromkeys(re.findall(r"return '(\w{4})'", fn)))
+    pool = list(dict.fromkeys(re.findall(r"set mkPool\[\d+\] = '(\w{4})'", j)))
+    out = []
+    for i in legend + pool:
+        r = items.get(i)
+        if not r or r.get('igol') is None:
+            continue
+        # only real combat items: skip cheap trinkets and utility/summon toys
+        if i not in legend and (r.get('igol', 0) < 300 or r.get('_base') in USELESS):
+            continue
+        out.append("    call AW_AddItem('%s', %d, %d)" % (i, r.get('igol', 0), r.get('ilum', 0)))
+    nleg = sum(1 for i in legend if items.get(i, {}).get('igol') is not None)
+    print('shop items:', len(out), 'legendary:', nleg)
+    out.append('    set awLegendN = %d' % nleg)
+    return chr(10).join(out)
+
+def build(src, dst, label=None):
+    m = MPQ(src)
+    j = m.read('war3map.j').decode('utf-8')
+    j = patch_script(j)
+    j = sub1(j, 'call SetPlayerState(Player(i), PLAYER_STATE_FOOD_CAP_CEILING, 500)', 'call SetPlayerState(Player(i), PLAYER_STATE_FOOD_CAP_CEILING, 300)')
+    j = j.replace('//@@ITEMS@@', item_list(m, j))
+    replace = {'war3map.j': j.encode('utf-8')}
+    # gameplay constant "Food limit" (the trigger-set ceiling alone may be clamped by it)
+    assert 'war3mapMisc.txt' not in m.listfile()
+    replace['war3mapMisc.txt'] = b'[Misc]' + bytes([13, 10]) + b'FoodCeiling=300' + bytes([13, 10])
+    sys.path.insert(0, HERE)
+    import dn_data
+    replace['war3map.w3a'], replace['war3map.w3u'] = dn_data.apply(m.read('war3map.w3a'), m.read('war3map.w3u'))
+    for r in ('human', 'orc', 'undead', 'elf'):
+        replace['Scripts\\%s.ai' % r] = open(os.path.join(HERE, 'out', r + '.ai'), 'rb').read()
+    if label:
+        w3i = m.read('war3map.w3i')
+        old = re.search(r'call SetMapName\("([^"]+)"\)', j).group(1)
+        new = label + ' ' + old
+        w3i, j2, _ = rename(w3i, j, m.data[:512], old, new)
+        replace['war3map.j'] = j2.encode('utf-8')
+        replace['war3map.w3i'] = w3i
+    open(os.path.join(HERE, 'last_war3map.j'), 'w', encoding='utf-8', newline='').write(replace['war3map.j'].decode('utf-8'))
+    return mpqwrite.build(src, dst, replace)
+
+if __name__ == '__main__':
+    print(build(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None))
