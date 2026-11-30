@@ -1,37 +1,54 @@
-"""Install AIWar into every 6v6 map: build from <backup dir>, write over the map in AIWar\\,
-check each script with pjass and that every ExecuteFunc target exists.
-usage: python -I install_all.py <backup dir>
+"""Build AIWar into every 6v6 map: regenerate the race AIs, patch each clean map, check the script.
+
+usage: python -I install_all.py <clean maps dir> [output dir]
+
+  <clean maps dir>  folder with the ORIGINAL (not yet AIW-patched) '(12)*_6v6_AI.w3x' maps
+  [output dir]      where the patched maps are written (default: the folder above this script)
+
+pjass (JASS syntax checker) is optional: set AIW_PJASS=<path to pjass.exe>, or put pjass on PATH.
+Without it the syntax check is skipped; the ExecuteFunc target check still runs.
 """
-import os, re, sys, glob, subprocess
+import os, re, sys, glob, shutil, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import patch_map
 
-PJASS = r'C:\Users\Admin\Downloads\Warcraft-3-131\x86\JassHelper\pjass.exe'
-MAPS = os.path.dirname(HERE)
+PJASS = os.environ.get('AIW_PJASS') or shutil.which('pjass') or shutil.which('pjass.exe')
 REF = os.path.join(HERE, 'ref_131')
 
 def check(script_path):
-    r = subprocess.run([PJASS, os.path.join(REF, 'common.j'), os.path.join(REF, 'Blizzard.j'), script_path],
-                       capture_output=True, text=True)
-    ok = 'Parse successful' in r.stdout.splitlines()[-1]
     j = open(script_path, encoding='utf-8').read()
     defs = set(re.findall(r'^function (\w+)', j, re.M))
     missing = [n for n in re.findall(r'ExecuteFunc\("(\w+)"\)', j) if n not in defs]
-    return ok, missing, r.stdout.strip().splitlines()[-1]
+    if not PJASS:
+        return True, missing, 'pjass skipped'
+    r = subprocess.run([PJASS, os.path.join(REF, 'common.j'), os.path.join(REF, 'Blizzard.j'), script_path],
+                       capture_output=True, text=True)
+    last = r.stdout.strip().splitlines()[-1]
+    return 'Parse successful' in last, missing, last
 
-def main(backup):
+def main(src_dir, out_dir):
+    # 1. Scripts\<race>.ai from Blizzard's 1.31 AIs (ref_131) -> out\*.ai
+    subprocess.run([sys.executable, '-I', os.path.join(HERE, 'gen_ai.py')], check=True)
+    os.makedirs(out_dir, exist_ok=True)
+    maps = sorted(glob.glob(os.path.join(src_dir, '(12)*_6v6_AI.w3x')))
+    if not maps:
+        sys.exit('no (12)*_6v6_AI.w3x maps in ' + src_dir)
     bad = 0
-    for src in sorted(glob.glob(os.path.join(backup, '(12)*_6v6_AI.w3x'))):
+    for src in maps:
         name = os.path.basename(src)
-        dst = os.path.join(MAPS, name)
-        size = patch_map.build(src, dst)
+        # 2. patch war3map.j / .w3a / .w3u / war3mapMisc.txt and add the .ai scripts
+        size = patch_map.build(src, os.path.join(out_dir, name))
+        # 3. verify the patched script
         ok, missing, last = check(os.path.join(HERE, 'last_war3map.j'))
         status = 'OK' if ok and not missing else 'FAIL'
         if status == 'FAIL':
             bad += 1
         print('%-34s %s  %d bytes  %s  missing=%s' % (name, status, size, last, missing))
     print('failed:', bad)
+    sys.exit(1 if bad else 0)
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else os.path.dirname(HERE))

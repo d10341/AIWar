@@ -1,8 +1,8 @@
 """Rebuild a Warcraft III map MPQ with some files replaced/added.
 build(src_map, dst_map, replace={internal_name: bytes}, delete=set())
 """
-import struct, zlib, sys
-sys.path.insert(0, __file__.rsplit('\\', 1)[0])
+import struct, zlib, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mpq import MPQ, hash_str, decrypt, CT
 
 def encrypt(data, key):

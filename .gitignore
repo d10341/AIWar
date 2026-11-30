@@ -3,4 +3,5 @@ backup_before_aiw/
 backup_original/
 __pycache__/
 *.pyc
-_aiw_src/out/
+# export bundles
+*.zip

@@ -1,6 +1,7 @@
 import os, struct, zlib, sys, glob
 
-DATA = r"C:\Users\Admin\Downloads\Warcraft-3-131\Data\data"
+# folder with the 1.31 CASC data (Data\data of a Warcraft III 1.31 install); override with AIW_CASC_DATA
+DATA = os.environ.get('AIW_CASC_DATA', r"C:\Users\Admin\Downloads\Warcraft-3-131\Data\data")
 
 def load_idx():
     idx = {}
