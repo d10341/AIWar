@@ -70,12 +70,36 @@ _aiw_src/
 ## 5. Sửa đổi thường gặp
 
 - **Đổi hành vi AI** (build order, quân, thời điểm giao tranh): sửa `gen_ai.py` (phần `.ai`) hoặc `aw_code.j` (commander), rồi chạy lại `install_all.py`.
+- **Quy tắc tướng thường:** Q/W/E tối đa 3 cấp, R 1 cấp. Đổi skill của tướng nào thì kiểm tra cả bảng AI `chAb/chLvMax/chLvReq` (ví dụ `patch_lichking()`).
+- **Bảng skill AI của Yrel** (kit kiểu Taric trong MapGen) được sửa bởi `patch_yrel()` trong `patch_map.py`; đổi skill của Yrel thì sửa cả chỗ này.
 - **Đổi hero / skill**: theo mẫu Denathrius — object data trong `dn_data.py`, logic trong `dn_code.j`, nối vào script bằng `patch_denathrius()` trong `patch_map.py`. Giữ nguyên id ability để `uhab` của hero và bảng AI (`chOrd/chKind`) vẫn đúng.
 - **Đổi thời điểm giao tranh** (Insane 220s, Normal 380s, Easy 600s) hoặc trần food: tìm trong `aw_code.j` / `patch_map.py` (`FoodCeiling`, `FOOD_CAP_CEILING`).
 
 ## 6. Dùng cho map khác
 
 Bước vá `war3map.j` dựa trên các **anchor** có sẵn trong họ map "AI Wars" 6v6 này (ví dụ `function CM_Slow2`, `function CH_Hire`, `CM_Supply`, `Nav_Creeps`...). Với map thuộc họ khác, `sub1` sẽ dừng ở anchor đầu tiên không khớp; khi đó phải sửa danh sách anchor trong `patch_script()`. Phần độc lập với map: `gen_ai.py` (script `.ai`), `tools\` (MPQ/w3a/w3t), và code `.j` của commander (nếu script đích có các hàm CH_*/CM_* tương ứng).
+
+## 6b. Build thẳng từ MapGen (từ 2026-11-30)
+
+Bộ sinh map `MapGen\` giờ nằm trong repo này. Mỗi lệnh build ghi map hoàn chỉnh thẳng vào thư mục gốc của repo:
+
+```powershell
+cd MapGen
+python build_map.py river        # hoặc frost, jungle, desert, sky, crown, autumn, maze, quad, city, wild1, wild2
+python testmap.py                # (4)TestSandbox.w3x
+```
+
+| Bước | File | Kết quả |
+|---|---|---|
+| 1. MapGen | `MapGen\build_map.py` | `_build\clean\<map>` (= `backup_original`) |
+| 2. Lớp AI Commander | `_aiw_src\cm_layer.py` + `_aiw_src\cm_layer\` | `_build\base\<map>` (= `backup_before_aiw`) |
+| 3. AIW | `_aiw_src\build_one.py` → `patch_map.build()` + kiểm tra | `<map>` ở gốc repo |
+
+- `cm_layer` là phần đã biến map MapGen thành `backup_before_aiw` (AI Commander `CM_/CH_/Nav_`, Vault Key rơi xuống đất, Jan-xi và Mor'Ladim làm lại, text help). Mã nguồn gốc của phần này không có trong repo, nên nó được ghi lại thành patch: 30 chỗ sửa `war3map.j` (tìm theo các dòng xung quanh), bảng `Nav_Rows` riêng từng map (`cm_layer\nav\`), và các bản ghi w3u/w3a/w3t đã đổi (`objects.json`). TestSandbox chỉ nhận phần hero (`sandbox_script.json`, `sandbox_objects.json`).
+- `python -I cm_layer.py check`: áp lên `backup_original` rồi so với `backup_before_aiw` (đã đạt cả 12 map).
+- Đã kiểm tra: build lại cả 12 map từ MapGen cho ra file **giống từng byte** với map đã commit. TestSandbox giống mọi file bên trong, chỉ `(listfile)` khác một dòng.
+- Nếu sửa MapGen chạm đúng chỗ `cm_layer` sửa, build sẽ dừng với `script edit N does not fit`, hoặc in cảnh báo khi một bản ghi object bị cả hai cùng đổi (bản của `cm_layer` thắng). `Nav_Rows` được tính cho địa hình hiện tại; nếu đổi bố cục map thì bảng đó sẽ cũ.
+- `python build_map.py <variant> --clean`: chỉ ghi map gốc của MapGen.
 
 ## 7. Chưa kiểm chứng
 

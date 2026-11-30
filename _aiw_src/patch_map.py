@@ -47,7 +47,31 @@ def patch_script(j):
     j = sub1(j, '    elseif s == "-cmd army off" then\n', '    elseif s == "-cmd army off-disabled" then\n')
     j = sub1(j, '        call Msg("|cffffcc00AI Commander|r start-up stage "', '        call AW_Status()\n        call Msg("|cffffcc00AI Commander|r start-up stage "')
     j = patch_denathrius(j)
+    j = patch_yrel(j)
+    j = patch_lichking(j)
     return j.replace('\n', nl)
+
+def patch_lichking(j):
+    """House rule Q/W/E x3 + R x1 (2026-11-30): MapGen dropped Contages Insanctus (A0L0) from the Lich King's learn list.
+    Take it out of the AI table too, or CH_Learn keeps choosing the level-0 skill it can never learn and wastes the
+    points. Distortion Wave (A0L1, Channel base: 3 levels from level 1) was listed as a 1-level ultimate: fix that."""
+    j = sub1(j, "    set chAb[4] = 'A0L0'\n    set chLvMax[4] = 3\n    set chLvReq[4] = 1\n", '')
+    j = sub1(j, "    set chAb[3] = 'A0L1'\n    set chOrd[3] = \"channel\"\n    set chKind[3] = 3\n    set chRng[3] = 550.0\n"
+                "    set chLvMax[3] = 1\n    set chLvReq[3] = 6\n",
+             "    set chAb[3] = 'A0L1'\n    set chOrd[3] = \"channel\"\n    set chKind[3] = 3\n    set chRng[3] = 550.0\n"
+             "    set chLvMax[3] = 3\n    set chLvReq[3] = 1\n")
+    return j
+
+def patch_yrel(j):
+    """Yrel's star-knight kit (MapGen heroes6.py, 2026-11-30): the AI spell table in cm_layer still lists her old
+    Divine Shield / Devotion Aura / Resurrection. Q stays a no-target cast (thunderclap, kind 1)."""
+    j = sub1(j, '    set chOrd[61] = "divineshield"\n    set chKind[61] = 5\n    set chRng[61] = 700.0\n',
+             '    set chOrd[61] = "frostnova"\n    set chKind[61] = 4\n    set chRng[61] = 750.0\n')     # Bulwark Bond: hurt ally
+    j = sub1(j, "    set chAb[62] = 'A0J3'\n",
+             "    set chAb[62] = 'A0J3'\n    set chOrd[62] = \"carrionswarm\"\n    set chKind[62] = 3\n    set chRng[62] = 850.0\n")  # Blinding Lance
+    j = sub1(j, '    set chOrd[63] = "resurrection"\n    set chKind[63] = 1\n',
+             '    set chOrd[63] = "stomp"\n    set chKind[63] = 1\n')     # Astral Sanctuary: when enemies are close
+    return j
 
 def patch_denathrius(j):
     """Denathrius -> Count of Death: new spell code, dispatch, init and AI table (object data: dn_data.py)"""

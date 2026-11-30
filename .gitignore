@@ -1,2 +1,4 @@
 ﻿__pycache__/
 *.pyc
+_build/
+MapGen/_cache/

@@ -1234,42 +1234,6 @@ function CreateNeutralPassiveBuildings takes nothing returns nothing
     call SetResourceAmount(u, 20000)
     set u = CreateUnit(p, 'ngol', 4736.0, -13632.0, 270.0)
     call SetResourceAmount(u, 20000)
-    set u = CreateUnit(p, 'ngol', -4352.0, -9024.0, 270.0)
-    call SetResourceAmount(u, 22000)
-    set u = CreateUnit(p, 'ngol', 4352.0, 9024.0, 270.0)
-    call SetResourceAmount(u, 22000)
-    set u = CreateUnit(p, 'ngol', -9536.0, -11264.0, 270.0)
-    call SetResourceAmount(u, 22000)
-    set u = CreateUnit(p, 'ngol', 9536.0, 11264.0, 270.0)
-    call SetResourceAmount(u, 22000)
-    set u = CreateUnit(p, 'ngol', -9856.0, -3136.0, 270.0)
-    call SetResourceAmount(u, 22000)
-    set u = CreateUnit(p, 'ngol', 9856.0, 3136.0, 270.0)
-    call SetResourceAmount(u, 22000)
-    set u = CreateUnit(p, 'ngol', -2752.0, 128.0, 270.0)
-    call SetResourceAmount(u, 22000)
-    set u = CreateUnit(p, 'ngol', 2752.0, -128.0, 270.0)
-    call SetResourceAmount(u, 22000)
-    set u = CreateUnit(p, 'ngol', -8896.0, 256.0, 270.0)
-    call SetResourceAmount(u, 22000)
-    set u = CreateUnit(p, 'ngol', 8896.0, -256.0, 270.0)
-    call SetResourceAmount(u, 22000)
-    set u = CreateUnit(p, 'ngol', -6464.0, 5632.0, 270.0)
-    call SetResourceAmount(u, 22000)
-    set u = CreateUnit(p, 'ngol', 6464.0, -5632.0, 270.0)
-    call SetResourceAmount(u, 22000)
-    set u = CreateUnit(p, 'ngol', -896.0, 4032.0, 270.0)
-    call SetResourceAmount(u, 22000)
-    set u = CreateUnit(p, 'ngol', 896.0, -4032.0, 270.0)
-    call SetResourceAmount(u, 22000)
-    set u = CreateUnit(p, 'ngol', -10240.0, 8384.0, 270.0)
-    call SetResourceAmount(u, 22000)
-    set u = CreateUnit(p, 'ngol', 10240.0, -8384.0, 270.0)
-    call SetResourceAmount(u, 22000)
-    set u = CreateUnit(p, 'ngol', -4480.0, 9536.0, 270.0)
-    call SetResourceAmount(u, 22000)
-    set u = CreateUnit(p, 'ngol', 4480.0, -9536.0, 270.0)
-    call SetResourceAmount(u, 22000)
     set u = CreateUnit(p, 'ngol', 0.0, 0.0, 270.0)
     call SetResourceAmount(u, 50000)
     set u = CreateUnit(p, 'ngol', -14592.0, -5376.0, 270.0)
@@ -1304,12 +1268,18 @@ function CreateNeutralPassiveBuildings takes nothing returns nothing
     set u = CreateUnit(p, 'nmoo', 11456.0, -2752.0, 270.0)
     set u = CreateUnit(p, 'n000', -1472.0, -5312.0, 270.0)
     set u = CreateUnit(p, 'n000', 1472.0, 5312.0, 270.0)
+    set u = CreateUnit(p, 'nmoo', -9536.0, -11264.0, 270.0)
+    set u = CreateUnit(p, 'nmoo', -4480.0, 9536.0, 270.0)
+    set u = CreateUnit(p, 'nmoo', -896.0, 4032.0, 270.0)
+    set u = CreateUnit(p, 'nmoo', 896.0, -4032.0, 270.0)
+    set u = CreateUnit(p, 'nmoo', 4480.0, -9536.0, 270.0)
+    set u = CreateUnit(p, 'nmoo', 9536.0, 11264.0, 270.0)
     set u = CreateUnit(p, 'n0HL', -7232.0, 3136.0, 270.0)
-    set u = CreateUnit(p, 'n0HL', 7488.0, -3776.0, 270.0)
+    set u = CreateUnit(p, 'n0HL', 7488.0, -2752.0, 270.0)
     set u = CreateUnit(p, 'n0H2', -7232.0, 2496.0, 270.0)
-    set u = CreateUnit(p, 'n0H2', 5952.0, -1856.0, 270.0)
+    set u = CreateUnit(p, 'n0H2', 7488.0, -3776.0, 270.0)
     set u = CreateUnit(p, 'n0H3', -6976.0, 3648.0, 270.0)
-    set u = CreateUnit(p, 'n0H3', 6848.0, -1344.0, 270.0)
+    set u = CreateUnit(p, 'n0H3', 5952.0, -1856.0, 270.0)
 endfunction
 
 function CreateNeutralHostile takes nothing returns nothing
@@ -1321,11 +1291,11 @@ function CreateNeutralHostile takes nothing returns nothing
     call SetUnitAcquireRange(u, 200.0)
     set u = CreateUnit(p, 'ngdk', 775.5, 64.2, 89.2)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwld', -631.1, -149.7, 90.2)
+    set u = CreateUnit(p, 'nthl', -631.1, -149.7, 90.2)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlg', -514.8, 82.6, 137.5)
+    set u = CreateUnit(p, 'nstl', -514.8, 82.6, 137.5)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlg', -774.1, 67.1, 245.7)
+    set u = CreateUnit(p, 'nstl', -774.1, 67.1, 245.7)
     call SetUnitAcquireRange(u, 200.0)
     set u = CreateUnit(p, 'ngrd', -145.7, 732.2, 336.9)
     call SetUnitAcquireRange(u, 200.0)
@@ -1333,35 +1303,35 @@ function CreateNeutralHostile takes nothing returns nothing
     call SetUnitAcquireRange(u, 200.0)
     set u = CreateUnit(p, 'ngdk', 41.8, 912.1, 151.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nthl', -113.8, -865.7, 77.8)
+    set u = CreateUnit(p, 'nwld', -113.8, -865.7, 77.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nstl', 141.5, -817.7, 323.8)
+    set u = CreateUnit(p, 'nwlg', 141.5, -817.7, 323.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nstl', -27.7, -620.6, 134.3)
+    set u = CreateUnit(p, 'nwlg', -27.7, -620.6, 134.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtb', -14706.3, -5918.9, 245.0)
+    set u = CreateUnit(p, 'nfrl', -14706.3, -5918.9, 245.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', -14618.9, -6163.6, 54.7)
+    set u = CreateUnit(p, 'nfrs', -14618.9, -6163.6, 54.7)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -14450.7, -5965.6, 237.1)
+    set u = CreateUnit(p, 'nwlt', -14450.7, -5965.6, 237.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtb', 14679.8, 5894.4, 121.6)
+    set u = CreateUnit(p, 'nfrl', 14679.8, 5894.4, 121.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', 14653.4, 6152.9, 339.9)
+    set u = CreateUnit(p, 'nfrs', 14653.4, 6152.9, 339.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 14442.8, 6000.8, 189.8)
+    set u = CreateUnit(p, 'nwlt', 14442.8, 6000.8, 189.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlg', -14569.4, 10475.7, 168.4)
+    set u = CreateUnit(p, 'ndtb', -14569.4, 10475.7, 168.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', -14474.9, 10717.7, 144.5)
+    set u = CreateUnit(p, 'ndtt', -14474.9, 10717.7, 144.5)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', -14731.7, 10678.6, 96.7)
+    set u = CreateUnit(p, 'ndtp', -14731.7, 10678.6, 96.7)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlg', 14741.8, -10616.8, 73.2)
+    set u = CreateUnit(p, 'ndtb', 14741.8, -10616.8, 73.2)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', 14510.9, -10497.8, 355.3)
+    set u = CreateUnit(p, 'ndtt', 14510.9, -10497.8, 355.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', 14523.3, -10757.3, 191.8)
+    set u = CreateUnit(p, 'ndtp', 14523.3, -10757.3, 191.8)
     call SetUnitAcquireRange(u, 200.0)
     set u = CreateUnit(p, 'ndtb', 110.3, 12707.6, 323.2)
     call SetUnitAcquireRange(u, 200.0)
@@ -1375,417 +1345,381 @@ function CreateNeutralHostile takes nothing returns nothing
     call SetUnitAcquireRange(u, 200.0)
     set u = CreateUnit(p, 'ndtp', -107.7, -12649.5, 57.7)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', -4313.4, -8528.9, 213.8)
+    set u = CreateUnit(p, 'nssp', -4194.7, -12574.5, 213.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -4245.8, -8278.1, 352.9)
+    set u = CreateUnit(p, 'nspr', -4127.1, -12323.6, 352.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -4496.8, -8345.0, 338.9)
+    set u = CreateUnit(p, 'nspr', -4378.2, -12390.5, 338.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', 4271.6, 8257.4, 13.3)
+    set u = CreateUnit(p, 'nssp', 4152.9, 12302.9, 13.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 4501.9, 8377.7, 8.4)
+    set u = CreateUnit(p, 'nspr', 4383.2, 12423.2, 8.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 4282.5, 8516.9, 170.1)
+    set u = CreateUnit(p, 'nspr', 4163.9, 12562.5, 170.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', -8832.8, -11400.0, 29.1)
+    set u = CreateUnit(p, 'nsts', -13006.3, -11518.7, 29.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -8809.8, -11141.2, 152.7)
+    set u = CreateUnit(p, 'nsat', -12983.3, -11259.9, 152.7)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -9045.4, -11250.7, 30.9)
+    set u = CreateUnit(p, 'nsat', -13218.9, -11369.4, 30.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', 8841.1, 11403.6, 2.0)
+    set u = CreateUnit(p, 'nsts', 13014.6, 11522.2, 2.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 8802.6, 11146.7, 118.4)
+    set u = CreateUnit(p, 'nsat', 12976.1, 11265.3, 118.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 9044.3, 11241.8, 187.9)
+    set u = CreateUnit(p, 'nsat', 13217.9, 11360.4, 187.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ngrw', -9810.3, -2353.1, 282.6)
+    set u = CreateUnit(p, 'nssp', -9691.6, -6398.7, 282.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', -10002.6, -2527.8, 19.9)
+    set u = CreateUnit(p, 'nspr', -9883.9, -6573.4, 19.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', -9755.1, -2607.0, 75.9)
+    set u = CreateUnit(p, 'nspr', -9636.5, -6652.6, 75.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ngrw', 9849.0, 2645.8, 145.1)
+    set u = CreateUnit(p, 'nssp', 9730.3, 6691.4, 145.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', 9729.7, 2415.0, 274.2)
+    set u = CreateUnit(p, 'nspr', 9611.1, 6460.5, 274.2)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', 9989.3, 2427.2, 127.0)
+    set u = CreateUnit(p, 'nspr', 9870.6, 6472.7, 127.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nssp', -2163.1, -13.0, 331.1)
+    set u = CreateUnit(p, 'nssp', -6336.7, -131.7, 331.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', -1964.3, 154.2, 47.0)
+    set u = CreateUnit(p, 'nspr', -6137.8, 35.6, 47.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', -2208.6, 242.8, 310.2)
+    set u = CreateUnit(p, 'nspr', -6382.1, 124.1, 310.2)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nssp', 1990.3, -215.7, 268.3)
+    set u = CreateUnit(p, 'nssp', 6163.8, -97.0, 268.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', 2248.8, -189.6, 218.3)
+    set u = CreateUnit(p, 'nspr', 6422.3, -70.9, 218.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', 2096.9, 21.2, 146.6)
+    set u = CreateUnit(p, 'nspr', 6270.4, 139.9, 146.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', -8132.7, 341.4, 51.6)
+    set u = CreateUnit(p, 'nssp', -12306.2, 222.8, 51.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -8391.6, 320.1, 62.5)
+    set u = CreateUnit(p, 'nspr', -12565.2, 201.4, 62.5)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -8243.7, 106.5, 63.8)
+    set u = CreateUnit(p, 'nspr', -12417.2, -12.1, 63.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', 8347.6, -137.2, 74.5)
+    set u = CreateUnit(p, 'nssp', 12521.1, -18.6, 74.5)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 8107.3, -236.1, 201.4)
+    set u = CreateUnit(p, 'nspr', 12280.9, -117.4, 201.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 8313.1, -394.7, 276.6)
+    set u = CreateUnit(p, 'nspr', 12486.6, -276.1, 276.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', -5779.8, 5488.6, 303.8)
+    set u = CreateUnit(p, 'nsts', -9953.4, 5370.0, 303.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -5721.9, 5741.9, 42.1)
+    set u = CreateUnit(p, 'nsat', -9895.5, 5623.3, 42.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -5970.2, 5665.4, 295.2)
+    set u = CreateUnit(p, 'nsat', -10143.8, 5546.8, 295.2)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', 5882.8, -5494.0, 26.0)
+    set u = CreateUnit(p, 'nsts', 10056.4, -5375.4, 26.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 5675.1, -5650.0, 103.3)
+    set u = CreateUnit(p, 'nsat', 9848.6, -5531.4, 103.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 5914.1, -5751.9, 210.3)
+    set u = CreateUnit(p, 'nsat', 10087.6, -5633.3, 210.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsts', -112.7, 4076.2, 77.7)
+    set u = CreateUnit(p, 'nssp', -871.3, 7481.8, 77.7)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', -366.0, 4134.0, 143.3)
+    set u = CreateUnit(p, 'nspr', -1124.6, 7539.5, 143.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', -289.3, 3885.8, 295.2)
+    set u = CreateUnit(p, 'nspr', -1048.0, 7291.3, 295.2)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsts', 135.1, -3943.2, 148.6)
+    set u = CreateUnit(p, 'nssp', 893.7, -7348.8, 148.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', 239.6, -4181.1, 133.2)
+    set u = CreateUnit(p, 'nspr', 998.2, -7586.6, 133.2)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', 393.3, -3971.7, 33.3)
+    set u = CreateUnit(p, 'nspr', 1152.0, -7377.2, 33.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', -9491.2, 8280.7, 331.4)
+    set u = CreateUnit(p, 'nssp', -10249.9, 11686.2, 331.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -9564.9, 8529.8, 259.1)
+    set u = CreateUnit(p, 'nspr', -10323.6, 11935.4, 259.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -9743.8, 8341.4, 143.1)
+    set u = CreateUnit(p, 'nspr', -10502.5, 11747.0, 143.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', 9459.3, -8332.1, 111.8)
+    set u = CreateUnit(p, 'nssp', 10217.9, -11737.6, 111.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 9625.4, -8531.8, 234.9)
+    set u = CreateUnit(p, 'nspr', 10384.1, -11937.4, 234.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 9715.3, -8288.1, 234.6)
+    set u = CreateUnit(p, 'nspr', 10474.0, -11693.6, 234.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', -3895.7, 9675.3, 313.8)
+    set u = CreateUnit(p, 'nssp', -4654.3, 13080.8, 313.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -3932.8, 9418.2, 258.7)
+    set u = CreateUnit(p, 'nspr', -4691.5, 12823.7, 258.7)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -3691.5, 9514.6, 78.5)
+    set u = CreateUnit(p, 'nspr', -4450.2, 12920.1, 78.5)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', 3894.2, -9675.9, 242.1)
+    set u = CreateUnit(p, 'nssp', 4652.9, -13081.4, 242.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 3934.0, -9419.1, 89.6)
+    set u = CreateUnit(p, 'nspr', 4692.7, -12824.6, 89.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 3691.8, -9513.0, 106.4)
+    set u = CreateUnit(p, 'nspr', 4450.4, -12918.6, 106.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ngrw', -4232.3, -12579.5, 28.8)
+    set u = CreateUnit(p, 'nsts', -5438.9, -3542.0, 28.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', -4104.0, -12353.6, 157.2)
+    set u = CreateUnit(p, 'nsat', -5310.6, -3316.1, 157.2)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', -4363.8, -12355.4, 346.0)
+    set u = CreateUnit(p, 'nsat', -5570.4, -3317.9, 346.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ngrw', 4227.6, 12579.4, 180.6)
+    set u = CreateUnit(p, 'nsts', 5434.3, 3541.9, 180.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', 4106.4, 12349.6, 325.7)
+    set u = CreateUnit(p, 'nsat', 5313.1, 3312.1, 325.7)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', 4366.0, 12359.5, 314.0)
+    set u = CreateUnit(p, 'nsat', 5572.7, 3322.0, 314.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ngrw', -13034.2, -11528.4, 191.4)
+    set u = CreateUnit(p, 'nsts', -5788.7, 2606.2, 191.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', -12960.9, -11279.2, 333.8)
+    set u = CreateUnit(p, 'nsat', -5715.4, 2855.5, 333.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', -13213.4, -11340.3, 92.2)
+    set u = CreateUnit(p, 'nsat', -5967.9, 2794.3, 92.2)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ngrw', 13179.6, 11280.8, 147.0)
+    set u = CreateUnit(p, 'nsts', 5934.1, -2853.9, 147.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', 13102.7, 11528.9, 236.3)
+    set u = CreateUnit(p, 'nsat', 5857.2, -2605.7, 236.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', 12926.2, 11338.3, 219.4)
+    set u = CreateUnit(p, 'nsat', 5680.7, -2796.4, 219.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ngrw', -9767.4, -6394.6, 243.5)
+    set u = CreateUnit(p, 'ngrw', -275.0, -8861.8, 243.5)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', -9849.6, -6641.1, 216.9)
+    set u = CreateUnit(p, 'nwlt', -357.1, -9108.3, 216.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', -9595.0, -6588.9, 354.4)
+    set u = CreateUnit(p, 'nwlt', -102.6, -9056.1, 354.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ngrw', 9662.2, 6411.7, 158.0)
+    set u = CreateUnit(p, 'ngrw', 169.7, 8878.9, 158.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', 9887.3, 6541.3, 136.4)
+    set u = CreateUnit(p, 'nwlt', 394.9, 9008.5, 136.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', 9662.5, 6671.5, 318.6)
+    set u = CreateUnit(p, 'nwlt', 170.1, 9138.7, 318.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nssp', -6370.0, 133.3, 239.5)
+    set u = CreateUnit(p, 'ngrw', -4756.5, 8252.0, 239.5)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', -6350.6, -125.8, 249.3)
+    set u = CreateUnit(p, 'nwlt', -4737.1, 7992.9, 249.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', -6135.9, 20.5, 346.3)
+    set u = CreateUnit(p, 'nwlt', -4522.4, 8139.2, 346.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nssp', 6337.9, 131.2, 238.7)
+    set u = CreateUnit(p, 'ngrw', 4724.4, -7987.5, 238.7)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', 6137.6, -34.2, 61.6)
+    set u = CreateUnit(p, 'nwlt', 4524.1, -8152.9, 61.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', 6381.0, -125.0, 229.8)
+    set u = CreateUnit(p, 'nwlt', 4767.5, -8243.7, 229.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsts', -12512.4, 12.3, 266.7)
+    set u = CreateUnit(p, 'ngrw', -5202.9, -8573.0, 266.7)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', -12279.8, 128.1, 311.0)
+    set u = CreateUnit(p, 'nwlt', -4970.3, -8457.3, 311.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', -12496.4, 271.6, 83.0)
+    set u = CreateUnit(p, 'nwlt', -5186.8, -8313.7, 83.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsts', 12525.2, -252.9, 124.0)
+    set u = CreateUnit(p, 'ngrw', 5215.7, 8332.5, 124.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', 12481.8, 3.3, 143.6)
+    set u = CreateUnit(p, 'nwlt', 5172.2, 8588.6, 143.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', 12281.6, -162.4, 40.3)
+    set u = CreateUnit(p, 'nwlt', 4972.1, 8422.9, 40.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', -10144.6, 5483.9, 0.5)
+    set u = CreateUnit(p, 'ngrw', -10579.1, -2653.5, 0.5)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -9898.5, 5400.7, 111.5)
+    set u = CreateUnit(p, 'nwlt', -10332.9, -2736.6, 111.5)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -9949.5, 5655.5, 241.4)
+    set u = CreateUnit(p, 'nwlt', -10384.0, -2481.9, 241.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', 9994.9, -5663.3, 60.1)
+    set u = CreateUnit(p, 'ngrw', 10429.3, 2474.0, 60.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 10128.7, -5440.7, 281.8)
+    set u = CreateUnit(p, 'nwlt', 10563.2, 2696.7, 281.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 9869.0, -5436.0, 159.4)
+    set u = CreateUnit(p, 'nwlt', 10303.5, 2701.3, 159.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsts', -973.0, 7581.6, 268.7)
+    set u = CreateUnit(p, 'nsts', -10774.3, 2896.1, 268.7)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', -1160.3, 7401.6, 265.3)
+    set u = CreateUnit(p, 'nsat', -10961.6, 2716.0, 265.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', -910.7, 7329.4, 168.0)
+    set u = CreateUnit(p, 'nsat', -10712.0, 2643.9, 168.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsts', 867.4, -7466.3, 222.5)
+    set u = CreateUnit(p, 'nsts', 10668.8, -2780.8, 222.5)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', 1113.2, -7550.6, 226.8)
+    set u = CreateUnit(p, 'nsat', 10914.6, -2865.1, 226.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', 1063.3, -7295.6, 274.6)
+    set u = CreateUnit(p, 'nsat', 10864.6, -2610.1, 274.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', -10341.2, 11640.5, 71.9)
+    set u = CreateUnit(p, 'ngrw', -814.6, -5461.0, 71.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -10238.4, 11879.1, 7.4)
+    set u = CreateUnit(p, 'nwlt', -711.7, -5222.4, 7.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -10496.4, 11848.9, 37.7)
+    set u = CreateUnit(p, 'nwlt', -969.7, -5252.6, 37.7)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', 10305.8, -11649.2, 208.4)
+    set u = CreateUnit(p, 'ngrw', 779.1, 5452.4, 208.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 10263.5, -11905.5, 345.0)
+    set u = CreateUnit(p, 'nwlt', 736.9, 5196.0, 345.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 10506.7, -11813.9, 149.6)
+    set u = CreateUnit(p, 'nwlt', 980.0, 5287.6, 149.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nssp', -4700.7, 13051.5, 200.0)
+    set u = CreateUnit(p, 'ngrw', -8998.0, -11154.0, 200.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', -4642.9, 12798.2, 340.4)
+    set u = CreateUnit(p, 'nwlt', -8940.2, -11407.3, 340.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', -4452.4, 12974.9, 211.1)
+    set u = CreateUnit(p, 'nwlt', -8749.8, -11230.6, 211.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nssp', 4556.8, -12797.5, 271.6)
+    set u = CreateUnit(p, 'ngrw', 8854.1, 11408.0, 271.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', 4494.9, -13049.8, 356.1)
+    set u = CreateUnit(p, 'nwlt', 8792.2, 11155.7, 356.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', 4744.3, -12977.3, 284.9)
+    set u = CreateUnit(p, 'nwlt', 9041.7, 11228.2, 284.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', -5560.4, -3302.5, 61.8)
+    set u = CreateUnit(p, 'ndtt', -3960.4, 9625.5, 61.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -5457.3, -3541.0, 165.4)
+    set u = CreateUnit(p, 'ndtp', -3857.3, 9387.0, 165.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -5302.3, -3332.5, 46.1)
+    set u = CreateUnit(p, 'ndtp', -3702.3, 9595.5, 46.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', 5542.3, 3501.7, 160.3)
+    set u = CreateUnit(p, 'ndtt', 3942.3, -9426.3, 160.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 5293.8, 3425.7, 305.2)
+    set u = CreateUnit(p, 'ndtp', 3693.8, -9502.3, 305.2)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 5483.9, 3248.6, 252.0)
+    set u = CreateUnit(p, 'ndtp', 3883.9, -9679.4, 252.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ngrw', -5954.5, 2825.9, 342.6)
+    set u = CreateUnit(p, 'ndtt', -386.5, 4105.9, 342.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', -5822.8, 2602.0, 64.2)
+    set u = CreateUnit(p, 'ndtp', -254.8, 3882.0, 64.2)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', -5694.7, 2828.0, 89.8)
+    set u = CreateUnit(p, 'ndtp', -126.7, 4108.0, 89.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ngrw', 5802.0, -2603.6, 205.6)
+    set u = CreateUnit(p, 'ndtt', 234.0, -3883.6, 205.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', 5706.5, -2845.3, 319.4)
+    set u = CreateUnit(p, 'ndtp', 138.5, -4125.3, 319.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', 5963.5, -2807.1, 137.4)
+    set u = CreateUnit(p, 'ndtp', 395.5, -4087.1, 137.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ngrw', -175.8, -9141.8, 336.4)
+    set u = CreateUnit(p, 'nsts', -5705.0, -9939.0, 336.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', -164.2, -8882.3, 172.0)
+    set u = CreateUnit(p, 'nsat', -5693.5, -9679.5, 172.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', -394.8, -9002.0, 320.6)
+    set u = CreateUnit(p, 'nsat', -5924.0, -9799.2, 320.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ngrw', 359.8, 8912.2, 171.0)
+    set u = CreateUnit(p, 'nsts', 5889.0, 9709.4, 171.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', 271.0, 9156.4, 60.8)
+    set u = CreateUnit(p, 'nsat', 5800.3, 9953.6, 60.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', 103.9, 8957.5, 26.8)
+    set u = CreateUnit(p, 'nsat', 5633.2, 9754.7, 26.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', -4662.1, 8277.7, 165.1)
+    set u = CreateUnit(p, 'nsts', -6329.4, -3993.1, 165.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -4806.6, 8061.8, 5.5)
+    set u = CreateUnit(p, 'nsat', -6474.0, -4209.0, 5.5)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -4547.3, 8044.6, 118.4)
+    set u = CreateUnit(p, 'nsat', -6214.7, -4226.2, 118.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', 4522.1, -8122.2, 120.5)
+    set u = CreateUnit(p, 'nsts', 6189.5, 4148.6, 120.5)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 4741.9, -8260.7, 263.4)
+    set u = CreateUnit(p, 'nsat', 6409.3, 4010.1, 263.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 4751.9, -8001.1, 204.5)
+    set u = CreateUnit(p, 'nsat', 6419.3, 4269.7, 204.5)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', -5661.9, -7887.4, 227.4)
+    set u = CreateUnit(p, 'ndtt', -5325.6, -6559.0, 227.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -5415.1, -7968.6, 209.3)
+    set u = CreateUnit(p, 'ndtp', -5078.9, -6640.2, 209.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -5468.2, -7714.2, 148.6)
+    set u = CreateUnit(p, 'ndtp', -5131.9, -6385.9, 148.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', 5590.7, 7986.3, 211.1)
+    set u = CreateUnit(p, 'ndtt', 5254.4, 6657.9, 211.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 5365.1, 7857.4, 17.0)
+    set u = CreateUnit(p, 'ndtp', 5028.8, 6529.1, 17.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 5589.5, 7726.5, 13.0)
+    set u = CreateUnit(p, 'ndtp', 5253.2, 6398.1, 13.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsts', -10898.1, 2877.5, 82.6)
+    set u = CreateUnit(p, 'nssp', -11406.3, -3900.0, 82.6)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', -10883.6, 2618.1, 271.2)
+    set u = CreateUnit(p, 'nspr', -11391.8, -4159.4, 271.2)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', -10666.2, 2760.4, 56.9)
+    set u = CreateUnit(p, 'nspr', -11174.4, -4017.1, 56.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsts', 10676.9, -2695.8, 249.7)
+    set u = CreateUnit(p, 'nssp', 11185.1, 4081.7, 249.7)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', 10836.8, -2900.5, 150.0)
+    set u = CreateUnit(p, 'nspr', 11345.0, 3876.9, 150.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', 10934.2, -2659.7, 289.1)
+    set u = CreateUnit(p, 'nspr', 11442.4, 4117.8, 289.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsts', -720.8, -5211.3, 61.7)
+    set u = CreateUnit(p, 'nssp', -438.4, 13416.6, 61.7)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', -974.8, -5266.0, 98.9)
+    set u = CreateUnit(p, 'nspr', -692.3, 13361.9, 98.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', -800.4, -5458.6, 131.1)
+    set u = CreateUnit(p, 'nspr', -518.0, 13169.3, 131.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsts', 692.3, 5257.3, 71.2)
+    set u = CreateUnit(p, 'nssp', 409.9, -13370.6, 71.2)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', 949.2, 5218.4, 200.7)
+    set u = CreateUnit(p, 'nspr', 666.8, -13409.5, 200.7)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', 854.5, 5460.3, 252.0)
+    set u = CreateUnit(p, 'nspr', 572.0, -13167.6, 252.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nssp', -5860.6, -9928.5, 292.7)
+    set u = CreateUnit(p, 'ndtt', -4226.4, -2933.5, 292.7)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', -5624.8, -9819.4, 29.2)
+    set u = CreateUnit(p, 'ndtp', -3990.6, -2824.4, 29.2)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', -5837.1, -9669.7, 243.4)
+    set u = CreateUnit(p, 'ndtp', -4202.9, -2674.7, 243.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nssp', 5750.1, 9657.8, 296.2)
+    set u = CreateUnit(p, 'ndtt', 4115.9, 2662.8, 296.2)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', 5914.4, 9859.1, 53.9)
+    set u = CreateUnit(p, 'ndtp', 4280.2, 2864.1, 53.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', 5658.0, 9900.7, 31.1)
+    set u = CreateUnit(p, 'ndtp', 4023.8, 2905.7, 31.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nssp', -6331.1, -4292.6, 232.1)
+    set u = CreateUnit(p, 'ndtp', -7671.7, 10986.2, 232.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', -6213.8, -4060.7, 59.8)
+    set u = CreateUnit(p, 'nsat', -7688.3, 11285.8, 59.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', -6473.2, -4075.1, 312.6)
+    set u = CreateUnit(p, 'ndtp', 7783.0, -11245.1, 257.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nssp', 6308.1, 3996.1, 220.8)
+    set u = CreateUnit(p, 'nsat', 7577.0, -11026.9, 220.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', 6482.1, 4189.1, 273.0)
+    set u = CreateUnit(p, 'nspr', -8054.4, 7530.3, 219.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', 6228.0, 4243.2, 219.4)
+    set u = CreateUnit(p, 'nsat', -8073.6, 7829.7, 122.1)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsts', -5259.1, -6401.7, 19.0)
+    set u = CreateUnit(p, 'nspr', 8205.8, -7631.2, 122.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', -5248.4, -6661.3, 122.9)
+    set u = CreateUnit(p, 'nsat', 7922.2, -7728.8, 224.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', -5028.9, -6522.2, 224.4)
+    set u = CreateUnit(p, 'ndtp', -11462.9, -9077.3, 64.5)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsts', 5235.9, 6667.1, 64.5)
+    set u = CreateUnit(p, 'nsat', -11577.1, -9354.7, 39.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', 5030.1, 6508.4, 39.9)
+    set u = CreateUnit(p, 'ndtp', 11370.0, 9219.5, 347.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', 5270.4, 6409.6, 178.3)
+    set u = CreateUnit(p, 'nsat', 11670.0, 9212.5, 262.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', -11177.6, -4057.1, 262.3)
+    set u = CreateUnit(p, 'nwlt', -3690.5, 5771.8, 135.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -11370.1, -3882.7, 4.5)
+    set u = CreateUnit(p, 'nwlt', -3989.5, 5748.2, 244.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -11424.9, -4136.6, 135.3)
+    set u = CreateUnit(p, 'nwlt', 3963.0, -5674.2, 285.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', 11261.8, 3889.0, 34.8)
+    set u = CreateUnit(p, 'nwlt', 3717.0, -5845.8, 84.5)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 11473.5, 4039.7, 285.4)
+    set u = CreateUnit(p, 'nwlt', -2444.7, -7628.0, 284.7)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 11237.2, 4147.7, 84.5)
+    set u = CreateUnit(p, 'nwlt', -2163.3, -7732.0, 313.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', -690.2, 13367.9, 284.7)
+    set u = CreateUnit(p, 'nwlt', 2435.4, 7752.4, 293.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -524.3, 13168.1, 313.8)
+    set u = CreateUnit(p, 'nwlt', 2172.6, 7607.6, 314.3)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -434.1, 13411.7, 28.8)
+    set u = CreateUnit(p, 'nwlt', -6833.1, -12799.6, 277.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtt', 610.7, -13452.9, 314.3)
+    set u = CreateUnit(p, 'nwlt', -6990.9, -12544.4, 133.9)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 637.6, -13194.5, 301.0)
+    set u = CreateUnit(p, 'nwlt', 6854.0, 12810.3, 16.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 400.3, -13300.4, 277.9)
+    set u = CreateUnit(p, 'nwlt', 6970.0, 12533.7, 142.4)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsts', -4244.7, -2703.5, 112.5)
+    set u = CreateUnit(p, 'ndtp', -3118.8, 2062.5, 57.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', -4180.7, -2955.3, 16.4)
+    set u = CreateUnit(p, 'nsat', -3025.2, 1777.5, 338.8)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', -3994.6, -2774.0, 142.4)
+    set u = CreateUnit(p, 'ndtp', 3181.7, -2022.3, 290.7)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsts', 4093.2, 2953.4, 57.0)
+    set u = CreateUnit(p, 'nsat', 2962.3, -1817.7, 106.2)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', 4040.0, 2699.1, 338.8)
+    set u = CreateUnit(p, 'nwlt', -12181.0, -6038.9, 153.5)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', 4286.8, 2780.2, 316.3)
+    set u = CreateUnit(p, 'nwlt', -12395.0, -6249.1, 26.0)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', -7625.4, 10996.3, 106.2)
+    set u = CreateUnit(p, 'nwlt', 12197.1, 6263.3, 217.7)
     call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', -7734.6, 11275.7, 44.4)
-    call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', 7545.4, -11069.8, 26.0)
-    call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nwlt', 7814.6, -11202.2, 127.0)
-    call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', -11637.8, -9308.8, 113.9)
-    call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', -11402.2, -9123.2, 120.1)
-    call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', 11450.4, 9348.9, 297.6)
-    call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', 11589.6, 9083.1, 12.4)
-    call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -6853.7, -12810.2, 219.1)
-    call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', -6970.3, -12533.8, 196.7)
-    call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 6859.7, 12531.4, 6.7)
-    call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', 6964.3, 12812.6, 309.9)
-    call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', -3492.0, 5905.6, 143.4)
-    call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', -3419.9, 5614.4, 183.9)
-    call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'ndtp', 3577.8, -5847.6, 81.8)
-    call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', 3334.2, -5672.4, 188.2)
-    call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', -12138.2, -6152.3, 76.2)
-    call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', -12437.8, -6135.7, 232.6)
-    call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nspr', 12365.4, 6272.5, 203.6)
-    call SetUnitAcquireRange(u, 200.0)
-    set u = CreateUnit(p, 'nsat', 12210.6, 6015.5, 156.1)
+    set u = CreateUnit(p, 'nwlt', 12378.9, 6024.7, 113.9)
     call SetUnitAcquireRange(u, 200.0)
 endfunction
 
@@ -3218,11 +3152,8 @@ function CH_Data takes nothing returns nothing
     set chOrd[3] = "channel"
     set chKind[3] = 3
     set chRng[3] = 550.0
-    set chLvMax[3] = 1
-    set chLvReq[3] = 6
-    set chAb[4] = 'A0L0'
-    set chLvMax[4] = 3
-    set chLvReq[4] = 1
+    set chLvMax[3] = 3
+    set chLvReq[3] = 1
     set chHero[1] = 'H0KY'
     set chAb[5] = 'A0K1'
     set chOrd[5] = "chainlightning"
@@ -3476,16 +3407,19 @@ function CH_Data takes nothing returns nothing
     set chLvMax[60] = 3
     set chLvReq[60] = 1
     set chAb[61] = 'A0J2'
-    set chOrd[61] = "divineshield"
-    set chKind[61] = 5
-    set chRng[61] = 700.0
+    set chOrd[61] = "frostnova"
+    set chKind[61] = 4
+    set chRng[61] = 750.0
     set chLvMax[61] = 3
     set chLvReq[61] = 1
     set chAb[62] = 'A0J3'
+    set chOrd[62] = "carrionswarm"
+    set chKind[62] = 3
+    set chRng[62] = 850.0
     set chLvMax[62] = 3
     set chLvReq[62] = 1
     set chAb[63] = 'A0J4'
-    set chOrd[63] = "resurrection"
+    set chOrd[63] = "stomp"
     set chKind[63] = 1
     set chRng[63] = 700.0
     set chLvMax[63] = 1
@@ -6795,10 +6729,24 @@ function Avatar_OnCast takes nothing returns nothing
     set t = null
 endfunction
 
+// Fount of the Eternal (I160): besides endless mana, every spell of its bearer is ready again right after the cast.
+// Only the spell that was cast, and never an item's own ability (Heart of Dimensius, relics, potions keep theirs).
+// Uses the 1.31 natives (the user plays 1.31).
+function Div_Fount takes nothing returns nothing
+    local unit u = GetTriggerUnit()
+    local integer id = GetSpellAbilityId()
+    if UnitHasItemOfTypeBJ(u, 'I160') and not BlzGetAbilityBooleanField(BlzGetUnitAbility(u, id), ABILITY_BF_ITEM_ABILITY) then
+        call TriggerSleepAction(0.0)
+        call BlzEndUnitAbilityCooldown(u, id)
+    endif
+    set u = null
+endfunction
+
 function SetupDivine takes nothing returns nothing
     local trigger tp = CreateTrigger()
     local trigger td = CreateTrigger()
     local trigger tc = CreateTrigger()
+    local trigger tf = CreateTrigger()
     set divHT = InitHashtable()
     set trgAvatarDie = CreateTrigger()
     call TriggerAddAction(trgAvatarDie, function Avatar_OnDeath)
@@ -6808,6 +6756,9 @@ function SetupDivine takes nothing returns nothing
     call TriggerAddAction(td, function Div_OnDrop)
     call TriggerRegisterAnyUnitEventBJ(tc, EVENT_PLAYER_UNIT_SPELL_EFFECT)
     call TriggerAddAction(tc, function Avatar_OnCast)
+    call TriggerRegisterAnyUnitEventBJ(tf, EVENT_PLAYER_UNIT_SPELL_EFFECT)
+    call TriggerAddAction(tf, function Div_Fount)
+    set tf = null
     set tp = null
     set td = null
     set tc = null
@@ -12313,26 +12264,315 @@ function XV_Link takes nothing returns nothing
     set l = null
 endfunction
 
-//---------------------------------------------------------------- Yrel
-function YR_Storm takes nothing returns nothing
+//---------------------------------------------------------------- Yrel (star knight, Taric-like)
+//  H6_HT keys on Yrel: 10 bond partner, 11 bond token, 12 Valor charges, 13 Valor token
+//  on a unit: 20 bonds holding it, 21 shield token, 30 Astral Sanctuary effect
+function YR_Partner takes unit c returns unit
+    local unit p = LoadUnitHandle(H6_HT, GetHandleId(c), 10)
+    if p != null and (GetWidgetLife(p) <= 0.405 or IsUnitHidden(p)) then
+        set p = null
+    endif
+    return p
+endfunction
+
+function YR_Unlink takes unit c returns nothing
+    local unit p = LoadUnitHandle(H6_HT, GetHandleId(c), 10)
+    local integer n
+    if p != null then
+        set n = LoadInteger(H6_HT, GetHandleId(p), 20) - 1
+        call SaveInteger(H6_HT, GetHandleId(p), 20, n)
+        if n <= 0 then
+            call UnitRemoveAbility(p, 'A0J7')
+            // another Yrel keeps her own passive armor
+            if GetUnitAbilityLevel(p, 'A0J2') > 0 then
+                call UnitAddAbility(p, 'A0J7')
+                call SetUnitAbilityLevel(p, 'A0J7', GetUnitAbilityLevel(p, 'A0J2'))
+            endif
+        endif
+    endif
+    call RemoveSavedHandle(H6_HT, GetHandleId(c), 10)
+    set p = null
+endfunction
+
+function YR_HealAt takes unit c, real x, real y, real amt, group done returns nothing
+    local group g = CreateGroup()
+    local unit u
+    local player p = GetOwningPlayer(c)
+    call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\NightElf\\Starfall\\StarfallTarget.mdl", x, y))
+    call GroupEnumUnitsInRange(g, x, y, 600.0, null)
+    loop
+        set u = FirstOfGroup(g)
+        exitwhen u == null
+        call GroupRemoveUnit(g, u)
+        if not IsUnitInGroup(u, done) and GetWidgetLife(u) > 0.405 and IsUnitAlly(u, p) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MECHANICAL) and GetUnitAbilityLevel(u, 'Aloc') == 0 then
+            call GroupAddUnit(done, u)
+            call SetWidgetLife(u, GetWidgetLife(u) + amt)
+            call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\Heal\\HealTarget.mdl", u, "origin"))
+        elseif not IsUnitInGroup(u, done) and H6_Ok(u, p) then
+            call GroupAddUnit(done, u)
+            call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl", u, "origin"))
+            call H6_Spell(c, u, amt * 0.5)
+        endif
+    endloop
+    call DestroyGroup(g)
+    set g = null
+endfunction
+
+function YR_Star takes nothing returns nothing
     local unit c = GetTriggerUnit()
-    local integer lv = GetUnitAbilityLevel(c, 'A0J1')
-    local real f = GetUnitFacing(c) * bj_DEGTORAD
-    local integer i = 0
-    local real a
+    local unit p = YR_Partner(c)
+    local real amt = 60.0 + 70.0 * GetUnitAbilityLevel(c, 'A0J1')
+    local group done = CreateGroup()
     if 19 >= 0 then
         call SetUnitAnimationByIndex(c, 19)
     endif
-    loop
-        exitwhen i >= 6
-        set a = f + i * 1.0472
-        call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl", c, "origin"))
-        call IssuePointOrder(H6_Dummy(GetOwningPlayer(c), GetUnitX(c), GetUnitY(c), a * bj_RADTODEG, 'A0J5', lv), "shockwave", GetUnitX(c) + 600.0 * Cos(a), GetUnitY(c) + 600.0 * Sin(a))
-        call TriggerSleepAction(0.1)
-        set i = i + 1
-    endloop
+    call YR_HealAt(c, GetUnitX(c), GetUnitY(c), amt, done)
+    if p != null then
+        call YR_HealAt(c, GetUnitX(p), GetUnitY(p), amt, done)
+    endif
+    call DestroyGroup(done)
+    call TriggerSleepAction(0.6)
     call SetUnitAnimation(c, "stand")
     set c = null
+    set p = null
+    set done = null
+endfunction
+
+function YR_Bond takes nothing returns nothing
+    local unit c = GetTriggerUnit()
+    local unit t = GetSpellTargetUnit()
+    local integer lv = GetUnitAbilityLevel(c, 'A0J2')
+    local integer h = GetHandleId(c)
+    local integer tok = LoadInteger(H6_HT, h, 11) + 1
+    local integer stok = LoadInteger(H6_HT, GetHandleId(t), 21) + 1
+    local lightning l
+    local effect e
+    local integer i = 0
+    local real dx
+    local real dy
+    call YR_Unlink(c)
+    call SaveInteger(H6_HT, h, 11, tok)
+    call SaveUnitHandle(H6_HT, h, 10, t)
+    call SaveInteger(H6_HT, GetHandleId(t), 20, LoadInteger(H6_HT, GetHandleId(t), 20) + 1)
+    if GetUnitAbilityLevel(t, 'A0J7') < lv then
+        call UnitAddAbility(t, 'A0J7')
+        call SetUnitAbilityLevel(t, 'A0J7', lv)
+    endif
+    // the holy shield: +armor for 5 seconds (a newer shield on the same unit takes over)
+    call SaveInteger(H6_HT, GetHandleId(t), 21, stok)
+    call UnitAddAbility(t, 'A0J8')
+    call SetUnitAbilityLevel(t, 'A0J8', lv)
+    set e = AddSpecialEffectTarget("Abilities\\Spells\\Human\\ManaShield\\ManaShieldCaster.mdl", t, "origin")
+    set l = AddLightningEx("HWSB", true, GetUnitX(c), GetUnitY(c), 60.0, GetUnitX(t), GetUnitY(t), 60.0)
+    loop
+        exitwhen LoadInteger(H6_HT, h, 11) != tok or GetWidgetLife(c) <= 0.405 or GetWidgetLife(t) <= 0.405
+        set dx = GetUnitX(t) - GetUnitX(c)
+        set dy = GetUnitY(t) - GetUnitY(c)
+        exitwhen dx * dx + dy * dy > 1600.0 * 1600.0
+        call MoveLightningEx(l, true, GetUnitX(c), GetUnitY(c), 60.0, GetUnitX(t), GetUnitY(t), 60.0)
+        if i == 25 and e != null then
+            call DestroyEffect(e)
+            set e = null
+            if LoadInteger(H6_HT, GetHandleId(t), 21) == stok then
+                call UnitRemoveAbility(t, 'A0J8')
+            endif
+        endif
+        call TriggerSleepAction(0.2)
+        set i = i + 1
+    endloop
+    call DestroyLightning(l)
+    if e != null then
+        call DestroyEffect(e)
+        if LoadInteger(H6_HT, GetHandleId(t), 21) == stok then
+            call UnitRemoveAbility(t, 'A0J8')
+        endif
+    endif
+    if LoadInteger(H6_HT, h, 11) == tok then
+        call YR_Unlink(c)
+    endif
+    set c = null
+    set t = null
+    set l = null
+    set e = null
+endfunction
+
+function YR_Beam takes unit c, real x0, real y0, real f, integer lv, group done returns nothing
+    local group g = CreateGroup()
+    local unit u
+    local player p = GetOwningPlayer(c)
+    local real dx
+    local real dy
+    local real along
+    local integer k = 1
+    loop
+        exitwhen k > 8
+        call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl", x0 + 105.0 * k * Cos(f), y0 + 105.0 * k * Sin(f)))
+        set k = k + 1
+    endloop
+    call GroupEnumUnitsInRange(g, x0 + 425.0 * Cos(f), y0 + 425.0 * Sin(f), 600.0, null)
+    loop
+        set u = FirstOfGroup(g)
+        exitwhen u == null
+        call GroupRemoveUnit(g, u)
+        if H6_Ok(u, p) and not IsUnitInGroup(u, done) then
+            set dx = GetUnitX(u) - x0
+            set dy = GetUnitY(u) - y0
+            set along = dx * Cos(f) + dy * Sin(f)
+            if along >= -60.0 and along <= 880.0 and RAbsBJ(dy * Cos(f) - dx * Sin(f)) <= 150.0 then
+                call GroupAddUnit(done, u)
+                call H6_Spell(c, u, 60.0 + 80.0 * lv)
+                if GetWidgetLife(u) > 0.405 then
+                    call IssueTargetOrder(H6_Dummy(p, GetUnitX(u), GetUnitY(u), 0.0, 'A0J5', lv), "thunderbolt", u)
+                endif
+            endif
+        endif
+    endloop
+    call DestroyGroup(g)
+    set g = null
+endfunction
+
+function YR_Lance takes nothing returns nothing
+    local unit c = GetTriggerUnit()
+    local unit p = YR_Partner(c)
+    local integer lv = GetUnitAbilityLevel(c, 'A0J3')
+    local real tx = GetSpellTargetX()
+    local real ty = GetSpellTargetY()
+    local real cx = GetUnitX(c)
+    local real cy = GetUnitY(c)
+    local real px = 0.0
+    local real py = 0.0
+    local group done = CreateGroup()
+    call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl", c, "weapon"))
+    if p != null then
+        set px = GetUnitX(p)
+        set py = GetUnitY(p)
+        call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl", p, "origin"))
+    endif
+    call TriggerSleepAction(1.0)
+    call YR_Beam(c, cx, cy, Atan2(ty - cy, tx - cx), lv, done)
+    if p != null and (tx - px) * (tx - px) + (ty - py) * (ty - py) > 100.0 then
+        call YR_Beam(c, px, py, Atan2(ty - py, tx - px), lv, done)
+    endif
+    call DestroyGroup(done)
+    set c = null
+    set p = null
+    set done = null
+endfunction
+
+function YR_Shelter takes unit c, real x, real y, group done returns nothing
+    local group g = CreateGroup()
+    local unit u
+    local player p = GetOwningPlayer(c)
+    call GroupEnumUnitsInRange(g, x, y, 700.0, null)
+    loop
+        set u = FirstOfGroup(g)
+        exitwhen u == null
+        call GroupRemoveUnit(g, u)
+        if not IsUnitInGroup(u, done) and GetWidgetLife(u) > 0.405 and IsUnitAlly(u, p) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and GetUnitAbilityLevel(u, 'Aloc') == 0 and GetUnitAbilityLevel(u, 'Avul') == 0 then
+            call GroupAddUnit(done, u)
+            call UnitAddAbility(u, 'Avul')
+            call SaveEffectHandle(H6_HT, GetHandleId(u), 30, AddSpecialEffectTarget("Abilities\\Spells\\Human\\DivineShield\\DivineShieldTarget.mdl", u, "origin"))
+        endif
+    endloop
+    call DestroyGroup(g)
+    set g = null
+endfunction
+
+function YR_Sanctuary takes nothing returns nothing
+    local unit c = GetTriggerUnit()
+    local unit p
+    local group done = CreateGroup()
+    local unit u
+    call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Human\\Resurrect\\ResurrectCaster.mdl", GetUnitX(c), GetUnitY(c)))
+    if YR_Partner(c) != null then
+        call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Human\\Resurrect\\ResurrectCaster.mdl", GetUnitX(YR_Partner(c)), GetUnitY(YR_Partner(c))))
+    endif
+    call TriggerSleepAction(2.0)
+    set p = YR_Partner(c)
+    if GetWidgetLife(c) > 0.405 then
+        call YR_Shelter(c, GetUnitX(c), GetUnitY(c), done)
+    endif
+    if p != null then
+        call YR_Shelter(c, GetUnitX(p), GetUnitY(p), done)
+    endif
+    call TriggerSleepAction(4.0)
+    loop
+        set u = FirstOfGroup(done)
+        exitwhen u == null
+        call GroupRemoveUnit(done, u)
+        call UnitRemoveAbility(u, 'Avul')
+        call DestroyEffect(LoadEffectHandle(H6_HT, GetHandleId(u), 30))
+        call RemoveSavedHandle(H6_HT, GetHandleId(u), 30)
+    endloop
+    call DestroyGroup(done)
+    set c = null
+    set p = null
+    set done = null
+endfunction
+
+// Valor: every spell of hers charges her next 3 attacks (5 seconds)
+function YR_OnCast takes nothing returns nothing
+    local unit c = GetTriggerUnit()
+    local integer id = GetSpellAbilityId()
+    local integer h = GetHandleId(c)
+    local integer tok
+    if id == 'A0J1' or id == 'A0J2' or id == 'A0J3' or id == 'A0J4' then
+        set tok = LoadInteger(H6_HT, h, 13) + 1
+        call SaveInteger(H6_HT, h, 13, tok)
+        call SaveInteger(H6_HT, h, 12, 3)
+        call UnitAddAbility(c, 'A0J6')
+        call TriggerSleepAction(5.0)
+        if LoadInteger(H6_HT, h, 13) == tok then
+            call SaveInteger(H6_HT, h, 12, 0)
+            call UnitRemoveAbility(c, 'A0J6')
+        endif
+    endif
+    set c = null
+endfunction
+
+function YR_OnAttack takes nothing returns nothing
+    local unit c = GetAttacker()
+    local unit v = GetTriggerUnit()
+    local integer h = GetHandleId(c)
+    local real dmg
+    if GetUnitTypeId(c) == 'H0YR' and LoadInteger(H6_HT, h, 12) > 0 then
+        call SaveInteger(H6_HT, h, 12, LoadInteger(H6_HT, h, 12) - 1)
+        if LoadInteger(H6_HT, h, 12) <= 0 then
+            call UnitRemoveAbility(c, 'A0J6')
+        endif
+        call TriggerSleepAction(0.3)
+        if GetWidgetLife(v) > 0.405 and GetWidgetLife(c) > 0.405 and IsUnitEnemy(v, GetOwningPlayer(c)) then
+            set dmg = 40.0 + 8.0 * GetHeroLevel(c)
+            call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Human\\HolyBolt\\HolyBoltSpecialArt.mdl", v, "origin"))
+            call H6_Spell(c, v, dmg * 0.5)
+            call H6_Area(c, GetUnitX(v), GetUnitY(v), 250.0, dmg * 0.5, 0)
+        endif
+    endif
+    set c = null
+    set v = null
+endfunction
+
+// her own Bulwark Bond passive armor follows the learned level
+function YR_OnLearn takes nothing returns nothing
+    local unit c = GetTriggerUnit()
+    if GetLearnedSkill() == 'A0J2' then
+        call UnitAddAbility(c, 'A0J7')
+        call SetUnitAbilityLevel(c, 'A0J7', GetUnitAbilityLevel(c, 'A0J2'))
+    endif
+    set c = null
+endfunction
+
+function YR_Init takes nothing returns nothing
+    local trigger t = CreateTrigger()
+    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)
+    call TriggerAddAction(t, function YR_OnCast)
+    set t = CreateTrigger()
+    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_ATTACKED)
+    call TriggerAddAction(t, function YR_OnAttack)
+    set t = CreateTrigger()
+    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_HERO_SKILL)
+    call TriggerAddAction(t, function YR_OnLearn)
+    set t = null
 endfunction
 
 //---------------------------------------------------------------- Denathrius
@@ -12836,7 +13076,13 @@ function H6_OnSpell takes nothing returns nothing
     elseif id == 'A0H2' then
         call XV_Link()
     elseif id == 'A0J1' then
-        call YR_Storm()
+        call YR_Star()
+    elseif id == 'A0J2' then
+        call YR_Bond()
+    elseif id == 'A0J3' then
+        call YR_Lance()
+    elseif id == 'A0J4' then
+        call YR_Sanctuary()
     elseif id == 'A0N4' then
         call DN2_Reap()
     endif
@@ -12850,6 +13096,7 @@ function H6_Init takes nothing returns nothing
     call DN2_Init()
     call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)
     call TriggerAddAction(t, function H6_OnSpell)
+    call YR_Init()
     loop
         exitwhen i > 11
         call SetPlayerTechMaxAllowed(Player(i), 'H0XV', 1)
@@ -14034,9 +14281,10 @@ function ZV_Unseal takes unit h returns nothing
     call PauseUnit(h, false)
     call SetUnitInvulnerable(h, false)
     set n = ReplaceUnitBJ(h, 'H0ZU', bj_UNIT_STATE_METHOD_MAXIMUM)
-    call SetHeroStr(n, R2I(3.5 * s0 + 0.5), true)
+    // strength and intelligence trade places: the unbound caster's intelligence is his highest attribute
+    call SetHeroStr(n, R2I(3.5 * i0 + 0.5), true)
     call SetHeroAgi(n, R2I(3.5 * a0 + 0.5), true)
-    call SetHeroInt(n, R2I(3.5 * i0 + 0.5), true)
+    call SetHeroInt(n, R2I(3.5 * s0 + 0.5), true)
     call SetUnitState(n, UNIT_STATE_LIFE, GetUnitState(n, UNIT_STATE_MAX_LIFE))
     call SetUnitState(n, UNIT_STATE_MANA, GetUnitState(n, UNIT_STATE_MAX_MANA))
     call SetPlayerTechMaxAllowed(p, 'H0ZV', 0)
