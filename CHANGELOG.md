@@ -2,6 +2,18 @@
 
 ## 2026-12-01
 
+### Trần food 300: upkeep, Soul of Mankind
+- **Upkeep** theo trần 300 food (trước đó vẫn là mốc mặc định 50/80 của trần 100): `war3mapMisc.txt` nay có `UpkeepUsage=200,250,280,...` và `UpkeepGoldTax=0,0.30,0.60,0.80,...`. Dưới 200 food: không upkeep; 200-249: thuế vàng 30%; 250-279: 60%; từ 280: 80% (mức 80% là tự đặt). Tên key lấy từ cộng đồng, chưa kiểm chứng bằng cách chạy game.
+- **Soul of Mankind** (và Heart V/VI cho Str): ngoài ability ẩn cũ, thêm cách cộng thẳng vào chỉ số gốc của hero bằng `SetHeroStr/Agi/Int`, theo dõi phần chênh lệch mỗi giây (Soul = 0,5 x food cho cả Str, Agi, Int). Hai cách chạy song song; nếu ability ẩn cũng hoạt động thì bonus bị gấp đôi (chủ ý giữ theo yêu cầu).
+
+### Cấp tối đa 20 cho mọi hero
+- `MaxHeroLevel=20`. Bảng XP cấp 11-20 dùng công thức mặc định của game.
+- Từ cấp 11 mỗi cấp cho **1 điểm thuộc tính**: hero có spell book ẩn (A4S0) với nút "Train Strength/Agility/Intelligence" theo chỉ số chính; mỗi lần bấm **+2** chỉ số chính vĩnh viễn, cấp của nút = số điểm còn lại. Điểm skill của engine ở các cấp trên 10 bị trừ đi (không còn gì để học). AI tự dùng hết điểm ngay.
+- Nút nằm ở ô (3,1) của command card (cùng ô với Soul Codex); hero nào có skill ở ô này sẽ đè nhau.
+- **Alexstrasza** không dùng hệ này, chỉ có soul point: 1 điểm mỗi cấp, riêng **cấp 20 cho 3 điểm**; Soul Codex mở rộng lên 22 điểm.
+- **Soul of the Void** thành **3 rank**, mở ở hero cấp **6 / 8 / 10** (trước là 1 rank ở cấp 10). Rank II (n3V2): 4500 HP, 10 giáp, 91-115 sát thương; rank III (n3V3): 6000 HP, 12 giáp, 116-145 sát thương; rank I giữ nguyên. Kỹ năng giữ nguyên, chỉ chỉ số cơ bản tăng.
+- Code mới: `_aiw_src/lv_code.j`, `_aiw_src/lv_data.py` (và bản sao trong `AIW-build-kit`); `patch_map.py` vá thêm các hàm `AX_*` của Alexstrasza. Chưa chạy pjass và chưa thử trong game.
+
 ### Varian Wrynn: nội tại "khí độ đế vương" + khảo nghiệm của Emperor of Mankind
 - Tên hero giờ là **Varian Wrynn**, biệt danh **the King of Stormwind** (trước hiển thị tên lớp là "King of Stormwind"). Bộ 4 skill Q/W/E/R giữ nguyên.
 - **Regal Presence** (nội tại, có từ cấp 1, hiện trên command card): mọi đơn vị **đồng minh** (kể cả quân của đồng minh) trong bán kính **1200** quanh Varian được **+2 giáp, +2 sát thương**. Code cập nhật lại mỗi 1 giây, không cộng dồn khi có 2 Varian.

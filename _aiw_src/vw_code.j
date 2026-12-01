@@ -204,6 +204,29 @@ function VW_Withdraw takes unit h returns nothing
 endfunction
 
 //---------------------------------------------------------------- the rewards
+// attribute bonus: applied as a tracked delta on the hero's base stats (hidden item abilities did not stack reliably)
+function VW_Stats takes unit u, integer s, integer a, integer n returns nothing
+    local integer id = GetHandleId(u)
+    local integer ds = s - LoadInteger(VW_HT, id, 20)
+    local integer da = a - LoadInteger(VW_HT, id, 21)
+    local integer dn = n - LoadInteger(VW_HT, id, 22)
+    if not IsUnitType(u, UNIT_TYPE_HERO) then
+        return
+    endif
+    if ds != 0 then
+        call SetHeroStr(u, GetHeroStr(u, false) + ds, true)
+        call SaveInteger(VW_HT, id, 20, s)
+    endif
+    if da != 0 then
+        call SetHeroAgi(u, GetHeroAgi(u, false) + da, true)
+        call SaveInteger(VW_HT, id, 21, a)
+    endif
+    if dn != 0 then
+        call SetHeroInt(u, GetHeroInt(u, false) + dn, true)
+        call SaveInteger(VW_HT, id, 22, n)
+    endif
+endfunction
+
 // the bearer's own bonus (follows the owner's food); also collects the army bonus of every player
 function VW_Bearer takes unit u returns boolean
     local player p = GetOwningPlayer(u)
@@ -242,6 +265,7 @@ function VW_Bearer takes unit u returns boolean
     call VW_Digits(u, 'A4B1', 'A4B2', 'A4B3', R2I(dmg))
     call VW_Digits(u, 'A4C1', 'A4C2', 'A4C3', R2I(st))
     call VW_Digits(u, 'A4D1', 'A4D2', 'A4D3', R2I(al))
+    call VW_Stats(u, R2I(st + al), R2I(al), R2I(al))
     return any
 endfunction
 

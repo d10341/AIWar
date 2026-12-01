@@ -20,11 +20,12 @@ def patch_script(j):
     code = open(os.path.join(HERE, 'aw_code.j')).read()
     assert 'function AW_Init' not in j, 'already patched'
     glob += open(os.path.join(HERE, 'dn_globals.j')).read()
+    glob += 'hashtable LV_HT = null\n'
     j = sub1(j, '\nendglobals\n', '\n' + glob + 'endglobals\n')
     j = sub1(j, '\nfunction CM_Slow2 takes nothing returns nothing\n', '\n' + code + '\nfunction CM_Slow2 takes nothing returns nothing\n')
     # hero limit (all sources) goes before CH_Hire, which uses it for the AI's recruits
     hl = open(os.path.join(HERE, 'hl_code.j')).read()
-    j = sub1(j, '\nfunction CH_Hire takes integer p returns nothing\n', '\n' + hl + '\nfunction CH_Hire takes integer p returns nothing\n')
+    j = sub1(j, '\nfunction CH_Hire takes integer p returns nothing\n', '\n' + hl + '\n' + open(os.path.join(HERE, 'lv_code.j')).read() + '\nfunction CH_Hire takes integer p returns nothing\n')
     j = sub1(j, '    if have >= want or chN == 0 then\n        return\n    endif\n',
              '    if have >= want or chN == 0 then\n        return\n    endif\n    if not HL_CanAdd(p) then\n        return\n    endif\n')
     # the AI scripts now build and spend on their own
@@ -37,7 +38,7 @@ def patch_script(j):
     j = sub1(j, '    call TimerStart(CreateTimer(), 0.04, true, function Nav_Work)\n', '')
     j = sub1(j, '    call TimerStart(CreateTimer(), 20.0, true, function Nav_Creeps)\n', '')
     j = sub1(j, '    call TimerStart(CreateTimer(), 0.75, true, function CH_Tick)\n',
-             '    call TimerStart(CreateTimer(), 0.75, true, function CH_Tick)\n    call AW_Init()\n')
+             '    call TimerStart(CreateTimer(), 0.75, true, function CH_Tick)\n    call AW_Init()\n    call LV_Init()\n')
     j = re.sub(r'call Msg\("\|cffffcc00AI Commander:\|r Easy = amateur.*?"\)\n',
                'call Msg("|cffffcc00AI Commander:|r the computers now run the AIWar AI. Easy = amateur, Normal = professional, Insane = champion: allied AIs gather and strike together, Insane also feints and baits. |cff00ccff-cmd|r status, |cff00ccff-cmd off|r each AI plays alone, |cff00ccff-cmd on|r back to team play.")\n', j, count=1)
     # chat: -cmd off/on drive the commander; the old army switch is gone
@@ -47,6 +48,12 @@ def patch_script(j):
     j = sub1(j, '    elseif s == "-cmd army on" then\n', '    elseif s == "-cmd micro" then\n        call AW_ToggleMicro()\n    elseif s == "-cmd army on-disabled" then\n')
     j = sub1(j, '    elseif s == "-cmd army off" then\n', '    elseif s == "-cmd army off-disabled" then\n')
     j = sub1(j, '        call Msg("|cffffcc00AI Commander|r start-up stage "', '        call AW_Status()\n        call Msg("|cffffcc00AI Commander|r start-up stage "')
+    j = sub1(j, '    return GetHeroLevel(h) - s\nendfunction', '    if GetHeroLevel(h) >= 20 then\n        return GetHeroLevel(h) + 2 - s\n    endif\n    return GetHeroLevel(h) - s\nendfunction')
+    j = sub1(j, '    elseif n > 10 then\n        set n = 10\n', '    elseif n > 22 then\n        set n = 22\n')
+    j = sub1(j, '    if k == 7 then\n        return 10\n    endif\n    return 2 * r - 1', '    if k == 7 then\n        return 4 + 2 * r\n    endif\n    return 2 * r - 1')
+    j = sub1(j, '    if k == 7 then\n        return 1\n    endif\n    return 3', '    return 3')
+    assert j.count("id == 'n3V1'") == 2
+    j = j.replace("id == 'n3V1'", "(id == 'n3V1' or id == 'n3V2' or id == 'n3V3')")
     j = patch_denathrius(j)
     j = patch_varian(j)
     j = patch_yrel(j)
@@ -136,7 +143,7 @@ def build(src, dst, label=None):
     replace = {'war3map.j': j.encode('utf-8')}
     # gameplay constant "Food limit" (the trigger-set ceiling alone may be clamped by it)
     assert 'war3mapMisc.txt' not in m.listfile()
-    replace['war3mapMisc.txt'] = b'[Misc]' + bytes([13, 10]) + b'FoodCeiling=300' + bytes([13, 10]) + b'UpkeepUsage=200,250,280,10000,10000,10000,10000,10000,10000,10000' + bytes([13, 10]) + b'UpkeepGoldTax=0.00,0.30,0.60,0.80,0.80,0.80,0.80,0.80,0.80,0.80' + bytes([13, 10])
+    replace['war3mapMisc.txt'] = b'[Misc]' + bytes([13, 10]) + b'FoodCeiling=300' + bytes([13, 10]) + b'MaxHeroLevel=20' + bytes([13, 10]) + b'UpkeepUsage=200,250,280,10000,10000,10000,10000,10000,10000,10000' + bytes([13, 10]) + b'UpkeepGoldTax=0.00,0.30,0.60,0.80,0.80,0.80,0.80,0.80,0.80,0.80' + bytes([13, 10])
     sys.path.insert(0, HERE)
     import dn_data
     import vw_data
@@ -144,6 +151,8 @@ def build(src, dst, label=None):
     # Varian Wrynn: Regal Presence, the Emperor of Mankind units and the Heart / Soul of Mankind
     (replace['war3map.w3a'], replace['war3map.w3u'], replace['war3map.w3t'], replace['war3map.imp']) = vw_data.apply(
         replace['war3map.w3a'], replace['war3map.w3u'], m.read('war3map.w3t'), m.read('war3map.imp'))
+    import lv_data
+    replace['war3map.w3a'], replace['war3map.w3u'] = lv_data.apply(replace['war3map.w3a'], replace['war3map.w3u'])
     if vw_data.have_model():
         replace[vw_data.MODEL_ARC] = vw_data.model_bytes()
     else:
