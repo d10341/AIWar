@@ -136,7 +136,7 @@ def build(src, dst, label=None):
     replace = {'war3map.j': j.encode('utf-8')}
     # gameplay constant "Food limit" (the trigger-set ceiling alone may be clamped by it)
     assert 'war3mapMisc.txt' not in m.listfile()
-    replace['war3mapMisc.txt'] = b'[Misc]' + bytes([13, 10]) + b'FoodCeiling=300' + bytes([13, 10])
+    replace['war3mapMisc.txt'] = b'[Misc]' + bytes([13, 10]) + b'FoodCeiling=300' + bytes([13, 10]) + b'UpkeepUsage=200,250,280,10000,10000,10000,10000,10000,10000,10000' + bytes([13, 10]) + b'UpkeepGoldTax=0.00,0.30,0.60,0.80,0.80,0.80,0.80,0.80,0.80,0.80' + bytes([13, 10])
     sys.path.insert(0, HERE)
     import dn_data
     import vw_data
