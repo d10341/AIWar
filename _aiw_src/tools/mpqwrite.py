@@ -20,6 +20,22 @@ def encrypt(data, key):
 
 SECTOR = 4096
 
+
+def _write(dst, data, tries=6):
+    """write through a .tmp and rename: on Windows an antivirus / sync client / editor that still holds the
+    freshly written map makes a truncating open fail with errno 22 (install_all.py writes 12 maps in a row)"""
+    import time
+    for attempt in range(tries):
+        try:
+            with open(dst + '.tmp', 'wb') as fh:
+                fh.write(data)
+            os.replace(dst + '.tmp', dst)
+            return
+        except OSError:
+            if attempt == tries - 1:
+                raise
+            time.sleep(0.5)
+
 def pack_file(data):
     n = (len(data) + SECTOR - 1) // SECTOR
     chunks = []
@@ -76,7 +92,7 @@ def build(src, dst, replace=None, delete=None):
     arc_size = bt_pos + len(bt)
     hdr = struct.pack('<4sIIHHIIII', b'MPQ\x1a', 32, arc_size, 0, 3, ht_pos, bt_pos, hsize, len(blocks))
     out = m.data[:m.base] + hdr + bytes(body) + ht + bt
-    open(dst, 'wb').write(out)
+    _write(dst, out)
     # verify
     v = MPQ(dst)
     for n in names:

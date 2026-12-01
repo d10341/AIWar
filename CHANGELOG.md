@@ -1,5 +1,45 @@
 ﻿# Changelog
 
+## 2026-12-01
+
+### Varian Wrynn: nội tại "khí độ đế vương" + khảo nghiệm của Emperor of Mankind
+- Tên hero giờ là **Varian Wrynn**, biệt danh **the King of Stormwind** (trước hiển thị tên lớp là "King of Stormwind"). Bộ 4 skill Q/W/E/R giữ nguyên.
+- **Regal Presence** (nội tại, có từ cấp 1, hiện trên command card): mọi đơn vị **đồng minh** (kể cả quân của đồng minh) trong bán kính **1200** quanh Varian được **+2 giáp, +2 sát thương**. Code cập nhật lại mỗi 1 giây, không cộng dồn khi có 2 Varian.
+- **Lên cấp 10**: Emperor of Mankind xuất hiện cách Varian ~400 để khảo nghiệm, sức mạnh theo **food đang dùng** đúng lúc đó. Toàn bộ thoại trong game là **tiếng Anh** (ý người chơi):
+
+| food | máu | sát thương | tốc đánh | giáp | thoại khi xuất hiện | thoại sau khi bị hạ | rơi ra |
+|---|---|---|---|---|---|---|---|
+| 0-49 | 2000 | 50-60 | x1.0 (1,8 s) | 3 | How disappointing. | Be better. | Heart of Mankind (I) |
+| 50-99 | 2500 | 70-80 | x1.2 | 5 | You have made a start. | You must try harder. | Heart of Mankind (II) |
+| 100-149 | 3000 | 70-80 | x1.5 | 6 | Your first step has succeeded. | Keep growing. | Heart of Mankind (III) |
+| 150-199 | 3500 | 90-100 | x1.8 | 8 | Mankind is growing. | Believe in the path you have chosen. | Heart of Mankind (IV) |
+| 200-249 | 4500 | 120-140 | x2.5 | 12 | The age of mankind. | Mankind is fortunate to have you. | Heart of Mankind (V) |
+| 250-299 | 5000 | 180-200 | x3.0 | 18 | The dominion of mankind. | Young king, you were born to lead mankind - obey your destiny. | Heart of Mankind (VI) |
+| 300+ | 10000 | 250-300 | x5.0 | 38 | BEHOLD THE GLORY OF MANKIND, YOU FALSE GODS! | THE GLORY OF MANKIND! | Soul of Mankind |
+
+- "Tốc đánh gốc" = hồi đánh 1,8 s; các bậc sau lấy 1,8 chia cho hệ số (x5 → 0,36 s). Giáp là **1,5 lần** bản đầu (2/3/4/5/8/12/25) vì người chơi thấy Emperor hơi yếu.
+- Từ bậc **food 200** trở lên, đòn của Emperor là **sát thương chuẩn (bỏ qua giáp)** và để lại **thiêu đốt 15% đòn vừa đánh mỗi giây trong 3 giây** (cũng là sát thương chuẩn).
+- Emperor thuộc Neutral Hostile, được lệnh đánh Varian và nhận lại lệnh mỗi khi rảnh. Nếu **Varian chết** giữa khảo nghiệm thì Emperor rút lui và khảo nghiệm diễn ra lại khi Varian hồi sinh; mỗi Varian chỉ được thưởng **một lần**.
+- Phần thưởng rơi xuống đất tại chỗ Emperor chết. Số cộng của đồ **nhảy theo food** của người sở hữu (cập nhật mỗi giây, làm tròn xuống):
+
+| đồ | cộng cho người cầm | cộng cho cả quân |
+|---|---|---|
+| Heart of Mankind (I) | +0,10 giáp mỗi food (100 food = +10, 300 = +30) | công trình loài người +10 giáp |
+| Heart of Mankind (II) | +0,15 giáp mỗi food | công trình loài người +5 giáp |
+| Heart of Mankind (III) | +0,20 sát thương mỗi food | lính loài người +2 giáp, +2 sát thương |
+| Heart of Mankind (IV) | +0,25 sát thương mỗi food | lính loài người +4 giáp, +4 sát thương |
+| Heart of Mankind (V) | +0,25 STR mỗi food | lính loài người +4/+4, +20% tốc đánh |
+| Heart of Mankind (VI) | +0,30 STR mỗi food | lính loài người +6/+6, +30% tốc đánh |
+| Soul of Mankind | +0,50 **mọi chỉ số** mỗi food | lính loài người +10/+10, +50% tốc đánh; công trình +20 giáp |
+
+- "Lính loài người" = unit race human của chủ đồ, **không tính hero** (hero đã có phần cộng theo food); "công trình" = nhà race human của chủ đồ. Nhiều Heart trên cùng người cầm thì phần theo food **cộng dồn**, phần cho quân lấy **mức cao nhất**.
+- Chỗ phải tự quyết: spec có **hai mục "food 200-250"** trùng thoại, đã gộp thành một bậc 200-249 và lấy bản mạnh hơn (4500 máu, 120-140, x2.5, rơi Heart V) để 7 bậc khớp 7 đồ I..VI + Soul.
+- Code: `_aiw_src\vw_data.py` (object data + bảng TIERS/HEARTS, sinh luôn hàm VW_Data cho script), `vw_code.j`, `vw_globals.j`, `patch_varian()` trong `patch_map.py`, và writer mới `_aiw_src\tools\w3o.py` (đọc/ghi lossless `war3map.w3u` / `war3map.w3t`). Id mới: unit `n0E1..n0E7`, item `I170..I176`, ability `A4V0/A4V1/A4V2`, `A4A*/A4B*/A4C*/A4D*` (hàng đơn vị/chục/trăm của số cộng theo food), `A4E1..A4E4`.
+- Model: **"Emperor of Mankind" của Grey Knight** (Hive Workshop, animation của Direfury), import từ `Model\Emperor of Mankind\GodEmperor.mdx` vào `war3mapImported\GodEmperor.mdx` (thiếu file thì Emperor dùng model unit gốc). Lưu ý: `\Model` đang nằm trong `.gitignore`, nên clone một repo mới sẽ không có file model này và phải copy tay vào `Model\Emperor of Mankind\`.
+- **TestSandbox cũng có phần này**: `_aiw_src\vw_sandbox.py` vá thẳng `(4)TestSandbox.w3x` (map này do `MapGen\testmap.py` sinh ra và **không** đi qua lớp AIW). Chạy lại script đó sau mỗi lần build lại sandbox từ MapGen.
+- `tools\mpqwrite.py` và `patch_map.py` giờ ghi file qua `.tmp` rồi rename: ghi 12 map liên tiếp trên máy này thỉnh thoảng bị `errno 22` khi mở file bằng mode `'w'` (antivirus / app đang giữ file).
+- 12 map + TestSandbox build lại, script qua bộ kiểm JASS 1.31 (`MapGen\jasscheck.py`): **0 lỗi**, pjass chưa chạy. **Chưa test trong game.**
+
 ## 2026-11-30
 
 ### Đồ divine: Fount of the Eternal (I160) thêm "không hồi chiêu"

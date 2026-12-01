@@ -2,9 +2,10 @@
 usage: python -I patch_map.py <src.w3x> <dst.w3x> [label]
 label (optional) is prefixed to the lobby name, e.g. "[AIW test]".
 """
-import os, sys, struct, re
+import os, sys, struct, re, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'tools'))
+sys.path.insert(0, HERE)
 from mpq import MPQ
 import mpqwrite
 
@@ -47,9 +48,16 @@ def patch_script(j):
     j = sub1(j, '    elseif s == "-cmd army off" then\n', '    elseif s == "-cmd army off-disabled" then\n')
     j = sub1(j, '        call Msg("|cffffcc00AI Commander|r start-up stage "', '        call AW_Status()\n        call Msg("|cffffcc00AI Commander|r start-up stage "')
     j = patch_denathrius(j)
+    j = patch_varian(j)
     j = patch_yrel(j)
     j = patch_lichking(j)
     return j.replace('\n', nl)
+
+def patch_varian(j):
+    """Varian Wrynn: Regal Presence + the Emperor of Mankind trial (vw_globals.j, vw_code.j, vw_data.py).
+    vw_sandbox.py puts the same block into (4)TestSandbox.w3x, which has no AIW layer."""
+    import vw_data
+    return vw_data.inject(j)
 
 def patch_lichking(j):
     """House rule Q/W/E x3 + R x1 (2026-11-30): MapGen dropped Contages Insanctus (A0L0) from the Lich King's learn list.
@@ -131,7 +139,15 @@ def build(src, dst, label=None):
     replace['war3mapMisc.txt'] = b'[Misc]' + bytes([13, 10]) + b'FoodCeiling=300' + bytes([13, 10])
     sys.path.insert(0, HERE)
     import dn_data
+    import vw_data
     replace['war3map.w3a'], replace['war3map.w3u'] = dn_data.apply(m.read('war3map.w3a'), m.read('war3map.w3u'))
+    # Varian Wrynn: Regal Presence, the Emperor of Mankind units and the Heart / Soul of Mankind
+    (replace['war3map.w3a'], replace['war3map.w3u'], replace['war3map.w3t'], replace['war3map.imp']) = vw_data.apply(
+        replace['war3map.w3a'], replace['war3map.w3u'], m.read('war3map.w3t'), m.read('war3map.imp'))
+    if vw_data.have_model():
+        replace[vw_data.MODEL_ARC] = vw_data.model_bytes()
+    else:
+        print('note: %s is missing - the Emperor keeps the model of his base unit' % vw_data.MODEL_SRC)
     for r in ('human', 'orc', 'undead', 'elf'):
         replace['Scripts\\%s.ai' % r] = open(os.path.join(HERE, 'out', r + '.ai'), 'rb').read()
     if label:
@@ -141,7 +157,19 @@ def build(src, dst, label=None):
         w3i, j2, _ = rename(w3i, j, m.data[:512], old, new)
         replace['war3map.j'] = j2.encode('utf-8')
         replace['war3map.w3i'] = w3i
-    open(os.path.join(HERE, 'last_war3map.j'), 'w', encoding='utf-8', newline='').write(replace['war3map.j'].decode('utf-8'))
+    # write a temp file and rename: opening last_war3map.j with 'w' (truncate) fails with errno 22 while an
+    # editor / file watcher holds it, and install_all.py rewrites it 12 times in a row
+    last = os.path.join(HERE, 'last_war3map.j')
+    for attempt in range(6):
+        try:
+            with open(last + '.tmp', 'w', encoding='utf-8', newline='') as fh:
+                fh.write(replace['war3map.j'].decode('utf-8'))
+            os.replace(last + '.tmp', last)
+            break
+        except OSError:
+            if attempt == 5:
+                raise
+            time.sleep(0.5)
     return mpqwrite.build(src, dst, replace)
 
 if __name__ == '__main__':
