@@ -161,3 +161,22 @@ def apply(w3a_bytes, w3u_bytes):
     ur = w3o.parse(w3u_bytes)
     _units(ur)
     return w3a.write(recs), w3o.write(ur)
+
+
+def patch_alexstrasza(j):
+    """script side of the Alexstrasza changes: 3 points at hero level 20, the Void at level 6 / 8 / 10 with 3 ranks"""
+    n = chr(10)
+
+    def sub1(s, old, new):
+        old, new = old.replace('~', n), new.replace('~', n)
+        assert s.count(old) == 1, ('anchor count', s.count(old), old[:80])
+        return s.replace(old, new, 1)
+    j = sub1(j, '    return GetHeroLevel(h) - s~endfunction',
+             '    if GetHeroLevel(h) >= 20 then~        return GetHeroLevel(h) + 2 - s~    endif~'
+             '    return GetHeroLevel(h) - s~endfunction')
+    j = sub1(j, '    elseif n > 10 then~        set n = 10~', '    elseif n > 22 then~        set n = 22~')
+    j = sub1(j, '    if k == 7 then~        return 10~    endif~    return 2 * r - 1',
+             '    if k == 7 then~        return 4 + 2 * r~    endif~    return 2 * r - 1')
+    j = sub1(j, '    if k == 7 then~        return 1~    endif~    return 3', '    return 3')
+    assert j.count("id == 'n3V1'") == 2
+    return j.replace("id == 'n3V1'", "(id == 'n3V1' or id == 'n3V2' or id == 'n3V3')")

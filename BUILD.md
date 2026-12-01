@@ -67,6 +67,7 @@ _aiw_src/
   vw_code.j          code Regal Presence, khảo nghiệm Emperor of Mankind, hiệu ứng Heart/Soul of Mankind
   vw_data.py         object data (w3a/w3u/w3t/imp) + bảng 7 bậc food và 7 phần thưởng; sinh luôn VW_Data cho vw_code.j
   vw_sandbox.py      vá khối Varian ở trên vào (4)TestSandbox.w3x (map không có lớp AIW)
+  lv_sandbox.py      vá lớp cấp 20 (lv_code.j, lv_data.py, Alexstrasza) vào TestSandbox; chạy SAU vw_sandbox.py
   last_war3map.j     script đã vá của map build cuối (để đọc/diff, không phải input)
   ref_131/           file tham chiếu Blizzard 1.31 (common.j, Blizzard.j, common.ai, *_ai.txt)
   tools/             mpq.py (đọc), mpqwrite.py (ghi), w3a.py, w3o.py (w3u/w3t lossless), w3t.py, casc.py
