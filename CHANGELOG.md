@@ -9,7 +9,7 @@
 - Đã thử đường của máy khác: `install_all.py ..\backup_before_aiw` cho **12 map + TestSandbox giống từng byte** với bản build từ MapGen.
 - **TestSandbox**: `_aiw_src\build_sandbox.py` chạy cm_layer → `vw_sandbox` → `lv_sandbox` → `kx_sandbox` → `gd_sandbox`; `testmap.py` gọi tự động, `install_all.py` cũng build sandbox khi thư mục nguồn có `(4)TestSandbox.w3x`. Không còn vá tay. So với sandbox đã commit, bản mới có thêm `VW_Stats` (cộng chỉ số Soul of Mankind theo food, bản vá tay chưa có) và tooltip "không hồi chiêu" của Fount.
 - `cm_layer`: bản ghi object giờ lưu thêm thay đổi theo từng trường (`set` / `unset` trong `objects.json`). Khi MapGen đổi một bản ghi mà lớp cũng đổi, hai bên được **gộp** (trước: bản của lớp đè hết, mất tooltip "không hồi chiêu" của I160).
-- `jasscheck` 0 lỗi cả 13 map. pjass chưa chạy trên máy này. **Chưa test trong game.**
+- `jasscheck` 0 lỗi cả 13 map; **pjass thật** (`E:\War3\1.31\Warcraft-3-131\x86\JassHelper\pjass.exe`, với `ref_131`) báo `Parse successful` cho cả 13 map. **Chưa test trong game.**
 
 ### Prince Keleseth nhận bộ skill của Gul'dan + nội tại Betrayer
 - Bộ skill thiết kế cho Gul'dan được đưa cho **Prince Keleseth** (`H0KL`, Hall of the Dead). Keleseth **giữ nguyên** tên, danh hiệu "Darkfallen Prince", model, icon, giọng và chỉ số; chỉ đổi mô tả hero, 4 skill và thêm nội tại. (Bản build đầu trong ngày đổi luôn thành Gul'dan với model gốc của game; đã bỏ theo ý người chơi.) Tooltip ghi "Keleseth"; skill R vẫn tên **Skull of Gul'dan**.
