@@ -6,6 +6,8 @@
     group   VW_Bear = null
     group   VW_Keep = null
     group   VW_Enum = null
+    group   VW_Swap = null
+    group   VW_Dst = null
     trigger VW_TrgDie = null
     integer VW_Hard = 0
     boolean VW_Busy = false

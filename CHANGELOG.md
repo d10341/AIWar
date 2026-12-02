@@ -2,6 +2,23 @@
 
 ## 2026-12-03
 
+### Sửa: Emperor of Mankind không đến khi Varian lên cấp 10 (map 6v6)
+- **Nguyên nhân**: vòng 1 giây của Varian (`VW_Tick`, `_aiw_src\vw_code.j`) duyệt nhóm Varian bằng `FirstOfGroup`. Khi một unit trong nhóm bị **xóa khỏi game** (ví dụ ảo ảnh của Varian từ Wand of Illusion / Mirror Image hết hạn, hoặc xác đã phân hủy trong nhóm aura), nhóm vẫn giữ một ô "ma": `FirstOfGroup` trả về null dù nhóm chưa rỗng, vòng lặp dừng ngay, và vì ô ma luôn đứng đầu nên **mọi giây sau đều dừng ngay** → không bao giờ tới bước kiểm tra cấp 10. TestSandbox không có ảo ảnh nên không gặp.
+- **Sửa**: `VW_Back` chuyển nhóm bằng `ForGroup` + `GroupClear` (bỏ qua unit đã bị xóa); thêm `VW_Purge` dọn 4 nhóm sống lâu (Heroes, Aura, Burn, Bear) đầu mỗi giây. Ảo ảnh Varian không còn được theo dõi (`IsUnitIllusion`).
+- Varian bị trúng lỗi này trước đây sẽ được gọi Emperor ngay giây đầu sau khi vào map mới, nếu đã đủ cấp 10.
+
+### Lich King quay lại như trước khi chuẩn hóa
+- Người chơi thấy Lich King sau lần chuẩn hóa (commit `a53601e`) quá yếu. `MapGen\lichking.py` lấy lại bản trước đó (commit `2c609b5`): bỏ `LK_Hit` và giới hạn sát thương mỗi lần cast (100/190/280, R 600), Mens Imperium trở lại công thức cũ (cộng cấp, không nhân). Vẫn **bỏ Contages Insanctus** khỏi danh sách học (`DROPPED`, luật Q/W/E + R).
+
+### Varian mạnh hơn một chút
+- **Chỉ số gốc**: STR/AGI/INT 24/14/16 → **27/16/18**, mỗi cấp 2,8/1,6/1,6 → **3,2/1,8/1,8**, giáp 2 → **4**.
+- **Q Charge**: 75/125/175 → **100/175/250**, sóng xung kích 75/130/200 → **90/160/240** mỗi làn, hồi chiêu 12 → **10** giây.
+- **W Heroic Strike**: 80/160/240 → **100/190/280** + STR, hồi chiêu 7 → **6** giây.
+- **E Blade Fury**: tỉ lệ 15/20/25% → **20/25/30%**, đòn chém 40/80/120 → **60/110/160**, tốc đánh 10/15/20% → **15/20/25%**.
+- **R Twin Blades of Fury**: 10 nhát × 50 → **10 × 70** (700), Fury +40% → **+50%** tốc đánh trong 20 giây.
+- File: `MapGen\varian.py`.
+- 12 map + TestSandbox build lại; **pjass `Parse successful` cả 13 map**. **Chưa test trong game.**
+
 ### Map: gấp đôi gỗ của mọi cây, relic giảm nửa giá
 - **Gỗ x2**: người chơi thấy vẫn ít gỗ. Lượng gỗ của một cây chính là máu của nó (mặc định 50). Giờ mọi loại cây trên map có **100 máu = 100 gỗ** (`war3map.w3b` mới, `TREE_LUMBER` trong `MapGen\build_map.py`). Tổng gỗ trên map gấp đôi mà không thêm cây (đường đi, căn cứ giữ nguyên). Cùng với cây sinh đôi ngày 02/12, gỗ giờ gấp 4 lần so với cuối tháng 11. Cây cũng cần đánh lâu gấp đôi mới đổ.
 - **Relic giảm nửa giá**: cả **22 relic** (I050-I059, I150-I159, Heart of the Migdol Golem, Core of Ragnaros) giảm một nửa vàng và gỗ, ví dụ Crown of the Titan King 4500 / 600 → **2250 / 300**, Heart of the Migdol Golem 6000 / 1000 → **3000 / 500** (`MapGen\objects.py`).

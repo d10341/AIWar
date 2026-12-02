@@ -27,51 +27,6 @@ HERO = 'H0LK'
 DUMMY = 'h0LD'
 HERO_NAME = 'Lich King'
 DROPPED = 'A0L0'        # Contages Insanctus: not learnable any more (house rule: only Q/W/E + R)
-# Damage budget (2026-12-02, user: 'the Lich King's custom spells hit far too hard - bring them in line with the rest').
-# Every damage dealt by the pack's spell triggers goes through LK_Hit: one cast deals at most this much to one target
-# (Q Distortion Wave, W Distort Reality, E Mens Imperium by level; R Northrend's Wrath), counted over the cast's window
-# in seconds. The pack's own formulas, timers and random spirits stay; only the total per target is capped.
-LK_CAP = (100.0, 190.0, 280.0)      # Q / W / E at level 1 / 2 / 3 - about a Blizzard hero's spell at the same level
-LK_CAP_ULT = 600.0
-LK_SPELLS = (('A0L1', 7.0, ('Trig_DW_', 'Trig_Distortion_Wave')),          # (ability, window, trigger names)
-             ('A0L3', 11.0, ('Trig_DR_', 'Trig_Distort_Reality')),
-             ('A0L8', 13.0, ('Trig_MI_', 'Trig_Mens_Imperium')),
-             ('A0L6', 13.0, ('Trig_NW_', 'Trig_Northrends_Wrath')))
-LK_HIT = '''// damage budget of the Lich King's spells (lichking.py LK_CAP): one cast deals at most so much to one target
-function LK_Hit takes integer s, unit src, unit tgt, real amount, attacktype at, damagetype dt returns nothing
-    local integer h = GetHandleId(tgt)
-    local integer lv
-    local real now
-    local real cap
-    local real win
-    local real used
-    if lkClock == null then
-        set lkClock = CreateTimer()
-        call TimerStart(lkClock, 1000000.0, false, null)
-        set lkCapHT = InitHashtable()
-    endif
-    set now = TimerGetElapsed(lkClock)
-@PICK@    if s == 3 then
-        set cap = @ULT@
-    else
-        if lv <= 0 then
-            set lv = 3
-        endif
-        set cap = @C0@ + @CD@ * I2R(lv - 1)
-    endif
-    set used = LoadReal(lkCapHT, h, s * 2)
-    if now - LoadReal(lkCapHT, h, s * 2 + 1) > win then
-        set used = 0.0
-        call SaveReal(lkCapHT, h, s * 2 + 1, now)
-    endif
-    set amount = RMinBJ(amount, cap - used)
-    if amount > 0.0 then
-        call SaveReal(lkCapHT, h, s * 2, used + amount)
-        call UnitDamageTargetBJ(src, tgt, amount, at, dt)
-    endif
-endfunction
-
-'''
 # the pack's 44/26/34 (+5.4/3.0/3.6) and Arthas's +22 base damage were about twice a normal hero; now in line with the
 # Death Knight / Paladin (23/12/17, +2.7/1.5/1.8), a little more intelligence since the spells scale with it
 STATS = [('ustr', 0, 23), ('uagi', 0, 13), ('uint', 0, 19), ('ustp', 2, 2.7), ('uagp', 2, 1.5), ('uinp', 2, 2.0),
@@ -156,14 +111,7 @@ def w3a_entries(lk):
             ms.append((fid, typ, lvl, dp, v))
         if icon:
             ms += [('aart', 3, 0, 0, icon), ('arar', 3, 0, 0, icon), ('auar', 3, 0, 0, icon)]
-        nid = IDMAP.get(new, new)
-        caps = {sp[0]: k for k, sp in enumerate(LK_SPELLS)}
-        if nid in caps:                  # the damage budget of LK_Hit, in the tooltip of every level
-            k = caps[nid]
-            ms = [(f, t, l, d, (v + '|n|n|cffffcc00Most damage to one target per cast:|r %d' %
-                                (LK_CAP_ULT if k == 3 else LK_CAP[min(max(l, 1), 3) - 1])))
-                  if f == 'aub1' and isinstance(v, str) else (f, t, l, d, v) for (f, t, l, d, v) in ms]
-        out.append((base, nid, ms))
+        out.append((base, IDMAP.get(new, new), ms))
     return out
 
 
@@ -258,7 +206,6 @@ def jass_parts(lk, ground):
             continue
         keep.append('    ' + s)
     globs = '    // ---- Lich King spellpack (Maker)\n' + '\n'.join(keep) + '\n'
-    globs += '    hashtable lkCapHT = null\n    timer lkClock = null\n'
     # InitGlobals -> LK_InitGlobals
     init = _function(src, 'InitGlobals').replace('function InitGlobals takes', 'function LK_InitGlobals takes', 1)
     # trigger code: everything from "Trigger: DW Initialize" to just before "Trigger: Info"
@@ -276,11 +223,10 @@ def jass_parts(lk, ground):
         trig = trig.replace(tiles, mine).replace('    set udg_CI_Reals[12]=5.00\n', '    set udg_CI_Reals[12]=%d.00\n' % (len(ground) - 1))
     else:
         trig = trig.replace('    set udg_CI_Reals[13]=1.00\n', '    set udg_CI_Reals[13]=0.00\n')
-    trig = _damage_budget(trig)
     funcs = ('//===========================================================================\n'
              '//  The Lich King - spells from "Lich King Spellpack v1.03" by Maker (ported, ids remapped)\n'
              '//===========================================================================\n'
-             + _lk_hit() + init + '\n' + trig +
+             + init + '\n' + trig +
              'function LK_InitTriggers takes nothing returns nothing\n' + ''.join('    call %s()\n' % c for c in calls) +
              'endfunction\n\n'
              'function LK_Limit takes nothing returns nothing\n'
@@ -292,35 +238,6 @@ def jass_parts(lk, ground):
              '    endloop\n'
              'endfunction\n\n' % HERO)
     return remap_jass(globs), remap_jass(funcs)
-
-
-def _lk_hit():
-    pick = ''.join('    %sif s == %d then\n        set lv = GetUnitAbilityLevel(src, \'%s\')\n        set win = %.1f\n'
-                   % ('' if k == 0 else 'else', k, a, w) for k, (a, w, _) in enumerate(LK_SPELLS))
-    pick = pick.replace('    elseif', '    elseif') + '    endif\n'
-    pick = pick.replace('    else' + 'if s', '    elseif s')
-    return (LK_HIT.replace('@PICK@', pick).replace('@ULT@', '%.1f' % LK_CAP_ULT)
-            .replace('@C0@', '%.1f' % LK_CAP[0]).replace('@CD@', '%.1f' % (LK_CAP[1] - LK_CAP[0])))
-
-
-def _damage_budget(trig):
-    """route the damage of the pack's spell triggers through LK_Hit; fix Mens Imperium's damage formula"""
-    # the pack adds the level instead of multiplying by it: 0.21 + (0.09 + level) every 0.03 s = up to 110 per second
-    bad = '( udg_MI_Reals[5] + I2R(udg_Temp_Integer_1) )'
-    assert trig.count(bad) == 1, 'Mens Imperium formula'
-    trig = trig.replace(bad, '( udg_MI_Reals[5] * I2R(udg_Temp_Integer_1) )')
-    out, spell, n = [], None, 0
-    for line in trig.split('\n'):
-        if line.startswith('function '):
-            name = line.split()[1]
-            spell = next((k for k, (_, _, pre) in enumerate(LK_SPELLS) if name.startswith(pre)), None)
-        if 'call UnitDamageTargetBJ(' in line:
-            assert spell is not None, 'damage outside the four spells: ' + line.strip()
-            line = line.replace('call UnitDamageTargetBJ(', 'call LK_Hit(%d, ' % spell)
-            n += 1
-        out.append(line)
-    assert n >= 8, n
-    return '\n'.join(out)
 
 
 def remap_jass(s):

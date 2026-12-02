@@ -36,18 +36,29 @@ function VW_Digits takes unit u, integer a1, integer a2, integer a3, integer v r
     endif
 endfunction
 
+function VW_Pull takes nothing returns nothing
+    call GroupAddUnit(VW_Dst, GetEnumUnit())
+endfunction
+
+// moves every unit of src into dst. ForGroup, not FirstOfGroup: a unit removed from the game while it sits in a
+// group (an expired illusion, a decayed corpse) makes FirstOfGroup return null although the group is not empty,
+// so a FirstOfGroup loop over a long-lived group stops there for good (2026-12-03: the Emperor never came in the
+// 6v6 maps). ForGroup skips such units and GroupClear drops them.
 function VW_Back takes group src, group dst returns nothing
-    local unit u
-    loop
-        set u = FirstOfGroup(src)
-        exitwhen u == null
-        call GroupRemoveUnit(src, u)
-        call GroupAddUnit(dst, u)
-    endloop
+    set VW_Dst = dst
+    call ForGroup(src, function VW_Pull)
+    call GroupClear(src)
+endfunction
+
+// drops the removed units out of a long-lived group before a FirstOfGroup loop runs over it
+function VW_Purge takes group g returns nothing
+    call GroupClear(VW_Swap)
+    call VW_Back(g, VW_Swap)
+    call VW_Back(VW_Swap, g)
 endfunction
 
 function VW_Track takes unit u returns nothing
-    if GetUnitTypeId(u) == '@HERO@' then
+    if GetUnitTypeId(u) == '@HERO@' and not IsUnitIllusion(u) then
         if not IsUnitInGroup(u, VW_Heroes) then
             call GroupAddUnit(VW_Heroes, u)
         endif
@@ -302,6 +313,11 @@ function VW_Tick takes nothing returns nothing
     local integer k
     local integer n
     local real dps
+    call VW_Purge(VW_Aura)
+    call VW_Purge(VW_Heroes)
+    call VW_Purge(VW_Burn)
+    call VW_Purge(VW_Bear)
+    call GroupClear(VW_Keep)
     // Regal Presence is rebuilt from scratch every tick
     loop
         set u = FirstOfGroup(VW_Aura)
@@ -423,6 +439,7 @@ function VW_Init takes nothing returns nothing
     set VW_Bear = CreateGroup()
     set VW_Keep = CreateGroup()
     set VW_Enum = CreateGroup()
+    set VW_Swap = CreateGroup()
     call VW_Data()
     set VW_TrgDie = CreateTrigger()
     call TriggerAddAction(VW_TrgDie, function VW_OnEmpDeath)

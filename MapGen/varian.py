@@ -34,26 +34,26 @@ ZERO_NOVA = {'Ufn1': 0.0, 'Ufn2': 0.0, 'aare': 1.0, 'adur': 0.01, 'ahdu': 0.01}
 ZERO_BOLT = {'Htb1': 0.0, 'adur': 0.01, 'ahdu': 0.01, 'amat': '', 'amsp': 5000}
 # (id, base, slot, hotkey, name, icon, levels, mana, cooldown, learn, text, args, fields {field: value or [per level]})
 SPELLS = [
-    ('A0V1', 'AUfn', 0, 'Q', 'Charge', P + 'BTNKnight.blp', 3, [100] * 3, [12] * 3,
+    ('A0V1', 'AUfn', 0, 'Q', 'Charge', P + 'BTNKnight.blp', 3, [100] * 3, [10] * 3,
      'Varian and an enemy crash into each other.',
      'Varian and the target enemy rush at each other and crash halfway: the target takes %d damage and is stunned for '
-     '%s seconds, and the impact sends two shockwaves sideways (%d damage each).|n|n|cffffcc00Cooldown:|r 12 seconds.',
-     [(75, '1', 75), (125, '1.25', 130), (175, '1.5', 200)],
+     '%s seconds, and the impact sends two shockwaves sideways (%d damage each).|n|n|cffffcc00Cooldown:|r 10 seconds.',
+     [(100, '1', 90), (175, '1.25', 160), (250, '1.5', 240)],
      dict(ZERO_NOVA, aran=800.0, atar='enemies,ground,neutral,organic,mechanical')),
-    ('A0V2', 'AHtb', 1, 'W', 'Heroic Strike', P + 'BTNThoriumMelee.blp', 3, [75] * 3, [7] * 3,
+    ('A0V2', 'AHtb', 1, 'W', 'Heroic Strike', P + 'BTNThoriumMelee.blp', 3, [75] * 3, [6] * 3,
      'A blow that shakes the ground.',
      'Smashes an enemy for %d damage plus Varian\'s strength, cracking the ground. Stunned or slowed targets take 50%% '
-     'more.|n|n|cffffcc00Cooldown:|r 7 seconds.', [80, 160, 240],
+     'more.|n|n|cffffcc00Cooldown:|r 6 seconds.', [100, 190, 280],
      dict(ZERO_BOLT, aran=150.0, atar='enemies,ground,neutral,organic,mechanical')),
     ('A0V3', 'AEev', 2, 'E', 'Blade Fury', P + 'BTNDefend.blp', 3, None, None,
      'Varian answers every blow.',
      'When Varian is attacked, %d%% chance to flash to the attacker, strike it for %d damage and return (at most once '
-     'every 2 seconds). Also grants %d%% attack speed.', [(15, 40, 10), (20, 80, 15), (25, 120, 20)],
+     'every 2 seconds). Also grants %d%% attack speed.', [(20, 60, 15), (25, 110, 20), (30, 160, 25)],
      {'Eev1': 0.0}),
     ('A0V4', 'ANfb', 3, 'R', 'Twin Blades of Fury', P + 'BTNArcaniteMelee.blp', 1, [150], [120],
      'Varian draws both blades and becomes a storm of steel.',
-     'Varian switches to his twin-blade Fury stance, stuns an enemy and slashes it 10 times in a blur (50 damage each), '
-     'then keeps fighting in Fury for 20 seconds with 40%% more attack speed.|n|n|cffffcc00Cooldown:|r 120 seconds.',
+     'Varian switches to his twin-blade Fury stance, stuns an enemy and slashes it 10 times in a blur (70 damage each), '
+     'then keeps fighting in Fury for 20 seconds with 50%% more attack speed.|n|n|cffffcc00Cooldown:|r 120 seconds.',
      [None], dict(ZERO_BOLT, aran=250.0, atar='enemies,ground,air,neutral,organic,mechanical')),
 ]
 # helpers cast by dummies / added by triggers: (id, base, name, levels, {field: [value per level]})
@@ -61,13 +61,14 @@ NEW_ABILITIES = [
     ('A0V5', 'AHtb', 'Charge stun (dummy)', 4, {'Htb1': [0.0] * 4, 'adur': [1.0, 1.25, 1.5, 1.6], 'ahdu': [1.0, 1.25, 1.5, 1.6],
                                                  'amcs': [0] * 4, 'acdn': [0.0] * 4, 'aran': [2000.0] * 4,
                                                  'amat': [''], 'amsp': [5000]}),
-    ('A0V6', 'AOsh', 'Charge shockwave (dummy)', 3, {'Osh1': [75.0, 130.0, 200.0], 'Osh3': [600.0] * 3, 'amcs': [0] * 3,
+    ('A0V6', 'AOsh', 'Charge shockwave (dummy)', 3, {'Osh1': [90.0, 160.0, 240.0], 'Osh3': [600.0] * 3, 'amcs': [0] * 3,
                                                       'acdn': [0.0] * 3, 'aran': [2000.0] * 3}),
-    ('A0V7', 'AIsx', 'Blade Fury (attack speed)', 3, {'Isx1': [0.10, 0.15, 0.20]}),
-    ('A0V8', 'AIsx', 'Fury (attack speed)', 1, {'Isx1': [0.40]}),
+    ('A0V7', 'AIsx', 'Blade Fury (attack speed)', 3, {'Isx1': [0.15, 0.20, 0.25]}),
+    ('A0V8', 'AIsx', 'Fury (attack speed)', 1, {'Isx1': [0.50]}),
 ]
-STATS = [('ustr', 0, 24), ('uagi', 0, 14), ('uint', 0, 16), ('ustp', 2, 2.8), ('uagp', 2, 1.6), ('uinp', 2, 1.6),
-         ('upra', 3, 'STR'), ('ua1b', 0, 0), ('udef', 0, 2)]
+# 2026-12-03, user: Varian a little stronger (was 24/14/16, +2.8/1.6/1.6 per level, armor 2)
+STATS = [('ustr', 0, 27), ('uagi', 0, 16), ('uint', 0, 18), ('ustp', 2, 3.2), ('uagp', 2, 1.8), ('uinp', 2, 1.8),
+         ('upra', 3, 'STR'), ('ua1b', 0, 0), ('udef', 0, 4)]
 
 
 def load():
@@ -223,7 +224,7 @@ function VR_ChargeTick takes nothing returns nothing
             call DestroyEffect(AddSpecialEffect("@STOMP@", mx, my))
             call DestroyEffect(AddSpecialEffect("@CLAP@", mx, my))
             call TerrainDeformCrater(mx, my, 250.0, 40.0, 500, false)
-            call UnitDamageTarget(c, v, 25.0 + 50.0 * lv, true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
+            call UnitDamageTarget(c, v, 25.0 + 75.0 * lv, true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
             call VR_Cast(p, v, 'A0V5', lv, "thunderbolt")
             call VR_Wave(p, mx, my, a + 1.5708, lv)
             call VR_Wave(p, mx, my, a - 1.5708, lv)
@@ -265,7 +266,7 @@ endfunction
 function VR_Strike takes nothing returns nothing
     local unit c = GetTriggerUnit()
     local unit v = GetSpellTargetUnit()
-    local real dmg = 80.0 * GetUnitAbilityLevel(c, 'A0V2') + GetHeroStr(c, true)
+    local real dmg = 10.0 + 90.0 * GetUnitAbilityLevel(c, 'A0V2') + GetHeroStr(c, true)
     if VR_Disabled(v) then
         set dmg = dmg * 1.5
     endif
@@ -287,7 +288,7 @@ function VR_Attacked takes nothing returns nothing
     local real x
     local real y
     local real ang
-    if lv > 0 and a != null and IsUnitEnemy(a, GetOwningPlayer(c)) and GetWidgetLife(c) > 0.405 and GetWidgetLife(a) > 0.405 and not IsUnitType(a, UNIT_TYPE_STRUCTURE) and not IsUnitType(a, UNIT_TYPE_FLYING) and GetRandomInt(1, 100) <= 10 + 5 * lv and TimerGetElapsed(VR_Clock) >= LoadReal(VR_HT, GetHandleId(c), 1) then
+    if lv > 0 and a != null and IsUnitEnemy(a, GetOwningPlayer(c)) and GetWidgetLife(c) > 0.405 and GetWidgetLife(a) > 0.405 and not IsUnitType(a, UNIT_TYPE_STRUCTURE) and not IsUnitType(a, UNIT_TYPE_FLYING) and GetRandomInt(1, 100) <= 15 + 5 * lv and TimerGetElapsed(VR_Clock) >= LoadReal(VR_HT, GetHandleId(c), 1) then
         set x = GetUnitX(c)
         set y = GetUnitY(c)
         set ang = Atan2(GetUnitY(a) - y, GetUnitX(a) - x)
@@ -299,7 +300,7 @@ function VR_Attacked takes nothing returns nothing
             call SetUnitFacing(c, ang * bj_RADTODEG)
             call SetUnitAnimation(c, "attack slam")
             call DestroyEffect(AddSpecialEffectTarget("@BLOOD@", a, "chest"))
-            call UnitDamageTarget(c, a, 40.0 * lv, true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
+            call UnitDamageTarget(c, a, 10.0 + 50.0 * lv, true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
             call TriggerSleepAction(0.2)
             if GetWidgetLife(c) > 0.405 then
                 call DestroyEffect(AddSpecialEffect("@MIRROR@", GetUnitX(c), GetUnitY(c)))
@@ -343,7 +344,7 @@ function VR_Fury takes nothing returns nothing
         call DestroyEffect(AddSpecialEffectTarget("@BLOOD@", v, "chest"))
         call SetUnitFacing(c, Atan2(GetUnitY(v) - GetUnitY(c), GetUnitX(v) - GetUnitX(c)) * bj_RADTODEG)
         call SetUnitAnimation(c, "attack")
-        call UnitDamageTarget(c, v, 50.0, true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
+        call UnitDamageTarget(c, v, 70.0, true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
         call TriggerSleepAction(0.1)
         set i = i + 1
     endloop
