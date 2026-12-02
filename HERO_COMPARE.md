@@ -102,16 +102,18 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 | Soul of the Void 3 rank (cấp 6/8/10) | Alexstrasza | Summon 3000 → 4500 → 6000 HP, giáp 8 → 10 → 12 |
 | +2 Str mỗi lần chết | Mor'Ladim | Tăng vô hạn theo số lần chết; Undying hồi sinh 180 s |
 | Cộng dồn theo số undead | Denathrius | +2…+20 dmg; aura +4 dmg +15% tốc đánh |
+| Cộng dồn theo quân đồng minh chết gần (Demonic Pact) | Keleseth | Tối đa 15/22/30 cộng dồn: +3 dmg và +1% kháng phép mỗi cộng dồn (tới +90 dmg, +30%); mất dần sau 45 s không có lính chết |
 | Dạng biến hình | Zovaal (Sealed→Unbound), Deathrose (Thorn/Bloom, Rose Ascendant), Xal'atath (2 dạng), Jan-xi (Colossus), Varian (Fury), Blademistress (Moonblade Storm) | Tạm thời (15–60 s) hoặc đổi vĩnh viễn |
-| Quân đi cùng | Xal'atath (Voidwalkers), Keleseth (Dark Nucleus), Lich King, Drakuru (6 xác), Zovaal (Golem of Hate 1800 HP) | Tăng theo số lượng quân |
+| Nội tại Betrayer (chí mạng) | Quân và hero đồng minh trong 1200 quanh Keleseth | x2 tỷ lệ chí mạng, +30% sát thương chí mạng (x4, +60% khi đánh night elf); chỉ có tác dụng với unit đã có chí mạng |
+| Quân đi cùng | Xal'atath (Voidwalkers), Keleseth (Skull of Gul'dan: tới 8 lính của mình thành Imp 650 / Felguard 1300 / Infernal 2400 HP trong 60 s), Lich King, Drakuru (6 xác), Zovaal (Golem of Hate 1800 HP) | Tăng theo số lượng quân |
 
 **Hero phát triển rất mạnh về cuối game**: Xavius sa đọa (chỉ số x1,3 + Eternal Night) và Kyrestia thăng hoa; Varian khi food cao (Soul of Mankind); Mor'Ladim kéo dài; Zovaal Unbound.
 **Hero ít đường phát triển**: Archmage, Far Seer, Lich, Keeper, Malande, Ysera, Elune, Winter Mage — chỉ có +20 Int, skill 3 cấp (và R 1 cấp) theo quy tắc cứng "Q/W/E tối đa 3 cấp, R 1 cấp".
 
 ## Skill: quy mô sát thương thuần ở cấp 1 (từ tooltip)
-- **Burst một mục tiêu**: Xal'atath Black Magic (25% máu tối đa + 180), Zarah'Shar Unholy Execution (300, chết nếu <20% máu), Varian Twin Blades (10×50 = 500 + stun), Keleseth Blood Feast (8×75 = 600, hồi 50%), Zovaal Sentence (100 lan + giết kẻ <10%).
-- **Diện rộng**: Magni Electrolix Zap (300 mỗi mục tiêu, tối đa 2400 chia), Anya Rain (8×50), Gathios Shattering Leap (300 + stun 2 s), Winter Mage Freezing Field (12×70), Moonblade Storm (110/s trong 5 s), Malande Light's Judgement (350 + hồi 350).
-- **Ultimate (R) chưa cấp dần theo level** — mọi R chỉ 1 cấp, nên R yếu/mạnh khác nhau rất rõ: Electrolix Zap và Zovaal Golem rất cao; Varian Twin Blades, Blood Feast cao; Gods Blessing (Kyrestia) thiên hồi máu.
+- **Burst một mục tiêu**: Xal'atath Black Magic (25% máu tối đa + 180), Zarah'Shar Unholy Execution (300, chết nếu <20% máu), Varian Twin Blades (10×50 = 500 + stun), Zovaal Sentence (100 lan + giết kẻ <10%).
+- **Diện rộng**: Keleseth Fel Flame (120, +15% mỗi lính đồng minh quanh hắn, tối đa +75%), Magni Electrolix Zap (300 mỗi mục tiêu, tối đa 2400 chia), Anya Rain (8×50), Gathios Shattering Leap (300 + stun 2 s), Winter Mage Freezing Field (12×70), Moonblade Storm (110/s trong 5 s), Malande Light's Judgement (350 + hồi 350).
+- **Ultimate (R) chưa cấp dần theo level** — mọi R chỉ 1 cấp, nên R yếu/mạnh khác nhau rất rõ: Electrolix Zap và Zovaal Golem rất cao; Varian Twin Blades cao; Gods Blessing (Kyrestia) thiên hồi máu.
 - Chưa có số liệu cân bằng thật cho từng cấp của Q/W/E nếu tooltip chỉ ghi cấp 1 (Elune, Ysera, Yrel, Tyrande, Zovaal Sealed, Death Knight Ragnok... dùng tooltip "Skill [Q] - [Level 1]" mặc định, số thực nằm trong ability data).
 
 ## Đề xuất cân bằng (để bạn quyết, không tự sửa)

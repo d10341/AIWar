@@ -57,6 +57,7 @@ def patch_script(j):
     j = patch_denathrius(j)
     j = patch_varian(j)
     j = patch_kx(j)
+    j = patch_guldan(j)
     j = patch_yrel(j)
     j = patch_lichking(j)
     import lv_data
@@ -75,6 +76,13 @@ def patch_kx(j):
     (4)TestSandbox.w3x."""
     import kx_data
     return kx_data.inject(j)
+
+def patch_guldan(j):
+    """Keleseth -> Gul'dan (Fel Sacrifice, Fel Flame, Demonic Pact, Skull of Gul'dan): gd_globals.j, gd_code.j,
+    gd_data.py. Cuts off MapGen's KL_ triggers and fixes the AI table. gd_sandbox.py does the same for
+    (4)TestSandbox.w3x."""
+    import gd_data
+    return gd_data.inject(j)
 
 def patch_lichking(j):
     """House rule Q/W/E x3 + R x1 (2026-11-30): MapGen dropped Contages Insanctus (A0L0) from the Lich King's learn list.
@@ -168,6 +176,9 @@ def build(src, dst, label=None):
     (replace['war3map.w3a'], replace['war3map.w3u'], replace['war3map.w3h'], replace['war3map.imp'], kx_files) = kx_data.apply(
         replace['war3map.w3a'], replace['war3map.w3u'], m.read('war3map.w3h'), replace['war3map.imp'])
     replace.update(kx_files)
+    # Gul'dan (was Prince Keleseth): the four spells, the hero's look, the demons of the Skull
+    import gd_data
+    replace['war3map.w3a'], replace['war3map.w3u'] = gd_data.apply(replace['war3map.w3a'], replace['war3map.w3u'])
     if not kx_data.have_files():
         print('note: the spell maps in %s are missing - Xavius\'s spells use built-in models' % kx_data.SKILL)
     if vw_data.have_model():

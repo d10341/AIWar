@@ -50,6 +50,7 @@ python -I patch_map.py <map gốc.w3x> <map ra.w3x> "[AIW test]"
    - `dn_data.apply()` sửa `war3map.w3a` (ability) và `war3map.w3u` (unit) qua `tools\w3a.py` (đọc/ghi lossless) — hero Denathrius → Count of Death;
    - `vw_data.apply()` sửa `war3map.w3a`, `war3map.w3u`, `war3map.w3t` (item) và `war3map.imp` qua `tools\w3a.py` + `tools\w3o.py` — Varian Wrynn (tên, nội tại), 7 unit Emperor of Mankind, 7 đồ Heart/Soul of Mankind; thêm luôn `war3mapImported\GodEmperor.mdx` từ `Model\Emperor of Mankind\`;
    - `kx_data.apply()` sửa `war3map.w3a`, `war3map.w3u`, `war3map.w3h` (buff) và `war3map.imp` — Kyrestia (đánh lan, Guardian, khảo nghiệm cấp 10) và Xavius (bộ skill mới, Lord of the Night, khảo nghiệm cấp 10); thêm model của 3 spell từ `Skill\` vào `war3mapImported\KX\` (texture được đổi đường dẫn sang đó để không đè texture của game); `war3mapMisc.txt` có thêm `MaxUnitSpeed=700`;
+   - `gd_data.apply()` sửa `war3map.w3a`, `war3map.w3u` — **Prince Keleseth** (`H0KL`, giữ tên, danh hiệu, model, giọng) nhận bộ skill thiết kế cho Gul'dan: 4 skill mới (id `A0P1..A0P4` giữ nguyên), nội tại Betrayer (`A5G3`), 2 ability ẩn của Demonic Pact (`A5G1`, `A5G2`), 3 con quỷ của Skull of Gul'dan (`n5G1` Imp, `n5G2` Felguard, `n5G3` Infernal); code `gd_code.j` được nối trước `KL_Init` và thay các trigger cũ của Keleseth, `gd_early.j` (phạm vi Betrayer) nối trước khối Kyrestia / Xavius vì chí mạng của Xavius dùng nó;
    - thêm `Scripts\human.ai`, `orc.ai`, `undead.ai`, `elf.ai` từ `out\`;
    - ghi MPQ mới bằng `tools\mpqwrite.py` (giữ nguyên các file khác).
 3. **Kiểm tra** `last_war3map.j` (script vừa ghi): pjass phải báo `Parse successful`, và mọi `ExecuteFunc("X")` phải có `function X`.
@@ -79,6 +80,12 @@ _aiw_src/
                      Nightmare Feast, Dark Matter, Lord of the Night, sa đọa) + hai khảo nghiệm cấp 10
   kx_data.py         object data (w3a/w3u/w3h/imp), mọi con số của khối này, sinh KX_Data; inject() nối vào script
   kx_sandbox.py      vá khối Kyrestia / Xavius vào TestSandbox; chạy SAU vw_sandbox.py và lv_sandbox.py
+  gd_globals.j       biến global của bộ skill Gul'dan của Keleseth (tiền tố GD_)
+  gd_early.j         GD_BetrayK: phạm vi của nội tại Betrayer (nối trước KX_Data)
+  gd_code.j          code Keleseth: Fel Sacrifice, Fel Flame (quả cầu lửa), Demonic Pact (cộng dồn), Skull of
+                     Gul'dan (biến lính thành quỷ), Betrayer (chỉnh skill chí mạng khi đánh), AI tự dùng Q/R (GD_AI)
+  gd_data.py         mọi con số của bộ skill, tooltip, object data (w3a/w3u), sinh GD_Data; inject() nối vào script
+  gd_sandbox.py      vá khối này vào TestSandbox; chạy SAU kx_sandbox.py
   last_war3map.j     script đã vá của map build cuối (do build sinh ra, KHÔNG nằm trong git; để đọc/diff cục bộ)
   assets/            bản sao model/texture/icon import vào map (thay cho ..\Model, ..\Skill bị gitignore)
   vendor_assets.py   chép lại assets/ từ ..\Model và các map trong ..\Skill
@@ -99,7 +106,8 @@ Chỉ cần `git clone` repo: `_aiw_src\` (kèm `assets\`), `MapGen\`, `backup_b
 - **Thêm unit / item mới** (không chỉ sửa cái có sẵn): theo mẫu Varian — `vw_data.py` dùng `tools\w3o.py` (`new_object`, `set_field`) cho `war3map.w3u` / `war3map.w3t`, `tools\w3a.py` (`new_ability`) cho `war3map.w3a`, và `imp_add()` + một entry trong `replace` của `patch_map.build()` cho model import. Chọn id chưa dùng (xem `_order` của bản parse) rồi chạy lại `install_all.py`.
 - **Chỉnh khảo nghiệm Emperor of Mankind** (máu, sát thương, tốc đánh, giáp, thoại, phần thưởng): bảng `TIERS` và `HEARTS` ở đầu `vw_data.py` là nguồn duy nhất — tooltip, unit, item và bảng `VW_Data` trong script đều sinh ra từ đó. Sửa xong chạy `install_all.py` (12 map) **và** `vw_sandbox.py` (TestSandbox).
 - **Đổi thời điểm giao tranh** (Insane 220s, Normal 380s, Easy 600s) hoặc trần food: tìm trong `aw_code.j` / `patch_map.py` (`FoodCeiling`, `FOOD_CAP_CEILING`).
-- **Chỉnh Kyrestia / Xavius** (đánh lan, bán kính, giáp, chí mạng, sát thương của 3 spell, tốc độ ban đêm...): mọi con số nằm ở đầu `kx_data.py` — tooltip, object data và bảng `KX_Data` / các giá trị `@...@` trong `kx_code.j` đều sinh ra từ đó. Id ability của Xavius giữ nguyên (`A0H1..A0H4`) nên `uhab` và bảng AI vẫn khớp; bảng AI của W/R được sửa trong `kx_data.patch_ai()`. Sửa xong chạy `install_all.py` (12 map) **và** `kx_sandbox.py` (TestSandbox — script này vá đè lên sandbox hiện tại, nên muốn chạy lại thì build lại sandbox từ MapGen rồi chạy `vw_sandbox.py`, `lv_sandbox.py`, `kx_sandbox.py`).
+- **Chỉnh Kyrestia / Xavius** (đánh lan, bán kính, giáp, chí mạng, sát thương của 3 spell, tốc độ ban đêm...): mọi con số nằm ở đầu `kx_data.py` — tooltip, object data và bảng `KX_Data` / các giá trị `@...@` trong `kx_code.j` đều sinh ra từ đó. Id ability của Xavius giữ nguyên (`A0H1..A0H4`) nên `uhab` và bảng AI vẫn khớp; bảng AI của W/R được sửa trong `kx_data.patch_ai()`. Sửa xong chạy `install_all.py` (12 map) **và** `kx_sandbox.py` (TestSandbox — script này vá đè lên sandbox hiện tại, nên muốn chạy lại thì build lại sandbox từ MapGen rồi chạy `vw_sandbox.py`, `lv_sandbox.py`, `kx_sandbox.py`, `gd_sandbox.py`).
+- **Chỉnh Keleseth** (bộ skill Gul'dan; phần trăm hồi của Fel Sacrifice, sát thương / bán kính / % cộng của Fel Flame, số cộng dồn của Demonic Pact, số lính và chỉ số 3 con quỷ của Skull, phạm vi / hệ số của Betrayer `BT_*`...): mọi con số nằm ở đầu `gd_data.py` (`FS_*`, `FF_*`, `DP_*`, `SK_*`, bảng `DEMONS`) — tooltip, object data, `GD_Data` và các giá trị `@...@` trong `gd_code.j` đều sinh ra từ đó. Bảng AI (`CH_Data`) được sửa trong `gd_data.patch_ai()`: W là `flamestrike`, Q và R do `GD_AI` trong `gd_code.j` dùng. Sửa xong chạy `install_all.py` (12 map) **và** build lại sandbox rồi chạy chuỗi `*_sandbox.py` như trên (`gd_sandbox.py` từ chối sandbox đã vá).
 
 ## 6. Dùng cho map khác
 
@@ -127,9 +135,10 @@ python testmap.py                # (4)TestSandbox.w3x
 - Nếu sửa MapGen chạm đúng chỗ `cm_layer` sửa, build sẽ dừng với `script edit N does not fit`, hoặc in cảnh báo khi một bản ghi object bị cả hai cùng đổi (bản của `cm_layer` thắng). `Nav_Rows` được tính cho địa hình hiện tại; nếu đổi bố cục map thì bảng đó sẽ cũ.
 - `python build_map.py <variant> --clean`: chỉ ghi map gốc của MapGen.
 
-TestSandbox không đi qua lớp AIW: sau `python testmap.py` phải vá lần lượt `_aiw_src\vw_sandbox.py`, `lv_sandbox.py`, `kx_sandbox.py`.
+TestSandbox không đi qua lớp AIW: sau `python testmap.py` phải vá lần lượt `_aiw_src\vw_sandbox.py`, `lv_sandbox.py`, `kx_sandbox.py`, `gd_sandbox.py`.
 
 ## 7. Chưa kiểm chứng
 
 Việc ra lệnh trực tiếp cho unit sau pha giao tranh và hero Count of Death **chưa được test trong game đầy đủ**; build chỉ đảm bảo script qua pjass và bản dựng lại giống từng byte.
 Khối Kyrestia / Xavius (2026-12-02) cũng **chưa test trong game**: chỉ qua `jasscheck`. Các điểm dựa trên hiểu biết về engine mà chưa thử: aura Endurance âm chỉ nhắm "self" (Terrified), key `MaxUnitSpeed` trong `war3mapMisc.txt`, boss Neutral Hostile dùng skill theo lệnh từ code.
+Keleseth với bộ skill Gul'dan (2026-12-02) cũng **chưa test trong game**: chỉ qua pjass thật. Các điểm dựa trên hiểu biết về engine mà chưa thử: lúc sự kiện `SPELL_EFFECT` của Dark Ritual chạy thì mục tiêu còn sống (nếu không, code dùng máu đã lưu lúc `SPELL_CAST`), lệnh `stop` trong `SPELL_CAST` huỷ cast mà không tốn mana / hồi chiêu, Flame Strike với hiệu ứng rỗng và sát thương 0 vẫn chạy sự kiện, đổi `Ocr1` / `Ocr2` của skill chí mạng bằng `BlzSetAbilityRealLevelField` lúc bắt đầu đòn đánh có tác dụng ngay cho đòn đó (Betrayer).
