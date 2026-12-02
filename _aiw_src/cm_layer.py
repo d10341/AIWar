@@ -127,6 +127,31 @@ def obj_write(head, recs):
     return b
 
 
+def _fields(raw, leveled):
+    """one record -> (its 8 id bytes, [(field key, field bytes)]); key = 'fid' or 'fid|level|data' (w3a)"""
+    nm = struct.unpack_from('<I', raw, 8)[0]
+    pos = 12
+    out = []
+    for _ in range(nm):
+        start = pos
+        fid = raw[pos:pos + 4].decode('latin-1')
+        t = struct.unpack_from('<I', raw, pos + 4)[0]
+        key = fid
+        if leveled:
+            lv, dp = struct.unpack_from('<II', raw, pos + 8)
+            key = '%s|%d|%d' % (fid, lv, dp)
+        pos += 16 if leveled else 8
+        pos = raw.index(b'\0', pos) + 1 if t == 3 else pos + 4
+        pos += 4
+        out.append((key, raw[start:pos]))
+    assert pos == len(raw), 'record not fully read'
+    return raw[:8], out
+
+
+def _record(ids, fields):
+    return ids + struct.pack('<I', len(fields)) + b''.join(f for _, f in fields)
+
+
 def make_objects(da, db, leveled):
     _, ra = obj_records(da, leveled)
     _, rb = obj_records(db, leveled)
@@ -136,10 +161,32 @@ def make_objects(da, db, leveled):
     for k, (t, i, raw) in enumerate(rb):
         if old.get((t, i)) != raw:
             prev = ids_b[k - 1] if k and ids_b[k - 1][0] == t else None
-            changes.append({'table': t, 'id': i, 'raw': raw.hex(), 'after': prev and prev[1],
-                            'was': hashlib.sha1(old[(t, i)]).hexdigest() if (t, i) in old else None})
+            c = {'table': t, 'id': i, 'raw': raw.hex(), 'after': prev and prev[1],
+                 'was': hashlib.sha1(old[(t, i)]).hexdigest() if (t, i) in old else None}
+            if (t, i) in old:
+                # the same change field by field, for a record MapGen has changed since (then the two are merged)
+                _, fo = _fields(old[(t, i)], leveled)
+                _, fn = _fields(raw, leveled)
+                fo_d, fn_d = dict(fo), dict(fn)
+                c['set'] = [[key, f.hex()] for key, f in fn if fo_d.get(key) != f]
+                c['unset'] = [key for key, _ in fo if key not in fn_d]
+            changes.append(c)
     removed = [[t, i] for t, i, _ in ra if (t, i) not in set(ids_b)]
     return {'changes': changes, 'removed': removed}
+
+
+def _merge(cur, c, leveled):
+    """the layer's field changes on top of MapGen's current record"""
+    ids, fields = _fields(cur, leveled)
+    gone = set(c['unset'])
+    fields = [(key, f) for key, f in fields if key not in gone]
+    pos = {key: k for k, (key, _) in enumerate(fields)}
+    for key, f in c['set']:
+        if key in pos:
+            fields[pos[key]] = (key, bytes.fromhex(f))
+        else:
+            fields.append((key, bytes.fromhex(f)))
+    return _record(ids, fields)
 
 
 def apply_objects(d, patch, leveled, name):
@@ -153,7 +200,12 @@ def apply_objects(d, patch, leveled, name):
         if idx:
             cur = recs[idx[0]][2]
             if c['was'] and hashlib.sha1(cur).hexdigest() != c['was'] and cur != raw:
-                print('cm_layer warning: %s %s was changed in MapGen too - the layer version wins' % (name, c['id']))
+                if 'set' in c:
+                    # MapGen changed this record after the layer was recorded: keep both changes
+                    raw = _merge(cur, c, leveled)
+                    print('cm_layer: %s %s changed in MapGen too - the layer\'s fields merged into it' % (name, c['id']))
+                else:
+                    print('cm_layer warning: %s %s was changed in MapGen too - the layer version wins' % (name, c['id']))
             recs[idx[0]] = (c['table'], c['id'], raw)
             continue
         pos = len([r for r in recs if r[0] <= c['table']])     # end of its table

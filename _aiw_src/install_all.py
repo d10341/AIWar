@@ -2,8 +2,13 @@
 
 usage: python -I install_all.py <clean maps dir> [output dir]
 
-  <clean maps dir>  folder with the ORIGINAL (not yet AIW-patched) '(12)*_6v6_AI.w3x' maps
+  <clean maps dir>  folder with the ORIGINAL (not yet AIW-patched) '(12)*_6v6_AI.w3x' maps - normally
+                    ..\\backup_before_aiw, which the machine with MapGen and the models refreshes after every MapGen
+                    build (MapGen is the origin of the maps: never edit these backups by hand)
   [output dir]      where the patched maps are written (default: the folder above this script)
+
+If <clean maps dir> also has '(4)TestSandbox.w3x' (MapGen's sandbox with the cm_layer hero edits), the sandbox is
+rebuilt too through build_sandbox.py (Varian, level 20, Kyrestia / Xavius, Keleseth's Gul'dan kit).
 
 pjass (JASS syntax checker) is optional: set AIW_PJASS=<path to pjass.exe>, or put pjass on PATH.
 Without it the script is checked by MapGen\\jasscheck.py (a pjass-like syntax / type checker) when MapGen is there;
@@ -63,6 +68,12 @@ def main(src_dir, out_dir):
         if status == 'FAIL':
             bad += 1
         print('%-34s %s  %d bytes  %s  missing=%s' % (name, status, size, last, missing))
+    # 4. the Test Sandbox (no AIW layer: its own chain of sandbox layers)
+    sandbox = os.path.join(src_dir, '(4)TestSandbox.w3x')
+    if os.path.isfile(sandbox):
+        import build_sandbox
+        if build_sandbox.build(sandbox, os.path.join(out_dir, '(4)TestSandbox.w3x')):
+            bad += 1
     print('failed:', bad)
     sys.exit(1 if bad else 0)
 

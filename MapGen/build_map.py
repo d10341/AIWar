@@ -232,6 +232,19 @@ def main():
         if r.returncode:
             raise SystemExit('AIWar install failed for ' + FINAL)
         print('wrote %s  (with AIWar, %.1fs)' % (os.path.abspath(FINAL), time.time() - t0))
+        if not args:
+            sync_backups(OUT, os.path.join(AIWAR, '_build', 'base', os.path.basename(FINAL)))
+
+
+def sync_backups(clean, base):
+    """MapGen (this machine, with the models) is the origin of the maps; machines without it rebuild from
+    backup_before_aiw with _aiw_src\\install_all.py. Keep both backups in step with every MapGen build, or those
+    machines silently drop whatever changed in MapGen since (that happened on 2026-12-01/02)."""
+    import shutil
+    name = os.path.basename(clean)
+    for src, folder in ((clean, 'backup_original'), (base, 'backup_before_aiw')):
+        shutil.copyfile(src, os.path.join(AIWAR, folder, name))
+    print('backups refreshed: backup_original and backup_before_aiw \\ %s' % name)
 
 
 if __name__ == '__main__':

@@ -3,12 +3,18 @@
 Tài liệu này mô tả cách các map `(12)*_6v6_AI.w3x` được tạo ra từ map gốc, để bạn build lại hoặc dùng ở nơi khác.
 Đã kiểm tra: build lại từ `backup_before_aiw` cho ra **12 map giống từng byte** với các map hiện tại trong repo.
 
+> **Gốc của map là `MapGen\` trên máy có thư mục model** (`E:\War3\Model`, máy của người chơi). Mọi máy khác build từ
+> `backup_before_aiw\`, nên hai backup phải luôn theo MapGen: `build_map.py` / `testmap.py` tự chép lại
+> `backup_original\` và `backup_before_aiw\` sau mỗi lần build thành công (mục 6b). Trước khi build ở máy khác, `git pull`
+> để lấy backup mới nhất. Không sửa tay hai thư mục backup, và đừng commit map build từ backup cũ hơn MapGen: ngày 01-02/12
+> 12 map đã mất các thay đổi MapGen ngày 30/11 vì lý do đó.
+
 ## 1. Cần gì
 
 | Thứ cần | Chi tiết |
 |---|---|
 | Python 3 | Chỉ dùng thư viện chuẩn (`struct`, `zlib`, `bz2`, `re`...), không cần `pip install`. |
-| Map gốc **chưa vá** | 12 file `(12)*_6v6_AI.w3x` trước khi cài AIW (trên máy gốc: `backup_before_aiw\`). **Không nằm trong repo** (khoảng 263 MB). Map đã vá sẽ báo lỗi `already patched`. |
+| Map gốc **chưa vá** | `backup_before_aiw\`: 12 file `(12)*_6v6_AI.w3x` = MapGen + lớp AI Commander (`cm_layer`), cùng `(4)TestSandbox.w3x` (sandbox của MapGen + phần hero của `cm_layer`). Nằm trong repo, do máy có MapGen cập nhật sau mỗi lần build (`backup_original\` = map của MapGen, chưa có lớp nào). Map đã vá sẽ báo lỗi `already patched`. |
 | pjass (không bắt buộc) | Trình kiểm tra cú pháp JASS đi kèm game 1.31 (`JassHelper\pjass.exe`). Đặt biến `AIW_PJASS` hoặc để `pjass` trong PATH. Không có pjass thì script được kiểm bằng `MapGen\jasscheck.py` (bộ kiểm cú pháp + kiểu kiểu pjass, dùng `ref_131`); không có cả MapGen thì bước này bị bỏ qua. |
 | `_aiw_src\assets\` (có trong repo) | Bản sao **8 file** model/texture/icon được import vào map: `GodEmperor.mdx` (Emperor) và 7 file của Xavius (`war3mapImported\KX\*`, 2 icon `BTN/DISBTN_EyeOfShadows`). Lưu nguyên gốc (chưa `retexture`), đường dẫn bên trong = đường dẫn trong map. `kx_data.py` / `vw_data.py` đọc ở đây **trước**, nên máy nào clone repo về cũng build ra map đủ model mà không cần `Skill\` / `Model\`. |
 | `Skill\` (không bắt buộc) | Các map skill người dùng tải về (`Dark Possession v1.0`, `Dark Matter v2.1`; thư mục bị gitignore). Chỉ dùng khi `assets\` thiếu file, hoặc để chạy `vendor_assets.py`. |
@@ -28,6 +34,7 @@ python -I install_all.py <thư mục map gốc> [thư mục xuất]
 - `<thư mục map gốc>`: thư mục chứa các `(12)*_6v6_AI.w3x` chưa vá.
 - `[thư mục xuất]`: nơi ghi map đã vá. Mặc định là thư mục cha của `_aiw_src`, tức **ghi đè** map ở đó, nên nên chỉ định một thư mục khác.
 - Mỗi map in một dòng `OK` hoặc `FAIL`; kết thúc bằng `failed: 0` là đạt. Exit code khác 0 nếu có map lỗi.
+- Nếu thư mục map gốc có `(4)TestSandbox.w3x` (như `backup_before_aiw\`), TestSandbox cũng được build lại qua `build_sandbox.py` (các lớp sandbox bên dưới), không cần vá tay.
 
 Build một map riêng, có thêm nhãn trước tên lobby:
 
@@ -60,7 +67,11 @@ python -I patch_map.py <map gốc.w3x> <map ra.w3x> "[AIW test]"
 
 ```
 _aiw_src/
-  install_all.py     build tất cả map + kiểm tra (điểm vào chính)
+  install_all.py     build tất cả map + kiểm tra (điểm vào chính trên máy không có MapGen); có sandbox thì build luôn
+  build_one.py       MapGen\build_map.py gọi sau mỗi lần build: cm_layer -> patch_map -> kiểm tra cho 1 map
+  build_sandbox.py   TestSandbox: cm_layer (phần hero) -> vw -> lv -> kx -> gd, kiểm tra từng bước; testmap.py và
+                     install_all.py gọi; nhận cả sandbox của MapGen lẫn sandbox đã có cm_layer (backup_before_aiw)
+  cm_layer.py        lớp AI Commander ghi lại thành patch (cm_layer\: script.json, objects.json, nav\, sandbox_*)
   patch_map.py       vá một map (script, object data, .ai, misc)
   gen_ai.py          sinh Scripts\<race>.ai
   out/*.ai           kết quả của gen_ai.py (đã commit để tiện xem)
@@ -95,7 +106,9 @@ _aiw_src/
 
 ## 4b. Mang sang máy khác
 
-Chỉ cần `git clone` repo: `_aiw_src\` (kèm `assets\`), `MapGen\`, `backup_before_aiw\` và `backup_original\` đều nằm trong git, không cần zip hay thư mục bản sao nào. Máy mới chạy lệnh ở mục 2 là build được.
+Chỉ cần `git clone` repo: `_aiw_src\` (kèm `assets\`), `MapGen\`, `backup_before_aiw\` và `backup_original\` đều nằm trong git, không cần zip hay thư mục bản sao nào. Máy mới chạy lệnh ở mục 2 là build được (12 map + TestSandbox).
+
+Máy không có thư mục model không chạy được `MapGen\` (thiếu model của các tướng), nên chỉ sửa được những gì nằm trong `_aiw_src\`. Muốn đổi thứ do MapGen sinh ra (địa hình, mỏ, tướng trong `heroes*.py`, item...) thì sửa và build trên máy có MapGen, commit cả hai thư mục backup, rồi máy khác `git pull`.
 
 ## 5. Sửa đổi thường gặp
 
@@ -106,8 +119,8 @@ Chỉ cần `git clone` repo: `_aiw_src\` (kèm `assets\`), `MapGen\`, `backup_b
 - **Thêm unit / item mới** (không chỉ sửa cái có sẵn): theo mẫu Varian — `vw_data.py` dùng `tools\w3o.py` (`new_object`, `set_field`) cho `war3map.w3u` / `war3map.w3t`, `tools\w3a.py` (`new_ability`) cho `war3map.w3a`, và `imp_add()` + một entry trong `replace` của `patch_map.build()` cho model import. Chọn id chưa dùng (xem `_order` của bản parse) rồi chạy lại `install_all.py`.
 - **Chỉnh khảo nghiệm Emperor of Mankind** (máu, sát thương, tốc đánh, giáp, thoại, phần thưởng): bảng `TIERS` và `HEARTS` ở đầu `vw_data.py` là nguồn duy nhất — tooltip, unit, item và bảng `VW_Data` trong script đều sinh ra từ đó. Sửa xong chạy `install_all.py` (12 map) **và** `vw_sandbox.py` (TestSandbox).
 - **Đổi thời điểm giao tranh** (Insane 220s, Normal 380s, Easy 600s) hoặc trần food: tìm trong `aw_code.j` / `patch_map.py` (`FoodCeiling`, `FOOD_CAP_CEILING`).
-- **Chỉnh Kyrestia / Xavius** (đánh lan, bán kính, giáp, chí mạng, sát thương của 3 spell, tốc độ ban đêm...): mọi con số nằm ở đầu `kx_data.py` — tooltip, object data và bảng `KX_Data` / các giá trị `@...@` trong `kx_code.j` đều sinh ra từ đó. Id ability của Xavius giữ nguyên (`A0H1..A0H4`) nên `uhab` và bảng AI vẫn khớp; bảng AI của W/R được sửa trong `kx_data.patch_ai()`. Sửa xong chạy `install_all.py` (12 map) **và** `kx_sandbox.py` (TestSandbox — script này vá đè lên sandbox hiện tại, nên muốn chạy lại thì build lại sandbox từ MapGen rồi chạy `vw_sandbox.py`, `lv_sandbox.py`, `kx_sandbox.py`, `gd_sandbox.py`).
-- **Chỉnh Keleseth** (bộ skill Gul'dan; phần trăm hồi của Fel Sacrifice, sát thương / bán kính / % cộng của Fel Flame, số cộng dồn của Demonic Pact, số lính và chỉ số 3 con quỷ của Skull, phạm vi / hệ số của Betrayer `BT_*`...): mọi con số nằm ở đầu `gd_data.py` (`FS_*`, `FF_*`, `DP_*`, `SK_*`, bảng `DEMONS`) — tooltip, object data, `GD_Data` và các giá trị `@...@` trong `gd_code.j` đều sinh ra từ đó. Bảng AI (`CH_Data`) được sửa trong `gd_data.patch_ai()`: W là `flamestrike`, Q và R do `GD_AI` trong `gd_code.j` dùng. Sửa xong chạy `install_all.py` (12 map) **và** build lại sandbox rồi chạy chuỗi `*_sandbox.py` như trên (`gd_sandbox.py` từ chối sandbox đã vá).
+- **Chỉnh Kyrestia / Xavius** (đánh lan, bán kính, giáp, chí mạng, sát thương của 3 spell, tốc độ ban đêm...): mọi con số nằm ở đầu `kx_data.py` — tooltip, object data và bảng `KX_Data` / các giá trị `@...@` trong `kx_code.j` đều sinh ra từ đó. Id ability của Xavius giữ nguyên (`A0H1..A0H4`) nên `uhab` và bảng AI vẫn khớp; bảng AI của W/R được sửa trong `kx_data.patch_ai()`. Sửa xong chạy `install_all.py ..\backup_before_aiw` (12 map và TestSandbox cùng lúc), hoặc trên máy có MapGen `build_map.py` + `testmap.py`.
+- **Chỉnh Keleseth** (bộ skill Gul'dan; phần trăm hồi của Fel Sacrifice, sát thương / bán kính / % cộng của Fel Flame, số cộng dồn của Demonic Pact, số lính và chỉ số 3 con quỷ của Skull, phạm vi / hệ số của Betrayer `BT_*`...): mọi con số nằm ở đầu `gd_data.py` (`FS_*`, `FF_*`, `DP_*`, `SK_*`, bảng `DEMONS`) — tooltip, object data, `GD_Data` và các giá trị `@...@` trong `gd_code.j` đều sinh ra từ đó. Bảng AI (`CH_Data`) được sửa trong `gd_data.patch_ai()`: W là `flamestrike`, Q và R do `GD_AI` trong `gd_code.j` dùng. Sửa xong chạy `install_all.py ..\backup_before_aiw` (12 map và TestSandbox), hoặc trên máy có MapGen `build_map.py` + `testmap.py`. Các script `*_sandbox.py` lẻ vẫn chạy được, nhưng `build_sandbox.py` đã gọi chúng theo đúng thứ tự.
 
 ## 6. Dùng cho map khác
 
@@ -128,6 +141,7 @@ python testmap.py                # (4)TestSandbox.w3x
 | 1. MapGen | `MapGen\build_map.py` | `_build\clean\<map>` (= `backup_original`) |
 | 2. Lớp AI Commander | `_aiw_src\cm_layer.py` + `_aiw_src\cm_layer\` | `_build\base\<map>` (= `backup_before_aiw`) |
 | 3. AIW | `_aiw_src\build_one.py` → `patch_map.build()` + kiểm tra | `<map>` ở gốc repo |
+| 4. Backup | `build_map.py` (`sync_backups`) | chép bước 1 vào `backup_original\`, bước 2 vào `backup_before_aiw\` |
 
 - `cm_layer` là phần đã biến map MapGen thành `backup_before_aiw` (AI Commander `CM_/CH_/Nav_`, Vault Key rơi xuống đất, Jan-xi và Mor'Ladim làm lại, text help). Mã nguồn gốc của phần này không có trong repo, nên nó được ghi lại thành patch: 30 chỗ sửa `war3map.j` (tìm theo các dòng xung quanh), bảng `Nav_Rows` riêng từng map (`cm_layer\nav\`), và các bản ghi w3u/w3a/w3t đã đổi (`objects.json`). TestSandbox chỉ nhận phần hero (`sandbox_script.json`, `sandbox_objects.json`).
 - `python -I cm_layer.py check`: áp lên `backup_original` rồi so với `backup_before_aiw` (đã đạt cả 12 map).
@@ -135,7 +149,11 @@ python testmap.py                # (4)TestSandbox.w3x
 - Nếu sửa MapGen chạm đúng chỗ `cm_layer` sửa, build sẽ dừng với `script edit N does not fit`, hoặc in cảnh báo khi một bản ghi object bị cả hai cùng đổi (bản của `cm_layer` thắng). `Nav_Rows` được tính cho địa hình hiện tại; nếu đổi bố cục map thì bảng đó sẽ cũ.
 - `python build_map.py <variant> --clean`: chỉ ghi map gốc của MapGen.
 
-TestSandbox không đi qua lớp AIW: sau `python testmap.py` phải vá lần lượt `_aiw_src\vw_sandbox.py`, `lv_sandbox.py`, `kx_sandbox.py`, `gd_sandbox.py`.
+- Các khối mới trong `_aiw_src\` (Varian, cấp 20, upkeep, Kyrestia / Xavius, Racial Hero, Soul Binder, Gul'dan...) đều nằm trong `patch_map.build()`, nên build từ MapGen tự có đủ; không phải làm gì thêm.
+- `cm_layer` áp dụng bản ghi object **theo từng trường** khi MapGen đã đổi chính bản ghi đó (in `merged`), để thay đổi của cả hai bên đều còn (ví dụ `I160`: lớp đổi "rơi khi chết", MapGen đổi tooltip).
+- **TestSandbox** không đi qua lớp AIW: `testmap.py` gọi `_aiw_src\build_sandbox.py` (cm_layer → `vw` → `lv` → `kx` → `gd`), rồi cũng chép sandbox vào hai thư mục backup.
+- Chỉ ra đường dẫn khác (`build_map.py river out.w3x`) hoặc `--clean` thì backup **không** bị chép lại.
+- Đã kiểm tra (2026-12-02): build từ MapGen và `install_all.py ..\backup_before_aiw` trên cùng máy cho **12 map + TestSandbox giống từng byte**.
 
 ## 7. Chưa kiểm chứng
 

@@ -1,7 +1,8 @@
 """Test Sandbox: a flat, empty map to try every item and hero and to measure damage.
 
     python testmap.py [output.w3x] [--clean]   -> AIWar/(4)TestSandbox.w3x
-    (the hero edits of the AI Commander layer, _aiw_src/cm_layer.py, are added; --clean leaves them out)
+    (then _aiw_src/build_sandbox.py adds the hero edits of the AI Commander layer and the sandbox layers of
+    _aiw_src: Varian, level 20, Kyrestia / Xavius, Keleseth's Gul'dan kit; --clean leaves all of that out)
 
 - 13 neutral shops sell all 137 custom items (12 legendary, 100 market items, 20 relics, 5 divine), instant restock
 - ESC (or -menu) opens a dialog: spawn any of the 24 heroes, enemy waves / training dummies, level up, refresh, ...
@@ -1094,9 +1095,20 @@ def main():
         assert q.read(name) == data, 'round-trip mismatch for ' + name
     print('wrote %s (%.2f MB, %.1fs), round-trip ok for %d files' % (os.path.abspath(out), n / 1048576.0, time.time() - t0, len(files)))
     if not clean_only:
-        layer = os.path.join(os.path.dirname(HERE), '_aiw_src', 'cm_layer.py')
-        subprocess.run([sys.executable, '-I', layer, 'apply', os.path.abspath(out), os.path.abspath(final)], check=True)
-        print('wrote %s (with the cm_layer hero edits)' % os.path.abspath(final))
+        # cm_layer hero edits + the _aiw_src sandbox layers (vw, lv, kx, gd), in that order
+        steps = os.path.join(os.path.dirname(HERE), '_aiw_src', 'build_sandbox.py')
+        r = subprocess.run([sys.executable, '-I', steps, os.path.abspath(out), os.path.abspath(final)])
+        if r.returncode:
+            raise SystemExit('sandbox layers failed for ' + final)
+        print('wrote %s (with the cm_layer hero edits and the _aiw_src sandbox layers)' % os.path.abspath(final))
+        if not args:
+            # MapGen is the origin: machines without it rebuild the sandbox from backup_before_aiw (install_all.py)
+            import shutil
+            root = os.path.dirname(HERE)
+            name = os.path.basename(final)
+            shutil.copyfile(out, os.path.join(root, 'backup_original', name))
+            shutil.copyfile(os.path.join(root, '_build', 'base', name), os.path.join(root, 'backup_before_aiw', name))
+            print('backups refreshed: backup_original and backup_before_aiw \\ %s' % name)
 
 
 if __name__ == '__main__':

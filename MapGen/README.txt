@@ -73,9 +73,13 @@ TẠO LẠI / CHỈNH SỬA MAP
       python build_map.py                # ghi AIWar\(12)GreatRiver_6v6_AI.w3x
   Mỗi lần build đi qua 3 bước, tất cả trong repo AIWar:
       MapGen (map gốc, _build\clean\) -> _aiw_src\cm_layer.py (AI Commander, Jan-xi, Mor'Ladim, Vault Key;
-      _build\base\) -> _aiw_src\patch_map.py (AIWar AI, Count of Death) -> AIWar\<map>.w3x
+      _build\base\) -> _aiw_src\patch_map.py (AIWar AI, Count of Death, Varian, cấp 20, Kyrestia /
+      Xavius, Racial Hero, Soul Binder, Gul'dan...) -> AIWar\<map>.w3x
+      Build xong, map của bước 1 và 2 được chép vào AIWar\backup_original\ và backup_before_aiw\: máy MapGen
+      (máy này) là GỐC, máy khác build từ backup_before_aiw bằng _aiw_src\install_all.py. Commit cả hai thư mục.
       python build_map.py <variant> --clean   chỉ ghi map gốc của MapGen, bỏ 2 bước sau
-      python testmap.py                      -> AIWar\(4)TestSandbox.w3x (chỉ thêm phần hero của cm_layer)
+      python testmap.py                      -> AIWar\(4)TestSandbox.w3x (qua _aiw_src\build_sandbox.py: phần hero
+                                             của cm_layer + Varian, cấp 20, Kyrestia / Xavius, Gul'dan)
   Sau mỗi thay đổi: ghi thêm vào AIWar\CHANGELOG.md.
   Các file chính:
       layout.py      bố cục: địa hình, căn cứ, mỏ, quái, cây, trang trí (đổi số ở đầu file)
