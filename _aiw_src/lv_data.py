@@ -2,7 +2,8 @@
   * Soul Codex (A3C0) gets room for 22 soul points; the Soul of the Void has 3 ranks (hero level 6 / 8 / 10):
     summons n3V1 (rank I, existing), n3V2, n3V3; summon A3X7 and codex button A3C7 grow to match;
   * the attribute-point spell book A4S0 with the buttons A4S1 (strength) / A4S2 (agility) / A4S3 (intelligence)
-    (code: lv_code.j; the button level shows the points left)."""
+    (code: lv_code.j; the button level shows the points left);
+  * Racial Hero (A4R0): the passive of the 16 altar heroes, +0.2 main attribute per food used (code: lv_code.j)."""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools'))
 import w3a
@@ -14,6 +15,11 @@ VOID_NEED = (6, 8, 10)
 VOID_RANK = ('I', 'II', 'III')
 # rank: (id, hp, armour, (base, dice, sides), scale, level)
 VOID_UNITS = {2: ('n3V2', 4500, 10, (90, 1, 25), 1.6, 11), 3: ('n3V3', 6000, 12, (115, 1, 30), 1.7, 12)}
+# Racial Hero (2026-12-02): the passive every altar hero carries (code: lv_code.j, LV_RH*).
+# +1 main attribute per RH_FOOD food used = 0.2 per food; keep RH_FOOD in step with LV_RHTick in lv_code.j.
+RH_ID = 'A4R0'
+RH_FOOD = 5
+RH_ICON = 'ReplaceableTextures\\CommandButtons\\BTNStatUp.blp'
 ATTRS = [('A4S1', 'Strength', 'BTNGauntletsOfOgrePower', 'creepthunderbolt'),
          ('A4S2', 'Agility', 'BTNSlippersOfAgility', 'creepthunderclap'),
          ('A4S3', 'Intelligence', 'BTNMantleOfIntelligence', 'creepheal')]
@@ -62,6 +68,20 @@ def _attr_book(recs):
                 mods.append(g(tm, fid, tm[fid][4], lv))
             mods.append(g(tm, 'Ncl6', order, lv))
         w3a.new_ability(recs, oid, 'ANcl', mods)
+
+
+def _racial(recs):
+    """A4R0 Racial Hero: a command-card passive with no effect of its own (AId1 with 0 armour); the bonus is
+    applied by LV_RHTick in lv_code.j"""
+    tip = ('Passive. A hero called from the altar grows with the army behind it: |cffffcc00+0.2|r to its main '
+           'attribute for every point of food its owner uses (|cffffcc00+1|r per %d food, |cffffcc00+60|r at 300 '
+           'food). It follows the food in use, updated every second.' % RH_FOOD)
+    w3a.new_ability(recs, RH_ID, 'AId1', [
+        ('anam', 3, 0, 0, 'Racial Hero'), ('alev', 0, 0, 0, 1), ('aher', 0, 0, 0, 0),
+        ('aart', 3, 0, 0, RH_ICON), ('arar', 3, 0, 0, RH_ICON),
+        ('abpx', 0, 0, 0, 1), ('abpy', 0, 0, 0, 1),
+        ('atp1', 3, 1, 0, 'Racial Hero'), ('aub1', 3, 1, 0, tip),
+        ('Idef', 0, 1, 1, 0)])
 
 
 def _void_abilities(recs):
@@ -158,6 +178,7 @@ def apply(w3a_bytes, w3u_bytes):
                 c[4] = 'Soul Codex [|cffffcc00O|r] - |cffffcc00%d|r soul points' % (lv - 1)
             mods.append(c)
     _attr_book(recs)
+    _racial(recs)
     ur = w3o.parse(w3u_bytes)
     _units(ur)
     return w3a.write(recs), w3o.write(ur)

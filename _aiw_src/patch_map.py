@@ -20,7 +20,7 @@ def patch_script(j):
     code = open(os.path.join(HERE, 'aw_code.j')).read()
     assert 'function AW_Init' not in j, 'already patched'
     glob += open(os.path.join(HERE, 'dn_globals.j')).read()
-    glob += 'hashtable LV_HT = null\n'
+    glob += 'hashtable LV_HT = null\ngroup LV_RH = null\n'
     j = sub1(j, '\nendglobals\n', '\n' + glob + 'endglobals\n')
     j = sub1(j, '\nfunction CM_Slow2 takes nothing returns nothing\n', '\n' + code + '\nfunction CM_Slow2 takes nothing returns nothing\n')
     # hero limit (all sources) goes before CH_Hire, which uses it for the AI's recruits

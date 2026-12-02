@@ -2,6 +2,13 @@
 
 ## 2026-12-02
 
+### Nội tại "Racial Hero" cho mọi hero gọi từ altar
+- 16 hero altar (Paladin, Archmage, Mountain King, Blood Mage, Blademaster, Far Seer, Tauren Chieftain, Shadow Hunter, Death Knight, Lich, Dreadlord, Crypt Lord, Demon Hunter, Keeper of the Grove, Priestess of the Moon, Warden) luôn có nội tại **Racial Hero** (ability `A4R0`, icon Attribute Bonus, ô (1,1) của command card, tooltip tiếng Anh). Hero lấy từ tavern và hero custom không có. Ảo ảnh cũng không có.
+- Hiệu ứng: **+0,2 chỉ số chính cho mỗi food đang dùng** của người sở hữu (+1 cho mỗi 5 food, làm tròn xuống; 300 food = **+60**). Cộng thẳng vào chỉ số gốc bằng `SetHeroStr/Agi/Int`, theo dõi phần chênh lệch mỗi giây, nên tăng hoặc giảm theo food, kể cả khi hero đang chết.
+- Hero được nhận khi vào map (huấn luyện ở altar, máy và người như nhau) và hero có sẵn lúc khởi tạo.
+- Code: khối `LV_RH*` trong `_aiw_src\lv_code.j` (hashtable `LV_HT` khóa 2 = bonus đã cộng), object data `_racial()` trong `lv_data.py` (`RH_FOOD = 5`, phải khớp với `LV_RHEach`), global `group LV_RH` trong `patch_map.py` và `lv_sandbox.py`.
+- 12 map build lại từ `backup_before_aiw`, `jasscheck` **0 lỗi**. TestSandbox **không build lại được từ MapGen trên máy này** (thiếu thư mục model `MAPGEN_MODELS`), nên được vá thẳng: thay khối `lv_code.j` cũ trong script và thêm `A4R0`, `jasscheck` 0 lỗi. **Chưa test trong game.**
+
 ### Dọn git: bỏ AIW-build-kit, zip và file sinh ra khi build
 - Bỏ `AIW-build-kit\` (bản sao của `_aiw_src`, phải đồng bộ tay) và `AIW-build-kit.zip`: mọi máy dùng `git clone`, nên không cần gửi zip. `BUILD.md` mục 4b đổi thành hướng dẫn clone. Mục "Đồng bộ AIW-build-kit" ngay bên dưới chỉ còn là lịch sử.
 - `_aiw_src\last_war3map.j` và `last_sandbox.j` (script vá, ghi lại mỗi lần build, mỗi lần đổi hàng nghìn dòng) thôi nằm trong git và vào `.gitignore`; file cục bộ vẫn được sinh như cũ.

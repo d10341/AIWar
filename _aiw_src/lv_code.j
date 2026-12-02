@@ -3,7 +3,8 @@
 //  hidden spell book (A4S0) with one button for its main attribute (A4S1 str / A4S2 agi / A4S3 int); each click
 //  adds +2 to it for good. The button's level is the number of points left. Computer players spend theirs at once.
 //  Alexstrasza earns soul points instead (her Soul Codex), so she is left out.
-//  Hashtable: hero 0 = highest level already counted, 1 = points spent
+//  Also the Racial Hero passive of the altar heroes (see LV_IsAltar below).
+//  Hashtable: hero 0 = highest level already counted, 1 = points spent, 2 = Racial Hero bonus applied
 //===========================================================================
 function LV_Attr takes unit h returns integer
     local integer pa = BlzGetUnitIntegerField(h, UNIT_IF_PRIMARY_ATTRIBUTE)
@@ -15,15 +16,75 @@ function LV_Attr takes unit h returns integer
     return 'A4S3'
 endfunction
 
-function LV_Spend takes unit h returns nothing
+function LV_AddMain takes unit h, integer n returns nothing
     local integer pa = BlzGetUnitIntegerField(h, UNIT_IF_PRIMARY_ATTRIBUTE)
     if pa == 1 then
-        call SetHeroStr(h, GetHeroStr(h, false) + 2, true)
+        call SetHeroStr(h, GetHeroStr(h, false) + n, true)
     elseif pa == 3 then
-        call SetHeroAgi(h, GetHeroAgi(h, false) + 2, true)
+        call SetHeroAgi(h, GetHeroAgi(h, false) + n, true)
     else
-        call SetHeroInt(h, GetHeroInt(h, false) + 2, true)
+        call SetHeroInt(h, GetHeroInt(h, false) + n, true)
     endif
+endfunction
+
+function LV_Spend takes unit h returns nothing
+    call LV_AddMain(h, 2)
+endfunction
+
+//---------------------------------------------------------------------------
+//  Racial Hero: every hero of the 16 altar types (not an illusion) carries the passive A4R0 and gets +1 to its
+//  main attribute for every 5 food its owner uses (0.2 per food; lv_data.RH_FOOD), applied as a tracked delta on
+//  the base stat once a second, so it rises and falls with the food in use.  Hashtable: hero 2 = bonus applied
+//---------------------------------------------------------------------------
+function LV_IsAltar takes integer id returns boolean
+    if id == 'Hpal' or id == 'Hamg' or id == 'Hmkg' or id == 'Hblm' then
+        return true
+    elseif id == 'Obla' or id == 'Ofar' or id == 'Otch' or id == 'Oshd' then
+        return true
+    elseif id == 'Udea' or id == 'Ulic' or id == 'Udre' or id == 'Ucrl' then
+        return true
+    endif
+    return id == 'Edem' or id == 'Ekee' or id == 'Emoo' or id == 'Ewar'
+endfunction
+
+function LV_RHAdd takes unit u returns nothing
+    if u != null and LV_IsAltar(GetUnitTypeId(u)) and not IsUnitIllusion(u) and not IsUnitInGroup(u, LV_RH) then
+        call GroupAddUnit(LV_RH, u)
+        if GetUnitAbilityLevel(u, 'A4R0') == 0 then
+            call UnitAddAbility(u, 'A4R0')
+            call UnitMakeAbilityPermanent(u, true, 'A4R0')
+        endif
+    endif
+endfunction
+
+function LV_RHOnEnter takes nothing returns nothing
+    call LV_RHAdd(GetTriggerUnit())
+endfunction
+
+function LV_RHEach takes nothing returns nothing
+    local unit u = GetEnumUnit()
+    local integer key = GetHandleId(u)
+    local integer d
+    if GetUnitTypeId(u) == 0 then
+        // removed from the game
+        call GroupRemoveUnit(LV_RH, u)
+        call FlushChildHashtable(LV_HT, key)
+    else
+        set d = GetPlayerState(GetOwningPlayer(u), PLAYER_STATE_RESOURCE_FOOD_USED) / 5 - LoadInteger(LV_HT, key, 2)
+        if d != 0 then
+            call LV_AddMain(u, d)
+            call SaveInteger(LV_HT, key, 2, LoadInteger(LV_HT, key, 2) + d)
+        endif
+    endif
+    set u = null
+endfunction
+
+function LV_RHTick takes nothing returns nothing
+    call ForGroup(LV_RH, function LV_RHEach)
+endfunction
+
+function LV_RHFirst takes nothing returns nothing
+    call LV_RHAdd(GetEnumUnit())
 endfunction
 
 function LV_Refresh takes unit h returns nothing
@@ -97,11 +158,23 @@ endfunction
 
 function LV_Init takes nothing returns nothing
     local trigger t = CreateTrigger()
+    local group g
     set LV_HT = InitHashtable()
     call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_HERO_LEVEL)
     call TriggerAddAction(t, function LV_OnLevel)
     set t = CreateTrigger()
     call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)
     call TriggerAddAction(t, function LV_OnSpell)
+    // Racial Hero: heroes trained from now on, those already on the map, and the once-a-second food tick
+    set LV_RH = CreateGroup()
+    set t = CreateTrigger()
+    call TriggerRegisterEnterRectSimple(t, GetPlayableMapRect())
+    call TriggerAddAction(t, function LV_RHOnEnter)
+    set g = CreateGroup()
+    call GroupEnumUnitsInRect(g, GetPlayableMapRect(), null)
+    call ForGroup(g, function LV_RHFirst)
+    call DestroyGroup(g)
+    call TimerStart(CreateTimer(), 1.0, true, function LV_RHTick)
+    set g = null
     set t = null
 endfunction

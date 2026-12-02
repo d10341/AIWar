@@ -30,7 +30,7 @@ def build(src, dst):
     nl = '\r\n' if '\r\n' in j else '\n'
     j = j.replace('\r\n', '\n')
     assert 'function VW_Init' in j, 'run vw_sandbox.py first'
-    j = sub1(j, '\nendglobals\n', '\nhashtable LV_HT = null\nendglobals\n')
+    j = sub1(j, '\nendglobals\n', '\nhashtable LV_HT = null\ngroup LV_RH = null\nendglobals\n')
     j = sub1(j, '\nfunction VR_Init takes nothing returns nothing\n',
              '\n' + open(os.path.join(HERE, 'lv_code.j'), encoding='utf-8').read() + '\nfunction VR_Init takes nothing returns nothing\n')
     j = sub1(j, '    call VW_Init()\n', '    call VW_Init()\n    call LV_Init()\n')

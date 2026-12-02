@@ -1,0 +1,129 @@
+# So sánh tướng (16 tướng gốc + 27 tướng custom) — để cân bằng
+
+Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện tại) + bảng gốc 1.31 (UnitBalance/UnitWeapons) cho phần map không ghi đè. Chưa test trong game.
+
+## Cách tính (đọc trước khi so)
+- Chỉ số tại cấp L = gốc + tăng/cấp × (L−1). HP = 100 + 25×Str (HP gốc ghi đè nếu có, ví dụ Jan-xi). Mana = 15×Int. Giáp = giáp gốc + 0,3×Agi. Sát thương = gốc + xúc xắc + chỉ số chính. Tốc đánh = CD / (1 + 0,02×Agi).
+- Cột có dấu `*` (L20) **đã cộng 10 điểm thuộc tính cấp 11–20 (+2 chỉ số chính mỗi cấp = +20)**; Alexstrasza không có hệ này.
+- **DPS = chỉ đánh thường, không tính skill, đồ, aura, nội tại, khảo nghiệm.** Dùng để so thân hình thô, không phải sức mạnh thực.
+- Hero có hai dạng (Deathrose Thorn/Bloom, Xal'atath, Zovaal Sealed/Unbound) đều liệt kê.
+
+## Bảng chỉ số
+| id | tướng | chính | speed | tầm | CD đánh | HP L1 | HP L10 | HP L20* | Mana L20* | Giáp L1 | Giáp L20* | Dmg L1 | Dmg L20* | DPS đánh thường L1 | L10 | L20* |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Hpal | paladin | STR | 290 | 100 | 2.00 | 650 | 1258 | 2433 | 768 | 5.9 | 14.4 | 24-34 | 95-105 | 18 | 41 | 92 |
+| Hamg | archmage | INT | 320 | 600 | 2.13 | 450 | 855 | 1305 | 1497 | 5.1 | 10.8 | 21-27 | 101-107 | 15 | 38 | 84 |
+| Hmkg | mountainking | STR | 290 | 100 | 2.22 | 700 | 1375 | 2625 | 652 | 4.3 | 12.8 | 26-36 | 103-113 | 17 | 39 | 87 |
+| Hblm | bloodmage | INT | 300 | 600 | 1.64 | 550 | 1000 | 1500 | 1440 | 4.2 | 9.9 | 21-27 | 98-104 | 19 | 45 | 102 |
+| Edem | demonhunter | AGI | 320 | 100 | 1.70 | 575 | 1115 | 1715 | 838 | 6.3 | 20.8 | 23-45 | 71-93 | 28 | 47 | 115 |
+| Ekee | keeperofthegrove | INT | 320 | 600 | 2.18 | 500 | 905 | 1355 | 1340 | 4.5 | 13.0 | 20-26 | 91-97 | 14 | 34 | 81 |
+| Emoo | priestessofthemoon | AGI | 320 | 600 | 2.33 | 550 | 977 | 1452 | 966 | 5.7 | 20.2 | 21-31 | 69-79 | 15 | 28 | 75 |
+| Ewar | warden | AGI | 320 | 100 | 2.05 | 550 | 1090 | 1690 | 810 | 6.0 | 21.1 | 22-42 | 72-92 | 22 | 38 | 96 |
+| Obla | blademaster | AGI | 320 | 100 | 1.77 | 550 | 1000 | 1500 | 881 | 6.6 | 22.6 | 24-46 | 77-99 | 28 | 50 | 124 |
+| Ofar | farseer | INT | 320 | 600 | 2.28 | 475 | 925 | 1425 | 1440 | 5.4 | 11.1 | 21-27 | 98-104 | 14 | 34 | 77 |
+| Otch | taurenchieftain | STR | 290 | 128 | 2.05 | 725 | 1445 | 2745 | 596 | 4.0 | 12.5 | 27-37 | 107-117 | 19 | 44 | 97 |
+| Oshd | shadowhunter | AGI | 320 | 600 | 2.28 | 475 | 925 | 1425 | 968 | 6.0 | 20.5 | 22-28 | 70-76 | 15 | 28 | 76 |
+| Udea | deathknight | STR | 320 | 100 | 2.33 | 675 | 1282 | 2458 | 768 | 4.6 | 13.2 | 25-35 | 96-106 | 16 | 35 | 78 |
+| Ulic | lich | INT | 290 | 600 | 1.90 | 475 | 925 | 1425 | 1569 | 4.2 | 9.9 | 22-28 | 106-112 | 17 | 43 | 95 |
+| Udre | dreadlord | STR | 290 | 100 | 1.80 | 600 | 1162 | 2288 | 982 | 4.8 | 10.5 | 22-32 | 89-99 | 20 | 41 | 89 |
+| Ucrl | cryptlord | STR | 290 | 128 | 1.90 | 675 | 1395 | 2695 | 666 | 4.2 | 11.0 | 28-34 | 108-114 | 21 | 47 | 101 |
+| H0LK | Lord of the Scourge | STR | 270 | 100 | 2.20 | 675 | 1283 | 2458 | 855 | 4.9 | 13.4 | 25-35 | 96-106 | 17 | 38 | 84 |
+| H0KY | Archon | INT | 290 | 100 | 2.00 | 600 | 1117 | 1692 | 1356 | 6.2 | 14.8 | 23-33 | 92-102 | 18 | 40 | 90 |
+| H0MG | King of Ironforge | STR | 290 | 100 | 2.22 | 700 | 1353 | 2578 | 696 | 4.6 | 13.2 | 26-36 | 101-111 | 17 | 39 | 86 |
+| H0XA | Harbinger of the Void | INT | 270 | 600 | 2.13 | 525 | 975 | 1475 | 1485 | 4.2 | 12.2 | 24-30 | 101-107 | 16 | 39 | 88 |
+| H0DK | Troll Overlord | STR | 290 | 128 | 2.05 | 725 | 1400 | 2650 | 652 | 4.6 | 12.0 | 27-37 | 104-114 | 19 | 42 | 92 |
+| H0BM | Blademistress | AGI | 320 | 100 | 2.05 | 550 | 1000 | 1500 | 666 | 6.3 | 25.4 | 23-43 | 86-106 | 23 | 48 | 126 |
+| H0ZS | Nether Warlock | INT | 290 | 600 | 1.90 | 550 | 1022 | 1547 | 1470 | 4.9 | 12.3 | 23-29 | 100-106 | 17 | 42 | 95 |
+| H0DR | Deathrose (Thorn) | STR | 300 | 100 | 2.05 | 550 | 1000 | 2000 | 840 | 6.4 | 17.8 | 20-40 | 78-98 | 20 | 40 | 91 |
+| H0DS | Deathrose (Bloom) | INT | 300 | 600 | 2.05 | 550 | 1000 | 1500 | 1140 | 6.4 | 17.8 | 20-40 | 78-98 | 20 | 40 | 91 |
+| H0VW | the King of Stormwind | STR | 290 | 100 | 2.00 | 700 | 1330 | 2530 | 696 | 6.2 | 15.3 | 26-36 | 99-109 | 20 | 44 | 98 |
+| H0EL | Night Goddess | INT | 320 | 600 | 2.18 | 500 | 905 | 1355 | 1470 | 4.5 | 13.0 | 23-29 | 100-106 | 16 | 38 | 88 |
+| H0RB | Death Knight | STR | 320 | 100 | 2.33 | 675 | 1283 | 2458 | 796 | 4.9 | 12.9 | 25-35 | 96-106 | 16 | 35 | 78 |
+| H0YS | Aspect of Dreams | INT | 270 | 600 | 2.13 | 500 | 905 | 1355 | 1513 | 4.5 | 12.5 | 24-30 | 102-108 | 16 | 40 | 90 |
+| H0KL | Darkfallen Prince | INT | 300 | 600 | 1.64 | 525 | 952 | 1427 | 1470 | 4.5 | 13.0 | 23-29 | 100-106 | 21 | 51 | 117 |
+| H0XV | Nightmare Lord | AGI | 290 | 100 | 1.80 | 525 | 930 | 1380 | 825 | 7.3 | 27.0 | 23-33 | 88-98 | 22 | 51 | 141 |
+| H0YR | High Exarch | STR | 290 | 100 | 2.00 | 675 | 1260 | 2410 | 840 | 6.2 | 14.8 | 25-35 | 94-104 | 19 | 41 | 92 |
+| H0DN | Count of Death | STR | 290 | 100 | 1.80 | 700 | 1330 | 2530 | 725 | 5.2 | 13.8 | 26-36 | 99-109 | 22 | 48 | 107 |
+| H0ZV | The Sealed Jailer | STR | 290 | 100 | 2.05 | 375 | 735 | 1635 | 334 | 1.8 | 5.2 | 15-19 | 65-69 | 9 | 19 | 44 |
+| H0JX | Mogu Titan | STR | 290 | 128 | 2.05 | 1300 | 2200 | 3700 | 609 | 8.0 | 14.8 | 38-48 | 134-144 | 25 | 55 | 112 |
+| H0AY | Dark Ranger | AGI | 320 | 600 | 2.42 | 525 | 952 | 1427 | 725 | 6.3 | 26.0 | 23-33 | 88-98 | 16 | 38 | 105 |
+| H0GA | Illidari Council | STR | 290 | 100 | 2.00 | 700 | 1330 | 2530 | 753 | 5.9 | 13.9 | 26-36 | 99-109 | 20 | 42 | 93 |
+| H0MA | Illidari Council | INT | 320 | 600 | 2.13 | 500 | 905 | 1355 | 1513 | 4.2 | 12.2 | 24-30 | 102-108 | 16 | 40 | 89 |
+| H0MO | The Immortal Knight | STR | 320 | 100 | 2.33 | 775 | 1450 | 2700 | 725 | 7.6 | 15.6 | 29-39 | 106-116 | 18 | 39 | 84 |
+| H0TY | Night Warrior | AGI | 320 | 600 | 2.33 | 550 | 977 | 1452 | 796 | 7.3 | 27.0 | 23-33 | 88-98 | 17 | 39 | 109 |
+| H0WM | Winter Mage | INT | 270 | 600 | 2.13 | 500 | 905 | 1355 | 1513 | 4.5 | 13.0 | 24-30 | 102-108 | 16 | 40 | 92 |
+| H0AL | Life-Binder | INT | 270 | 600 | 2.13 | 525 | 975 | 1475 | 1113 | 4.2 | 11.6 | 23-29 | 76-82 | 16 | 36 | 66 |
+| H0ZU | The Jailer Unbound | INT | 290 | 600 | 1.90 | 1325 | 2585 | 3985 | 1470 | 8.3 | 20.3 | 30-48 | 99-117 | 29 | 59 | 126 |
+| H0XB | Voidflame Harbinger | INT | 270 | 600 | 2.13 | 525 | 975 | 1475 | 1485 | 4.2 | 12.2 | 24-30 | 101-107 | 16 | 39 | 88 |
+
+\* = đã cộng 10 điểm thuộc tính cấp 11–20 (Alexstrasza không có). Tên hero gốc là tên đơn vị của game (paladin = Hpal, ...). Tên hiển thị trong map đã đổi theo `MapGen\factions.py`.
+
+## Xếp hạng thân hình thô ở cấp 20 (HP hiệu dụng = HP × (1 + 0,06 × giáp); "tích" = HP hiệu dụng × DPS đánh thường / 1000)
+
+| Hạng | Tướng | HP hiệu dụng | DPS thường | Tích |
+|---|---|---|---|---|
+| 1 | **The Jailer Unbound (Zovaal)** | 8839 | 126 | **1115** |
+| 2 | **Mogu Titan Jan-xi** | 6986 | 112 | **784** |
+| 3 | Nightmare Lord Xavius | 3616 | 141 | 511 |
+| 4 | Count of Death Denathrius | 4625 | 107 | 494 |
+| 5 | Blademistress | 3786 | 126 | 478 |
+| 6 | Varian | 4853 | 98 | 477 |
+| 7 | Tauren Chieftain | 4804 | 97 | 465 |
+| 8 | Crypt Lord | 4474 | 101 | 454 |
+| … | median cả bảng | 3691 | 91 | 358 |
+| thấp | Illidari Malande 210, Aspect Ysera 214, Night Goddess Elune 213, Keeper 194, Far Seer 183, Archmage 181, **Alexstrasza 165**, **Zovaal Sealed 95** | 2100–2500 | 66–90 | 95–215 |
+
+Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấp 2,2 lần**; ở đầu kia các hero INT đánh xa có thân hình chỉ ~50–60% median (bù bằng skill).
+
+## Nhận xét theo nhóm
+
+**Hero thân hình quá cao (cần xem lại)**
+- **Zovaal Unbound**: Str 46 (+5,6/cấp) — gấp đôi bất kỳ hero nào; HP 3985 ở L20, DPS thường 126. Là dạng sau của Sealed Jailer (Sealed chỉ 95 — yếu hơn nhiều so với mọi hero). Nếu dạng Unbound mở sớm thì mất cân bằng.
+- **Jan-xi**: Str 36 (+4/cấp) và HP gốc ghi đè 400 → HP 3700 ở L20 (median STR ~2600); giáp 14,8 + 3 (Titan Hide) + 5 (Stone Stance) + 15 (Colossus) + phản 15% sát thương. Thân hình cao nhất trong các hero không dạng Unbound.
+- **Xavius**: Agi 21 (+2,4) → giáp 27 ở L20 (cao nhất cùng Tyrande), DPS thường 141 (cao nhất bảng), thêm chí mạng, x1,5 tốc đánh ban đêm, x2 trong Eternal Night; HP lại chỉ 1380 (thấp nhất trong nhóm chiến đấu cận chiến).
+- **Denathrius**: DPS 107 thô + cộng dồn +2…+20 damage theo số undead và aura +4 dmg +15% tốc đánh cho quân undead.
+
+**Hero yếu thân hình (cần skill/đồ bù)**
+- **Alexstrasza**: không nhận điểm thuộc tính cấp 11–20 (chỉ có soul point, riêng cấp 20 cho 3 điểm) nên thấp hơn cùng nhóm INT khoảng 20 sát thương ở L20. Bù bằng Soul of the Void 3 rank (cấp 6/8/10).
+- **Zovaal Sealed**: chỉ bằng ~½ hero thường (HP 1635, Dmg 65-69, giáp 5). Hợp lý nếu chỉ là dạng đầu ngắn.
+- **Archmage, Far Seer, Keeper, Lich, Blood Mage, Malande, Ysera, Elune** (nhóm INT đánh xa): HP L20 1300–1550, 2100–2500 HP hiệu dụng. Đây là thiết kế gốc của game, nhưng hero INT mới (Elune/Ysera/Winter Mage/Malande/Harbinger) lại có Int gốc 21–22 và +3/cấp, tức mạnh hơn hero INT gốc ~10% về Int/mana.
+
+**Hero AGI (giáp cao, HP thấp)**
+- Giáp L20: Xavius 27, Tyrande 27, Blademistress 25,4, Blademaster 22,6, Warden 21,1, Demon Hunter 20,8, Shadow Hunter 20,5. Hero STR chỉ 10–15. Với giáp 25 giảm ~60% sát thương vật lý.
+- Đáng chú ý: **Tyrande (Night Warrior)** và **Blademistress** thêm +2,3–2,4 Agi/cấp so với hero gốc cùng loại (+1,5–1,75): ra sức mạnh/giáp/DPS vượt bản gốc. Anya và Tyrande đánh xa nhưng vẫn có giáp ~20+.
+
+## Khả năng phát triển (nguồn tăng sức mạnh ngoài chỉ số cơ bản)
+
+| Nguồn | Hero nhận | Mức tăng |
+|---|---|---|
+| Điểm thuộc tính cấp 11–20 (+2 chỉ số chính/cấp) | Tất cả trừ Alexstrasza | +20 chỉ số chính |
+| Khảo nghiệm cấp 10: Emperor of Mankind | Varian | Rơi Heart/Soul of Mankind; bonus giáp theo food (100 food = +10 giáp với Heart I; Soul = 0,5×food cho Str/Agi/Int) |
+| Khảo nghiệm cấp 10: Xavius ↔ Kyrestia | Kyrestia / Xavius | Hạ được: chỉ số chính **x1,3**; Kyrestia Divine Guardian (+5 giáp, +2 dmg, 1000 bán kính, đốt 20%/s cho quân), Xavius Eternal Night (x2 tốc đánh/chạy ban đêm, chí mạng x5, Corrupted x2 dmg quân) |
+| Soul of the Void 3 rank (cấp 6/8/10) | Alexstrasza | Summon 3000 → 4500 → 6000 HP, giáp 8 → 10 → 12 |
+| +2 Str mỗi lần chết | Mor'Ladim | Tăng vô hạn theo số lần chết; Undying hồi sinh 180 s |
+| Cộng dồn theo số undead | Denathrius | +2…+20 dmg; aura +4 dmg +15% tốc đánh |
+| Dạng biến hình | Zovaal (Sealed→Unbound), Deathrose (Thorn/Bloom, Rose Ascendant), Xal'atath (2 dạng), Jan-xi (Colossus), Varian (Fury), Blademistress (Moonblade Storm) | Tạm thời (15–60 s) hoặc đổi vĩnh viễn |
+| Quân đi cùng | Xal'atath (Voidwalkers), Keleseth (Dark Nucleus), Lich King, Drakuru (6 xác), Zovaal (Golem of Hate 1800 HP) | Tăng theo số lượng quân |
+
+**Hero phát triển rất mạnh về cuối game**: Xavius sa đọa (chỉ số x1,3 + Eternal Night) và Kyrestia thăng hoa; Varian khi food cao (Soul of Mankind); Mor'Ladim kéo dài; Zovaal Unbound.
+**Hero ít đường phát triển**: Archmage, Far Seer, Lich, Keeper, Malande, Ysera, Elune, Winter Mage — chỉ có +20 Int, skill 3 cấp (và R 1 cấp) theo quy tắc cứng "Q/W/E tối đa 3 cấp, R 1 cấp".
+
+## Skill: quy mô sát thương thuần ở cấp 1 (từ tooltip)
+- **Burst một mục tiêu**: Xal'atath Black Magic (25% máu tối đa + 180), Zarah'Shar Unholy Execution (300, chết nếu <20% máu), Varian Twin Blades (10×50 = 500 + stun), Keleseth Blood Feast (8×75 = 600, hồi 50%), Zovaal Sentence (100 lan + giết kẻ <10%).
+- **Diện rộng**: Magni Electrolix Zap (300 mỗi mục tiêu, tối đa 2400 chia), Anya Rain (8×50), Gathios Shattering Leap (300 + stun 2 s), Winter Mage Freezing Field (12×70), Moonblade Storm (110/s trong 5 s), Malande Light's Judgement (350 + hồi 350).
+- **Ultimate (R) chưa cấp dần theo level** — mọi R chỉ 1 cấp, nên R yếu/mạnh khác nhau rất rõ: Electrolix Zap và Zovaal Golem rất cao; Varian Twin Blades, Blood Feast cao; Gods Blessing (Kyrestia) thiên hồi máu.
+- Chưa có số liệu cân bằng thật cho từng cấp của Q/W/E nếu tooltip chỉ ghi cấp 1 (Elune, Ysera, Yrel, Tyrande, Zovaal Sealed, Death Knight Ragnok... dùng tooltip "Skill [Q] - [Level 1]" mặc định, số thực nằm trong ability data).
+
+## Đề xuất cân bằng (để bạn quyết, không tự sửa)
+1. **Zovaal Unbound**: giảm Str gốc/tăng (46 +5,6 → ~36 +4) hoặc chỉ mở dạng Unbound muộn. Đây là outlier lớn nhất (HP hiệu dụng 8839 vs median 3691).
+2. **Jan-xi**: bỏ override HP 400 hoặc giảm Str +4 → +3; hiện HP L20 3700 và EHP gần gấp đôi median.
+3. **Xavius**: DPS thô 141 (cao nhất) + chí mạng + tăng tốc ban đêm + giáp 27 → cân nhắc giảm Agi/cấp 2,4 → ~2,0 hoặc hạ HP gốc thêm (đã thấp) để không bị "glass cannon không thể giết".
+4. **Alexstrasza / hero INT gốc**: cân nhắc cho Alexstrasza một phần điểm thuộc tính cấp 11–20 (ví dụ +1/cấp) hoặc tăng Int/cấp; hiện tích thân hình gần thấp nhất (165) dù là hero mới.
+5. **Tyrande/Blademistress**: Agi/cấp +2,3–2,4 gần gấp rưỡi hero gốc (+1,5–1,75). Nếu muốn hero gốc ngang tầm thì nâng hero gốc, hoặc hạ hai hero này.
+6. Hero INT mới (Elune, Ysera, Winter Mage, Malande, Harbinger, Zarah'Shar) có Int gốc 21–22 và +3/cấp so với hero gốc 19 +2,7…3,4 — chênh nhỏ, chấp nhận được; thực tế cân bằng nằm ở kit chiêu thức.
+7. Dạng Sealed của Zovaal (tích 95) nên thể hiện chỉ là giai đoạn ngắn; nếu người chơi bắt đầu bằng Sealed thì sẽ rất yếu cho tới khi mở Unbound.
+
+## Giới hạn của bảng này
+- DPS chỉ là đánh thường: chưa tính skill, đồ, aura, nội tại, khảo nghiệm, cũng như đòn lan của Kyrestia hay quân triệu hồi.
+- Hồi chiêu và mana dùng giá trị cấp 1 ở tooltip.
+- Chưa chạy game để đối chiếu số hiển thị; công thức giáp 0,3×Agi và HP 25/Str là mặc định 1.31, có thể lệch nếu map chỉnh `war3mapMisc.txt`.
