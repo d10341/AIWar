@@ -79,17 +79,18 @@ def _attr_book(recs):
 
 
 def _racial(recs):
-    """A4R0 Racial Hero: a command-card passive with no effect of its own (AId1 with 0 armour); the bonus is
-    applied by LV_RHTick in lv_code.j"""
+    """A4R0 Racial Hero: a command-card passive with no effect of its own (creep Evasion at 0%, like Betrayer and
+    Valor); the bonus is applied by LV_RHTick in lv_code.j. 2026-12-03: it was an AId1 (item armour) before - item
+    abilities never show on a unit's command card, so the user saw no Racial Hero on the altar heroes."""
     tip = ('Passive. A hero called from the altar grows with the army behind it: |cffffcc00+0.2|r to its main '
            'attribute for every point of food its owner uses (|cffffcc00+1|r per %d food, |cffffcc00+60|r at 300 '
            'food). It follows the food in use, updated every second.' % RH_FOOD)
-    w3a.new_ability(recs, RH_ID, 'AId1', [
+    w3a.new_ability(recs, RH_ID, 'ACev', [
         ('anam', 3, 0, 0, 'Racial Hero'), ('alev', 0, 0, 0, 1), ('aher', 0, 0, 0, 0),
         ('aart', 3, 0, 0, RH_ICON), ('arar', 3, 0, 0, RH_ICON),
         ('abpx', 0, 0, 0, 1), ('abpy', 0, 0, 0, 1),
         ('atp1', 3, 1, 0, 'Racial Hero'), ('aub1', 3, 1, 0, tip),
-        ('Idef', 0, 1, 1, 0)])
+        ('Eev1', 2, 1, 1, 0.0)])
 
 
 def _soul_binder(recs):

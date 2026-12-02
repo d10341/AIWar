@@ -49,33 +49,31 @@ BURN_PART, BURN_TICKS = 0.20, 3
 EVO_MUL = 1.3                 # main attribute after the trial (both heroes)
 XV_SCALE = 1.2
 
-# 2026-12-02 (2nd pass, user: 'Xavius is still too strong - too much damage, too wide'): every area and number below
-# was cut again; the old value is in the comment.
-FEAR_R = 900.0                # Lord of the Night / Eternal Night: terror and Corrupted range (was 2000)
+FEAR_R = 2000.0               # Lord of the Night / Eternal Night
 TERROR = ((0.20, 1), (0.30, 2))          # (slower move and attack, less damage): normal, Eternal Night
-NIGHT_SPD1, NIGHT_SPD2 = 1.25, 1.5             # was 1.5 / 2.0
-NIGHT_CRIT1, NIGHT_CRIT2 = 2.0, 3.0             # attacks only; was 3 / 5
+NIGHT_SPD1, NIGHT_SPD2 = 1.5, 2.0
+NIGHT_CRIT1, NIGHT_CRIT2 = 3.0, 5.0
 MAX_UNIT_SPEED = 700          # gameplay constant (default 522), so that Eternal Night's x2 is not cut off
 CRIT_CHANCE = (0.08, 0.12, 0.16)         # Nightmare Feast by level
-CRIT_MUL = (1.75, 2.0, 2.25)                     # was 2 / 2.25 / 2.5
+CRIT_MUL = (2.0, 2.25, 2.5)
 FEAST_DMG = 2
 
 # Q Dark Possession
 # 2026-12-02, user: 'Xavius's custom spells hit far too hard - bring them in line with the rest'. Per target and cast
 # now about a Blizzard hero's spell of the same level (Q ~100/190/300, W ~100/180/260 for a typical 8 waves, R ~700
 # in all); before: Q up to 2500, W up to 2400, R up to ~5400 on one target.
-DP_DMG = (3, 4, 5)            # per second to every enemy in the orb, for every ally in it (was 15/20/25, then 4/5/6)
-DP_MANA = (4, 6, 8)           # per second to every ally in the orb, for every enemy in it (was 10 / 15 / 20)
+DP_DMG = (4, 5, 6)            # per second to every enemy in the orb, for every ally in it (was 15 / 20 / 25)
+DP_MANA = (10, 15, 20)        # per second to every ally in the orb, for every enemy in it
 DP_DUR = (5.0, 7.5, 10.0)
-DP_R0, DP_GROW, DP_CAP = 300.0, 20.0, 5      # radius 300 growing 20/s (was 500 + 50/s); at most 5 counted (was 10)
+DP_R0, DP_GROW, DP_CAP = 500.0, 50.0, 5      # allies / enemies counted: at most 5 (was 10)
 DP_COST, DP_CD, DP_RANGE = (100, 110, 120), (14, 13, 12), 900.0
 # W Shadow Requiem
-SR_WAVES, SR_DMG = 8, (6, 10, 14)            # per wave (was 20 waves of 40/80/120, then 12/22/32, then 12 of 10/16/22)
-SR_W0, SR_W1, SR_RANGE, SR_SPEED, SR_SPIN = 80.0, 150.0, 450.0, 700.0, 360.0    # was 125 -> 350 wide, 1000 far; then 100 -> 200, 600
-SR_FEAR, FEAR_CAP = 0.4, 2.0                      # was 0.9 per wave, 6 s at most; then 0.6, 3
-SR_COST, SR_CD = (125, 140, 155), (20, 20, 20)       # cooldown was 16
+SR_WAVES, SR_DMG = 20, (12, 22, 32)          # per wave (was 40 / 80 / 120)
+SR_W0, SR_W1, SR_RANGE, SR_SPEED, SR_SPIN = 125.0, 350.0, 1000.0, 700.0, 360.0
+SR_FEAR, FEAR_CAP = 0.9, 6.0
+SR_COST, SR_CD = (125, 140, 155), (16, 16, 16)
 # R Dark Matter
-DM_DUR, DM_AOE, DM_DMG, DM_DELAY = 10.0, 300.0, 10, 0.5   # 10 s, 300 wide, 10 per particle: ~40 particles, ~400 in all (was 15 s, 400, 90 then 12)
+DM_DUR, DM_AOE, DM_DMG, DM_DELAY = 15.0, 400.0, 12, 0.5   # per particle, ~60 particles (was 90)
 DM_PULL = 480.0               # units per second at the centre
 DM_SPIN = 2.88                # radians per second
 DM_PSPEED = 160.0
@@ -199,7 +197,7 @@ def night_text():
     (s1, d1) = TERROR[0]
     return ('Passive. At night Xavius moves and attacks %s faster and his attacks crit %s as often. Every enemy '
             'hero and unit within %s of him is %s: %s slower movement and attack, %s damage.'
-            % (G % ('x%g' % NIGHT_SPD1), G % ('x%d' % NIGHT_CRIT1), G % int(FEAR_R), P % 'terrified',
+            % (G % ('x%.1f' % NIGHT_SPD1), G % ('x%d' % NIGHT_CRIT1), G % int(FEAR_R), P % 'terrified',
                G % ('%d%%' % int(s1 * 100)), G % ('-%d' % d1)))
 
 
@@ -208,7 +206,7 @@ def eternal_text():
     return ('Passive. At night Xavius moves and attacks %s faster and his attacks crit %s as often. Every enemy '
             'within %s is %s: %s slower, %s damage. Every allied soldier there (not heroes; yours and your allies\') is '
             '%s: %s damage, but its armor drops to %s. His main attribute is %s higher.'
-            % (G % ('x%g' % NIGHT_SPD2), G % ('x%d' % NIGHT_CRIT2), G % int(FEAR_R), P % 'terrified',
+            % (G % ('x%.0f' % NIGHT_SPD2), G % ('x%d' % NIGHT_CRIT2), G % int(FEAR_R), P % 'terrified',
                G % ('%d%%' % int(s2 * 100)), G % ('-%d' % d2), P % 'Corrupted', G % 'double', G % 0,
                G % ('%d%%' % round((EVO_MUL - 1) * 100))))
 

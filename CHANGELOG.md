@@ -1,5 +1,17 @@
 ﻿# Changelog
 
+## 2026-12-03
+
+### Xavius quay lại bản trước commit 59e323a
+- Người chơi thấy Xavius sau 2 lần giảm ngày 02/12 (commit `d02e6cc`) lại quá yếu. `_aiw_src\kx_data.py` lấy lại đúng bản của commit `a53601e` (lần chuẩn hóa đầu): Q 4/5/6 mỗi đồng minh, đếm tối đa 5, bán kính 500 (+50/giây); W 20 làn × 12/22/32, tầm 1000; R 15 giây, 12 mỗi hạt (~720); vùng ban đêm 2000, tốc x1,5 / x2, chí mạng đòn đánh ban đêm x3 / x5, hệ số chí mạng x2 / x2,25 / x2,5. Chí mạng ban đêm vẫn chỉ cho đòn đánh (thay đổi của `a53601e`, nằm trong `kx_code.j`).
+- Bản sửa Fel Sacrifice của Keleseth (commit `59e323a`) **giữ nguyên**: commit đó không đụng Xavius.
+
+### Sửa: nội tại Racial Hero không hiện trên hero altar
+- `A4R0` Racial Hero được dựng trên `AId1` (ability của item: +giáp). Ability của item **không bao giờ hiện trên command card** của unit, nên hero gọi từ altar trông như không có nội tại này (phần cộng chỉ số theo food vẫn chạy bằng code `LV_RH*`).
+- Giờ `A4R0` dựng trên Evasion của quái (`ACev`, 0% né) như Betrayer và Valor: icon hiện ở ô (1,1), tooltip như cũ. `_aiw_src\lv_data.py` (`_racial`).
+- Nếu trong game vẫn không thấy, kiểm tra đang mở đúng map: các bản map cũ trùng tên trong `E:\War3\1.31\Warcraft-3-131\Maps\` và `E:\War3\Warcraft-3\Warcraft-3\Maps\AI Wars\` (chưa có AIW / Racial Hero / Yrel mới) đã được chuyển sang `E:\War3\old_maps_backup\` ngày 02/12.
+- 12 map + TestSandbox build lại; **pjass `Parse successful` cả 13 map**. **Chưa test trong game.**
+
 ## 2026-12-02
 
 ### Hero: Shadow Requiem (W của Xavius) giảm lần 3
