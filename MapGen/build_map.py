@@ -44,6 +44,7 @@ AIWAR = os.path.dirname(HERE)     # the AIWar repo: MapGen\ builds the map, _aiw
 AIW_BUILD = os.path.join(AIWAR, '_aiw_src', 'build_one.py')     # AI Commander layer + AIWar on top
 # custom map (no melee flag) + fixed player settings (0x20) + custom forces (0x40): lobby shows 2 teams
 FLAGS = 0xDC70
+TREE_LUMBER = 100.0   # hit points = lumber of every tree (stock 50); with the twin trees 4x the lumber of 2026-11
 
 
 
@@ -216,6 +217,10 @@ def main():
         imports.update(voidflame.files(vf))
     imports.update(avatars.files(av))
     imports = slim.slim_imports(imports, files['war3map.w3u'])     # smaller textures / models (slim.py)
+    # 2026-12-03, user: 'still too little lumber - double the lumber on the whole map, never mind the scenery':
+    # a tree's hit points are its lumber (stock 50), so every tree type on the map gets TREE_LUMBER hit points
+    files['war3map.w3b'] = struct.pack('<i', 2) + objects._table(
+        [(tid, None, [('bhps', 2, TREE_LUMBER)]) for tid in sorted(set(tr[0] for tr in lay.trees))]) + objects._table([])
     if imports:
         files['war3map.imp'] = imp_bytes(list(imports))
         files.update(imports)

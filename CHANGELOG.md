@@ -2,6 +2,11 @@
 
 ## 2026-12-03
 
+### Map: gấp đôi gỗ của mọi cây, relic giảm nửa giá
+- **Gỗ x2**: người chơi thấy vẫn ít gỗ. Lượng gỗ của một cây chính là máu của nó (mặc định 50). Giờ mọi loại cây trên map có **100 máu = 100 gỗ** (`war3map.w3b` mới, `TREE_LUMBER` trong `MapGen\build_map.py`). Tổng gỗ trên map gấp đôi mà không thêm cây (đường đi, căn cứ giữ nguyên). Cùng với cây sinh đôi ngày 02/12, gỗ giờ gấp 4 lần so với cuối tháng 11. Cây cũng cần đánh lâu gấp đôi mới đổ.
+- **Relic giảm nửa giá**: cả **22 relic** (I050-I059, I150-I159, Heart of the Migdol Golem, Core of Ragnaros) giảm một nửa vàng và gỗ, ví dụ Crown of the Titan King 4500 / 600 → **2250 / 300**, Heart of the Migdol Golem 6000 / 1000 → **3000 / 500** (`MapGen\objects.py`).
+- 12 map + TestSandbox build lại; `verify.py` ALL OK; **pjass `Parse successful` cả 13 map**. **Chưa test trong game.**
+
 ### Xavius quay lại bản trước commit 59e323a
 - Người chơi thấy Xavius sau 2 lần giảm ngày 02/12 (commit `d02e6cc`) lại quá yếu. `_aiw_src\kx_data.py` lấy lại đúng bản của commit `a53601e` (lần chuẩn hóa đầu): Q 4/5/6 mỗi đồng minh, đếm tối đa 5, bán kính 500 (+50/giây); W 20 làn × 12/22/32, tầm 1000; R 15 giây, 12 mỗi hạt (~720); vùng ban đêm 2000, tốc x1,5 / x2, chí mạng đòn đánh ban đêm x3 / x5, hệ số chí mạng x2 / x2,25 / x2,5. Chí mạng ban đêm vẫn chỉ cho đòn đánh (thay đổi của `a53601e`, nằm trong `kx_code.j`).
 - Bản sửa Fel Sacrifice của Keleseth (commit `59e323a`) **giữ nguyên**: commit đó không đụng Xavius.

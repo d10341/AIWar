@@ -206,6 +206,8 @@ SUPER_ITEMS += [
       'Ragnaros casts Wrath of Ragnaros, Lava Wave, Molten Aura and Fury of the Firelord', '+3 to all attributes',
       '+300 hit points'], True),
 ]
+# 2026-12-03, user: every relic at half price (the gold and lumber in the three tables above are the old prices)
+SUPER_ITEMS = [(t[0], t[1], t[2], t[3], t[4] // 2, t[5] // 2) + tuple(t[6:]) for t in SUPER_ITEMS]
 SUPER_ICONS = {'I15A': 'ReplaceableTextures\\CommandButtons\\BTNRockGolem.blp',
                'I15B': 'ReplaceableTextures\\CommandButtons\\BTNHeroAvatarOfFlame.blp'}
 SUPER_IDS = [i[0] for i in SUPER_ITEMS]
