@@ -2,6 +2,10 @@
 
 ## 2026-12-02
 
+### Dọn git: bỏ AIW-build-kit, zip và file sinh ra khi build
+- Bỏ `AIW-build-kit\` (bản sao của `_aiw_src`, phải đồng bộ tay) và `AIW-build-kit.zip`: mọi máy dùng `git clone`, nên không cần gửi zip. `BUILD.md` mục 4b đổi thành hướng dẫn clone. Mục "Đồng bộ AIW-build-kit" ngay bên dưới chỉ còn là lịch sử.
+- `_aiw_src\last_war3map.j` và `last_sandbox.j` (script vá, ghi lại mỗi lần build, mỗi lần đổi hàng nghìn dòng) thôi nằm trong git và vào `.gitignore`; file cục bộ vẫn được sinh như cũ.
+
 ### Đồng bộ AIW-build-kit
 - `AIW-build-kit\_aiw_src` chép lại đủ 67 file git đang theo dõi của `_aiw_src` (trước thiếu `vw_data.py`, `vw_globals.j`, `tools\w3o.py`... nên kit không build được từ bản Varian; thiếu `assets\`, `vendor_assets.py`, `build_one.py`, `cm_layer\`), cùng `BUILD.md` và `CHANGELOG.md`. `AIW-build-kit.zip` làm lại từ kit (69 file, trước là 29 file từ 30/11).
 - Build thử 12 map từ chính kit: cả 284 file bên trong mỗi map giống hệt map trong repo (model lấy từ `assets\` của kit).

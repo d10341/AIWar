@@ -79,21 +79,16 @@ _aiw_src/
                      Nightmare Feast, Dark Matter, Lord of the Night, sa đọa) + hai khảo nghiệm cấp 10
   kx_data.py         object data (w3a/w3u/w3h/imp), mọi con số của khối này, sinh KX_Data; inject() nối vào script
   kx_sandbox.py      vá khối Kyrestia / Xavius vào TestSandbox; chạy SAU vw_sandbox.py và lv_sandbox.py
-  last_war3map.j     script đã vá của map build cuối (để đọc/diff, không phải input)
+  last_war3map.j     script đã vá của map build cuối (do build sinh ra, KHÔNG nằm trong git; để đọc/diff cục bộ)
   assets/            bản sao model/texture/icon import vào map (thay cho ..\Model, ..\Skill bị gitignore)
   vendor_assets.py   chép lại assets/ từ ..\Model và các map trong ..\Skill
   ref_131/           file tham chiếu Blizzard 1.31 (common.j, Blizzard.j, common.ai, *_ai.txt)
   tools/             mpq.py (đọc), mpqwrite.py (ghi), w3a.py, w3o.py (w3u/w3t lossless), w3t.py, casc.py
 ```
 
-## 4b. AIW-build-kit
+## 4b. Mang sang máy khác
 
-`AIW-build-kit\` (và `AIW-build-kit.zip`) là bản sao mang đi được của phần AIW: `_aiw_src\` (mọi file git đang theo dõi, kể cả `assets\`) + `BUILD.md` + `CHANGELOG.md`. Kit build được độc lập (`cd AIW-build-kit\_aiw_src; python -I install_all.py <map gốc> <thư mục xuất>`); không có `MapGen\` bên cạnh nên không có jasscheck. Sau mỗi lần sửa `_aiw_src\`, chép lại vào kit và làm lại zip, nếu không kit sẽ cũ dần:
-
-```powershell
-git ls-files _aiw_src | ForEach-Object { $d = "AIW-build-kit\" + $_; New-Item -ItemType Directory -Force (Split-Path $d) | Out-Null; Copy-Item $_ $d -Force }
-Copy-Item BUILD.md, CHANGELOG.md AIW-build-kit\ -Force
-```
+Chỉ cần `git clone` repo: `_aiw_src\` (kèm `assets\`), `MapGen\`, `backup_before_aiw\` và `backup_original\` đều nằm trong git, không cần zip hay thư mục bản sao nào. Máy mới chạy lệnh ở mục 2 là build được.
 
 ## 5. Sửa đổi thường gặp
 
