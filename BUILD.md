@@ -146,7 +146,7 @@ python testmap.py                # (4)TestSandbox.w3x
 - `cm_layer` là phần đã biến map MapGen thành `backup_before_aiw` (AI Commander `CM_/CH_/Nav_`, Vault Key rơi xuống đất, Jan-xi và Mor'Ladim làm lại, text help). Mã nguồn gốc của phần này không có trong repo, nên nó được ghi lại thành patch: 30 chỗ sửa `war3map.j` (tìm theo các dòng xung quanh), bảng `Nav_Rows` riêng từng map (`cm_layer\nav\`), và các bản ghi w3u/w3a/w3t đã đổi (`objects.json`). TestSandbox chỉ nhận phần hero (`sandbox_script.json`, `sandbox_objects.json`).
 - `python -I cm_layer.py check`: áp lên `backup_original` rồi so với `backup_before_aiw` (đã đạt cả 12 map).
 - Đã kiểm tra: build lại cả 12 map từ MapGen cho ra file **giống từng byte** với map đã commit. TestSandbox giống mọi file bên trong, chỉ `(listfile)` khác một dòng.
-- Nếu sửa MapGen chạm đúng chỗ `cm_layer` sửa, build sẽ dừng với `script edit N does not fit`, hoặc in cảnh báo khi một bản ghi object bị cả hai cùng đổi (bản của `cm_layer` thắng). `Nav_Rows` được tính cho địa hình hiện tại; nếu đổi bố cục map thì bảng đó sẽ cũ.
+- Nếu sửa MapGen chạm đúng chỗ `cm_layer` sửa, build sẽ dừng với `script edit N does not fit`, hoặc in cảnh báo khi một bản ghi object bị cả hai cùng đổi (bản của `cm_layer` thắng). Bảng `Nav_Rows` thì **MapGen tính lại mỗi lần build** (`MapGen\nav.py`, từ 2026-12-02) và ghi vào `cm_layer\nav\<map>.txt`, nên đổi bố cục map không làm bảng cũ đi; máy không có MapGen dùng bảng đã commit (khớp với `backup_before_aiw`).
 - `python build_map.py <variant> --clean`: chỉ ghi map gốc của MapGen.
 
 - Các khối mới trong `_aiw_src\` (Varian, cấp 20, upkeep, Kyrestia / Xavius, Racial Hero, Soul Binder, Gul'dan...) đều nằm trong `patch_map.build()`, nên build từ MapGen tự có đủ; không phải làm gì thêm.

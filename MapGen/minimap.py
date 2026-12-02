@@ -36,6 +36,9 @@ def make_mmp(lay):
     for (id_, x, y) in lay.shops:
         mx, my = mm(x, y)
         ents.append((1, mx, my, (255, 255, 255, 255)))
+    for (x, y) in getattr(lay, 'gates', None) or []:          # Way Gates show as neutral buildings
+        mx, my = mm(x, y)
+        ents.append((1, mx, my, (255, 255, 255, 255)))
     for i, (wx, wy) in enumerate(lay.starts):
         mx, my = mm(wx / 128.0 + W / 2.0, wy / 128.0 + H / 2.0)
         b, g, r = PLAYER_BGRA[i]

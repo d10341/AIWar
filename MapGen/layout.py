@@ -1046,47 +1046,241 @@ class Layout:
                 return lvl
         return 7
 
-    FOUNTAIN_SHARE = 1.0 / 3.0      # of the natural mines that become Fountains of Mana; the rest are removed
+    # ------------------------------------------------------------------ mines, fountains, way gates (all maps)
+    NATURAL_SHARE = 0.5         # a base's natural expansion keeps this share of the gold it was generated with
+    FOUNTAINS_PER_KIND = 4      # the map gets as many Fountains of Health as Fountains of Mana: at least this many each
+    GATE_FRACS = (0.55, 0.5, 0.6, 0.45, 0.65, 0.4, 0.7, 0.35, 0.75, 0.3, 0.8)   # gate spot: share of the way to the edge
 
     def rebalance_mines(self):
-        """2026-11-30, user: 'too much gold, nobody fights over mines'. Every base had two mines of its own (its main
-        mine + the 'natural' next to it). Now a base keeps only its main mine; a third of the naturals (spread out,
-        the same in every mirrored half) become Fountains of Mana, the others are gone. The contested mines (hills,
-        treasure, front, centre, free base sites) stay, so more gold has to be taken from the map."""
-        nat = [m for m in self.mines if m[3] == 'natural']
-        if not nat:
-            return
-        canon = [m for m in nat if self.canonical(m[0], m[1])]
-        k = max(1, int(round(len(canon) * self.FOUNTAIN_SHARE)))
-        cx, cy = W / 2.0, H / 2.0
+        """Gold of the base expansions.
+        2026-11-30 (user: 'too much gold, nobody fights over mines'): every base kept only its main mine, a third of the
+        'natural' expansions became Fountains of Mana and the rest were removed.
+        2026-12-02 (user: 'that made the gold uneven'): a third of the bases then had a fountain at the door, the others
+        nothing, and the gold left on the map sat in a few places. Now EVERY base has its main mine and its natural
+        expansion again, the natural with NATURAL_SHARE of its old gold, so all bases are equal and the contested mines
+        (hills, treasure, front, centre, free base sites) are still worth fighting for. Fountains go on neutral ground
+        (balance_fountains)."""
+        self.mines = [(x, y, int(round(a * self.NATURAL_SHARE / 500.0)) * 500, t) if t == 'natural' else (x, y, a, t)
+                      for (x, y, a, t) in self.mines]
+        self.mine_rebalance = sum(1 for m in self.mines if m[3] == 'natural')
+
+    def _ground(self):
+        """(walkable cells, building cells, tree cells, cells reachable on foot) of the layout as it is now"""
+        walk = self.cell_walkable_terrain()
+        foot = self.footprint_cells()
+        trees = set(getattr(self, 'tree_cells', set()))
+        return walk, foot, trees, self.reachable(walk, trees, foot)
+
+    def _patch_ok(self, ix, iy, r, walk, foot, trees, reach):
+        """None unless the (2r+1)^2 cells around (ix, iy) are one flat, dry, building-free patch next to ground that can
+        be reached on foot; else the number of trees on it (they get cleared)"""
+        t = self.t
+        Wm, Hm = t.W, t.H
+        if not (MARGIN + 3 + r <= ix < Wm - MARGIN - 3 - r and MARGIN + 3 + r <= iy < Hm - MARGIN - 3 - r):
+            return None
+        layers = set()
+        n = 0
+        for y in range(iy - r, iy + r + 1):
+            for x in range(ix - r, ix + r + 1):
+                if not walk[y * Wm + x] or (x, y) in foot:
+                    return None
+                for (a, b) in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                    k = t.i(x + a, y + b)
+                    if t.ramp[k] or t.water[k] is not None:
+                        return None
+                    layers.add(t.layer[k])
+                n += (x, y) in trees
+        if len(layers) > 1:
+            return None
+        if not any(reach[(iy + b) * Wm + ix + a] for a in range(-r - 1, r + 2) for b in range(-r - 1, r + 2)):
+            return None
+        return n
+
+    def _near_trail(self, x, y, gap):
+        def seg(px, py, x1, y1, x2, y2):
+            vx, vy = x2 - x1, y2 - y1
+            L2 = vx * vx + vy * vy
+            u = 0.0 if L2 == 0 else max(0.0, min(1.0, ((px - x1) * vx + (py - y1) * vy) / L2))
+            return math.hypot(px - (x1 + u * vx), py - (y1 + u * vy))
+        lanes = [p[:4] for p in getattr(self, 'paths', [])]
+        lanes += [b[:4] for b in (getattr(self, 'bridges', None) or getattr(self, 'fords', None) or [])]
+        return any(seg(px, py, *ln) < gap for (px, py) in self.point_images(x, y) for ln in lanes)
+
+    def _clear_trees(self, x, y, r):
+        drop = {(ix, iy) for iy in range(int(y - r) - 1, int(y + r) + 2) for ix in range(int(x - r) - 1, int(x + r) + 2)
+                if math.hypot(ix + 0.5 - x, iy + 0.5 - y) < r}
+        self.trees = [tr for tr in self.trees if (int(tr[1]), int(tr[2])) not in drop]
+        self.tree_cells = set(getattr(self, 'tree_cells', set())) - drop
+
+    def balance_fountains(self):
+        """2026-12-02, user: 'as many Fountains of Health as Fountains of Mana'. The map keeps the fountains it was laid
+        out with; new ones go on neutral ground - 20 to 55 cells from the nearest base (never at a base), away from
+        mines, buildings, trails and the other fountains - until both kinds number max(FOUNTAINS_PER_KIND, the larger
+        count), rounded up to whole mirrored sets. They get the usual guard camp (plan_creeps)."""
+        n_img = len(self.point_images(1.0, 2.0))
+        have = {k: sum(1 for s in self.shops if s[0] == k) for k in ('nmoo', 'nfoh')}
+        target = max(self.FOUNTAINS_PER_KIND, have['nmoo'], have['nfoh'])
+        target = -(-target // n_img) * n_img
+        need = {k: max(0, target - v) // n_img for k, v in have.items()}
+        order = []
+        while need['nmoo'] or need['nfoh']:
+            for k in ('nfoh', 'nmoo'):
+                if need[k]:
+                    order.append(k)
+                    need[k] -= 1
+        walk, foot, trees, reach = self._ground()
+        halls = [h for (h, f) in self.base_fronts()]
+        mines = [(m[0], m[1]) for m in self.mines]
+        vaults = list(getattr(self, 'vaults', []))
         taken = [(s[1], s[2]) for s in self.shops if s[0] in ('nmoo', 'nfoh')]
-        picks = []
-        left = sorted(canon, key=lambda m: math.hypot(m[0] - cx, m[1] - cy))
-        while left and len(picks) < k:
-            # farthest from the fountains already there; ties go to the more central (more contested) spot
-            best = max(left, key=lambda m: (min([math.hypot(m[0] - x, m[1] - y) for x, y in taken] or [1e9]),
-                                             -math.hypot(m[0] - cx, m[1] - cy)))
-            left.remove(best)
-            picks.append(best)
-            taken += self.point_images(best[0], best[1])
-        fountain = set()
-        for m in picks:
-            for (x, y) in self.point_images(m[0], m[1]):
-                fountain.add((round(x, 2), round(y, 2)))
-        gone = set((round(m[0], 2), round(m[1], 2)) for m in nat)
-        self.mines = [m for m in self.mines if m[3] != 'natural']
-        foot = []
-        for f in self.foot:
-            key = (round(f[1], 2), round(f[2], 2))
-            if f[0] == 'ngol' and key in gone:
-                if key in fountain:
-                    foot.append(('nmoo', f[1], f[2], HALF['nmoo']))
+        added = []
+        for kind in order:
+            others = [(f[1], f[2]) for f in self.foot]
+            best = None
+            for iy in range(MARGIN + 6, H - MARGIN - 6, 2):
+                for ix in range(MARGIN + 6, W - MARGIN - 6, 2):
+                    x, y = ix + 0.5, iy + 0.5
+                    if not self.canonical(x, y):
+                        continue
+                    dh = min(math.hypot(x - a, y - b) for (a, b) in halls)
+                    if dh < 20 or dh > 55:
+                        continue
+                    if min(math.hypot(x - a, y - b) for (a, b) in mines) < 9:
+                        continue
+                    if min(math.hypot(x - a, y - b) for (a, b) in others) < 7:
+                        continue
+                    if vaults and min(math.hypot(x - a, y - b) for (a, b) in vaults) < 9:
+                        continue
+                    if self._near_trail(x, y, 3.0):
+                        continue
+                    imgs = self.point_images(x, y)
+                    near = [math.hypot(p - a, q - b) for (p, q) in imgs for (a, b) in taken]
+                    near += [math.hypot(imgs[0][0] - p, imgs[0][1] - q) for (p, q) in imgs[1:]]
+                    dt = min(near) if near else 99.0
+                    if dt < 24:
+                        continue
+                    if any(self._patch_ok(int(p), int(q), 2, walk, foot, trees, reach) != 0 for (p, q) in imgs):
+                        continue                                  # not open ground, or trees on it
+                    score = min(dt, 50.0) + 0.2 * min(dh, 40.0) - 0.35 * math.hypot(x - W / 2.0, y - H / 2.0)
+                    if best is None or score > best[0]:
+                        best = (score, x, y)
+            if best is None:
+                print('warning: no room for another %s' % kind)
                 continue
-            foot.append(f)
-        self.foot = foot
-        for (x, y) in sorted(fountain):
-            self.shops.append(('nmoo', x, y))
-        self.mine_rebalance = (len(nat), len(fountain))
+            for (p, q) in self.point_images(best[1], best[2]):
+                self.shops.append((kind, p, q))
+                self.foot.append((kind, p, q, 1.5))
+                taken.append((p, q))
+                added.append((kind, p, q))
+            foot = self.footprint_cells()
+        self.fountains_added = added
+
+    def place_gates(self):
+        """2026-12-02, user: 'the maps are wide - at least 4 Way Gates (north, south, east, west) and one in the middle;
+        the four always lead to the opposite one, the middle one anywhere' (learned from Blizzard's Icecrown Glacier).
+        As there: N and S stand on the vertical axis through the centre, E and W on the horizontal one, about half way to
+        the edge, mirrored like the rest of the map, and each gate leads to the spot of the opposite gate. The middle
+        gate stands as close to the centre as open ground allows. self.gates = [N, E, S, W, middle]; the script
+        (CreateNeutralPassiveBuildings, WG_Shuffle) makes them and keeps re-aiming the middle gate at a random one of
+        the four."""
+        walk, foot, trees, reach = self._ground()
+        halls = [h for (h, f) in self.base_fronts()]
+        mines = [(m[0], m[1]) for m in self.mines]
+        vaults = list(getattr(self, 'vaults', []))
+        others = [(f[1], f[2]) for f in self.foot]
+        cx, cy = W / 2.0, H / 2.0
+        n_img = len(self.point_images(1.0, 2.0))
+        chosen = []
+
+        def cost(x, y):
+            n = self._patch_ok(int(x), int(y), 3, walk, foot, trees, reach)
+            if n is None:
+                return None
+            if self._near_trail(x, y, 5.0):
+                n += 25                     # a gate must not stand in a lane, on a bridge or a ford
+            if getattr(self, 'is_great_river', False) and abs(x - river_x(y)) < 18:
+                return None                 # nor on the Great River's land bridges
+            if min(math.hypot(x - a, y - b) for (a, b) in halls) < 24:            # neutral ground, not at somebody's door
+                return None
+            if min(math.hypot(x - a, y - b) for (a, b) in mines) < 9:
+                return None
+            if min(math.hypot(x - a, y - b) for (a, b) in others) < 6:
+                return None
+            if vaults and min(math.hypot(x - a, y - b) for (a, b) in vaults) < 9:
+                return None
+            if chosen and min(math.hypot(x - a, y - b) for (a, b) in chosen) < 30:
+                return None
+            return n
+
+        def search(tx, ty, rad, mirrored=True, min_centre=0.0):
+            best = None
+            for iy in range(int(ty) - rad, int(ty) + rad + 1):
+                for ix in range(int(tx) - rad, int(tx) + rad + 1):
+                    x, y = ix + 0.5, iy + 0.5
+                    if math.hypot(x - cx, y - cy) < min_centre:
+                        continue
+                    c = cost(x, y)
+                    if c is None:
+                        continue
+                    if mirrored:
+                        cs = [cost(p, q) for (p, q) in self.point_images(x, y)[1:]]
+                        if any(v is None for v in cs):
+                            continue
+                        c += sum(cs)
+                    key = 4.0 * c + math.hypot(x - tx, y - ty)
+                    if best is None or key < best[0]:
+                        best = (key, x, y)
+            return (best[1], best[2]) if best else None
+
+        def axis(dx, dy):
+            # off the axis only when it is water / cliffs / buildings there (Great River, Four Realms); never close to
+            # the centre, which belongs to the middle gate
+            for rad in (10, 22, 36):
+                for f in self.GATE_FRACS:
+                    g = search(cx + dx * f * (W / 2.0 - MARGIN), cy + dy * f * (H / 2.0 - MARGIN), rad,
+                               min_centre=0.35 * (W / 2.0 - MARGIN))
+                    if g:
+                        return g
+            raise SystemExit('no room for a way gate on the %s axis' % ('north' if dy else 'east'))
+
+        north = axis(0, 1)
+        if n_img == 4:                      # four-fold maps: the gate and its three rotations
+            imgs = self.point_images(*north)
+            n_ = max(imgs, key=lambda p: p[1])
+            e_ = max(imgs, key=lambda p: p[0])
+            s_ = min(imgs, key=lambda p: p[1])
+            w_ = min(imgs, key=lambda p: p[0])
+        else:
+            n_, s_ = north, self.point_images(*north)[1]
+            chosen += [n_, s_]
+            east = axis(1, 0)
+            e_, w_ = east, self.point_images(*east)[1]
+        chosen = [n_, e_, s_, w_]
+        mid = search(cx, cy, 30, mirrored=False)
+        if mid is None:
+            raise SystemExit('no room for the middle way gate')
+        self.gates = [n_, e_, s_, w_, mid]
+        for (x, y) in self.gates:
+            self._clear_trees(x, y, 3.5)
+            self.foot.append(('nwgt', x, y, 1.5))
+            self.clear.append((x, y, 4.5))
+
+    def double_trees(self):
+        """2026-12-02, user: 'double the trees, the maps are short of lumber'. Every tree gets a twin on the other side of
+        its own 128 x 128 cell (the two stand at least ~45 units apart), so the lumber doubles while the forests keep
+        their shape: no path, base, ramp or mine is closer to a tree cell than before. Mirrored trees get mirrored twins.
+        Runs last (variants.make), after everything that clears trees."""
+        twins = []
+        for (tid, x, y, z, sc, var) in self.trees:
+            ix, iy = int(math.floor(x)), int(math.floor(y))
+            jx, jy = x - ix - 0.5, y - iy - 0.5
+            sx = 1.0 if jx >= 0 else -1.0
+            sy = 1.0 if jy >= 0 else -1.0
+            nx = ix + 0.5 - sx * max(abs(jx), 0.18)
+            ny = iy + 0.5 - sy * max(abs(jy), 0.18)
+            twins.append((tid, nx, ny, self.height_at(nx, ny), sc * 0.95, var))
+        self.trees += twins
+        self.trees_doubled = len(twins)
 
     def plan_creeps(self):
         """Rebuild every creep camp from the map content (after the forests are known):
@@ -1096,6 +1290,8 @@ class Layout:
            Player start mines are not guarded; base-site mines get a guard next to the town hall spot, which the
            script removes when somebody spawns there."""
         self.rebalance_mines()
+        self.balance_fountains()
+        self.place_gates()
         rng = random.Random(7700 + len(self.mines))
         T = self.camp_tables
         walk = self.cell_walkable_terrain()

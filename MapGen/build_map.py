@@ -82,6 +82,11 @@ def main():
     if lay.problems:
         raise SystemExit('placement problems: ' + ' | '.join(lay.problems))
     print('layout %.1fs: trees=%d decor=%d mines=%d camps=%d shops=%d' % (time.time() - t0, len(lay.trees), len(lay.decor), len(lay.mines), len(lay.camps), len(lay.shops)))
+    if not clean_only:
+        # the AI Commander's navigation table for this layout (cm_layer reads it when it adds its layer)
+        import nav
+        navfile = os.path.join(AIWAR, '_aiw_src', 'cm_layer', 'nav', os.path.basename(FINAL)[:-4] + '.txt')
+        print('AI navigation table: %d open nodes -> %s' % (nav.write(lay, navfile), navfile))
     script = build_script(lay)
     if lk:
         script = lichking.inject(script, lk, lay.t.ground)

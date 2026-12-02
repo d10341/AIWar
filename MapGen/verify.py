@@ -150,7 +150,7 @@ def main():
                 depth[n] = depth[c] + 1
                 q.append(n)
     deep = sum(1 for c in tree_cells if depth.get(c, 99) > MAX_DEPTH)
-    edge = sum(1 for c in tree_cells if depth.get(c) == 1)
+    edge = sum(1 for tr in lay.trees if depth.get((int(tr[1]), int(tr[2]))) == 1)     # trees, not cells (2 per cell)
     print('trees: %d, harvestable right away: %d, unreachable/too deep: %d' % (len(lay.trees), edge, deep))
     if deep:
         ok = False
@@ -164,7 +164,43 @@ def main():
     bad += [('shop', s_[1], s_[2]) for s_ in lay.shops if not cell_ok(s_[1], s_[2], 4)]
     bad += [('camp', c[0], c[1]) for c in lay.camps if not cell_ok(c[0], c[1], 3)]
     bad += [('vault', v[0], v[1]) for v in getattr(lay, 'vaults', []) if not cell_ok(v[0], v[1], 4)]
+    gates = getattr(lay, 'gates', []) or []
+    bad += [('way gate', g[0], g[1]) for g in gates if not cell_ok(g[0], g[1], 4)]
     print('vaults: %d' % len(getattr(lay, 'vaults', [])))
+    # way gates: N, E, S, W lead to the opposite gate, the middle one anywhere (Layout.place_gates)
+    if len(gates) != 5:
+        print('WAY GATES: %d, need 5' % len(gates))
+        ok = False
+    else:
+        print('way gates N %s E %s S %s W %s middle %s' % tuple('(%.0f, %.0f)' % g for g in gates))
+    # as many Fountains of Health as Fountains of Mana (Layout.balance_fountains)
+    fm = sum(1 for s_ in lay.shops if s_[0] == 'nmoo')
+    fh = sum(1 for s_ in lay.shops if s_[0] == 'nfoh')
+    print('fountains: mana %d, health %d' % (fm, fh))
+    if fm != fh:
+        ok = False
+    # every possible start: the gold at the base (main + natural) and the way to the nearest gate must not differ
+    rows = []
+    halls = [h for (h, _f) in lay.base_fronts()]
+    owner = {}                       # a base mine belongs to the nearest town hall spot; naturals are matched one to
+    for m in lay.mines:              # one with the bases, nearest pairs first (each base was laid out with one)
+        if m[3] in ('main', 'site'):
+            k = min(range(len(halls)), key=lambda i: math.hypot(m[0] - halls[i][0], m[1] - halls[i][1]))
+            owner.setdefault(k, []).append(m[2])
+    pairs = sorted((math.hypot(m[0] - h[0], m[1] - h[1]), k, n) for n, m in enumerate(lay.mines) if m[3] == 'natural'
+                   for k, h in enumerate(halls))
+    used_h, used_m = set(), set()
+    for d, k, n in pairs:
+        if k not in used_h and n not in used_m:
+            used_h.add(k)
+            used_m.add(n)
+            owner.setdefault(k, []).append(lay.mines[n][2])
+    for k, (hx, hy) in enumerate(halls):
+        g = min((math.hypot(gx - hx, gy - hy) for gx, gy in gates), default=0.0)
+        rows.append((sum(owner.get(k, [])), g))
+    if rows:
+        print('starts: %d, gold at the base %.0fk..%.0fk, nearest way gate %.0f..%.0f cells' % (
+            len(rows), min(r[0] for r in rows) / 1e3, max(r[0] for r in rows) / 1e3, min(r[1] for r in rows), max(r[1] for r in rows)))
     for b in bad:
         print('CELL-LEVEL UNREACHABLE', b)
     if bad:

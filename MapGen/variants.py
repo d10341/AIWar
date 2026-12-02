@@ -11,6 +11,8 @@ def make(name):
     lay.halls = lay.add_hero_halls()                # Hall of Light
     lay.halls2 = lay.add_hero_halls(sid='n0H2')     # Hall of the Dead
     lay.halls3 = lay.add_hero_halls(sid='n0H3')     # Hall of the Void
+    # last: every tree gets a twin in its own cell (twice the lumber, same forest shape)
+    lay.double_trees()
     return lay
 
 

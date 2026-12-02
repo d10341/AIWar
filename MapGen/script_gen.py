@@ -584,6 +584,9 @@ globals
     integer array mkDivine
     hashtable divHT = null
     trigger trgAvatarDie = null
+    unit    array wgU
+    real    array wgX
+    real    array wgY
 endglobals
 
 function InitGlobals takes nothing returns nothing
@@ -966,6 +969,18 @@ endfunction
 //---------------------------------------------------------------------------
 ''')
     A(DROP_CODE)
+    gates = getattr(lay, 'gates', None) or []
+    if gates:
+        A('''//---------------------------------------------------------------------------
+//  Way Gates, placed like on Blizzard's Icecrown Glacier (Layout.place_gates): north 0, east 1, south 2 and west 3
+//  each lead to the opposite gate; the middle gate 4 leads to a random one of the four, picked again every second
+//---------------------------------------------------------------------------
+function WG_Shuffle takes nothing returns nothing
+    local integer r = GetRandomInt(0, 3)
+    call WaygateSetDestination(wgU[4], wgX[r], wgY[r])
+endfunction
+
+''')
     A('''//---------------------------------------------------------------------------
 //  neutral buildings, gold mines and creep camps
 //---------------------------------------------------------------------------
@@ -979,6 +994,17 @@ function CreateNeutralPassiveBuildings takes nothing returns nothing
     for (id_, px, py) in lay.shops:
         wx, wy = lay.world(px, py)
         A("    set u = CreateUnit(p, '%s', %s, %s, 270.0)\n" % (id_, jr(wx), jr(wy)))
+    for k, (px, py) in enumerate(gates):
+        wx, wy = lay.world(px, py)
+        A("    set wgX[%d] = %s\n    set wgY[%d] = %s\n    set wgU[%d] = CreateUnit(p, 'nwgt', wgX[%d], wgY[%d], 270.0)\n"
+          % (k, jr(wx), k, jr(wy), k, k, k))
+    if gates:
+        for a, b in ((0, 2), (2, 0), (1, 3), (3, 1)):         # each outer gate leads to the opposite one
+            A('    call WaygateSetDestination(wgU[%d], wgX[%d], wgY[%d])\n' % (a, b, b))
+        A('    call WG_Shuffle()\n')
+        for k in range(len(gates)):
+            A('    call WaygateActivate(wgU[%d], true)\n' % k)
+        A('    call TimerStart(CreateTimer(), 1.0, true, function WG_Shuffle)\n')
     A('endfunction\n\nfunction CreateNeutralHostile takes nothing returns nothing\n    local player p = Player(PLAYER_NEUTRAL_AGGRESSIVE)\n    local unit u\n')
     rr = random.Random(99)
     for (px, py, lvl, units) in lay.camps:

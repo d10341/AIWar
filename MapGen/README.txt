@@ -62,10 +62,15 @@ NỘI DUNG MAP (bản 2)
       Crown of the Titan King, Godslayer Blade, Aegis of Immortality, Archon Staff, Doombringer,
       Wings of the Storm, Horn of the Endless Legion, Dragonheart, Infernal Scepter (hiếm gấp ~4 lần), Cloak of the Void.
 
-MỎ VÀNG (2026-11-30)
-  Mỗi căn cứ chỉ có 1 mỏ chính. Mỏ "natural" cạnh nhà đã bỏ; 1/3 số chỗ đó thành Fountain of Mana (có quái canh).
+MỎ VÀNG, HỒ, CÂY, CỔNG DỊCH CHUYỂN (2026-12-02)
+  Mỗi căn cứ: mỏ chính + mỏ phụ (natural) với nửa lượng vàng cũ = 31 nghìn vàng, căn cứ nào cũng như nhau.
   Muốn có thêm vàng phải chiếm mỏ tranh chấp: hill / terrace / front, treasure, mỏ giữa map, căn cứ trống.
-  Chỉnh trong layout.py: Layout.rebalance_mines(), FOUNTAIN_SHARE.
+  Mỗi map 4 Fountain of Mana + 4 Fountain of Health, trên đất trung lập (không ở căn cứ), có quái canh.
+  Mỗi cây có một cây sinh đôi trong cùng ô: gấp đôi cây và gỗ, rừng giữ nguyên hình dạng.
+  5 Way Gate (kiểu Icecrown Glacier): Bắc <-> Nam, Đông <-> Tây, mỗi cổng dẫn tới chỗ cổng đối diện; cổng giữa
+  dẫn tới 1 trong 4 cổng ngẫu nhiên (đổi mỗi giây).
+  Chỉnh trong layout.py: NATURAL_SHARE, FOUNTAINS_PER_KIND, GATE_FRACS; rebalance_mines(), balance_fountains(),
+  place_gates(), double_trees(). Bảng tìm đường của AI Commander: nav.py (tính lại mỗi lần build).
 
 TẠO LẠI / CHỈNH SỬA MAP
   Toàn bộ map được sinh bằng Python (không cần cài thêm gì):
