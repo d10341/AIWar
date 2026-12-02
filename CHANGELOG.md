@@ -2,6 +2,11 @@
 
 ## 2026-12-02
 
+### Đồng bộ AIW-build-kit
+- `AIW-build-kit\_aiw_src` chép lại đủ 67 file git đang theo dõi của `_aiw_src` (trước thiếu `vw_data.py`, `vw_globals.j`, `tools\w3o.py`... nên kit không build được từ bản Varian; thiếu `assets\`, `vendor_assets.py`, `build_one.py`, `cm_layer\`), cùng `BUILD.md` và `CHANGELOG.md`. `AIW-build-kit.zip` làm lại từ kit (69 file, trước là 29 file từ 30/11).
+- Build thử 12 map từ chính kit: cả 284 file bên trong mỗi map giống hệt map trong repo (model lấy từ `assets\` của kit).
+- `BUILD.md` thêm mục 4b: kit là gì và cách chép lại sau mỗi lần sửa `_aiw_src\`.
+
 ### Kyrestia: đánh lan, nội tại Guardian, khảo nghiệm của Xavius và thăng hoa
 - **Đánh lan**: mọi đòn đánh và skill của Kyrestia gây thêm **50%** sát thương (sát thương thực nhận của mục tiêu chính) cho mỗi kẻ địch khác trong **250** quanh mục tiêu, tối đa 10 kẻ mỗi lần. Phần lan từ skill (Hammers Wrath, các cú dậm của Blessed Hammer) không trúng địch kháng phép, và mỗi unit chỉ nhận **tối đa 1 lần mỗi 0,48 giây** — để skill diện rộng *rộng ra* chứ không nhân sát thương theo số quân đứng gần nhau. Đánh thường lan không giới hạn. Không lan khi đánh nhà.
 - **Guardian** (nội tại, ô (1,1) của command card): khi có **lính đồng minh** (không tính hero; quân mình và quân đồng minh) đứng trong **700** quanh Kyrestia thì cô được **+2 giáp**.

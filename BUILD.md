@@ -86,6 +86,15 @@ _aiw_src/
   tools/             mpq.py (đọc), mpqwrite.py (ghi), w3a.py, w3o.py (w3u/w3t lossless), w3t.py, casc.py
 ```
 
+## 4b. AIW-build-kit
+
+`AIW-build-kit\` (và `AIW-build-kit.zip`) là bản sao mang đi được của phần AIW: `_aiw_src\` (mọi file git đang theo dõi, kể cả `assets\`) + `BUILD.md` + `CHANGELOG.md`. Kit build được độc lập (`cd AIW-build-kit\_aiw_src; python -I install_all.py <map gốc> <thư mục xuất>`); không có `MapGen\` bên cạnh nên không có jasscheck. Sau mỗi lần sửa `_aiw_src\`, chép lại vào kit và làm lại zip, nếu không kit sẽ cũ dần:
+
+```powershell
+git ls-files _aiw_src | ForEach-Object { $d = "AIW-build-kit\" + $_; New-Item -ItemType Directory -Force (Split-Path $d) | Out-Null; Copy-Item $_ $d -Force }
+Copy-Item BUILD.md, CHANGELOG.md AIW-build-kit\ -Force
+```
+
 ## 5. Sửa đổi thường gặp
 
 - **Đổi hành vi AI** (build order, quân, thời điểm giao tranh): sửa `gen_ai.py` (phần `.ai`) hoặc `aw_code.j` (commander), rồi chạy lại `install_all.py`.
