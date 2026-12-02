@@ -2,6 +2,16 @@
 
 ## 2026-12-02
 
+### Alexstrasza: Soul Binder ở cấp 10
+- Lên **cấp 10**, Alexstrasza tự có skill **Soul Binder** (không tốn skill point hay soul point): nút `A4B0` nằm **trong Soul Codex**, ô (3,1), phím **B** (command card ngoài đã kín 12 ô). Dưới cấp 10 nút bị ẩn bằng `SetPlayerAbilityAvailable`; lên 10 thì hiện và có dòng báo cho người chơi. Tooltip tiếng Anh. Mốc cấp là `SB_LEVEL` trong `lv_data.py` (bản đầu là cấp 20, hạ xuống 10 theo ý người chơi).
+- Dùng skill: mọi soul đã đánh thức trong codex (Fire, Water, Life, Death, Shadow, Void, cùng Al'Akir của Soul of Light) mà chưa có bản "bound" còn sống thì **xuất hiện quanh cô theo rank hiện tại, không có thời hạn** và không tính vào giới hạn 3 soul. Dùng lại để **gọi lại các soul đã chết**. Hồi chiêu **60 giây**, **100 mana** (`SB_CD`, `SB_MANA` trong `lv_data.py`).
+- **Chia sát thương**: từ lần dùng đầu tiên, mỗi đòn Alexstrasza nhận bị chia đều cho cô và các bound soul còn sống: còn 7 soul thì mỗi bên nhận 1/8, còn 6 soul thì 1/7... Phần của soul bị trừ thẳng vào máu (không qua giáp lần nữa, không gây thêm sự kiện sát thương); soul hết máu thì chết (kẻ địch không được tính mạng giết).
+- Học thêm rank sau khi đã bind (soul point của các cấp sau): bound soul tự đổi sang rank mới trong vòng 1 giây, giữ tỉ lệ máu. Dùng Tome of Retraining: bound soul mất rank thì biến mất.
+- Máy tự dùng Soul Binder khi hồi chiêu xong và có soul chưa được gọi hoặc đã chết.
+- Bound soul **không biến mất khi Alexstrasza chết** (chỉ Al'Akir vẫn theo luật cũ: chết cùng cô, quay lại khi cô hồi sinh). Các skill gọi soul có thời hạn vẫn dùng được như trước, độc lập với bound soul.
+- Code: `_aiw_src\sb_code.j` (chèn trước `AX_Init`, `SB_Init()` gọi ở cuối `AX_Init`), object data `_soul_binder()` và `soul_binder_script()` trong `lv_data.py`; gọi từ `patch_map.patch_script` và `lv_sandbox.py`.
+- 12 map build lại, TestSandbox vá thẳng (như mục Racial Hero), `jasscheck` **0 lỗi**. **Chưa test trong game**: chưa thử việc nút trong spellbook ẩn/hiện theo `SetPlayerAbilityAvailable`, và thứ tự với các trigger sát thương khác (ví dụ chí mạng của Xavius chạy sau thì phần của Alexstrasza bị nhân mà phần của soul thì không).
+
 ### Nội tại "Racial Hero" cho mọi hero gọi từ altar
 - 16 hero altar (Paladin, Archmage, Mountain King, Blood Mage, Blademaster, Far Seer, Tauren Chieftain, Shadow Hunter, Death Knight, Lich, Dreadlord, Crypt Lord, Demon Hunter, Keeper of the Grove, Priestess of the Moon, Warden) luôn có nội tại **Racial Hero** (ability `A4R0`, icon Attribute Bonus, ô (1,1) của command card, tooltip tiếng Anh). Hero lấy từ tavern và hero custom không có. Ảo ảnh cũng không có.
 - Hiệu ứng: **+0,2 chỉ số chính cho mỗi food đang dùng** của người sở hữu (+1 cho mỗi 5 food, làm tròn xuống; 300 food = **+60**). Cộng thẳng vào chỉ số gốc bằng `SetHeroStr/Agi/Int`, theo dõi phần chênh lệch mỗi giây, nên tăng hoặc giảm theo food, kể cả khi hero đang chết.

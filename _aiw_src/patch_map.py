@@ -59,6 +59,8 @@ def patch_script(j):
     j = patch_kx(j)
     j = patch_yrel(j)
     j = patch_lichking(j)
+    import lv_data
+    j = lv_data.soul_binder_script(j)          # Alexstrasza's Soul Binder at hero level 20 (sb_code.j)
     return j.replace('\n', nl)
 
 def patch_varian(j):

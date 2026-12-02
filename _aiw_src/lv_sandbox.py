@@ -35,6 +35,7 @@ def build(src, dst):
              '\n' + open(os.path.join(HERE, 'lv_code.j'), encoding='utf-8').read() + '\nfunction VR_Init takes nothing returns nothing\n')
     j = sub1(j, '    call VW_Init()\n', '    call VW_Init()\n    call LV_Init()\n')
     j = lv_data.patch_alexstrasza(j)
+    j = lv_data.soul_binder_script(j)
     replace = {'war3map.j': j.replace('\n', nl).encode('utf-8')}
     assert 'war3mapMisc.txt' not in m.listfile()
     replace['war3mapMisc.txt'] = b'[Misc]' + bytes([13, 10]) + b'MaxHeroLevel=20' + bytes([13, 10])

@@ -3,7 +3,8 @@
     summons n3V1 (rank I, existing), n3V2, n3V3; summon A3X7 and codex button A3C7 grow to match;
   * the attribute-point spell book A4S0 with the buttons A4S1 (strength) / A4S2 (agility) / A4S3 (intelligence)
     (code: lv_code.j; the button level shows the points left);
-  * Racial Hero (A4R0): the passive of the 16 altar heroes, +0.2 main attribute per food used (code: lv_code.j)."""
+  * Racial Hero (A4R0): the passive of the 16 altar heroes, +0.2 main attribute per food used (code: lv_code.j);
+  * Soul Binder (A4B0): Alexstrasza's level-10 button in the Soul Codex (code: sb_code.j, soul_binder_script)."""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools'))
 import w3a
@@ -20,6 +21,13 @@ VOID_UNITS = {2: ('n3V2', 4500, 10, (90, 1, 25), 1.6, 11), 3: ('n3V3', 6000, 12,
 RH_ID = 'A4R0'
 RH_FOOD = 5
 RH_ICON = 'ReplaceableTextures\\CommandButtons\\BTNStatUp.blp'
+# Soul Binder (2026-12-02): Alexstrasza's button inside the Soul Codex from hero level SB_LEVEL (code: sb_code.j)
+SB_ID = 'A4B0'
+SB_LEVEL = 10
+SB_CD = 60
+SB_MANA = 100
+SB_ORDER = 'spiritlink'          # sb_code.j orders it for computer players
+SB_ICON = 'ReplaceableTextures\\CommandButtons\\BTNSpiritLink.blp'
 ATTRS = [('A4S1', 'Strength', 'BTNGauntletsOfOgrePower', 'creepthunderbolt'),
          ('A4S2', 'Agility', 'BTNSlippersOfAgility', 'creepthunderclap'),
          ('A4S3', 'Intelligence', 'BTNMantleOfIntelligence', 'creepheal')]
@@ -82,6 +90,58 @@ def _racial(recs):
         ('abpx', 0, 0, 0, 1), ('abpy', 0, 0, 0, 1),
         ('atp1', 3, 1, 0, 'Racial Hero'), ('aub1', 3, 1, 0, tip),
         ('Idef', 0, 1, 1, 0)])
+
+
+def _soul_binder(recs):
+    """A4B0 Soul Binder: a no-target Channel (copied from the codex button A3C1) in the free slot (3,1) of the Soul
+    Codex; every level of the codex lists it and shows 8 buttons. sb_code.j hides it until hero level SB_LEVEL."""
+    used = {m[4] for i in range(1, 8) for m in recs['A3C%d' % i]['mods'] if m[0] == 'ahky'}
+    orders = {m[4] for i in range(1, 8) for m in recs['A3C%d' % i]['mods'] if m[0] == 'Ncl6'}
+    assert 'B' not in used and SB_ORDER not in orders, (used, orders)
+    tip = ('|cffffcc00Hero level %d, no skill point.|r Breaks the limits of the Soul Codex: every soul Alexstrasza '
+           'has awakened is called forth at its current rank and stays bound to her with |cffffcc00no time limit|r '
+           '(the limit of 3 souls does not count them). Once bound, every hit she takes is shared evenly between her '
+           'and her living bound souls: with 7 souls each of the 8 takes 1/8 of it, with 6 souls 1/7, and so on. '
+           'Cast it again to call back the bound souls that have fallen.|n|nCooldown: %d seconds.' % (SB_LEVEL, SB_CD))
+    src = {m[0]: m for m in recs['A3C1']['mods'] if m[2] in (0, 1)}
+
+    def f(fid, val):
+        m = src[fid]
+        return (fid, m[1], m[2], m[3], val)
+    w3a.new_ability(recs, SB_ID, 'ANcl', [
+        f('anam', 'Soul Binder'), f('ahky', 'B'), f('abpx', 3), f('abpy', 1), f('aher', 0), f('alev', 1),
+        f('aart', SB_ICON), f('aani', 'spell'),
+        f('atp1', 'Soul Binder [|cffffcc00B|r]'), f('aub1', tip),
+        f('amcs', SB_MANA), f('acdn', float(SB_CD)),
+        f('Ncl1', 0.0), f('Ncl2', 0), f('Ncl3', 1), f('Ncl4', 0.0), f('Ncl5', 0), f('Ncl6', SB_ORDER)])
+    n = 0
+    for m in recs['A3C0']['mods']:
+        if m[0] == 'spb1':
+            assert SB_ID not in m[4]
+            m[4] = m[4] + ',' + SB_ID
+            n += 1
+        elif m[0] in ('spb3', 'spb4'):
+            m[4] = max(m[4], 8)
+    assert n >= TOP, n
+
+
+def soul_binder_script(j):
+    """script side of Soul Binder: the SB_HT global, sb_code.j in front of AX_Init and SB_Init() at its end
+    (6v6 maps through patch_map.patch_script, TestSandbox through lv_sandbox.py); '\\n' line endings"""
+    n = chr(10)
+
+    def sub1(s, old, new):
+        assert s.count(old) == 1, ('sb anchor', s.count(old), old[:80])
+        return s.replace(old, new, 1)
+    assert 'function SB_Init' not in j, 'already patched'
+    code = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sb_code.j'), encoding='utf-8').read()
+    code = code.replace('@SB_LEVEL@', '%d' % SB_LEVEL)
+    assert '@' not in code
+    j = sub1(j, n + 'endglobals' + n, n + 'hashtable SB_HT = null' + n + 'endglobals' + n)
+    j = sub1(j, n + 'function AX_Init takes nothing returns nothing' + n,
+             n + code.replace('\r\n', n) + n + 'function AX_Init takes nothing returns nothing' + n)
+    return sub1(j, '    call TriggerAddAction(t, function AX_OnSpell)' + n,
+                '    call TriggerAddAction(t, function AX_OnSpell)' + n + '    call SB_Init()' + n)
 
 
 def _void_abilities(recs):
@@ -179,6 +239,7 @@ def apply(w3a_bytes, w3u_bytes):
             mods.append(c)
     _attr_book(recs)
     _racial(recs)
+    _soul_binder(recs)
     ur = w3o.parse(w3u_bytes)
     _units(ur)
     return w3a.write(recs), w3o.write(ur)
