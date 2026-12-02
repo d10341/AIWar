@@ -390,6 +390,9 @@ class Parser:
         ptypes, rtype = self.parse_takes_returns(toks, i + 1, ln, scope)
         if name in self.defined_funcs:
             self.error(ln, 'function %s defined twice' % name)
+        if name in self.env.globals:
+            # pjass: "already defined as variable"; the game refuses the script and drops back to the menu with no message
+            self.error(ln, 'function %s has the same name as a global' % name)
         self.defined_funcs.add(name)
         self.env.funcs[name] = (ptypes, rtype)
         return name, scope, rtype
@@ -410,6 +413,8 @@ class Parser:
         i += 1
         if name in self.env.globals and not name.startswith('gg_'):
             self.error(ln, 'global %s declared twice' % name)
+        elif name in self.env.funcs:
+            self.error(ln, 'global %s has the same name as a function' % name)
         self.env.globals[name] = (tn, arr, const)
         if i < len(toks) and toks[i] == ('op', '='):
             t, p = self.expr(toks, i + 1, {}, ln)

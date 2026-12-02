@@ -2,6 +2,11 @@
 
 ## 2026-12-02
 
+### Sửa lỗi map không vào được (lỗi script không có thông báo)
+- `kx_code.j` có cả biến global `integer KX_Tick` lẫn `function KX_Tick` (timer 1 giây). JASS không cho trùng tên giữa biến và function: pjass báo `KX_Tick already defined as variable`, còn game 1.31 từ chối script và quay về menu mà không hiện tên lỗi. Lỗi có từ khối Kyrestia / Xavius, nên cả 12 map và TestSandbox đều dính.
+- Đổi tên function thành `KX_Second`. 12 map build lại từ `backup_before_aiw`, TestSandbox vá thẳng script; **pjass thật** (`JassHelper\pjass.exe`) báo `Parse successful` cho cả 13 map.
+- `MapGen\jasscheck.py` trước đây không bắt lỗi trùng tên này (vì vậy build báo 0 lỗi). Giờ nó báo `function X has the same name as a global` / `global X has the same name as a function`. Nên đặt `AIW_PJASS` khi build để kiểm bằng pjass thật.
+
 ### Alexstrasza: Soul Binder ở cấp 10
 - Lên **cấp 10**, Alexstrasza tự có skill **Soul Binder** (không tốn skill point hay soul point): nút `A4B0` nằm **trong Soul Codex**, ô (3,1), phím **B** (command card ngoài đã kín 12 ô). Dưới cấp 10 nút bị ẩn bằng `SetPlayerAbilityAvailable`; lên 10 thì hiện và có dòng báo cho người chơi. Tooltip tiếng Anh. Mốc cấp là `SB_LEVEL` trong `lv_data.py` (bản đầu là cấp 20, hạ xuống 10 theo ý người chơi).
 - Dùng skill: mọi soul đã đánh thức trong codex (Fire, Water, Life, Death, Shadow, Void, cùng Al'Akir của Soul of Light) mà chưa có bản "bound" còn sống thì **xuất hiện quanh cô theo rank hiện tại, không có thời hạn** và không tính vào giới hạn 3 soul. Dùng lại để **gọi lại các soul đã chết**. Hồi chiêu **60 giây**, **100 mana** (`SB_CD`, `SB_MANA` trong `lv_data.py`).

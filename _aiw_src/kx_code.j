@@ -1435,7 +1435,7 @@ function KX_TickXv takes nothing returns nothing
 endfunction
 
 // every phase in a thread of its own: a big 6v6 fight must not run one thread into the operation limit
-function KX_Tick takes nothing returns nothing
+function KX_Second takes nothing returns nothing
     call ExecuteFunc("KX_TickKy")
     call ExecuteFunc("KX_TickXv")
     call ExecuteFunc("KX_ApplyFear")
@@ -1517,7 +1517,7 @@ function KX_Init takes nothing returns nothing
         call GroupRemoveUnit(KX_Enum, u)
         call KX_Track(u)
     endloop
-    call TimerStart(CreateTimer(), 1.0, true, function KX_Tick)
+    call TimerStart(CreateTimer(), 1.0, true, function KX_Second)
     call TimerStart(CreateTimer(), 0.04, true, function KX_Fast)
     set t = null
 endfunction
