@@ -2,6 +2,19 @@
 
 ## 2026-12-02
 
+### Hero: Shadow Requiem (W của Xavius) giảm lần 3
+- Người chơi thấy W vẫn quá mạnh. `_aiw_src\kx_data.py`: **8 làn** (trước 12), **6/10/14** mỗi làn (trước 10/16/22), tầm **450** (trước 600), độ rộng **80-150** (trước 100-200), sợ **0,4 giây mỗi làn, tối đa 2 giây** (trước 0,6 / 3), hồi chiêu **20 giây** (trước 16). Thường dính 4-5 làn: ~30/50/70 sát thương, sợ ~2 giây.
+- 12 map + TestSandbox build lại; **pjass `Parse successful` cả 13 map**. **Chưa test trong game.**
+
+### Hero: Xavius giảm thêm lần 2 (sát thương và vùng ảnh hưởng)
+- Người chơi thấy Xavius vẫn quá mạnh, sát thương lớn và vùng quá rộng. Giảm cả số lẫn bán kính (`_aiw_src\kx_data.py`):
+  - **Lord of the Night / Eternal Night**: vùng gây sợ (Terrified) và vùng Corrupted **2000 → 900**; tốc chạy / đánh ban đêm x1,5 / x2 → **x1,25 / x1,5**; tỉ lệ chí mạng đòn đánh ban đêm x3 / x5 → **x2 / x3**.
+  - **Nightmare Feast**: hệ số chí mạng x2 / x2,25 / x2,5 → **x1,75 / x2 / x2,25**.
+  - **Q Dark Possession**: bán kính 500 (+50/giây) → **300 (+20/giây)**, tối đa 500 thay vì 1000; sát thương **3/4/5** mỗi đồng minh mỗi giây (trước 4/5/6), hồi mana 10/15/20 → **4/6/8**. Cấp 3 tối đa ~250.
+  - **W Shadow Requiem**: 20 làn → **12 làn**, tầm 1000 → **600**, độ rộng 125-350 → **100-200**, **10/16/22** mỗi làn (trước 12/22/32); sợ 0,9 giây mỗi làn, tối đa 6 → **0,6, tối đa 3** giây.
+  - **R Dark Matter**: 15 → **10 giây**, vùng hút 400 → **300**, **10** mỗi hạt: khoảng 40 hạt, ~400 cho cả lần dùng (trước ~720).
+- Tooltip tự sinh theo số mới. 12 map + TestSandbox build lại; **pjass `Parse successful` cả 13 map**. **Chưa test trong game.**
+
 ### Sửa: Fel Sacrifice (Q của Keleseth) hiến tế được mọi unit của mình
 - Lỗi: Q dùng skill gốc **Dark Ritual**, mà engine chỉ cho Dark Ritual nhắm unit **undead**, dù danh sách mục tiêu đã đặt khác (danh sách gốc của Dark Ritual cũng không có "undead": giới hạn này cài cứng trong game).
 - Giờ Q dùng skill gốc **Channel** (lệnh `darkritual`, không trùng lệnh `channel` của R Skull of Gul'dan), nhắm **mọi unit của mình trừ hero**, kể cả máy móc và unit triệu hồi; code tự giết unit bị hiến tế (hiệu ứng Dark Ritual) rồi cộng máu và mana như trước. Tooltip sửa theo. AI vẫn ra lệnh `darkritual` như cũ.
