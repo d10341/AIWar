@@ -1,7 +1,7 @@
 //===========================================================================
 //  Gul'dan, warlock of the Shadow Council: hero @HERO@ (Prince Keleseth before; object data and numbers: gd_data.py)
 //
-//  Q Fel Sacrifice    (A0P1, Dark Ritual)  kills one of your units; Gul'dan regains a part of its remaining life as
+//  Q Fel Sacrifice    (A0P1, Channel)  kills one of your units; Gul'dan regains a part of its remaining life as
 //                     life and as mana (the base spell gives nothing itself)
 //  W Fel Flame        (A0P2, Flame Strike) a green fireball; +@FF_PCT@% damage per allied soldier near Gul'dan
 //  E Demonic Pact     (A0P3, passive)      Fel stacks from allied deaths nearby: +damage (@DMG_AB@), +spell
@@ -115,6 +115,11 @@ function GD_Sacrifice takes unit c, unit t returns nothing
         set life = LoadReal(GD_HT, GetHandleId(c), 2)
     endif
     set gain = life * GD_FSPart[lv]
+    // the spell is a Channel now (Dark Ritual only ever took undead units): the code takes the victim
+    if GetWidgetLife(t) > 0.405 then
+        call DestroyEffect(AddSpecialEffectTarget("@FS_KILL@", t, "origin"))
+        call KillUnit(t)
+    endif
     if gain < 1.0 then
         return
     endif

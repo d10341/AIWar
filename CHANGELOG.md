@@ -2,6 +2,11 @@
 
 ## 2026-12-02
 
+### Sửa: Fel Sacrifice (Q của Keleseth) hiến tế được mọi unit của mình
+- Lỗi: Q dùng skill gốc **Dark Ritual**, mà engine chỉ cho Dark Ritual nhắm unit **undead**, dù danh sách mục tiêu đã đặt khác (danh sách gốc của Dark Ritual cũng không có "undead": giới hạn này cài cứng trong game).
+- Giờ Q dùng skill gốc **Channel** (lệnh `darkritual`, không trùng lệnh `channel` của R Skull of Gul'dan), nhắm **mọi unit của mình trừ hero**, kể cả máy móc và unit triệu hồi; code tự giết unit bị hiến tế (hiệu ứng Dark Ritual) rồi cộng máu và mana như trước. Tooltip sửa theo. AI vẫn ra lệnh `darkritual` như cũ.
+- Code: `_aiw_src\gd_data.py` (A0P1), `gd_code.j` (`GD_Sacrifice`). 12 map + TestSandbox build lại; **pjass `Parse successful` cả 13 map**. **Chưa test trong game.**
+
 ### Hero: chuẩn hóa sát thương skill của Lich King và Xavius
 - Lý do: hai bộ skill này lấy từ spellpack / map skill, gây sát thương cao hơn hẳn mặt bằng chung. Mốc chung lấy theo skill của hero Blizzard cùng cấp: skill thường cấp 1/2/3 khoảng **100/190/280** lên một mục tiêu mỗi lần dùng, ult khoảng **600**.
 - **Lich King** (`MapGen\lichking.py`):

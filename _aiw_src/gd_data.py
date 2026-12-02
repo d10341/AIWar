@@ -5,7 +5,7 @@ apply(w3a, w3u) -> (w3a, w3u)          object data (war3map.w3a abilities, war3m
 inject(script, ai=True) -> script      the code (gd_code.j, globals gd_globals.j); the old Keleseth triggers are cut off
 
 The ability ids stay (A0P1..A0P4), so the hero's learn list, the Hall of the Dead and the AI table (CH_Data) stay valid:
-  * A0P1 Q Fel Sacrifice   (Dark Ritual base, no mana of its own): kill one of your units, Gul'dan regains
+  * A0P1 Q Fel Sacrifice   (Channel base, order darkritual; Dark Ritual took undead only): kill any of your non-hero units, Gul'dan regains
                            FS_PART of its remaining life as life AND mana
   * A0P2 W Fel Flame       (Flame Strike base, no damage / art of its own): a green fireball, FF_DMG damage in FF_AOE;
                            +FF_BONUS per allied soldier within FF_ALLY_R of Gul'dan (at most FF_MAXN)
@@ -77,6 +77,7 @@ DEMONS = [
 
 ART = {
     'FS_FX': 'Abilities\\Spells\\Undead\\DeathPact\\DeathPactTarget.mdl',
+    'FS_KILL': 'Abilities\\Spells\\Undead\\DarkRitual\\DarkRitualTarget.mdl',
     'FF_BALL': 'Abilities\\Weapons\\GreenDragonMissile\\GreenDragonMissile.mdl',
     'FF_BOOM': 'Objects\\Spawnmodels\\Undead\\UndeadLargeDeathExplode\\UndeadLargeDeathExplode.mdl',
     'FF_RING': 'Abilities\\Spells\\NightElf\\Immolation\\ImmolationDamage.mdl',
@@ -95,7 +96,7 @@ def pct(v):
 
 
 def fs_text(lv):
-    return ('Keleseth sacrifices one of your own units (not a hero or a machine) and regains %s of its remaining hit '
+    return ('Keleseth sacrifices one of your own units (any unit but a hero) and regains %s of its remaining hit '
             'points as life and the same amount as mana. The bigger the victim, the bigger the reward: a Tauren or a '
             'Knight fills him almost to the top.|n|n%s %d seconds.'
             % (G % pct(FS_PART[lv - 1]), Y % 'Cooldown:', FS_CD))
@@ -171,12 +172,16 @@ def _spell(recs, oid, base, slot, hotkey, name, icon, levels, req, learn, tips, 
 
 
 def abilities(recs):
-    _spell(recs, 'A0P1', 'AUdr', 0, 'Q', 'Fel Sacrifice', BTN % 'DarkRitual', 3, 1,
+    # Channel, not Dark Ritual: the engine lets Dark Ritual take undead units only, whatever its target list says
+    # (user, 2026-12-02: any of your units can be sacrificed). Order 'darkritual' (R is a Channel too, on 'channel').
+    _spell(recs, 'A0P1', 'ANcl', 0, 'Q', 'Fel Sacrifice', BTN % 'DarkRitual', 3, 1,
            'Keleseth sacrifices one of your units for life and mana.', [fs_text(lv) for lv in (1, 2, 3)],
            [('amcs', 0, 0, [FS_COST] * 3), ('acdn', 2, 0, [FS_CD] * 3), ('aran', 2, 0, [FS_RANGE] * 3),
-            ('Udp1', 2, 1, [0.0] * 3), ('Udp2', 2, 2, [0.0] * 3),
-            ('atar', 3, 0, ['air,ground,player,nonhero,vulnerable,organic'] * 3)],
-           [])
+            ('Ncl1', 2, 1, [0.0] * 3), ('Ncl2', 0, 2, [1] * 3), ('Ncl3', 0, 3, [1] * 3), ('Ncl4', 2, 4, [0.0] * 3),
+            ('Ncl5', 0, 5, [0] * 3), ('Ncl6', 3, 6, ['darkritual'] * 3),
+            ('adur', 2, 0, [0.0] * 3), ('ahdu', 2, 0, [0.0] * 3),
+            ('atar', 3, 0, ['air,ground,player,nonhero,vulnerable'] * 3)],
+           [('aani', 3, 'spell'), ('acat', 3, ''), ('aeat', 3, ''), ('atat', 3, '')])
     _spell(recs, 'A0P2', 'AHfs', 1, 'W', 'Fel Flame', BTN % 'OrbOfCorruption', 3, 1,
            'A ball of fel fire that burns hotter for every soldier around Keleseth.', [ff_text(lv) for lv in (1, 2, 3)],
            [('amcs', 0, 0, list(FF_COST)), ('acdn', 2, 0, [FF_CD] * 3), ('aran', 2, 0, [FF_RANGE] * 3),
