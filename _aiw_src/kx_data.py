@@ -59,18 +59,21 @@ CRIT_MUL = (2.0, 2.25, 2.5)
 FEAST_DMG = 2
 
 # Q Dark Possession
-DP_DMG = (15, 20, 25)         # per second to every enemy in the orb, for every ally in it
+# 2026-12-02, user: 'Xavius's custom spells hit far too hard - bring them in line with the rest'. Per target and cast
+# now about a Blizzard hero's spell of the same level (Q ~100/190/300, W ~100/180/260 for a typical 8 waves, R ~700
+# in all); before: Q up to 2500, W up to 2400, R up to ~5400 on one target.
+DP_DMG = (4, 5, 6)            # per second to every enemy in the orb, for every ally in it (was 15 / 20 / 25)
 DP_MANA = (10, 15, 20)        # per second to every ally in the orb, for every enemy in it
 DP_DUR = (5.0, 7.5, 10.0)
-DP_R0, DP_GROW, DP_CAP = 500.0, 50.0, 10
+DP_R0, DP_GROW, DP_CAP = 500.0, 50.0, 5      # allies / enemies counted: at most 5 (was 10)
 DP_COST, DP_CD, DP_RANGE = (100, 110, 120), (14, 13, 12), 900.0
 # W Shadow Requiem
-SR_WAVES, SR_DMG = 20, (40, 80, 120)
+SR_WAVES, SR_DMG = 20, (12, 22, 32)          # per wave (was 40 / 80 / 120)
 SR_W0, SR_W1, SR_RANGE, SR_SPEED, SR_SPIN = 125.0, 350.0, 1000.0, 700.0, 360.0
 SR_FEAR, FEAR_CAP = 0.9, 6.0
 SR_COST, SR_CD = (125, 140, 155), (16, 16, 16)
 # R Dark Matter
-DM_DUR, DM_AOE, DM_DMG, DM_DELAY = 15.0, 400.0, 90, 0.5
+DM_DUR, DM_AOE, DM_DMG, DM_DELAY = 15.0, 400.0, 12, 0.5   # per particle, ~60 particles (was 90)
 DM_PULL = 480.0               # units per second at the centre
 DM_SPIN = 2.88                # radians per second
 DM_PSPEED = 160.0
@@ -192,7 +195,7 @@ def divine_text():
 
 def night_text():
     (s1, d1) = TERROR[0]
-    return ('Passive. At night Xavius moves and attacks %s faster and his critical strike chance is %s. Every enemy '
+    return ('Passive. At night Xavius moves and attacks %s faster and his attacks crit %s as often. Every enemy '
             'hero and unit within %s of him is %s: %s slower movement and attack, %s damage.'
             % (G % ('x%.1f' % NIGHT_SPD1), G % ('x%d' % NIGHT_CRIT1), G % int(FEAR_R), P % 'terrified',
                G % ('%d%%' % int(s1 * 100)), G % ('-%d' % d1)))
@@ -200,7 +203,7 @@ def night_text():
 
 def eternal_text():
     (s2, d2) = TERROR[1]
-    return ('Passive. At night Xavius moves and attacks %s faster and his critical strike chance is %s. Every enemy '
+    return ('Passive. At night Xavius moves and attacks %s faster and his attacks crit %s as often. Every enemy '
             'within %s is %s: %s slower, %s damage. Every allied soldier there (not heroes; yours and your allies\') is '
             '%s: %s damage, but its armor drops to %s. His main attribute is %s higher.'
             % (G % ('x%.0f' % NIGHT_SPD2), G % ('x%d' % NIGHT_CRIT2), G % int(FEAR_R), P % 'terrified',
@@ -230,8 +233,8 @@ def sr_text(lv):
 
 def feast_text(lv):
     i = lv - 1
-    return ('Passive. Xavius\'s attacks and spells have a %s chance to deal %s damage (the chance is %s at night '
-            'under Lord of the Night, %s under Eternal Night). He also deals %s damage for every terrified enemy within '
+    return ('Passive. Xavius\'s attacks and spells have a %s chance to deal %s damage (for attacks the chance is %s at night '
+            'under Lord of the Night, %s under Eternal Night; spells keep the base chance). He also deals %s damage for every terrified enemy within '
             '%s (terrified by the night or feared by Shadow Requiem).'
             % (G % ('%d%%' % round(CRIT_CHANCE[i] * 100)), G % ('x%g' % CRIT_MUL[i]),
                G % ('%d%%' % round(CRIT_CHANCE[i] * 100 * NIGHT_CRIT1)),

@@ -2,6 +2,18 @@
 
 ## 2026-12-02
 
+### Hero: chuẩn hóa sát thương skill của Lich King và Xavius
+- Lý do: hai bộ skill này lấy từ spellpack / map skill, gây sát thương cao hơn hẳn mặt bằng chung. Mốc chung lấy theo skill của hero Blizzard cùng cấp: skill thường cấp 1/2/3 khoảng **100/190/280** lên một mục tiêu mỗi lần dùng, ult khoảng **600**.
+- **Lich King** (`MapGen\lichking.py`):
+  - Sửa lỗi công thức trong spellpack gốc ở **Mens Imperium**: sát thương mỗi 0,03 giây là `0,21 + (0,09 + cấp)` thay vì `0,21 + 0,09 × cấp`, nên cấp 3 hút tới ~110 máu/giây. Giờ là ~16 máu/giây ở cấp 3.
+  - Mọi sát thương của 4 skill đi qua hàm mới `LK_Hit`: **mỗi lần dùng gây tối đa 100/190/280 cho mỗi mục tiêu** (Q Distortion Wave, W Distort Reality, E Mens Imperium theo cấp) và **600** (R Northrend's Wrath), tính trong khung thời gian của skill (7/11/13/13 giây). Công thức, timer và linh hồn ngẫu nhiên của spellpack giữ nguyên, chỉ chặn tổng. Tooltip mỗi cấp có thêm dòng "Most damage to one target per cast".
+- **Xavius** (`_aiw_src\kx_data.py`, `kx_code.j`):
+  - Q Dark Possession: **4/5/6** sát thương mỗi giây cho mỗi đồng minh trong cầu (trước 15/20/25), đếm **tối đa 5** đồng minh / kẻ địch (trước 10). Cấp 3 tối đa ~300 (trước tới ~2 500).
+  - W Shadow Requiem: **12/22/32** mỗi làn (trước 40/80/120). Thường dính ~8 làn: ~100/180/260 (trước tới 2 400 khi đứng sát).
+  - R Dark Matter: **12** mỗi hạt (trước 90), khoảng 60 hạt trong 15 giây: ~720 cho cả lần dùng (trước ~5 400).
+  - Nightmare Feast: ban đêm (Lord of the Night x3, Eternal Night x5) chỉ còn tăng tỉ lệ chí mạng của **đòn đánh thường**; skill dùng tỉ lệ gốc 8/12/16%. Tooltip ghi rõ. `gd_data.py` (Betrayer của Keleseth) sửa theo dòng chí mạng mới.
+- 12 map + TestSandbox build lại; jasscheck 0 lỗi; **pjass `Parse successful` cả 13 map**. **Chưa test trong game.**
+
 ### Map: vàng chia đều, hồ mana = hồ máu, gấp đôi cây, 5 cổng dịch chuyển, bảng tìm đường AI mới (cả 12 map)
 - **Vàng chia đều.** Việc 30/11 đổi mỏ phụ ("natural") thành hồ mana làm 1/3 căn cứ có hồ ngay cửa, các căn cứ khác không có gì, còn vàng trên map dồn vào vài vùng (Frostfall: vàng trong 60 ô quanh căn cứ từ 45 nghìn tới 110 nghìn; Great River: căn cứ ở góc 40 nghìn, căn cứ giữa 85 nghìn). Giờ **mọi căn cứ có lại mỏ phụ, với một nửa lượng vàng cũ**: mỗi căn cứ đúng **31 nghìn** (mỏ chính 20 nghìn + mỏ phụ 11 nghìn). Mỏ tranh chấp (đồi, terrace, front, treasure, giữa map, căn cứ trống) giữ nguyên. Số mỏ: Great River 27 → 39, map 18 căn cứ 25 → 43, Frozen Crown 23 → 39, Four Realms 21 → 33.
 - **Hồ mana = hồ máu.** Mỗi map **4 hồ mana + 4 hồ máu** (trước: 6-8 hồ mana và 2 hồ máu; Four Realms 4 hồ máu, 0 hồ mana). Hồ không còn đặt ở căn cứ: hồ mới nằm trên đất trung lập cách căn cứ 20-55 ô, ưu tiên gần giữa map (chỗ hai phe tranh nhau), đối xứng giữa hai phe, có quái canh như hồ cũ.

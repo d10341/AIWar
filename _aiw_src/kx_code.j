@@ -165,6 +165,7 @@ function KX_OnDamage takes nothing returns nothing
     local integer sid
     local integer lv
     local boolean atk
+    local real ch
     if KX_Busy then
         return
     endif
@@ -179,7 +180,12 @@ function KX_OnDamage takes nothing returns nothing
     if sid == '@XV@' then
         set lv = GetUnitAbilityLevel(s, 'A0H3')
         if lv > 0 then
-            if GetRandomReal(0.0, 1.0) < KX_CritChance(s, lv) then
+            // spells crit at the base chance; the night (Lord of the Night / Eternal Night) raises it for attacks only
+            set ch = KX_CCh[lv]
+            if atk then
+                set ch = KX_CritChance(s, lv)
+            endif
+            if GetRandomReal(0.0, 1.0) < ch then
                 set d = d * KX_CMul[lv]
                 call BlzSetEventDamage(d)
                 if atk or d >= 40.0 then

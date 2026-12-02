@@ -285,10 +285,11 @@ def inject(script, ai=True):
     # Betrayer's range test is also used by Xavius's critical strikes (KX_OnDamage), so it goes before the KX block
     script = sub1(script, '\nfunction KX_Data takes nothing returns nothing\n',
                   '\n' + jass('gd_early.j') + '\nfunction KX_Data takes nothing returns nothing\n')
-    script = sub1(script, '            if GetRandomReal(0.0, 1.0) < KX_CritChance(s, lv) then\n'
+    # (kx_code.j picks the chance into ch: the night raises it for attacks only - 2026-12-02)
+    script = sub1(script, '            if GetRandomReal(0.0, 1.0) < ch then\n'
                           '                set d = d * KX_CMul[lv]\n',
                   '            set GD_K = GD_BetrayK(s, v)\n'
-                  '            if GetRandomReal(0.0, 1.0) < KX_CritChance(s, lv) * GD_BtCh[GD_K] then\n'
+                  '            if GetRandomReal(0.0, 1.0) < ch * GD_BtCh[GD_K] then\n'
                   '                set d = d * (KX_CMul[lv] + GD_BtAdd[GD_K])\n')
     script = sub1(script, '\nfunction KL_Init takes nothing returns nothing\n',
                   '\n' + jass() + '\nfunction KL_Init takes nothing returns nothing\n')
