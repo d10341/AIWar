@@ -56,6 +56,7 @@ def patch_script(j):
     j = j.replace("id == 'n3V1'", "(id == 'n3V1' or id == 'n3V2' or id == 'n3V3')")
     j = patch_denathrius(j)
     j = patch_varian(j)
+    j = patch_kx(j)
     j = patch_yrel(j)
     j = patch_lichking(j)
     return j.replace('\n', nl)
@@ -65,6 +66,13 @@ def patch_varian(j):
     vw_sandbox.py puts the same block into (4)TestSandbox.w3x, which has no AIW layer."""
     import vw_data
     return vw_data.inject(j)
+
+def patch_kx(j):
+    """Kyrestia (splash, Guardian, ascension) and Xavius (new kit, Lord of the Night, fall): kx_globals.j, kx_code.j,
+    kx_data.py. Goes after patch_varian: the block hooks into VR_Init / VW_Init. kx_sandbox.py does the same for
+    (4)TestSandbox.w3x."""
+    import kx_data
+    return kx_data.inject(j)
 
 def patch_lichking(j):
     """House rule Q/W/E x3 + R x1 (2026-11-30): MapGen dropped Contages Insanctus (A0L0) from the Lich King's learn list.
@@ -143,16 +151,23 @@ def build(src, dst, label=None):
     replace = {'war3map.j': j.encode('utf-8')}
     # gameplay constant "Food limit" (the trigger-set ceiling alone may be clamped by it)
     assert 'war3mapMisc.txt' not in m.listfile()
-    replace['war3mapMisc.txt'] = b'[Misc]' + bytes([13, 10]) + b'FoodCeiling=300' + bytes([13, 10]) + b'MaxHeroLevel=20' + bytes([13, 10]) + b'UpkeepUsage=200,250,280,10000,10000,10000,10000,10000,10000,10000' + bytes([13, 10]) + b'UpkeepGoldTax=0.00,0.30,0.60,0.80,0.80,0.80,0.80,0.80,0.80,0.80' + bytes([13, 10])
     sys.path.insert(0, HERE)
     import dn_data
     import vw_data
+    import kx_data
+    replace['war3mapMisc.txt'] = b'[Misc]' + bytes([13, 10]) + b'FoodCeiling=300' + bytes([13, 10]) + b'MaxHeroLevel=20' + bytes([13, 10]) + b'UpkeepUsage=200,250,280,10000,10000,10000,10000,10000,10000,10000' + bytes([13, 10]) + b'UpkeepGoldTax=0.00,0.30,0.60,0.80,0.80,0.80,0.80,0.80,0.80,0.80' + bytes([13, 10]) + b'MaxUnitSpeed=%d' % kx_data.MAX_UNIT_SPEED + bytes([13, 10])
     replace['war3map.w3a'], replace['war3map.w3u'] = dn_data.apply(m.read('war3map.w3a'), m.read('war3map.w3u'))
     # Varian Wrynn: Regal Presence, the Emperor of Mankind units and the Heart / Soul of Mankind
     (replace['war3map.w3a'], replace['war3map.w3u'], replace['war3map.w3t'], replace['war3map.imp']) = vw_data.apply(
         replace['war3map.w3a'], replace['war3map.w3u'], m.read('war3map.w3t'), m.read('war3map.imp'))
     import lv_data
     replace['war3map.w3a'], replace['war3map.w3u'] = lv_data.apply(replace['war3map.w3a'], replace['war3map.w3u'])
+    # Kyrestia and Xavius: new abilities, the Terrified buff, the spell models from the user's spell maps
+    (replace['war3map.w3a'], replace['war3map.w3u'], replace['war3map.w3h'], replace['war3map.imp'], kx_files) = kx_data.apply(
+        replace['war3map.w3a'], replace['war3map.w3u'], m.read('war3map.w3h'), replace['war3map.imp'])
+    replace.update(kx_files)
+    if not kx_data.have_files():
+        print('note: the spell maps in %s are missing - Xavius\'s spells use built-in models' % kx_data.SKILL)
     if vw_data.have_model():
         replace[vw_data.MODEL_ARC] = vw_data.model_bytes()
     else:

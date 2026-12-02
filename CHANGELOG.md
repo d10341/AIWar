@@ -1,5 +1,35 @@
 ﻿# Changelog
 
+## 2026-12-02
+
+### Kyrestia: đánh lan, nội tại Guardian, khảo nghiệm của Xavius và thăng hoa
+- **Đánh lan**: mọi đòn đánh và skill của Kyrestia gây thêm **50%** sát thương (sát thương thực nhận của mục tiêu chính) cho mỗi kẻ địch khác trong **250** quanh mục tiêu, tối đa 10 kẻ mỗi lần. Phần lan từ skill (Hammers Wrath, các cú dậm của Blessed Hammer) không trúng địch kháng phép, và mỗi unit chỉ nhận **tối đa 1 lần mỗi 0,48 giây** — để skill diện rộng *rộng ra* chứ không nhân sát thương theo số quân đứng gần nhau. Đánh thường lan không giới hạn. Không lan khi đánh nhà.
+- **Guardian** (nội tại, ô (1,1) của command card): khi có **lính đồng minh** (không tính hero; quân mình và quân đồng minh) đứng trong **700** quanh Kyrestia thì cô được **+2 giáp**.
+- **Lên cấp 10**: **Xavius the Nightmare Lord** (bản copy Neutral Hostile của hero, cấp 10, học đủ Q/W/E x3 + R, **x2 Str/Agi/Int, x2 máu, x2 mana**) xuất hiện cách cô ~400 và tấn công; nó tự dùng Dark Matter, Shadow Requiem, Dark Possession khi hồi xong (và vẫn có Lord of the Night, chí mạng). Kyrestia chết giữa chừng thì Xavius rút, quay lại khi cô hồi sinh.
+- **Hạ được Xavius → thăng hoa**: chỉ số chính **x1,3** (phần cộng theo dõi mỗi giây nên đi theo cấp và các bonus khác), Guardian thành **Divine Guardian**: bán kính **1000**, **+5 giáp, +2 sát thương**, và mọi lính đồng minh trong vùng được **Bathed in Light** (vầng sáng trên đầu): mỗi đòn đánh của lính đốt mục tiêu **20% sát thương đòn đó mỗi giây trong 3 giây** (làm mới, không cộng dồn).
+
+### Xavius: bộ skill mới, Lord of the Night, khảo nghiệm của Kyrestia và sa đọa
+- Bộ skill mới (viết lại bằng JASS thuần từ 3 map trong `Skill\`; giữ id `A0H1..A0H4` nên bảng hero và AI vẫn khớp):
+  - **Q Dark Possession** (Almia): quả cầu bóng tối tại điểm chọn, bán kính 500 lớn thêm 50/giây, kéo dài 5 / 7,5 / 10 giây. Mỗi kẻ địch trong cầu mất **15 / 20 / 25 máu mỗi giây cho mỗi đồng minh** trong cầu, mỗi đồng minh hồi **10 / 15 / 20 mana mỗi giây cho mỗi kẻ địch** trong cầu (đếm tối đa 10 unit mỗi bên; bản gốc không giới hạn, và có lỗi hồi đầy mana — đã sửa). Mana 100/110/120, hồi 14/13/12 giây, tầm 900.
+  - **W Shadow Requiem** (Daffa): 20 làn sóng bóng tối xoay ra tới 1000, rộng dần 125 → 350; mỗi làn gây **40 / 80 / 120** sát thương chuẩn một lần cho mỗi kẻ địch nó chạm và **gây sợ 0,9 giây, cộng dồn** (tối đa 6 giây — bản gốc không giới hạn): unit bị sợ chạy lung tung. Mana 125/140/155, hồi 16 giây.
+  - **E Nightmare Feast** (bị động, mới): đánh thường **và** skill có **8 / 12 / 16%** cơ hội chí mạng **x2 / x2,25 / x2,5** (số tím nổi lên); **+2 sát thương cho mỗi kẻ địch đang sợ hãi** trong 2000 (sợ vì màn đêm hoặc vì Shadow Requiem).
+  - **R Dark Matter** (Quilnez): khối vật chất tối tại điểm chọn trong 15 giây, **hút mọi kẻ địch trong 400** vào tâm và bắn hạt bóng tối đuổi theo các unit bị bắt, mỗi hạt **90** sát thương. Mana 200, hồi 120 giây, tầm 800.
+- **Lord of the Night** (nội tại, ô (1,1)): **ban đêm** Xavius **x1,5 tốc chạy và tốc đánh**, tỉ lệ chí mạng **x3** (kể cả skill); mọi **hero và unit địch trong 2000** bị **Terrified** (buff có icon Howl of Terror): **-20% tốc chạy và tốc đánh, -1 sát thương**.
+- **Lên cấp 10**: **Kyrestia the Firstborne** (bản copy Neutral Hostile, cấp 10, đủ skill, x2 chỉ số/máu/mana) xuất hiện và tấn công; nó dùng Gods Blessing khi dưới 50% máu, Silent Shout để lao tới, Hammers Wrath, Blessed Hammer (và vẫn có đánh lan, Guardian). Xavius chết giữa chừng thì cô rút, quay lại khi hắn hồi sinh.
+- **Hạ được Kyrestia → sa đọa**: to **x1,2**, thân tối màu tím, **lửa tím** ở hai tay và ngực, chỉ số chính **x1,3**; nội tại thành **Eternal Night**: ban đêm **x2 tốc chạy và tốc đánh**, chí mạng **x5**, Terrified mạnh hơn (**-30%, -2 sát thương**) trong 2000, và **lính đồng minh** (quân mình và đồng minh, **không tính hero**) trong 2000 bị **Corrupted**: **x2 sát thương**, giáp bị cắt **về 0** (theo dõi mỗi giây). Corrupted cũng chỉ có hiệu lực ban đêm, như cả nội tại.
+- `war3mapMisc.txt` thêm **`MaxUnitSpeed=700`** (mặc định 522), để x2 tốc chạy của Eternal Night không bị chặn. Tên key lấy theo gameplay constant, chưa kiểm chứng trong game.
+- Model import từ `Skill\` (thư mục này bị gitignore; thiếu thì spell dùng model có sẵn của game): `BlackHoleSpell.mdx` (cầu Dark Possession), `BlackHole.mdx` + `DeathWave.mdx` (Dark Matter) vào `war3mapImported\KX\`, kèm 2 texture riêng của chúng (đổi đường dẫn bên trong model sang `war3mapImported\KX\` để không đè `Textures\Blue_Glow2.blp` của game), icon `BTN_EyeOfShadows` cho Dark Matter.
+- Code: `_aiw_src\kx_code.j`, `kx_globals.j`, `kx_data.py` (mọi con số + object data, sinh `KX_Data`), `patch_kx()` trong `patch_map.py`, `kx_sandbox.py` cho TestSandbox (chạy sau `vw_sandbox.py` và `lv_sandbox.py`). Id mới: ability `A5K0..A5K5`, `A5X0..A5X5`, `A5XA/A5XB` (cắt giáp), `A5XD/A5XE/A5XF` (sát thương theo số kẻ sợ hãi), buff `B5X0`. Bảng AI của máy: W của Xavius thành `thunderclap` (dùng khi địch trong 450), R thành `channel` nhắm điểm (tầm 800).
+- `install_all.py`: không có pjass thì kiểm script bằng `MapGen\jasscheck.py` thay vì bỏ qua.
+- Chi tiết vận hành (sau khi rà soát code):
+  - Ảo ảnh (Mirror of Vanity...) của Kyrestia/Xavius không gọi khảo nghiệm và không mang nội tại.
+  - Boss khảo nghiệm tự biến mất nếu hero của nó không còn (ví dụ người chơi rời trận).
+  - Mọi unit chết đều được dọn hiệu ứng và dữ liệu của khối này, kể cả unit nổ tung.
+  - Mỗi pha của tick 1 giây và tick 0,04 giây chạy trong thread riêng, để trận 6v6 đông quân không chạm giới hạn thao tác của JASS.
+  - Shadow Requiem giữ đúng kiểu của bản gốc: mỗi làn chỉ trúng một unit một lần, nhưng unit đứng gần Xavius bị nhiều làn trúng (ở sát tâm có thể trúng cả 20 làn).
+- Máy build không có Python, pjass và `Model\`: đã cài Python 3.12. Kiểm tra trước khi sửa: build lại từ `backup_before_aiw` cho **nội dung giống hệt** map đã commit (chỉ khác phần nén MPQ do khác phiên bản zlib). `GodEmperor.mdx` được lấy lại từ chính map đã commit vào `Model\Emperor of Mankind\`.
+- 12 map + TestSandbox build lại, `jasscheck` **0 lỗi**; so với bản trước chỉ khác `war3map.j`, `.w3a`, `.w3u`, `.w3h`, `.imp`, `war3mapMisc.txt` và 7 file import mới. pjass chưa chạy, **chưa test trong game**.
+
 ## 2026-12-01
 
 ### Trần food 300: upkeep, Soul of Mankind

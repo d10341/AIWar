@@ -6,7 +6,8 @@ usage: python -I install_all.py <clean maps dir> [output dir]
   [output dir]      where the patched maps are written (default: the folder above this script)
 
 pjass (JASS syntax checker) is optional: set AIW_PJASS=<path to pjass.exe>, or put pjass on PATH.
-Without it the syntax check is skipped; the ExecuteFunc target check still runs.
+Without it the script is checked by MapGen\\jasscheck.py (a pjass-like syntax / type checker) when MapGen is there;
+the ExecuteFunc target check always runs.
 """
 import os, re, sys, glob, shutil, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,12 +17,29 @@ import patch_map
 PJASS = os.environ.get('AIW_PJASS') or shutil.which('pjass') or shutil.which('pjass.exe')
 REF = os.path.join(HERE, 'ref_131')
 
+_JC = {}
+
+def jasscheck(text):
+    """fallback when pjass is missing: MapGen\\jasscheck.py against ref_131 (returns ok, status text)"""
+    if text not in _JC:
+        mg = os.path.join(os.path.dirname(HERE), 'MapGen')
+        if not os.path.isfile(os.path.join(mg, 'jasscheck.py')):
+            return True, 'pjass skipped'
+        if mg not in sys.path:
+            sys.path.insert(0, mg)
+        import jasscheck as jc
+        errs = jc.check(text, 'war3map.j', jc.load_env())
+        _JC.clear()
+        _JC[text] = (not errs, 'jasscheck: %d error(s)%s' % (len(errs), (' - ' + errs[0]) if errs else ''))
+    return _JC[text]
+
 def check(script_path):
     j = open(script_path, encoding='utf-8').read()
     defs = set(re.findall(r'^function (\w+)', j, re.M))
     missing = [n for n in re.findall(r'ExecuteFunc\("(\w+)"\)', j) if n not in defs]
     if not PJASS:
-        return True, missing, 'pjass skipped'
+        ok, status = jasscheck(j)
+        return ok, missing, status
     r = subprocess.run([PJASS, os.path.join(REF, 'common.j'), os.path.join(REF, 'Blizzard.j'), script_path],
                        capture_output=True, text=True)
     last = r.stdout.strip().splitlines()[-1]
