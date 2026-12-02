@@ -10,8 +10,11 @@ Tài liệu này mô tả cách các map `(12)*_6v6_AI.w3x` được tạo ra t�
 | Python 3 | Chỉ dùng thư viện chuẩn (`struct`, `zlib`, `bz2`, `re`...), không cần `pip install`. |
 | Map gốc **chưa vá** | 12 file `(12)*_6v6_AI.w3x` trước khi cài AIW (trên máy gốc: `backup_before_aiw\`). **Không nằm trong repo** (khoảng 263 MB). Map đã vá sẽ báo lỗi `already patched`. |
 | pjass (không bắt buộc) | Trình kiểm tra cú pháp JASS đi kèm game 1.31 (`JassHelper\pjass.exe`). Đặt biến `AIW_PJASS` hoặc để `pjass` trong PATH. Không có pjass thì script được kiểm bằng `MapGen\jasscheck.py` (bộ kiểm cú pháp + kiểu kiểu pjass, dùng `ref_131`); không có cả MapGen thì bước này bị bỏ qua. |
-| `Skill\` (không bắt buộc) | Các map skill người dùng tải về (`Dark Possession v1.0`, `Dark Matter v2.1`; thư mục bị gitignore). `kx_data.py` lấy model/texture/icon của Xavius từ đây; thiếu thì spell dùng model có sẵn của game. |
-| `Model\Emperor of Mankind\GodEmperor.mdx` (không bắt buộc) | Model của Emperor (thư mục `\Model` bị gitignore). Thiếu thì Emperor dùng model unit gốc. Có thể lấy lại từ chính map đã build: file `war3mapImported\GodEmperor.mdx` trong MPQ. |
+| `_aiw_src\assets\` (có trong repo) | Bản sao **8 file** model/texture/icon được import vào map: `GodEmperor.mdx` (Emperor) và 7 file của Xavius (`war3mapImported\KX\*`, 2 icon `BTN/DISBTN_EyeOfShadows`). Lưu nguyên gốc (chưa `retexture`), đường dẫn bên trong = đường dẫn trong map. `kx_data.py` / `vw_data.py` đọc ở đây **trước**, nên máy nào clone repo về cũng build ra map đủ model mà không cần `Skill\` / `Model\`. |
+| `Skill\` (không bắt buộc) | Các map skill người dùng tải về (`Dark Possession v1.0`, `Dark Matter v2.1`; thư mục bị gitignore). Chỉ dùng khi `assets\` thiếu file, hoặc để chạy `vendor_assets.py`. |
+| `Model\Emperor of Mankind\GodEmperor.mdx` (không bắt buộc) | Model của Emperor (thư mục `\Model` bị gitignore). Chỉ dùng khi `assets\` thiếu file, hoặc để chạy `vendor_assets.py`. |
+
+Đổi / thêm model: đặt file tải về vào `Model\` / `Skill\`, sửa `vw_data.py` / `kx_data.FILES` nếu là file mới, chạy `python -I vendor_assets.py` (chép lại vào `assets\`), rồi build và commit cả `assets\`. Nếu thiếu cả `assets\` lẫn `Skill\`/`Model\` thì build chỉ in `note: ... missing` và map dùng model có sẵn của game — đừng commit map build ra kiểu đó.
 | Game 1.31 CASC (không bắt buộc) | Chỉ cần nếu muốn lấy lại file tham chiếu `ref_131` bằng `tools\casc.py`. Các file này đã có sẵn trong repo. |
 
 ## 2. Chạy nhanh
@@ -77,6 +80,8 @@ _aiw_src/
   kx_data.py         object data (w3a/w3u/w3h/imp), mọi con số của khối này, sinh KX_Data; inject() nối vào script
   kx_sandbox.py      vá khối Kyrestia / Xavius vào TestSandbox; chạy SAU vw_sandbox.py và lv_sandbox.py
   last_war3map.j     script đã vá của map build cuối (để đọc/diff, không phải input)
+  assets/            bản sao model/texture/icon import vào map (thay cho ..\Model, ..\Skill bị gitignore)
+  vendor_assets.py   chép lại assets/ từ ..\Model và các map trong ..\Skill
   ref_131/           file tham chiếu Blizzard 1.31 (common.j, Blizzard.j, common.ai, *_ai.txt)
   tools/             mpq.py (đọc), mpqwrite.py (ghi), w3a.py, w3o.py (w3u/w3t lossless), w3t.py, casc.py
 ```

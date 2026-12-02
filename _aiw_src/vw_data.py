@@ -22,8 +22,12 @@ import w3a
 import w3o
 
 HERO = 'H0VW'
-MODEL_SRC = os.path.join(os.path.dirname(HERE), 'Model', 'Emperor of Mankind', 'GodEmperor.mdx')
+# MODEL_SRC = os.path.join(os.path.dirname(HERE), 'Model', 'Emperor of Mankind', 'GodEmperor.mdx')
 MODEL_ARC = 'war3mapImported\\GodEmperor.mdx'
+# ..\\Model is gitignored: the model is also copied to assets\\ (tracked, vendor_assets.py) and read from there first
+MODEL_SRC_GOC = os.path.join(os.path.dirname(HERE), 'Model', 'Emperor of Mankind', 'GodEmperor.mdx')
+MODEL_ASSET = os.path.join(HERE, 'assets', *MODEL_ARC.split('\\'))
+MODEL_SRC = MODEL_ASSET if os.path.isfile(MODEL_ASSET) else MODEL_SRC_GOC
 ICON = 'ReplaceableTextures\\CommandButtons\\BTN%s.blp'
 G = '|cff40ff40%s|r'          # green number
 Y = '|cffffcc00%s|r'

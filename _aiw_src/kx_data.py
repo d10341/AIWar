@@ -103,8 +103,26 @@ BUILTIN = {'DP_ORB': 'Abilities\\Weapons\\AvengerMissile\\AvengerMissile.mdl',
            'DM_ICON': BTN % 'DarkSummoning'}
 
 
-def have_files():
+ASSETS = os.path.join(HERE, 'assets')   # copies of FILES tracked by git (vendor_assets.py), so ..\\Skill is not needed
+
+
+def asset_path(arc):
+    """assets\\<path in our map>: the raw file, before retexture()"""
+    return os.path.join(ASSETS, *arc.split('\\'))
+
+
+def have_assets():
+    return all(os.path.isfile(asset_path(arc)) for arc, _, _, _ in FILES)
+
+
+def have_maps():
     return os.path.isfile(DP_MAP) and os.path.isfile(DM_MAP)
+
+
+# def have_files():
+#     return os.path.isfile(DP_MAP) and os.path.isfile(DM_MAP)
+def have_files():
+    return have_assets() or have_maps()
 
 
 def art(key):
@@ -132,9 +150,16 @@ def retexture(mdx, renames):
 
 
 def files():
-    """the imported files, read out of the user's spell maps"""
+    """the imported files: from assets\\ (tracked), else read out of the user's spell maps in ..\\Skill"""
     if not have_files():
         return {}
+    if have_assets():
+        out = {}
+        for arc, src, inner, model in FILES:
+            with open(asset_path(arc), 'rb') as fh:
+                d = fh.read()
+            out[arc] = retexture(d, RENAME) if model else d
+        return out
     from mpq import MPQ
     maps = {}
     out = {}
