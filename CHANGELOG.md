@@ -2,6 +2,12 @@
 
 ## 2026-12-03
 
+### TestSandbox: Denathrius mới + nút Level 20
+- Kiểm tra lại cả 13 map: 12 map 6v6 đều đã có Denathrius "Count of Death" (code `DN2_*`, tên, ability `A0ND`). Chỉ **TestSandbox vẫn là bộ skill MapGen cũ**, vì lớp Denathrius trước giờ chỉ vá vào 12 map qua `patch_map.py`.
+- Thêm bước `_aiw_src\dn_sandbox.py` vào `build_sandbox.py` (thứ tự: vw, lv, kx, gd, **dn**, ss). `patch_denathrius(j, ai=False)` bỏ phần bảng AI vì sandbox không có AI Commander. TestSandbox giờ có Denathrius mới với đủ phần STR và tốc đánh của W.
+- Menu (ESC / -menu) → **Selected heroes: lv 10 / 20, refresh...** có thêm nút **Level 20**, cạnh nút Level 10 có sẵn. Lệnh chat `-lvl N` vẫn dùng được.
+- TestSandbox build lại, **pjass `Parse successful` cả 13 map**.
+
 ### Denathrius (Count of Death) ăn theo STR
 - Trước đây cả 4 skill đều là số cố định (Q/W/E là nội tại / aura), nên về cuối game rất yếu. Giờ mọi phần đều cộng theo STR (tính cả đồ):
   - Q **Grave Call**: mỗi skeleton được **+0,3 × STR sát thương** và **+4 × STR máu**. Ví dụ 77 STR: +23 sát thương, +308 máu.
@@ -11,7 +17,6 @@
   - R **Reap**: mục tiêu bằng cấp / cao cấp hơn mất 50% / 10% máu hiện tại **+ 2 × STR**. Mục tiêu thấp cấp hơn vẫn chết ngay.
 - Tooltip ghi phần STR bằng màu xanh nhạt. Hệ số nằm ở đầu `_aiw_src\dn_data.py` (`Q_DMG`, `Q_HP`, `W_STR`, `E_STR`, `W_MAX`, `E_MAX`); `dn_data.jass()` thay vào `dn_code.j`.
 - Sửa luôn chỗ dòng tooltip "Grows with the hero" của Reap không đúng: giờ R thật sự cộng 2 × STR.
-- TestSandbox không có lớp Denathrius này (vẫn bộ skill MapGen cũ), nên không build lại.
 - **Chưa test trong game**: `BlzSetUnitBaseDamage` / `BlzSetUnitMaxHP` trên skeleton.
 
 ### Đồ thần thánh thứ 6: Eternal Warbanner (aura toàn quân)

@@ -98,6 +98,7 @@ _aiw_src/
                      Gul'dan (biến lính thành quỷ), Betrayer (chỉnh skill chí mạng khi đánh), AI tự dùng Q/R (GD_AI)
   gd_data.py         mọi con số của bộ skill, tooltip, object data (w3a/w3u), sinh GD_Data; inject() nối vào script
   gd_sandbox.py      vá khối này vào TestSandbox; chạy SAU kx_sandbox.py
+  dn_sandbox.py      vá bộ skill Denathrius (dn_*) vào TestSandbox, không có bảng AI; chạy SAU gd_sandbox.py, TRƯỚC ss_sandbox.py
   ss_globals.j       biến global của lớp chỉ số (tiền tố SS_)
   ss_code.j          SS_Update / SS_Sweep / SS_OnCast: đặt field sát thương theo chỉ số chính; tooltip
   ss_data.py         bảng base Blizzard -> field + hệ số (KINDS), danh sách loại trừ skill pack (EXCLUDE), sinh SS_Data

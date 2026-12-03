@@ -259,7 +259,7 @@ def menu_code():
     btn(main, 'Heroes...', 'call Menu_Show(p, %d)' % heroes)
     btn(main, 'Enemies: dummies and waves...', 'call Menu_Show(p, %d)' % en1)
     btn(main, 'Enemies: bosses...', 'call Menu_Show(p, %d)' % en2)
-    btn(main, 'Selected heroes: levels, refresh...', 'call Menu_Show(p, %d)' % sel)
+    btn(main, 'Selected heroes: lv 10 / 20, refresh...', 'call Menu_Show(p, %d)' % sel)
     btn(main, 'Your army: footmen, riflemen, priests', 'call SpawnArmy(p)')
     btn(main, '+500000 gold and lumber', 'call GiveGold(pl)')
     btn(main, 'Reset damage meter', 'call Dmg_Reset()')
@@ -267,6 +267,7 @@ def menu_code():
     btn(main, 'Close', '')
     btn(sel, '+1 level', 'call Sel_Do(pl, 1, 1)')
     btn(sel, 'Level 10', 'call Sel_Do(pl, 2, 10)')
+    btn(sel, 'Level 20', 'call Sel_Do(pl, 2, 20)')          # max level 20 comes from _aiw_src lv_sandbox
     btn(sel, 'Refresh (HP, mana, cooldowns)', 'call Sel_Do(pl, 3, 0)')
     btn(sel, 'Wound (25% HP, no mana)', 'call Sel_Do(pl, 4, 0)')
     btn(sel, 'Back', 'call Menu_Show(p, %d)' % main)

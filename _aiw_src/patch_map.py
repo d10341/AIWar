@@ -106,7 +106,7 @@ def patch_yrel(j):
              '    set chOrd[63] = "stomp"\n    set chKind[63] = 1\n')     # Astral Sanctuary: when enemies are close
     return j
 
-def patch_denathrius(j):
+def patch_denathrius(j, ai=True):
     """Denathrius -> Count of Death: new spell code, dispatch, init and AI table (object data: dn_data.py)"""
     import dn_data
     code = dn_data.jass(open(os.path.join(HERE, 'dn_code.j')).read())
@@ -115,6 +115,8 @@ def patch_denathrius(j):
              "    elseif id == 'A0N4' then\n        call DN2_Reap()\n")
     j = sub1(j, '    call JX_Init()\n    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)\n    call TriggerAddAction(t, function H6_OnSpell)\n',
              '    call JX_Init()\n    call DN2_Init()\n    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)\n    call TriggerAddAction(t, function H6_OnSpell)\n')
+    if not ai:
+        return j
     # AI table: Q, W, E are passives now (no order, kind 0); R is a target spell
     for k, o, kind, rg in ((65, 'frostnova', 2, '700.0'), (66, 'thunderbolt', 2, '600.0'), (67, 'thunderclap', 1, '700.0')):
         j = sub1(j, '    set chOrd[%d] = "%s"\n    set chKind[%d] = %d\n    set chRng[%d] = %s\n' % (k, o, k, kind, k, rg), '')
