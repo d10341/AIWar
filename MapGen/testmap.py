@@ -254,6 +254,7 @@ def menu_code():
     main = page('Test Sandbox')
     heroes = page('Heroes')
     sel = page('Selected heroes')
+    races = page('Race bases')
     en1 = page('Enemies: dummies and waves')
     en2 = page('Enemies: bosses')
     btn(main, 'Heroes...', 'call Menu_Show(p, %d)' % heroes)
@@ -261,6 +262,7 @@ def menu_code():
     btn(main, 'Enemies: bosses...', 'call Menu_Show(p, %d)' % en2)
     btn(main, 'Selected heroes: lv 10 / 20, refresh...', 'call Menu_Show(p, %d)' % sel)
     btn(main, 'Your army: footmen, riflemen, priests', 'call SpawnArmy(p)')
+    btn(main, 'Race bases: any race...', 'call Menu_Show(p, %d)' % races)
     btn(main, '+500000 gold and lumber', 'call GiveGold(pl)')
     btn(main, 'Reset damage meter', 'call Dmg_Reset()')
     btn(main, 'Size line-up (on / off)', 'call LineUp_Toggle()')
@@ -271,6 +273,9 @@ def menu_code():
     btn(sel, 'Refresh (HP, mana, cooldowns)', 'call Sel_Do(pl, 3, 0)')
     btn(sel, 'Wound (25% HP, no mana)', 'call Sel_Do(pl, 4, 0)')
     btn(sel, 'Back', 'call Menu_Show(p, %d)' % main)
+    for r, rname in enumerate(('Human', 'Orc', 'Undead', 'Night Elf')):
+        btn(races, '%s: town hall + 5 workers' % rname, 'call Race_Base(p, %d, true)' % r)
+    btn(races, 'Back', 'call Menu_Show(p, %d)' % main)
     btn(en1, 'Training Dummy x5 (0 armor)', "call SpawnDummies('n020', 5, @D0@)")
     btn(en1, 'Hero Dummy x3 (hero armor 10)', "call SpawnDummies('n021', 3, @D1@)")
     btn(en1, 'Heavy Dummy x3 (armor 50)', "call SpawnDummies('n022', 3, @D2@)")
@@ -390,6 +395,7 @@ def script():
     trigger trgDmg = null
     trigger trgMenu = null
     dialog array dlg
+    unit array raceHall
     button array dbtn
     integer array dlgPage
     integer array dlgCount
@@ -626,6 +632,62 @@ function LineUp_Toggle takes nothing returns nothing
 @LINEUP@    call Msg("Size line-up: Blizzard heroes first in each group, then the custom ones. Menu again to remove.")
 endfunction
 
+// race bases (2026-12-03, user: the sandbox only gave a Human town hall, so the other races could not be tried):
+// r = 0 Human, 1 Orc, 2 Undead, 3 Night Elf.  The start base goes to the left column (x -2600, one row per player);
+// the menu ones to the right, one column per race and one row per player, replacing that race's earlier menu base.
+function Race_Of takes player pl returns integer
+    local race r = GetPlayerRace(pl)
+    if r == RACE_ORC then
+        return 1
+    elseif r == RACE_UNDEAD then
+        return 2
+    elseif r == RACE_NIGHTELF then
+        return 3
+    endif
+    return 0
+endfunction
+
+function Race_Base takes integer p, integer r, boolean menu returns nothing
+    local integer hall = 'htow'
+    local integer peon = 'hpea'
+    local real x = -2600.0
+    local real y = 400.0 - p * 640.0
+    local integer k = 0
+    if r == 1 then
+        set hall = 'ogre'
+        set peon = 'opeo'
+    elseif r == 2 then
+        set hall = 'unpl'
+        set peon = 'uaco'
+    elseif r == 3 then
+        set hall = 'etol'
+        set peon = 'ewsp'
+    endif
+    if menu then
+        set x = 1000.0 + 560.0 * r
+        set y = 200.0 - p * 600.0
+        if raceHall[p * 4 + r] != null and GetWidgetLife(raceHall[p * 4 + r]) > 0.405 then
+            call Msg("You already have that base (right side of the map).")
+            if GetLocalPlayer() == Player(p) then
+                call PanCameraToTimed(x, y - 300.0, 0.5)
+            endif
+            return
+        endif
+    endif
+    if r == 2 then
+        call SetBlight(Player(p), x, y, 900.0, true)
+    endif
+    set raceHall[p * 4 + r] = CreateUnit(Player(p), hall, x, y, 270.0)
+    loop
+        exitwhen k >= 5
+        call CreateUnit(Player(p), peon, x - 240.0 + 120.0 * k, y - 380.0, 270.0)
+        set k = k + 1
+    endloop
+    if menu and GetLocalPlayer() == Player(p) then
+        call PanCameraToTimed(x, y - 300.0, 0.5)
+    endif
+endfunction
+
 function SpawnArmy takes integer p returns nothing
     local integer k = 0
     loop
@@ -756,7 +818,7 @@ function SetupPlayers takes nothing returns nothing
         if GetPlayerSlotState(Player(p)) == PLAYER_SLOT_STATE_PLAYING then
             call SetPlayerState(Player(p), PLAYER_STATE_RESOURCE_GOLD, 500000)
             call SetPlayerState(Player(p), PLAYER_STATE_RESOURCE_LUMBER, 500000)
-            call CreateUnit(Player(p), 'htow', -2600.0, 400.0 - p * 640.0, 270.0)
+            call Race_Base(p, Race_Of(Player(p)), false)
             call SetPlayerState(Player(p), PLAYER_STATE_FOOD_CAP_CEILING, 400)
             call SetPlayerState(Player(p), PLAYER_STATE_RESOURCE_FOOD_CAP, 400)
             if GetLocalPlayer() == Player(p) then

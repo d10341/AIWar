@@ -2,6 +2,12 @@
 
 ## 2026-12-03
 
+### TestSandbox: chơi được mọi tộc
+- Trước đây đầu game ai cũng nhận Town Hall loài người (`htow` cố định trong code), dù chọn tộc nào trong lobby, nên không thử được Orc / Undead / Night Elf.
+- **Đầu game** mỗi người nhận nhà chính và 5 thợ của **tộc đã chọn** (Town Hall + Peasant, Great Hall + Peon, Necropolis + Acolyte có sẵn blight, Tree of Life + Wisp), vẫn ở cột bên trái như cũ.
+- **Menu** (ESC / -menu) → **Race bases: any race...** → dựng nhà chính + 5 thợ của **bất kỳ tộc nào** ở bên phải bản đồ (mỗi tộc một cột, mỗi người chơi một hàng), nên chơi một mình cũng thử được cả 4 tộc. Bấm lại tộc đã có thì camera chỉ tới base đó, không dựng thêm.
+- Code: `Race_Of` / `Race_Base` trong `MapGen	estmap.py`. TestSandbox build lại, pjass sạch.
+
 ### TestSandbox: Denathrius mới + nút Level 20
 - Kiểm tra lại cả 13 map: 12 map 6v6 đều đã có Denathrius "Count of Death" (code `DN2_*`, tên, ability `A0ND`). Chỉ **TestSandbox vẫn là bộ skill MapGen cũ**, vì lớp Denathrius trước giờ chỉ vá vào 12 map qua `patch_map.py`.
 - Thêm bước `_aiw_src\dn_sandbox.py` vào `build_sandbox.py` (thứ tự: vw, lv, kx, gd, **dn**, ss). `patch_denathrius(j, ai=False)` bỏ phần bảng AI vì sandbox không có AI Commander. TestSandbox giờ có Denathrius mới với đủ phần STR và tốc đánh của W.
