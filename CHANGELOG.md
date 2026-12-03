@@ -2,6 +2,18 @@
 
 ## 2026-12-03
 
+### Denathrius (Count of Death) ăn theo STR
+- Trước đây cả 4 skill đều là số cố định (Q/W/E là nội tại / aura), nên về cuối game rất yếu. Giờ mọi phần đều cộng theo STR (tính cả đồ):
+  - Q **Grave Call**: mỗi skeleton được **+0,3 × STR sát thương** và **+4 × STR máu**. Ví dụ 77 STR: +23 sát thương, +308 máu.
+  - W **Legion of the Dead**: con undead đầu cộng thêm 0,05 × STR, nên mức trần tăng thêm **0,5 × STR**. Ví dụ lv3 với 77 STR: trần từ +40 lên khoảng +78. Dummy `A0NC` tăng lên 200 cấp.
+  - W còn cho **+5% tốc đánh mỗi con undead** (không theo STR, như nhau ở mọi cấp W; dummy mới `A0ND`, tối đa 80 con = +400%). Ví dụ 10 skeleton quanh Denathrius: +50% tốc đánh.
+  - E **Dominion of Death**: aura cộng thêm **+0,15 × STR sát thương** cho undead đồng minh (A0NB giờ có 100 cấp, cấp = số sát thương). Nếu nhiều Denathrius cùng phủ một đơn vị thì lấy số lớn nhất.
+  - R **Reap**: mục tiêu bằng cấp / cao cấp hơn mất 50% / 10% máu hiện tại **+ 2 × STR**. Mục tiêu thấp cấp hơn vẫn chết ngay.
+- Tooltip ghi phần STR bằng màu xanh nhạt. Hệ số nằm ở đầu `_aiw_src\dn_data.py` (`Q_DMG`, `Q_HP`, `W_STR`, `E_STR`, `W_MAX`, `E_MAX`); `dn_data.jass()` thay vào `dn_code.j`.
+- Sửa luôn chỗ dòng tooltip "Grows with the hero" của Reap không đúng: giờ R thật sự cộng 2 × STR.
+- TestSandbox không có lớp Denathrius này (vẫn bộ skill MapGen cũ), nên không build lại.
+- **Chưa test trong game**: `BlzSetUnitBaseDamage` / `BlzSetUnitMaxHP` trên skeleton.
+
 ### Đồ thần thánh thứ 6: Eternal Warbanner (aura toàn quân)
 - Món mới **Eternal Warbanner** (`I165`, hình trống trận) nằm trong bảng thưởng của Ancient Vault (giờ là 1 trên 6 món) và bán ở Divine Vault trong TestSandbox.
 - **Aura phủ cả bản đồ**: mọi đơn vị của mình **và của đồng minh** (kể cả tướng, không tính công trình):

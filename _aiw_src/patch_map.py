@@ -108,7 +108,8 @@ def patch_yrel(j):
 
 def patch_denathrius(j):
     """Denathrius -> Count of Death: new spell code, dispatch, init and AI table (object data: dn_data.py)"""
-    code = open(os.path.join(HERE, 'dn_code.j')).read()
+    import dn_data
+    code = dn_data.jass(open(os.path.join(HERE, 'dn_code.j')).read())
     j = sub1(j, '\nfunction H6_OnSpell takes nothing returns nothing\n', '\n' + code + '\nfunction H6_OnSpell takes nothing returns nothing\n')
     j = sub1(j, "    elseif id == 'A0N1' then\n        call DN_Hunter()\n    elseif id == 'A0N2' then\n        call DN_Pain()\n    elseif id == 'A0N3' then\n        call DN_Ravage()\n    elseif id == 'A0N4' then\n        call DN_Hand()\n",
              "    elseif id == 'A0N4' then\n        call DN2_Reap()\n")

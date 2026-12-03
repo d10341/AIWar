@@ -4,7 +4,11 @@
 //    W Legion of the Dead (A0N2)   passive: damage for every undead unit of his owner nearby
 //    E Dominion of Death (A0N3)    passive aura: allied undead nearby deal more damage and attack faster
 //    R Reap (A0N4)                 target: kills lower level, drains half / a tenth of equal / higher level
-//  A0NA / A0NB (aura attack speed / damage) and A0NC (his own damage, level = bonus) are item-style dummies.
+//  A0NA / A0NB (aura attack speed / damage, level of A0NB = damage) and A0NC (his own damage, level = bonus) are
+//  item-style dummies.  Since 2026-12-03 every part grows with his strength (SS_Bonus, MapGen statbonus.py):
+//    Q skeletons +@Q_DMG@ x STR damage and +@Q_HP@ x STR life, W first undead +@W_STR@ x STR (limit +10 x that),
+//    E aura +@E_STR@ x STR damage, R equal / higher level +2 x STR damage
+//  W also gives +@W_AS@% attack speed per undead (A0ND, level = count), the same at every level and not tied to STR.
 //===========================================================================
 function DN2_IsUndead takes unit u returns boolean
     return IsUnitType(u, UNIT_TYPE_UNDEAD) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and GetWidgetLife(u) > 0.405 and GetUnitAbilityLevel(u, 'Aloc') == 0
@@ -45,6 +49,9 @@ function DN2_Raise takes unit c, integer n returns integer
         if GetWidgetLife(u) <= 0.405 and IsUnitType(u, UNIT_TYPE_DEAD) and not IsUnitType(u, UNIT_TYPE_HERO) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MECHANICAL) and not IsUnitType(u, UNIT_TYPE_SUMMONED) and GetUnitAbilityLevel(u, 'Aloc') == 0 and id != 'uske' and id != 'uskm' then
             set s = CreateUnit(p, 'uske', GetUnitX(u), GetUnitY(u), GetUnitFacing(c))
             call UnitApplyTimedLife(s, 'BTLF', 45.0)
+            call BlzSetUnitBaseDamage(s, BlzGetUnitBaseDamage(s, 0) + R2I(SS_Bonus(c, @Q_DMG@)), 0)
+            call BlzSetUnitMaxHP(s, BlzGetUnitMaxHP(s) + R2I(SS_Bonus(c, @Q_HP@)))
+            call SetWidgetLife(s, I2R(BlzGetUnitMaxHP(s)))
             call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Undead\\RaiseSkeletonWarrior\\RaiseSkeleton.mdl", GetUnitX(u), GetUnitY(u)))
             call RemoveUnit(u)
             set made = made + 1
@@ -59,9 +66,12 @@ function DN2_Raise takes unit c, integer n returns integer
 endfunction
 
 // aura: attack speed and damage for an allied undead unit (stamped so the strip pass knows it is still covered)
-function DN2_Buff takes unit u, integer lv returns nothing
+function DN2_Buff takes unit u, integer lv, integer dmg returns nothing
     local integer h = GetHandleId(u)
-    if LoadInteger(H6_HT, h, 7) == dnTick and GetUnitAbilityLevel(u, 'A0NA') >= lv then
+    if dmg > @E_MAX@ then
+        set dmg = @E_MAX@
+    endif
+    if LoadInteger(H6_HT, h, 7) == dnTick and GetUnitAbilityLevel(u, 'A0NA') >= lv and GetUnitAbilityLevel(u, 'A0NB') >= dmg then
         return
     endif
     if GetUnitAbilityLevel(u, 'A0NA') == 0 then
@@ -71,7 +81,9 @@ function DN2_Buff takes unit u, integer lv returns nothing
     endif
     if GetUnitAbilityLevel(u, 'A0NA') != lv then
         call SetUnitAbilityLevel(u, 'A0NA', lv)
-        call SetUnitAbilityLevel(u, 'A0NB', lv)
+    endif
+    if GetUnitAbilityLevel(u, 'A0NB') != dmg then
+        call SetUnitAbilityLevel(u, 'A0NB', dmg)
     endif
     call SaveInteger(H6_HT, h, 7, dnTick)
 endfunction
@@ -105,14 +117,31 @@ function DN2_SetDamage takes unit c, integer d returns nothing
         call UnitRemoveAbility(c, 'A0NC')
         return
     endif
-    if d > 40 then
-        set d = 40
+    if d > @W_MAX@ then
+        set d = @W_MAX@
     endif
     if GetUnitAbilityLevel(c, 'A0NC') == 0 then
         call UnitAddAbility(c, 'A0NC')
     endif
     if GetUnitAbilityLevel(c, 'A0NC') != d then
         call SetUnitAbilityLevel(c, 'A0NC', d)
+    endif
+endfunction
+
+// W attack speed: level of A0ND = number of undead (+@W_AS@% each, not tied to strength)
+function DN2_SetSpeed takes unit c, integer n returns nothing
+    if n <= 0 then
+        call UnitRemoveAbility(c, 'A0ND')
+        return
+    endif
+    if n > @W_AS_MAX@ then
+        set n = @W_AS_MAX@
+    endif
+    if GetUnitAbilityLevel(c, 'A0ND') == 0 then
+        call UnitAddAbility(c, 'A0ND')
+    endif
+    if GetUnitAbilityLevel(c, 'A0ND') != n then
+        call SetUnitAbilityLevel(c, 'A0ND', n)
     endif
 endfunction
 
@@ -123,6 +152,7 @@ function DN2_Tick takes nothing returns nothing
     local integer le
     local integer cnt
     local integer k
+    local integer edmg = 0
     local real bonus
     local real term
     local group g
@@ -157,6 +187,9 @@ function DN2_Tick takes nothing returns nothing
                 endif
             endif
             // W and E: look at the undead around him
+            if le > 0 then
+                set edmg = @E_BASE@ + R2I(SS_Bonus(c, @E_STR@) + 0.5)
+            endif
             if lw > 0 or le > 0 then
                 set g = CreateGroup()
                 set cnt = 0
@@ -170,16 +203,16 @@ function DN2_Tick takes nothing returns nothing
                             set cnt = cnt + 1
                         endif
                         if le > 0 then
-                            call DN2_Buff(u, le)
+                            call DN2_Buff(u, le, edmg)
                         endif
                     endif
                 endloop
                 call DestroyGroup(g)
                 set g = null
                 if lw > 0 then
-                    // first undead gives (1 + level), each further one 10% less than the one before
+                    // first undead gives (1 + level) + @W_STR@ x STR, each further one 10% less than the one before
                     set bonus = 0.0
-                    set term = 1.0 + lw
+                    set term = 1.0 + lw + SS_Bonus(c, @W_STR@)
                     set k = 0
                     loop
                         exitwhen k >= cnt
@@ -188,6 +221,7 @@ function DN2_Tick takes nothing returns nothing
                         set k = k + 1
                     endloop
                     call DN2_SetDamage(c, R2I(bonus + 0.5))
+                    call DN2_SetSpeed(c, cnt)
                 endif
             endif
         endif
@@ -224,6 +258,7 @@ function DN2_Reap takes nothing returns nothing
         else
             set take = life * 0.1
         endif
+        set take = RMinBJ(life, take + SS_Bonus(c, 2.0))
         call UnitDamageTarget(c, t, take, false, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
         set take = RMaxBJ(0.0, life - RMaxBJ(0.0, GetWidgetLife(t)))
         if GetWidgetLife(c) > 0.405 then
