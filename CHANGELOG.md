@@ -2,6 +2,30 @@
 
 ## 2026-12-03
 
+### Đồ thần thánh thứ 6: Eternal Warbanner (aura toàn quân)
+- Món mới **Eternal Warbanner** (`I165`, hình trống trận) nằm trong bảng thưởng của Ancient Vault (giờ là 1 trên 6 món) và bán ở Divine Vault trong TestSandbox.
+- **Aura phủ cả bản đồ**: mọi đơn vị của mình **và của đồng minh** (kể cả tướng, không tính công trình):
+  - **x2 sát thương**: Command Aura `A6D1` +100%. Giống mọi Command Aura, phần này nhân sát thương gốc (số trắng); phần cộng xanh từ đồ/aura khác không bị nhân đôi.
+  - **x3 giáp**: mỗi giây, đơn vị đang có buff nhận ability giáp ẩn `A6D2` = 2 × giáp hiện có, thành tổng gấp 3. Nếu giáp ≤ 0 thì được **+5**. Hết buff (bỏ đồ, người cầm chết) thì phần giáp này mất trong vòng 1 giây.
+- **Icon hiển thị**: đơn vị được hưởng có buff **Eternal Warbanner** (`B6D1`, icon Command Aura) trên thanh buff, rê chuột vào để xem mô tả. Người cầm có thêm hiệu ứng Command Aura và Devotion Aura dưới chân.
+- Code ở `MapGen\divine.py` (`Div_BannerArmor` / `Div_BannerTick`, buff `w3h_entries()`), ability ở `abilities.py`, item ở `objects.DIVINE_ITEMS`. `Vault_Open` giờ bốc ngẫu nhiên từ 6 món.
+- **Chưa test trong game**: aura bán kính 99999 lẽ ra phủ cả map; cách đặt `Idef` bằng `BlzSetAbilityIntegerLevelField` rồi đổi level 2→1 để giáp cập nhật.
+
+### Skill mọi tướng ăn theo chỉ số chính (trừ skill custom từ pack)
+- Người chơi thấy skill số cố định quá yếu về cuối. Giờ sát thương / hồi máu của skill = số cũ **+ chỉ số chính** (STR / AGI / INT, tính cả đồ) của tướng:
+  - Q/W/E: **+1 × chỉ số chính** mỗi mục tiêu mỗi lần cast; R (ultimate): **+2 ×**. Ví dụ tướng cấp 10 có 50 chỉ số chính: Storm Bolt +50, Holy Light +50, Inferno +100.
+  - Skill nhiều nhịp chia đều để cả lần cast cộng khoảng 1 × (Blizzard chia theo số làn, Starfall / Tranquility / Bladestorm / Entangling Roots theo số giây, Immolation +0,1 × mỗi nhịp, Flame Strike / 3).
+  - Hiệu ứng theo đòn đánh: Searing Arrows, Black Arrow +0,25 × mỗi đòn; Bash +0,5 × mỗi lần kích hoạt. Mức trần (Carrion Swarm, Breath of Fire, Fan of Knives, Blizzard, Flame Strike, Cluster Rockets) tăng theo cùng tỉ lệ.
+- **Phạm vi**: cả 16 tướng altar, tướng tavern của Blizzard và mọi tướng custom. **Không đụng skill từ pack** (trừ Varian, xem dưới): Kyrestia, Magni, Xal'atath (bộ Void), Lich King, Zarah'Shar, Q Slash Strike của Anayel, W Taste of Death của Ragnok, Q Multi Shot của Anya.
+- **Cách làm**:
+  - Skill dựng trên spell Blizzard: lớp mới `_aiw_src\ss_*` đặt field của ability **trên chính tướng đó** (native 1.31 `BlzSetAbilityRealLevelField`) khi học skill, lúc bắt đầu cast và mỗi 2 giây. Danh sách ability đọc từ `war3map.w3a` cuối cùng (78 ability mỗi map, kể cả vài skill custom chỉ nhận dòng tooltip). Field có số gốc 0 (skill viết bằng JASS) không bị đụng.
+  - Skill custom viết bằng JASS (không phải pack) cộng `SS_Bonus` (MapGen `statbonus.py`) trong công thức: Yrel (Q hồi máu / sát thương, E, nội tại Valor +0,25 ×), Gathios (W, R), Malande (Q, W hồi máu, R), Anya R, Winter Mage R (12 vụ nổ), Zovaal Unbound (E), Voidflame của Xal'atath (Q, W, E, R), Xavius (Q, W, R), Fel Flame của Gul'dan/Keleseth, R của Jan-xi, hồi máu Q của Mor'Ladim.
+  - **Varian** (skill từ pack nhưng người chơi muốn sửa luôn, vì để số gốc rất yếu), theo STR: Q Charge +1 × STR vào cú va và **mỗi làn sóng xung kích** (đặt field của dummy `A0V6`); W Heroic Strike vốn đã + STR; E Blade Fury +0,5 × STR mỗi nhát chém phản đòn; R Twin Blades +0,2 × STR mỗi nhát (10 nhát = +2 ×). `MapGenarian.py`.
+- Mỗi skill có thêm 1 dòng tooltip xanh "Grows with the hero...".
+- Không đổi: skill tính theo % (Death and Decay, Thorns Aura, Reap của Denathrius, Fel Sacrifice), skill triệu hồi, aura chỉ số.
+- **Chưa test trong game**: field đặt bằng `BlzSetAbilityRealLevelField` lẽ ra có hiệu lực ngay ở lần cast; nếu trong game số không đổi thì cần thêm bước làm mới level ability.
+- 12 map + TestSandbox build lại; **pjass `Parse successful` cả 13 map**.
+
 ### Sửa: Emperor of Mankind không đến khi Varian lên cấp 10 (map 6v6)
 - **Nguyên nhân**: vòng 1 giây của Varian (`VW_Tick`, `_aiw_src\vw_code.j`) duyệt nhóm Varian bằng `FirstOfGroup`. Khi một unit trong nhóm bị **xóa khỏi game** (ví dụ ảo ảnh của Varian từ Wand of Illusion / Mirror Image hết hạn, hoặc xác đã phân hủy trong nhóm aura), nhóm vẫn giữ một ô "ma": `FirstOfGroup` trả về null dù nhóm chưa rỗng, vòng lặp dừng ngay, và vì ô ma luôn đứng đầu nên **mọi giây sau đều dừng ngay** → không bao giờ tới bước kiểm tra cấp 10. TestSandbox không có ảo ảnh nên không gặp.
 - **Sửa**: `VW_Back` chuyển nhóm bằng `ForGroup` + `GroupClear` (bỏ qua unit đã bị xóa); thêm `VW_Purge` dọn 4 nhóm sống lâu (Heroes, Aura, Burn, Bear) đầu mỗi giây. Ảo ảnh Varian không còn được theo dõi (`IsUnitIllusion`).

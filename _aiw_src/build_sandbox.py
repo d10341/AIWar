@@ -1,5 +1,5 @@
 """Finish the Test Sandbox: AI Commander hero edits (cm_layer) -> Varian (vw) -> level 20 (lv) -> Kyrestia / Xavius (kx)
--> Keleseth's Gul'dan kit (gd), each step checked like install_all.  The sandbox has no AIW layer.
+-> Keleseth's Gul'dan kit (gd) -> spells grow with the main attribute (ss), each step checked like install_all.  The sandbox has no AIW layer.
 
 usage: python -I build_sandbox.py <sandbox.w3x> [out.w3x]
   <sandbox.w3x>  MapGen's own sandbox (MapGen\\testmap.py, or backup_original\\(4)TestSandbox.w3x), or the sandbox
@@ -17,11 +17,11 @@ sys.path.insert(0, os.path.join(HERE, 'tools'))
 sys.path.insert(0, HERE)
 from mpq import MPQ
 import cm_layer
-import vw_sandbox, lv_sandbox, kx_sandbox, gd_sandbox
+import vw_sandbox, lv_sandbox, kx_sandbox, gd_sandbox, ss_sandbox
 
 ROOT = os.path.dirname(HERE)
 SANDBOX = cm_layer.SANDBOX
-STEPS = [('vw', vw_sandbox), ('lv', lv_sandbox), ('kx', kx_sandbox), ('gd', gd_sandbox)]
+STEPS = [('vw', vw_sandbox), ('lv', lv_sandbox), ('kx', kx_sandbox), ('gd', gd_sandbox), ('ss', ss_sandbox)]
 
 
 def has_layer(path):
@@ -50,7 +50,7 @@ def build(src, dst):
     shutil.copyfile(tmp, dst + '.tmp')
     os.replace(dst + '.tmp', dst)
     os.remove(tmp)
-    print('sandbox: %s written (cm_layer + vw + lv + kx + gd)' % dst)
+    print('sandbox: %s written (cm_layer + vw + lv + kx + gd + ss)' % dst)
     return 0
 
 

@@ -199,8 +199,8 @@ function VF_Lance takes nothing returns nothing
     if GetWidgetLife(v) > 0.405 then
         call DestroyEffect(AddSpecialEffectTarget("@ORB@", v, "chest"))
         call DestroyEffect(AddSpecialEffectTarget("@SPARK@", v, "origin"))
-        call UnitDamageTarget(c, v, 10.0 + 60.0 * lv, false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
-        call VF_Burn(c, v, 5.0 + 10.0 * lv, 4)
+        call UnitDamageTarget(c, v, 10.0 + 60.0 * lv + SS_Bonus(c, 0.6), false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
+        call VF_Burn(c, v, 5.0 + 10.0 * lv + SS_Bonus(c, 0.1), 4)
     endif
     set c = null
     set v = null
@@ -210,7 +210,7 @@ function VF_Eruption takes nothing returns nothing
     local unit c = GetTriggerUnit()
     local real x = GetSpellTargetX()
     local real y = GetSpellTargetY()
-    local real dmg = 15.0 + 30.0 * GetUnitAbilityLevel(c, 'A2V2')
+    local real dmg = 15.0 + 30.0 * GetUnitAbilityLevel(c, 'A2V2') + SS_Bonus(c, 0.3333)
     local integer i = 0
     local integer k
     loop
@@ -251,7 +251,7 @@ function VF_Cataclysm takes nothing returns nothing
         endloop
         set a = GetRandomReal(0.0, 6.2832)
         call DestroyEffect(AddSpecialEffect("@ORB@", x + 200.0 * Cos(a), y + 200.0 * Sin(a)))
-        call VF_Area(c, x, y, 350.0, 25.0)
+        call VF_Area(c, x, y, 350.0, 25.0 + SS_Bonus(c, 0.1))
         call TriggerSleepAction(0.5)
         set i = i + 1
     endloop
@@ -264,7 +264,7 @@ function VF_Cataclysm takes nothing returns nothing
     call DestroyEffect(AddSpecialEffect("@PORTAL@", x, y))
     call DestroyEffect(AddSpecialEffect("@ARCANE@", x, y))
     call TerrainDeformCrater(x, y, 350.0, 50.0, 500, false)
-    call VF_Area(c, x, y, 350.0, 250.0)
+    call VF_Area(c, x, y, 350.0, 250.0 + SS_Bonus(c, 1.0))
     set c = null
 endfunction
 
@@ -288,7 +288,7 @@ function VF_OnAttack takes nothing returns nothing
         set dps = 12.0
     endif
     if lv > 0 and GetUnitTypeId(a) == '@ALT@' then
-        set dps = RMaxBJ(dps, 2.0 + 6.0 * lv)
+        set dps = RMaxBJ(dps, 2.0 + 6.0 * lv + SS_Bonus(a, 0.0833))
     endif
     if dps > 0.0 and VF_Ok(v, GetOwningPlayer(a)) then
         call VF_Burn(a, v, dps, 3)

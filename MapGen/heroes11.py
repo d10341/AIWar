@@ -143,6 +143,7 @@ function WM_Field takes nothing returns nothing
             set d = CreateUnit(p, '@DUMMY@', GetUnitX(pick), GetUnitY(pick), 0.0)
             call UnitApplyTimedLife(d, 'BTLF', 2.0)
             call UnitAddAbility(d, 'A1W5')
+            call BlzSetAbilityRealLevelField(BlzGetUnitAbility(d, 'A1W5'), ABILITY_RLF_AREA_OF_EFFECT_DAMAGE, 0, BlzGetAbilityRealLevelField(BlzGetUnitAbility(d, 'A1W5'), ABILITY_RLF_AREA_OF_EFFECT_DAMAGE, 0) + SS_Bonus(c, 0.1667))
             call IssueTargetOrder(d, "frostnova", pick)
         else
             call DestroyEffect(AddSpecialEffect("@SNOW@", GetUnitX(c) + GetRandomReal(-500.0, 500.0), GetUnitY(c) + GetRandomReal(-500.0, 500.0)))

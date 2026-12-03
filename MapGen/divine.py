@@ -24,7 +24,19 @@ EFFECTS = {
              (_p('Abilities', 'Spells', 'Human', 'InnerFire', 'InnerFireTarget.mdl'), 'overhead')],
     'I164': [(_p('Abilities', 'Spells', 'Undead', 'UnholyAura', 'UnholyAura.mdl'), 'origin'),
              (_p('Abilities', 'Spells', 'Other', 'Doom', 'DoomTarget.mdl'), 'overhead')],
+    'I165': [(_p('Abilities', 'Spells', 'Orc', 'CommandAura', 'CommandAura.mdl'), 'origin'),
+             (_p('Abilities', 'Spells', 'Human', 'DevotionAura', 'DevotionAura.mdl'), 'origin')],
 }
+# Eternal Warbanner buff (the aura A6D1 puts it on every own and allied unit): the icon the player sees
+BANNER_BUFF = ('BOac', 'B6D1', [
+    ('fnam', 3, 'Eternal Warbanner'), ('ftip', 3, '|cffffd700Eternal Warbanner|r'),
+    ('fube', 3, 'This unit fights under the Eternal Warbanner: double damage and triple armor.'),
+    ('fart', 3, _p('ReplaceableTextures', 'CommandButtons', 'BTNGnollCommandAura.blp').replace(BS, chr(92))),
+    ('ftat', 3, '')])
+
+
+def w3h_entries():
+    return [BANNER_BUFF]
 PORTAL = _p('Abilities', 'Spells', 'Demon', 'DarkPortal', 'DarkPortalTarget.mdl')
 AVATAR_UNIT = 'n005'
 AVATAR_ABILITY = 'A004'
@@ -153,6 +165,57 @@ function Div_Fount takes nothing returns nothing
     set u = null
 endfunction
 
+// Eternal Warbanner (I165): its aura A6D1 doubles the damage of every own and allied unit and marks them with the
+// buff B6D1; once a second every unit with the buff gets A6D2 (a hidden armor bonus) = 2 x its armor without it,
+// or +5 when that armor is 0 or less, so the total is triple.  The bonus goes away with the buff.
+function Div_BannerArmor takes nothing returns boolean
+    local unit u = GetFilterUnit()
+    local integer had = GetUnitAbilityLevel(u, 'A6D2')
+    local integer cur = 0
+    local integer want
+    local real base
+    local ability a
+    if had > 0 then
+        set cur = LoadInteger(divHT, GetHandleId(u), 20)
+    endif
+    if GetUnitAbilityLevel(u, 'B6D1') == 0 or GetWidgetLife(u) <= 0.405 then
+        if had > 0 then
+            call UnitRemoveAbility(u, 'A6D2')
+            call RemoveSavedInteger(divHT, GetHandleId(u), 20)
+        endif
+        set u = null
+        return false
+    endif
+    set base = BlzGetUnitArmor(u) - I2R(cur)
+    if base <= 0.0 then
+        set want = 5
+    else
+        set want = R2I(2.0 * base + 0.5)
+    endif
+    if had == 0 then
+        call UnitAddAbility(u, 'A6D2')
+        call UnitMakeAbilityPermanent(u, true, 'A6D2')
+    endif
+    if had == 0 or want != cur then
+        set a = BlzGetUnitAbility(u, 'A6D2')
+        call BlzSetAbilityIntegerLevelField(a, ABILITY_ILF_DEFENSE_BONUS_IDEF, 0, want)
+        call BlzSetAbilityIntegerLevelField(a, ABILITY_ILF_DEFENSE_BONUS_IDEF, 1, want)
+        call SetUnitAbilityLevel(u, 'A6D2', 2)
+        call SetUnitAbilityLevel(u, 'A6D2', 1)
+        call SaveInteger(divHT, GetHandleId(u), 20, want)
+        set a = null
+    endif
+    set u = null
+    return false
+endfunction
+
+function Div_BannerTick takes nothing returns nothing
+    local group g = CreateGroup()
+    call GroupEnumUnitsInRect(g, bj_mapInitialPlayableArea, Filter(function Div_BannerArmor))
+    call DestroyGroup(g)
+    set g = null
+endfunction
+
 function SetupDivine takes nothing returns nothing
     local trigger tp = CreateTrigger()
     local trigger td = CreateTrigger()
@@ -169,6 +232,7 @@ function SetupDivine takes nothing returns nothing
     call TriggerAddAction(tc, function Avatar_OnCast)
     call TriggerRegisterAnyUnitEventBJ(tf, EVENT_PLAYER_UNIT_SPELL_EFFECT)
     call TriggerAddAction(tf, function Div_Fount)
+    call TimerStart(CreateTimer(), 1.0, true, function Div_BannerTick)
     set tf = null
     set tp = null
     set td = null

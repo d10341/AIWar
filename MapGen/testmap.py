@@ -1015,6 +1015,8 @@ def main():
         src = zovaal.inject(src, zv)
     if dd:
         src = voidflame.inject(src, vf)
+    import statbonus
+    src = statbonus.inject(src)        # SS_Bonus: custom spells grow with the main attribute
     errs = check(src, 'war3map.j', load_env())
     if errs:
         print('\n'.join(errs[:40]))
@@ -1044,7 +1046,7 @@ def main():
         'war3map.w3a': w3a_bytes(extra=(lichking.w3a_entries(lk) if lk else []) + (kyrestia.w3a_entries(ky) if ky else []) + (ddheroes.w3a_entries(dd) if dd else []) + (heroes3.w3a_entries(h3) if h3 else []) + (deathrose.w3a_entries(dr) if dr else []) + (varian.w3a_entries(vr) if vr else []) + (heroes4.w3a_entries(h4) if h4 else []) + (heroes5.w3a_entries(h5) if h5 else []) + (heroes6.w3a_entries(h6) if h6 else []) + (heroes7.w3a_entries(h7) if h7 else []) + (heroes8.w3a_entries(h8) if h8 else []) + (heroes9.w3a_entries(h9) if h9 else []) + (heroes10.w3a_entries(h10) if h10 else []) + (heroes11.w3a_entries(h11) if h11 else []) + (heroes12.w3a_entries(h12) if h12 else []) + (zovaal.w3a_entries(zv) if h6 else []) + (voidflame.w3a_entries(vf) if dd else []) + avatars.w3a_entries(av) + far_buy_ability()),
     }
     imports = dict(model)
-    buffs = (lichking.w3h_entries(lk) if lk else []) + (ddheroes.w3h_entries(dd) if dd else []) + (heroes5.w3h_entries(h5) if h5 else []) + (heroes7.w3h_entries(h7) if h7 else [])
+    buffs = (lichking.w3h_entries(lk) if lk else []) + (ddheroes.w3h_entries(dd) if dd else []) + (heroes5.w3h_entries(h5) if h5 else []) + (heroes7.w3h_entries(h7) if h7 else []) + divine.w3h_entries()
     if buffs:
         files['war3map.w3h'] = struct.pack('<i', 2) + objects._table([]) + objects._table(buffs)
     if lk:

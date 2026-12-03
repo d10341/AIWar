@@ -361,7 +361,7 @@ function Vault_FindHero takes player p, real x, real y returns unit
 endfunction
 
 function Vault_Open takes integer v, player p, unit hero returns nothing
-    local integer id = mkDivine[GetRandomInt(0, 4)]
+    local integer id = mkDivine[GetRandomInt(0, 5)]
     local item it
     set vaultReady[v] = false
     call DestroyEffect(AddSpecialEffect("%s", vaultX[v], vaultY[v]))

@@ -179,6 +179,10 @@ def build(src, dst, label=None):
     # Gul'dan (was Prince Keleseth): the four spells, the hero's look, the demons of the Skull
     import gd_data
     replace['war3map.w3a'], replace['war3map.w3u'] = gd_data.apply(replace['war3map.w3a'], replace['war3map.w3u'])
+    # hero spells grow with the main attribute (ss_data.py) - last, so it sees every ability the layers above made
+    import ss_data
+    j, n_ss = ss_data.inject(replace['war3map.j'].decode('utf-8'), replace['war3map.w3a'])
+    replace['war3map.j'] = j.encode('utf-8')
     if not kx_data.have_files():
         print('note: the spell maps in %s are missing - Xavius\'s spells use built-in models' % kx_data.SKILL)
     if vw_data.have_model():

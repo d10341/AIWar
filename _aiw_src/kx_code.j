@@ -300,7 +300,7 @@ function KX_SRCast takes unit c returns nothing
         set KX_SRa[w] = 360.0 * (i + 1) / @SR_WAVES@
         set KX_SRr[w] = 0.0
         set KX_SRw[w] = @SR_W0@
-        set KX_SRd[w] = KX_SRDmg[lv]
+        set KX_SRd[w] = KX_SRDmg[lv] + SS_Bonus(c, 0.05)
         set KX_SRe[w] = AddSpecialEffect("@SR_SFX@", x, y)
         if KX_SRg[w] == null then
             set KX_SRg[w] = CreateGroup()
@@ -476,7 +476,7 @@ function KX_DPStep takes integer id, real dt returns boolean
         endif
     endloop
     // enemies take damage for every ally in the orb, allies regain mana for every enemy in it
-    set dmg = KX_DPDmg[lv] * IMinBJ(na, @DP_CAP@) * dt
+    set dmg = KX_DPDmg[lv] * IMinBJ(na, @DP_CAP@) * dt + SS_Bonus(c, dt / KX_DPDur[lv])
     set mana = KX_DPMana[lv] * IMinBJ(ne, @DP_CAP@) * dt
     set nt = 0
     loop
@@ -611,7 +611,7 @@ function KX_PStep takes nothing returns nothing
                 endif
             endloop
             if t != null then
-                call UnitDamageTarget(KX_Pc[i], t, @DM_DMG@, false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
+                call UnitDamageTarget(KX_Pc[i], t, @DM_DMG@ + SS_Bonus(KX_Pc[i], 0.04), false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
                 set done = true
             endif
         endif

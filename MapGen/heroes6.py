@@ -482,7 +482,7 @@ endfunction
 function YR_Star takes nothing returns nothing
     local unit c = GetTriggerUnit()
     local unit p = YR_Partner(c)
-    local real amt = 60.0 + 70.0 * GetUnitAbilityLevel(c, 'A0J1')
+    local real amt = 60.0 + 70.0 * GetUnitAbilityLevel(c, 'A0J1') + SS_Bonus(c, 1.0)
     local group done = CreateGroup()
     if @A_SPIN@ >= 0 then
         call SetUnitAnimationByIndex(c, @A_SPIN@)
@@ -581,7 +581,7 @@ function YR_Beam takes unit c, real x0, real y0, real f, integer lv, group done 
             set along = dx * Cos(f) + dy * Sin(f)
             if along >= -60.0 and along <= 880.0 and RAbsBJ(dy * Cos(f) - dx * Sin(f)) <= 150.0 then
                 call GroupAddUnit(done, u)
-                call H6_Spell(c, u, 60.0 + 80.0 * lv)
+                call H6_Spell(c, u, 60.0 + 80.0 * lv + SS_Bonus(c, 1.0))
                 if GetWidgetLife(u) > 0.405 then
                     call IssueTargetOrder(H6_Dummy(p, GetUnitX(u), GetUnitY(u), 0.0, 'A0J5', lv), "thunderbolt", u)
                 endif
@@ -703,7 +703,7 @@ function YR_OnAttack takes nothing returns nothing
         endif
         call TriggerSleepAction(0.3)
         if GetWidgetLife(v) > 0.405 and GetWidgetLife(c) > 0.405 and IsUnitEnemy(v, GetOwningPlayer(c)) then
-            set dmg = 40.0 + 8.0 * GetHeroLevel(c)
+            set dmg = 40.0 + 8.0 * GetHeroLevel(c) + SS_Bonus(c, 0.25)
             call DestroyEffect(AddSpecialEffectTarget("@HOLY@", v, "origin"))
             call H6_Spell(c, v, dmg * 0.5)
             call H6_Area(c, GetUnitX(v), GetUnitY(v), 250.0, dmg * 0.5, 0)

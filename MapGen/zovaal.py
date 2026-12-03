@@ -349,7 +349,7 @@ SENTENCE = r'''function ZV_Sentence takes nothing returns nothing
     local unit u
     local integer k = 0
     local integer lv = GetUnitAbilityLevel(c, 'A1Z3')
-    local real dmg = 40.0 + 60.0 * lv
+    local real dmg = 40.0 + 60.0 * lv + SS_Bonus(c, 1.0)
     local real cut = 0.05 + 0.05 * lv
     loop
         exitwhen k >= 8

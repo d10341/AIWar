@@ -183,11 +183,13 @@ function VR_Cast takes player p, unit t, integer abil, integer lv, string order 
     set d = null
 endfunction
 
-function VR_Wave takes player p, real x, real y, real a, integer lv returns nothing
+function VR_Wave takes player p, real x, real y, real a, integer lv, real bonus returns nothing
     local unit d = CreateUnit(p, '@DUMMY@', x, y, a * bj_RADTODEG)
     call UnitApplyTimedLife(d, 'BTLF', 2.0)
     call UnitAddAbility(d, 'A0V6')
     call SetUnitAbilityLevel(d, 'A0V6', lv)
+    // 2026-12-03: the shockwave grows with Varian's strength (SS_Bonus, statbonus.py)
+    call BlzSetAbilityRealLevelField(BlzGetUnitAbility(d, 'A0V6'), ABILITY_RLF_DAMAGE_OSH1, lv - 1, BlzGetAbilityRealLevelField(BlzGetUnitAbility(d, 'A0V6'), ABILITY_RLF_DAMAGE_OSH1, lv - 1) + bonus)
     call IssuePointOrder(d, "shockwave", x + 500.0 * Cos(a), y + 500.0 * Sin(a))
     set d = null
 endfunction
@@ -224,10 +226,10 @@ function VR_ChargeTick takes nothing returns nothing
             call DestroyEffect(AddSpecialEffect("@STOMP@", mx, my))
             call DestroyEffect(AddSpecialEffect("@CLAP@", mx, my))
             call TerrainDeformCrater(mx, my, 250.0, 40.0, 500, false)
-            call UnitDamageTarget(c, v, 25.0 + 75.0 * lv, true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
+            call UnitDamageTarget(c, v, 25.0 + 75.0 * lv + SS_Bonus(c, 1.0), true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
             call VR_Cast(p, v, 'A0V5', lv, "thunderbolt")
-            call VR_Wave(p, mx, my, a + 1.5708, lv)
-            call VR_Wave(p, mx, my, a - 1.5708, lv)
+            call VR_Wave(p, mx, my, a + 1.5708, lv, SS_Bonus(c, 1.0))
+            call VR_Wave(p, mx, my, a - 1.5708, lv, SS_Bonus(c, 1.0))
         endif
         call FlushChildHashtable(VR_HT, k)
         call DestroyTimer(t)
@@ -300,7 +302,7 @@ function VR_Attacked takes nothing returns nothing
             call SetUnitFacing(c, ang * bj_RADTODEG)
             call SetUnitAnimation(c, "attack slam")
             call DestroyEffect(AddSpecialEffectTarget("@BLOOD@", a, "chest"))
-            call UnitDamageTarget(c, a, 10.0 + 50.0 * lv, true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
+            call UnitDamageTarget(c, a, 10.0 + 50.0 * lv + SS_Bonus(c, 0.5), true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
             call TriggerSleepAction(0.2)
             if GetWidgetLife(c) > 0.405 then
                 call DestroyEffect(AddSpecialEffect("@MIRROR@", GetUnitX(c), GetUnitY(c)))
@@ -344,7 +346,7 @@ function VR_Fury takes nothing returns nothing
         call DestroyEffect(AddSpecialEffectTarget("@BLOOD@", v, "chest"))
         call SetUnitFacing(c, Atan2(GetUnitY(v) - GetUnitY(c), GetUnitX(v) - GetUnitX(c)) * bj_RADTODEG)
         call SetUnitAnimation(c, "attack")
-        call UnitDamageTarget(c, v, 70.0, true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
+        call UnitDamageTarget(c, v, 70.0 + SS_Bonus(c, 0.2), true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
         call TriggerSleepAction(0.1)
         set i = i + 1
     endloop

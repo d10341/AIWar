@@ -340,7 +340,7 @@ function AY_Rain takes nothing returns nothing
         call IssuePointOrder(H7_Dummy(p, GetUnitX(c), GetUnitY(c), 0.0, 'A0A6'), "clusterrockets", x, y)
         call TriggerSleepAction(0.5)
         call DestroyEffect(AddSpecialEffect("@SHADOW@", x + GetRandomReal(-200.0, 200.0), y + GetRandomReal(-200.0, 200.0)))
-        call H7_Area(c, x, y, 350.0, 50.0, false, 0.0)
+        call H7_Area(c, x, y, 350.0, 50.0 + SS_Bonus(c, 0.25), false, 0.0)
         set i = i + 1
     endloop
     set c = null
@@ -364,7 +364,7 @@ function GT_Consecrate takes nothing returns nothing
             call DestroyEffect(AddSpecialEffect("@HOLY@", x + GetRandomReal(0.0, 280.0) * Cos(a), y + GetRandomReal(0.0, 280.0) * Sin(a)))
             set k = k + 1
         endloop
-        call H7_Area(c, x, y, 300.0, dps * 0.5, false, 0.0)
+        call H7_Area(c, x, y, 300.0, dps * 0.5 + SS_Bonus(c, 0.0625), false, 0.0)
         call TriggerSleepAction(0.5)
         set i = i + 1
     endloop
@@ -399,7 +399,7 @@ function GT_LeapTick takes nothing returns nothing
             call DestroyEffect(AddSpecialEffect("@STOMP@", GetUnitX(c), GetUnitY(c)))
             call DestroyEffect(AddSpecialEffect("@DUST@", GetUnitX(c), GetUnitY(c)))
             call TerrainDeformCrater(GetUnitX(c), GetUnitY(c), 300.0, 50.0, 500, false)
-            call H7_Area(c, GetUnitX(c), GetUnitY(c), 300.0, 300.0, true, 0.0)
+            call H7_Area(c, GetUnitX(c), GetUnitY(c), 300.0, 300.0 + SS_Bonus(c, 2.0), true, 0.0)
         endif
         call FlushChildHashtable(H7_HT, k)
         call PauseTimer(t)
@@ -440,13 +440,13 @@ function ML_Wrath takes nothing returns nothing
     local integer lv = GetUnitAbilityLevel(c, 'A0D1')
     local integer i = 0
     call DestroyEffect(AddSpecialEffectTarget("@HOLY@", v, "origin"))
-    call UnitDamageTarget(c, v, 10.0 + 50.0 * lv, false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
+    call UnitDamageTarget(c, v, 10.0 + 50.0 * lv + SS_Bonus(c, 0.6), false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
     loop
         exitwhen i >= 4 or GetWidgetLife(v) <= 0.405
         call TriggerSleepAction(1.0)
         if GetWidgetLife(v) > 0.405 then
             call DestroyEffect(AddSpecialEffectTarget("@WRATH@", v, "overhead"))
-            call UnitDamageTarget(c, v, 5.0 + 10.0 * lv, false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
+            call UnitDamageTarget(c, v, 5.0 + 10.0 * lv + SS_Bonus(c, 0.1), false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
         endif
         set i = i + 1
     endloop
@@ -460,7 +460,7 @@ function ML_Circle takes nothing returns nothing
         call SetUnitAnimationByIndex(c, @A_CHANNEL@)
     endif
     call DestroyEffect(AddSpecialEffectTarget("@HOLY@", c, "origin"))
-    call H7_Area(c, GetUnitX(c), GetUnitY(c), 450.0, 0.0, false, 30.0 + 60.0 * GetUnitAbilityLevel(c, 'A0D2'))
+    call H7_Area(c, GetUnitX(c), GetUnitY(c), 450.0, 0.0, false, 30.0 + 60.0 * GetUnitAbilityLevel(c, 'A0D2') + SS_Bonus(c, 1.0))
     set c = null
 endfunction
 
@@ -477,7 +477,7 @@ function ML_Judgement takes nothing returns nothing
     call TriggerSleepAction(1.5)
     call DestroyEffect(AddSpecialEffect("@PILLAR@", x, y))
     call DestroyEffect(AddSpecialEffect("@CLAP@", x, y))
-    call H7_Area(c, x, y, 350.0, 350.0, false, 350.0)
+    call H7_Area(c, x, y, 350.0, 350.0 + SS_Bonus(c, 2.0), false, 350.0 + SS_Bonus(c, 2.0))
     set c = null
 endfunction
 

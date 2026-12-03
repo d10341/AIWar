@@ -225,6 +225,9 @@ DIVINE_ITEMS = [
     ('I163', 'rde4', 'Bulwark of the Gods',   'A002', ['+200 armor'], False),
     ('I164', 'dsum', 'Heart of Dimensius',    'A004', ['Use: become Dimensius for 60 s - a ranged colossus with twice the might of a Vault Titan (15 min cooldown)',
                                                                    'Dimensius casts Dark Matter, Gravity Collapse, Consume and Stellar Collapse'], True),
+    ('I165', 'ward', 'Eternal Warbanner',     'A6D1', ['Aura over the whole map: every unit of yours and of your allies deals double damage (+100% base damage)',
+                                                    'and has triple armor (+5 armor if its armor is 0 or less)',
+                                                    'Affected units show the Eternal Warbanner buff'], False),
 ]
 DIVINE_IDS = [i[0] for i in DIVINE_ITEMS]
 
@@ -532,7 +535,7 @@ if __name__ == '__main__':
             for fid, typ, val in mods:
                 assert fid in known_f, fid
     assert len(set(STAT_IDS)) == len(STAT_IDS) == 100, len(STAT_IDS)
-    assert len(set(SUPER_IDS)) == 22 and len(set(DIVINE_IDS)) == 5
+    assert len(set(SUPER_IDS)) == 22 and len(set(DIVINE_IDS)) == 6
     for (base, nid, mods) in vault_units() + [dimensius_unit(True)]:
         assert base in known_units, base
         for fid, typ, val in mods:

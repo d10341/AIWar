@@ -58,6 +58,7 @@ python -I patch_map.py <map gốc.w3x> <map ra.w3x> "[AIW test]"
    - `vw_data.apply()` sửa `war3map.w3a`, `war3map.w3u`, `war3map.w3t` (item) và `war3map.imp` qua `tools\w3a.py` + `tools\w3o.py` — Varian Wrynn (tên, nội tại), 7 unit Emperor of Mankind, 7 đồ Heart/Soul of Mankind; thêm luôn `war3mapImported\GodEmperor.mdx` từ `Model\Emperor of Mankind\`;
    - `kx_data.apply()` sửa `war3map.w3a`, `war3map.w3u`, `war3map.w3h` (buff) và `war3map.imp` — Kyrestia (đánh lan, Guardian, khảo nghiệm cấp 10) và Xavius (bộ skill mới, Lord of the Night, khảo nghiệm cấp 10); thêm model của 3 spell từ `Skill\` vào `war3mapImported\KX\` (texture được đổi đường dẫn sang đó để không đè texture của game); `war3mapMisc.txt` có thêm `MaxUnitSpeed=700`;
    - `gd_data.apply()` sửa `war3map.w3a`, `war3map.w3u` — **Prince Keleseth** (`H0KL`, giữ tên, danh hiệu, model, giọng) nhận bộ skill thiết kế cho Gul'dan: 4 skill mới (id `A0P1..A0P4` giữ nguyên; Q là Channel lệnh `darkritual` vì Dark Ritual chỉ nhắm được undead), nội tại Betrayer (`A5G3`), 2 ability ẩn của Demonic Pact (`A5G1`, `A5G2`), 3 con quỷ của Skull of Gul'dan (`n5G1` Imp, `n5G2` Felguard, `n5G3` Infernal); code `gd_code.j` được nối trước `KL_Init` và thay các trigger cũ của Keleseth, `gd_early.j` (phạm vi Betrayer) nối trước khối Kyrestia / Xavius vì chí mạng của Xavius dùng nó;
+   - `ss_data.inject()` (cuối cùng, đọc `war3map.w3a` đã sửa xong) — **skill tướng ăn theo chỉ số chính**: mọi ability tướng dựng trên spell gốc của Blizzard (16 tướng altar, tướng tavern, tướng custom dùng base Blizzard) được đặt lại field sát thương / hồi máu cho từng tướng = số gốc + hệ số × STR/AGI/INT (Q/W/E ×1, R ×2, skill nhiều nhịp chia đều, đòn đánh ×0,25 / ×0,5) bằng `BlzSetAbilityRealLevelField`, khi học skill, lúc bắt đầu cast và mỗi 2 giây; field gốc = 0 (skill viết bằng JASS) không bị đụng; skill từ pack bị loại (`EXCLUDE`); thêm 1 dòng tooltip; code `ss_code.j`, init `ExecuteFunc("SS_Init")`. Skill custom viết bằng JASS cộng chỉ số qua `SS_Bonus` (MapGen `statbonus.py`);
    - thêm `Scripts\human.ai`, `orc.ai`, `undead.ai`, `elf.ai` từ `out\`;
    - ghi MPQ mới bằng `tools\mpqwrite.py` (giữ nguyên các file khác).
 3. **Kiểm tra** `last_war3map.j` (script vừa ghi): pjass phải báo `Parse successful`, và mọi `ExecuteFunc("X")` phải có `function X`.
@@ -97,6 +98,11 @@ _aiw_src/
                      Gul'dan (biến lính thành quỷ), Betrayer (chỉnh skill chí mạng khi đánh), AI tự dùng Q/R (GD_AI)
   gd_data.py         mọi con số của bộ skill, tooltip, object data (w3a/w3u), sinh GD_Data; inject() nối vào script
   gd_sandbox.py      vá khối này vào TestSandbox; chạy SAU kx_sandbox.py
+  ss_globals.j       biến global của lớp chỉ số (tiền tố SS_)
+  ss_code.j          SS_Update / SS_Sweep / SS_OnCast: đặt field sát thương theo chỉ số chính; tooltip
+  ss_data.py         bảng base Blizzard -> field + hệ số (KINDS), danh sách loại trừ skill pack (EXCLUDE), sinh SS_Data
+                     từ war3map.w3a cuối cùng; inject() nối vào script (patch_map.build, sau gd_data.apply)
+  ss_sandbox.py      vá lớp này vào TestSandbox; chạy CUỐI (sau gd_sandbox.py)
   last_war3map.j     script đã vá của map build cuối (do build sinh ra, KHÔNG nằm trong git; để đọc/diff cục bộ)
   assets/            bản sao model/texture/icon import vào map (thay cho ..\Model, ..\Skill bị gitignore)
   vendor_assets.py   chép lại assets/ từ ..\Model và các map trong ..\Skill

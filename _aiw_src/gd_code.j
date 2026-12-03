@@ -156,7 +156,7 @@ function GD_Flame takes unit c, real tx, real ty returns nothing
     set i = GD_Fn
     set GD_Fn = GD_Fn + 1
     set GD_Fc[i] = c
-    set GD_Fd[i] = GD_FFDmg[lv] * (1.0 + @FF_BONUS@ * n)
+    set GD_Fd[i] = (GD_FFDmg[lv] + SS_Bonus(c, 1.0)) * (1.0 + @FF_BONUS@ * n)
     set GD_Fx[i] = x
     set GD_Fy[i] = y
     set GD_Ftx[i] = tx

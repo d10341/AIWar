@@ -15,6 +15,12 @@ ABILITIES = [
     ('A002', 'AId1', 'Divine Aegis', {'Idef': 200}),
     ('A003', 'AIrm', 'Divine Fount', {'Imrp': 100.0}),
     ('A004', 'AIsp', 'Avatar of Dimensius', {'Ispi': 0.0, 'adur': 0.01, 'ahdu': 0.01, 'acdn': 900.0}),
+    # Eternal Warbanner (I165): a map-wide command aura on every own and allied unit (+100% damage) with its own buff
+    # B6D1 (the icon in the unit's buff bar); the armor part (x3, or +5 at 0 armor) is A6D2, set from divine.py
+    ('A6D1', 'AIcd', 'Divine Warbanner', {'Cac1': 1.0, 'Ear2': 1, 'Ear3': 1, 'Ear4': 0, 'aare': 99999.0,
+                                          'atar': 'air,ground,friend,self,vulnerable,invulnerable', 'abuf': 'B6D1',
+                                          'atat': ''}),
+    ('A6D2', 'AId1', 'Divine Warbanner Armor', {'alev': 2, 'Idef': 0}),
     # ---- Dimensius (the avatar unit n005): four attack spells, level 1 unit abilities
     ('A005', 'AHtb', 'Dark Matter', {
         'aher': 0, 'alev': 1, 'Htb1': 400.0, 'adur': 2.0, 'ahdu': 2.0, 'acdn': 6.0, 'amcs': 50, 'aran': 800.0,
