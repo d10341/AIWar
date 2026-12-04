@@ -275,6 +275,8 @@ def menu_code():
     btn(sel, 'Wound (25% HP, no mana)', 'call Sel_Do(pl, 4, 0)')
     btn(sel, 'Azshara: Lady Malande comes now', 'set AZ_TestP = pl' + chr(10) + 'call ExecuteFunc("AZ_TestTrial")')
     btn(sel, 'Azshara: ascend the throne now', 'set AZ_TestP = pl' + chr(10) + 'call ExecuteFunc("AZ_TestAscend")')
+    btn(sel, 'Nazgrim: Thrall comes now', 'set NZ_TestP = pl' + chr(10) + 'call ExecuteFunc("NZ_TestTrial")')
+    btn(sel, 'Nazgrim: rise as Deathlord now', 'set NZ_TestP = pl' + chr(10) + 'call ExecuteFunc("NZ_TestAscend")')
     btn(sel, 'Back', 'call Menu_Show(p, %d)' % main)
     for r, rname in enumerate(('Human', 'Orc', 'Undead', 'Night Elf')):
         btn(races, '%s: town hall + 5 workers' % rname, 'call Race_Base(p, %d, true)' % r)

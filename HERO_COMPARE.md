@@ -1,4 +1,4 @@
-# So sánh tướng (16 tướng gốc + 27 tướng custom) — để cân bằng
+# So sánh tướng (16 tướng gốc + 28 tướng custom) — để cân bằng
 
 Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện tại) + bảng gốc 1.31 (UnitBalance/UnitWeapons) cho phần map không ghi đè. Chưa test trong game.
 
@@ -49,6 +49,7 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | H0AY | Dark Ranger | AGI | 320 | 600 | 2.42 | 525 | 952 | 1427 | 725 | 6.3 | 26.0 | 23-33 | 88-98 | 16 | 38 | 105 |
 | H0GA | Illidari Council | STR | 290 | 100 | 2.00 | 700 | 1330 | 2530 | 753 | 5.9 | 13.9 | 26-36 | 99-109 | 20 | 42 | 93 |
 | H0MA | Queen Azshara (Night Elf; H0MB Highborne sau thử thách, cùng chỉ số) | AGI (từ 12-05; số bên phải là lúc còn INT) | 320 | 600 | 2.13 | 550 | 1000 | 1500 | 1600 | 4.5 | 13.1 | 26-32 | 108-114 | 18 | 43 | 97 |
+| H0NZ | General Nazgrim (Orc; H0NY Deathlord sau thử thách Thrall, cùng chỉ số) | STR | 300 | 100 | 1.80 | 775 | 1495 | 2795 | 653 | 8.8 | 19.1 | 30-40 | 110-120 | 26 | 58 | 128 |
 | H0MO | The Immortal Knight | STR | 320 | 100 | 2.33 | 775 | 1450 | 2700 | 725 | 7.6 | 15.6 | 29-39 | 106-116 | 18 | 39 | 84 |
 | H0TY | Night Warrior | AGI | 320 | 600 | 2.33 | 550 | 977 | 1452 | 796 | 7.3 | 27.0 | 23-33 | 88-98 | 17 | 39 | 109 |
 | H0WM | Winter Mage | INT | 270 | 600 | 2.13 | 500 | 905 | 1355 | 1513 | 4.5 | 13.0 | 24-30 | 102-108 | 16 | 40 | 92 |

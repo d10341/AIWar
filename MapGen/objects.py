@@ -456,6 +456,8 @@ def w3t_bytes(have_model=False, override=None):
         ] + (_cooldown_group(abil) if active else [])
           + ([('iico', 3, DIMENSIUS_ICON)] if (have_model and abil == 'A004') else [])))
     import azshara
+    import nazgrim
+    custom += nazgrim.w3t_entries()            # Thrall's loot (Marks of the Kor'kron, Dra'gora)
     custom += azshara.w3t_entries()            # Lady Malande's loot (Shards of Eternity, Crown of Zin-Azshari)
     if override:
         custom = [(b, i, [m for m in mods if m[0] not in override.get(i, {})] +

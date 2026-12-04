@@ -60,6 +60,7 @@ def patch_script(j):
     j = patch_guldan(j)
     j = patch_yrel(j)
     j = patch_azshara(j)
+    j = patch_nazgrim(j)
     j = patch_lichking(j)
     import lv_data
     j = lv_data.soul_binder_script(j)          # Alexstrasza's Soul Binder at hero level 20 (sb_code.j)
@@ -104,6 +105,28 @@ def patch_azshara(j):
     j = sub1(j, '    set chOrd[85] = "frostnova"\n    set chKind[85] = 2\n    set chRng[85] = 700.0\n',
              '    set chOrd[85] = "blizzard"\n    set chKind[85] = 3\n    set chRng[85] = 700.0\n')
     j = sub1(j, '    set chOrd[87] = "frostarmor"\n    set chKind[87] = 7\n    set chRng[87] = 700.0\n', '')
+    return j
+
+def patch_nazgrim(j):
+    """General Nazgrim (H0NZ, Deathlord form H0NY; MapGen nazgrim.py, 2026-12-05): a new row in the AI hero table so the
+    AI hires and casts him. Q Heroic Shockwave = point leap (shockwave, kind 3), W Kor'kron Axe = enemy unit
+    (thunderbolt, kind 2), E Sundering Blow = passive, R Warsong = no-target when enemies are close (roar, kind 1).
+    CH_Idx maps the morphed forms (Deathlord H0NY, Highborne H0MB) back to their table row."""
+    j = sub1(j, '    set chN = 21\n', '    set chN = 22\n')
+    rows = "    set chHero[21] = 'H0NZ'\n"
+    for n, (ab, order, kind, rng, mx, req) in enumerate([('A1N1', 'shockwave', 3, 700.0, 3, 1),
+                                                         ('A1N2', 'thunderbolt', 2, 700.0, 3, 1),
+                                                         ('A1N3', None, 0, 0.0, 3, 1),
+                                                         ('A1N4', 'roar', 1, 600.0, 1, 6)]):
+        r = 105 + n
+        rows += "    set chAb[%d] = '%s'\n" % (r, ab)
+        if order:
+            rows += '    set chOrd[%d] = "%s"\n    set chKind[%d] = %d\n    set chRng[%d] = %.1f\n' % (r, order, r, kind, r, rng)
+        rows += '    set chLvMax[%d] = %d\n    set chLvReq[%d] = %d\n' % (r, mx, r, req)
+    j = sub1(j, '    set chLvReq[103] = 6\nendfunction\n', '    set chLvReq[103] = 6\n' + rows + 'endfunction\n')
+    j = sub1(j, 'function CH_Idx takes integer id returns integer\n    local integer i = 0\n',
+             "function CH_Idx takes integer id returns integer\n    local integer i = 0\n"
+             "    if id == 'H0NY' then\n        set id = 'H0NZ'\n    elseif id == 'H0MB' then\n        set id = 'H0MA'\n    endif\n")
     return j
 
 def patch_yrel(j):

@@ -2,6 +2,29 @@
 
 ## 2026-12-05
 
+### Hero mới: General Nazgrim (Hall of the Dead)
+- **General Nazgrim** (id `H0NZ`), tướng orc cận chiến, bán ở **Hall of the Dead**. Code ở `MapGen\nazgrim.py` (model, icon `BTNHellScream`), nối vào `heroes7.py`, `halls.py`, `sizes.py` (cỡ "large"), `objects.py`, `testmap.py`.
+- **Chỉ số**: STR 27 (+3,2), AGI 16 (+1,8), INT 15 (+1,5), giáp 4, đánh cận chiến (CD 1,8), tốc chạy 300, tộc Orc.
+- **Nội tại Kor'kron Fury**:
+  - Đánh thường lan **40%** trong bán kính 250.
+  - Mỗi đòn đánh +1 **Rage** (tối đa 10). Mỗi Rage: +4% sát thương, +5% tốc đánh, +1% tốc chạy. Đầy Rage: đánh lan lên **60%**.
+  - 4 giây không đánh trúng ai thì mất 1 Rage mỗi 0,5 giây.
+- **Nội tại Blood of the Horde** (khi Nazgrim còn sống): lính và hero orc của cùng người chơi cũng có Rage, tối đa 5, mỗi Rage +3% sát thương và +3% tốc đánh.
+- **Q Heroic Shockwave**: nhảy tới điểm trong tầm 700, đáp xuống gây 100/190/280 + 1×STR trong bán kính 275, choáng 1/1,5/2 s (hero 0,75/1/1,25 s), +3 Rage. Mana 90/100/110, hồi 12/11/10 s.
+- **W Kor'kron Axe**: ném rìu vào 1 kẻ địch (tầm 700): 100/190/280 + 1×STR, choáng 1,5/2/2,5 s (hero 1/1,25/1,5 s). Rìu nảy thêm 1/2/3 kẻ địch trong 450, mỗi lần 50% sát thương và choáng 0,75 s. Mana 75/90/105, hồi 10/9/8 s.
+- **E Sundering Blow** (bị động): mỗi đòn thứ 4/4/3 gây thêm 40/70/100 + 0,5×STR, choáng 0,5/0,75/1 s (hero một nửa) và trừ 3/4/5 giáp trong 5 s.
+- **R Warsong**: kẻ địch trong 600 nhận 300 + 2×STR và choáng 1,5 s (hero 1 s). Trong 15 s Nazgrim đầy Rage và Rage không giảm, hút máu 25%, đánh lan 60%. Quân orc của hắn trong 1200 cũng đầy Rage và được bloodlust (+30% tốc đánh, +25% tốc chạy). Mana 150, hồi 120 s.
+- **Thử thách cấp 10: Thrall** (như Emperor of Mankind của Varian, 7 bậc theo food):
+  - Thrall dùng Dra'gora Throw (choáng), Chain Lightning, Feral Spirit (sói, từ bậc III), Thunder Stomp (từ bậc V), bloodlust khi còn 50% máu.
+  - Nazgrim chết thì Thrall rút lui và quay lại khi hắn hồi sinh. Có lời thoại tiếng Anh (chat + chữ nổi).
+  - Thắng: lễ 3 giây rồi Nazgrim đổi vĩnh viễn sang dạng **Deathlord** (`H0NY`, icon `BTNRevenant`): Rage tối đa 15, 8 s mới bắt đầu giảm, hút máu 1,5% mỗi Rage. Quân orc: Rage tối đa 8, hút máu 1% mỗi Rage. Rìu W dùng model rìu Deathlord.
+- **Đồ rơi** `I190`–`I196`: Mark of the Kor'kron I–VI và **Dra'gora** (VII).
+  - Người đeo, theo food: I +0,10 giáp, II–VI +0,10/0,15/0,20/0,25/0,30 STR, VII +0,5 cả 3 chỉ số.
+  - Lính orc (không tính hero, lấy món tốt nhất của người chơi): tốc đánh +10/12/15/20/25/30/50%, sát thương +5/6/8/10/12/15/20%, hút máu 8/7/6/5/4/3/8%, Rage tối đa thêm 0/0/1/1/2/2/3.
+- **AI**: thêm hàng `chHero[21]` (hàng 105–108) trong bảng hero của AI (`_aiw_src\patch_map.py` `patch_nazgrim`). `CH_Idx` nhận ra dạng đã đổi (`H0NY` → `H0NZ`, và `H0MB` → `H0MA` cho Azshara).
+- **Sandbox**: nút "Nazgrim: Thrall comes now" và "Nazgrim: rise as Deathlord now".
+- Model và texture chép vào `_aiw_src\assets\nazgrim`. Chưa thử trong game.
+
 ### Điểm thuộc tính sau cấp 10: tự chọn chỉ số
 - Trước đây, từ cấp 11 mỗi điểm thuộc tính chỉ cộng **+2 vào chỉ số chính**. Giờ spell book **Attribute Points** (A4S0) có đủ **3 nút**: Train Strength, Train Agility, Train Intelligence, nằm cạnh nhau. Người chơi bấm nút nào thì chỉ số đó được **+2** vĩnh viễn. Cấp của cả 3 nút là số điểm còn lại.
 - Máy (AI) vẫn tự dồn điểm vào chỉ số chính.
