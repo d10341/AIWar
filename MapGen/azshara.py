@@ -290,6 +290,26 @@ def retexture(mdx, mapping, empty_to=None):
     return bytes(d), fixed
 
 
+def drop_alternate(mdx):
+    """A morphed unit (ANrg, like any Eme morph) plays the sequences tagged 'Alternate'. The Highborne model is a WoW
+    port whose 'Stand Alternate' / 'Walk Alternate' / 'Walk Alternate Fast' are a hunched sneaking walk (user,
+    2026-12-05: Azshara Highborne walks hunched). They are renamed 'Cinematic ...' (never picked in game; slim.py
+    drops them), so the morphed form plays the upright Stand / Walk."""
+    d = bytearray(mdx)
+    n = 0
+    for tag, off, size in _chunks(d):
+        if tag != b'SEQS':
+            continue
+        for i in range(off, off + size, 132):
+            name = bytes(d[i:i + 80]).split(b'\0')[0].decode('latin1')
+            if 'alternate' in name.lower().split():
+                new = ('Cinematic ' + name.replace('Alternate', 'Alt')).encode('latin1')[:79]
+                d[i:i + 80] = new + bytes(80 - len(new))
+                n += 1
+    assert n, 'no Alternate sequences found'
+    return bytes(d)
+
+
 def hide_layers(mdx, tex_ids):
     """the layers that use one of tex_ids become blended with alpha 0 (an invisible helper quad)"""
     d = bytearray(mdx)
@@ -434,7 +454,7 @@ def load():
 
     out = {}
     out[MODEL_NE] = retexture(rd('ne_mdx'), TEX_NE)[0]
-    out[MODEL_HB] = retexture(rd('hb_mdx'), TEX_HB)[0]
+    out[MODEL_HB] = drop_alternate(retexture(rd('hb_mdx'), TEX_HB)[0])
     out[TEX_NE['azshara.blp']] = fix_abits(rd('ne_tex'))
     out[TEX_NE['leg.blp']] = fix_abits(rd('ne_leg'))
     out[TEX_HB['azshara2.blp']] = fix_abits(rd('hb_tex'))

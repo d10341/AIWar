@@ -1,5 +1,12 @@
 ﻿# Changelog
 
+## 2026-12-05
+
+### Azshara Highborne đứng thẳng
+- Lỗi: sau khi lên Highborne (`H0MB`), Azshara đứng và đi khom người. Lý do là unit đã đổi dạng (ANrg) chọn các animation có tag "Alternate". Model Highborne là bản port từ WoW, và trong đó `Stand Alternate`, `Walk Alternate`, `Walk Alternate Fast` là dáng đi rón rén, khom lưng.
+- Sửa: `drop_alternate()` trong `MapGen\azshara.py` đổi tên ba animation này thành `Cinematic ...` lúc build. Game không bao giờ chọn chúng, và `slim.py` bỏ chúng khỏi file. Vì vậy dạng Highborne dùng `Stand` / `Walk` đứng thẳng có sẵn trong model.
+- Đã build lại 12 map và sandbox.
+
 ## 2026-12-04
 
 ### Queen Azshara thay Lady Malande (Hall of Light)
