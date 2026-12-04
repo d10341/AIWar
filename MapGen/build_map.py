@@ -1,4 +1,4 @@
-"""Build a map:  python build_map.py [variant] [output.w3x] [--clean]
+"""Build a map:  python build_map.py [variant] [output.w3x] [--clean] [--allow-missing]
 (default output: the AIWar repo root, with the AIWar AI installed; --clean skips that step)"""
 import os
 import subprocess
@@ -39,6 +39,7 @@ import halls
 import voidflame
 import objects
 import slim
+import modelcheck
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 AIWAR = os.path.dirname(HERE)     # the AIWar repo: MapGen\ builds the map, _aiw_src\ adds the AIWar AI on top
@@ -53,6 +54,8 @@ def main():
     args = sys.argv[1:]
     clean_only = '--clean' in args          # --clean: write the map without the AIWar AI (no _aiw_src step)
     args = [a for a in args if a != '--clean']
+    allow_missing = '--allow-missing' in args     # build even when hero downloads are missing (they are left out)
+    args = [a for a in args if a != '--allow-missing']
     variant = args.pop(0) if args and not args[0].lower().endswith('.w3x') else 'river'
     t0 = time.time()
     lay = variants.make(variant)
@@ -75,6 +78,9 @@ def main():
     zv = zovaal.load() if h6 else None   # Zovaal's original-design model (unbound form); needs the sealed Zovaal
     vf = voidflame.load() if dd else None   # Xal'atath's Voidflame stance model
     av = avatars.load()           # Migdol Golem / Ragnaros models for the transformation relics
+    modelcheck.require([('lichking', lk), ('kyrestia', ky), ('ddheroes', dd), ('heroes3', h3), ('deathrose', dr), ('varian', vr),
+                        ('heroes4', h4), ('heroes5', h5), ('heroes6', h6), ('heroes7', h7), ('heroes8', h8), ('heroes10', h10),
+                        ('heroes11', h11), ('heroes12', h12), ('zovaal', zv), ('voidflame', vf)], allow_missing)
     cfg = lay.cfg
     FINAL = args[0] if args else os.path.join(AIWAR, cfg['file'])
     # the generator's own map goes to _build\clean\ first; _aiw_src then writes the finished map to FINAL
@@ -185,40 +191,41 @@ def main():
     if buffs:
         files['war3map.w3h'] = struct.pack('<i', 2) + objects._table([]) + objects._table(buffs)
     if lk:
-        imports.update(lichking.files(lk))
+        modelcheck.merge(imports, lichking.files(lk), 'lichking.files(lk)')
     if ky:
-        imports.update(kyrestia.files(ky))
+        modelcheck.merge(imports, kyrestia.files(ky), 'kyrestia.files(ky)')
     if dd:
-        imports.update(ddheroes.files(dd))
+        modelcheck.merge(imports, ddheroes.files(dd), 'ddheroes.files(dd)')
     if h3:
-        imports.update(heroes3.files(h3))
+        modelcheck.merge(imports, heroes3.files(h3), 'heroes3.files(h3)')
     if dr:
-        imports.update(deathrose.files(dr))
+        modelcheck.merge(imports, deathrose.files(dr), 'deathrose.files(dr)')
     if vr:
-        imports.update(varian.files(vr))
+        modelcheck.merge(imports, varian.files(vr), 'varian.files(vr)')
     if h4:
-        imports.update(heroes4.files(h4))
+        modelcheck.merge(imports, heroes4.files(h4), 'heroes4.files(h4)')
     if h5:
-        imports.update(heroes5.files(h5))
+        modelcheck.merge(imports, heroes5.files(h5), 'heroes5.files(h5)')
     if h6:
-        imports.update(heroes6.files(h6))
+        modelcheck.merge(imports, heroes6.files(h6), 'heroes6.files(h6)')
     if h7:
-        imports.update(heroes7.files(h7))
+        modelcheck.merge(imports, heroes7.files(h7), 'heroes7.files(h7)')
     if h8:
-        imports.update(heroes8.files(h8))
+        modelcheck.merge(imports, heroes8.files(h8), 'heroes8.files(h8)')
     if h9:
-        imports.update(heroes9.files(h9))
+        modelcheck.merge(imports, heroes9.files(h9), 'heroes9.files(h9)')
     if h10:
-        imports.update(heroes10.files(h10))
+        modelcheck.merge(imports, heroes10.files(h10), 'heroes10.files(h10)')
     if h11:
-        imports.update(heroes11.files(h11))
+        modelcheck.merge(imports, heroes11.files(h11), 'heroes11.files(h11)')
     if h12:
-        imports.update(heroes12.files(h12))
+        modelcheck.merge(imports, heroes12.files(h12), 'heroes12.files(h12)')
     if h6:
-        imports.update(zovaal.files(zv))
+        modelcheck.merge(imports, zovaal.files(zv), 'zovaal.files(zv)')
     if dd:
-        imports.update(voidflame.files(vf))
-    imports.update(avatars.files(av))
+        modelcheck.merge(imports, voidflame.files(vf), 'voidflame.files(vf)')
+    modelcheck.merge(imports, avatars.files(av), 'avatars.files(av)')
+    modelcheck.stop_on_problems(imports)      # broken / missing models and textures stop the build (modelcheck.py)
     imports = slim.slim_imports(imports, files['war3map.w3u'])     # smaller textures / models (slim.py)
     # 2026-12-03, user: 'still too little lumber - double the lumber on the whole map, never mind the scenery':
     # a tree's hit points are its lumber (stock 50), so every tree type on the map gets TREE_LUMBER hit points

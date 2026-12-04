@@ -36,6 +36,7 @@ import heroes10
 import heroes11
 import heroes12
 import slim
+import modelcheck
 import avatars
 import sizes
 import zovaal
@@ -272,6 +273,8 @@ def menu_code():
     btn(sel, 'Level 20', 'call Sel_Do(pl, 2, 20)')          # max level 20 comes from _aiw_src lv_sandbox
     btn(sel, 'Refresh (HP, mana, cooldowns)', 'call Sel_Do(pl, 3, 0)')
     btn(sel, 'Wound (25% HP, no mana)', 'call Sel_Do(pl, 4, 0)')
+    btn(sel, 'Azshara: Lady Malande comes now', 'set AZ_TestP = pl' + chr(10) + 'call ExecuteFunc("AZ_TestTrial")')
+    btn(sel, 'Azshara: ascend the throne now', 'set AZ_TestP = pl' + chr(10) + 'call ExecuteFunc("AZ_TestAscend")')
     btn(sel, 'Back', 'call Menu_Show(p, %d)' % main)
     for r, rname in enumerate(('Human', 'Orc', 'Undead', 'Night Elf')):
         btn(races, '%s: town hall + 5 workers' % rname, 'call Race_Base(p, %d, true)' % r)
@@ -989,6 +992,8 @@ def main():
     t0 = time.time()
     args = [a for a in sys.argv[1:] if a != '--clean']
     clean_only = '--clean' in sys.argv[1:]
+    allow_missing = '--allow-missing' in sys.argv[1:]
+    args = [a for a in args if a != '--allow-missing']
     final = args[0] if args else OUT_DEFAULT
     # MapGen's own sandbox goes to _build\clean\ first; the layer (Jan-xi, Mor'Ladim rework) then writes final
     out = final if clean_only else os.path.join(os.path.dirname(HERE), '_build', 'clean', os.path.basename(final))
@@ -1041,6 +1046,9 @@ def main():
     if h6:
         HEROES.extend(h for h in zovaal.HEROES if h not in HEROES)
     av = avatars.load()
+    modelcheck.require([('lichking', lk), ('kyrestia', ky), ('ddheroes', dd), ('heroes3', h3), ('deathrose', dr), ('varian', vr),
+                        ('heroes4', h4), ('heroes5', h5), ('heroes6', h6), ('heroes7', h7), ('heroes8', h8), ('heroes10', h10),
+                        ('heroes11', h11), ('heroes12', h12), ('zovaal', zv), ('voidflame', vf)], allow_missing)
     t = terrain()
     lk_freeze = lichking.prepare_terrain(t) if lk else False
     src = script()
@@ -1113,40 +1121,41 @@ def main():
     if buffs:
         files['war3map.w3h'] = struct.pack('<i', 2) + objects._table([]) + objects._table(buffs)
     if lk:
-        imports.update(lichking.files(lk))
+        modelcheck.merge(imports, lichking.files(lk), 'lichking.files(lk)')
     if ky:
-        imports.update(kyrestia.files(ky))
+        modelcheck.merge(imports, kyrestia.files(ky), 'kyrestia.files(ky)')
     if dd:
-        imports.update(ddheroes.files(dd))
+        modelcheck.merge(imports, ddheroes.files(dd), 'ddheroes.files(dd)')
     if h3:
-        imports.update(heroes3.files(h3))
+        modelcheck.merge(imports, heroes3.files(h3), 'heroes3.files(h3)')
     if dr:
-        imports.update(deathrose.files(dr))
+        modelcheck.merge(imports, deathrose.files(dr), 'deathrose.files(dr)')
     if vr:
-        imports.update(varian.files(vr))
+        modelcheck.merge(imports, varian.files(vr), 'varian.files(vr)')
     if h4:
-        imports.update(heroes4.files(h4))
+        modelcheck.merge(imports, heroes4.files(h4), 'heroes4.files(h4)')
     if h5:
-        imports.update(heroes5.files(h5))
+        modelcheck.merge(imports, heroes5.files(h5), 'heroes5.files(h5)')
     if h6:
-        imports.update(heroes6.files(h6))
+        modelcheck.merge(imports, heroes6.files(h6), 'heroes6.files(h6)')
     if h7:
-        imports.update(heroes7.files(h7))
+        modelcheck.merge(imports, heroes7.files(h7), 'heroes7.files(h7)')
     if h8:
-        imports.update(heroes8.files(h8))
+        modelcheck.merge(imports, heroes8.files(h8), 'heroes8.files(h8)')
     if h9:
-        imports.update(heroes9.files(h9))
+        modelcheck.merge(imports, heroes9.files(h9), 'heroes9.files(h9)')
     if h10:
-        imports.update(heroes10.files(h10))
+        modelcheck.merge(imports, heroes10.files(h10), 'heroes10.files(h10)')
     if h11:
-        imports.update(heroes11.files(h11))
+        modelcheck.merge(imports, heroes11.files(h11), 'heroes11.files(h11)')
     if h12:
-        imports.update(heroes12.files(h12))
+        modelcheck.merge(imports, heroes12.files(h12), 'heroes12.files(h12)')
     if h6:
-        imports.update(zovaal.files(zv))
+        modelcheck.merge(imports, zovaal.files(zv), 'zovaal.files(zv)')
     if dd:
-        imports.update(voidflame.files(vf))
-    imports.update(avatars.files(av))
+        modelcheck.merge(imports, voidflame.files(vf), 'voidflame.files(vf)')
+    modelcheck.merge(imports, avatars.files(av), 'avatars.files(av)')
+    modelcheck.stop_on_problems(imports)      # broken / missing models and textures stop the build (modelcheck.py)
     imports = slim.slim_imports(imports, files['war3map.w3u'])     # smaller textures / models (slim.py)
     if imports:
         files['war3map.imp'] = objects.imp_bytes(list(imports))

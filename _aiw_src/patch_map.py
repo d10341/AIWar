@@ -59,6 +59,7 @@ def patch_script(j):
     j = patch_kx(j)
     j = patch_guldan(j)
     j = patch_yrel(j)
+    j = patch_azshara(j)
     j = patch_lichking(j)
     import lv_data
     j = lv_data.soul_binder_script(j)          # Alexstrasza's Soul Binder at hero level 20 (sb_code.j)
@@ -93,6 +94,16 @@ def patch_lichking(j):
                 "    set chLvMax[3] = 1\n    set chLvReq[3] = 6\n",
              "    set chAb[3] = 'A0L1'\n    set chOrd[3] = \"channel\"\n    set chKind[3] = 3\n    set chRng[3] = 550.0\n"
              "    set chLvMax[3] = 3\n    set chLvReq[3] = 1\n")
+    return j
+
+def patch_azshara(j):
+    """Queen Azshara replaced Lady Malande in the same slot (H0MA, A0D1-A0D4; MapGen azshara.py, 2026-12-04). The AI
+    spell table in cm_layer still lists Malande's Divine Wrath / Reflective Shield: Q Eruption of the Well is a point
+    area spell (Channel with the order "blizzard", kind 3), E Royal Contempt is a passive (no order). W (no-target,
+    thunderclap) and R (point, carrionswarm) keep their rows."""
+    j = sub1(j, '    set chOrd[85] = "frostnova"\n    set chKind[85] = 2\n    set chRng[85] = 700.0\n',
+             '    set chOrd[85] = "blizzard"\n    set chKind[85] = 3\n    set chRng[85] = 700.0\n')
+    j = sub1(j, '    set chOrd[87] = "frostarmor"\n    set chKind[87] = 7\n    set chRng[87] = 700.0\n', '')
     return j
 
 def patch_yrel(j):

@@ -455,6 +455,8 @@ def w3t_bytes(have_model=False, override=None):
             ('iusa', 0, 1 if active else 0), ('iuse', 0, 0), ('iper', 0, 0),
         ] + (_cooldown_group(abil) if active else [])
           + ([('iico', 3, DIMENSIUS_ICON)] if (have_model and abil == 'A004') else [])))
+    import azshara
+    custom += azshara.w3t_entries()            # Lady Malande's loot (Shards of Eternity, Crown of Zin-Azshari)
     if override:
         custom = [(b, i, [m for m in mods if m[0] not in override.get(i, {})] +
                    [(f, t, v) for f, (t, v) in override.get(i, {}).items()]) for (b, i, mods) in custom]

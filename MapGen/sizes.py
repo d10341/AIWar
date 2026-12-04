@@ -27,12 +27,13 @@ CLASS_NAMES = {'dwarf': 'Dwarves', 'human': 'Humans and elves', 'tall': 'Tall (n
 HERO_CLASS = {
     'H0MG': 'dwarf',                                                         # Magni
     'H0XB': 'human', 'H0XA': 'human', 'H0VW': 'human', 'H0KL': 'human', 'H0AY': 'human',     # Xal'atath, Varian, Keleseth, Anya
-    'H0GA': 'human', 'H0MA': 'human', 'H0TY': 'human', 'H0WM': 'human',     # Gathios, Malande, Tyrande, Winter Mage
+    'H0GA': 'human', 'H0TY': 'human', 'H0WM': 'human',                     # Gathios, Tyrande, Winter Mage
     'H0BM': 'human',                                                         # Anayel Lunarblade
     'H0AL': 'tall',                                                          # Alexstrasza
     'H0LK': 'tall', 'H0KY': 'tall', 'H0ZS': 'tall', 'H0DR': 'tall',         # Lich King, Kyrestia, Zarah'Shar, Deathrose
     'H0DS': 'tall', 'H0EL': 'tall', 'H0YS': 'tall', 'H0XV': 'tall',         # Deathrose (Bloom), Elune, Ysera, Xavius
     'H0YR': 'tall', 'H0DN': 'tall', 'H0MO': 'tall',                         # Yrel, Denathrius, Mor'Ladim
+    'H0MA': 'tall', 'H0MB': 'tall',                                         # Queen Azshara (both forms)
     'H0RB': 'mounted',                                                       # Ragnok (on a wolf)
     'H0DK': 'large', 'H0JX': 'large',                                        # Drakuru, Jan-xi
     'H0ZV': 'large',                                                         # Zovaal (sealed)

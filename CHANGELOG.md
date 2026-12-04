@@ -1,5 +1,74 @@
 ﻿# Changelog
 
+## 2026-12-04
+
+### Queen Azshara thay Lady Malande (Hall of Light)
+- Model Lady Malande bị tàng hình trong sandbox nên bỏ hero này. **Queen Azshara** (model WazzapMama, icon Scias) vào đúng chỗ cũ: id `H0MA`, cùng ô trong Hall of Light, cùng hàng AI. Code ở `MapGen\azshara.py`.
+- **Hai dạng**: Night Elf (tóc xanh đậm, cấp 1–10) và **Highborne** `H0MB` (tóc trắng bạc) sau khi thắng thử thách. Đổi dạng là vĩnh viễn và giữ cấp, đồ, skill, chỉ số.
+  - Icon dạng Night Elf là `BTNAzshara`, tóc được đổi sang xanh đậm lúc build. Dạng Highborne dùng `BTNHeroAzshara`.
+- **Chỉ số**: INT 24 (+3,3), STR 18 (+2,0), AGI 15 (+1,5), đánh xa 600, tộc Night Elf, cỡ "tall".
+- **Skill** (mọi con số đều cộng theo INT):
+  - **Q Eruption of the Well** (Frost Eruption, DD pack), tầm 700. Quả cầu bay 2 giây tới điểm chọn rồi nổ trong bán kính 500/515/540:
+    - mỗi kẻ địch nhận 130/215/290 + 1×INT, tổng cả vùng tối đa 700/1300/1950 + 5×INT (chia đều cho các mục tiêu);
+    - lính mặt đất bị đóng băng 4/4,5/5,25 giây (tướng một nửa), lính bay bị làm chậm;
+    - mana 140/170/200, hồi 14 giây.
+  - **W Tides of Zin-Azshari** (Bubble Blast). 9/11/12 quả cầu nước bay lên quanh Azshara rồi rơi xuống:
+    - mỗi quả gây 100/150/210 + 0,5×INT trong bán kính 150, xóa buff có lợi, hất lùi 225 và để lại vũng nước làm chậm;
+    - mana 125/165/200, hồi 25 giây.
+  - **E Royal Contempt** (Terror Blade), nội tại. 25/30/30% đòn đánh gây thêm 20/35/50 + 1×INT và làm mục tiêu **Humbled** 10 giây: −2 giáp, −15% sát thương.
+  - **R Sacrificial Divinity** (Spell Marker của Daffa), tầm 800:
+    - một vùng 800 tồn tại 5 giây, mỗi giây một đợt: kẻ địch nhận 150 + 1×INT sát thương thuần (bỏ qua giáp và miễn phép), đồng minh (trừ Azshara) được hồi bằng chừng đó;
+    - không bị ngắt, không bị xóa;
+    - kết thúc thì Azshara mất 30% máu tối đa nhưng không chết;
+    - mana 200, hồi 120 giây (90 giây nếu đội Crown of Zin-Azshari).
+- **Nội tại** (chỉ khi Azshara còn sống). Áp dụng cho lính và tướng Night Elf của chủ, kể cả Azshara:
+  - **Blessing of Nordrassil**:
+    - hồi máu và mana gốc ×2 (tướng: phần từ STR / INT cũng ×2);
+    - +50% tốc chạy ban đêm;
+    - lính Night Elf vẫn chỉ hồi máu ban đêm.
+  - **Envoy of Nordrassil** (sau thử thách): như trên, cộng thêm:
+    - chí mạng cho Azshara, tướng Night Elf và quân Night Elf: tỉ lệ (10% + phần đêm của Shard / Crown) × 2, chí mạng ×2, ban đêm ×3;
+    - nhà Night Elf và Ancient có giáp ×2, sát thương ×2.
+- **Thử thách ở cấp 10** (giống Emperor of Mankind):
+  - **Lady Malande** (Neutral Hostile) xuất hiện trước mặt Azshara. Có 7 bậc theo food, từ 1600 máu / 40–48 sát thương / 2 giáp đến 8000 / 200–240 / 30.
+  - Boss dùng bộ chiêu cũ của Malande, mạnh dần theo bậc: Divine Wrath, Light's Judgement, Reflective Shield, Circle of Healing.
+  - Azshara chết thì Malande rút lui, Azshara sống lại thì Malande quay lại.
+  - Có thoại tiếng Anh cho từng bậc, ở mốc 75/50/25% máu, khi rút lui / quay lại và khi lên ngôi: hiện ở khung chat cho mọi người và chữ nổi trên đầu người nói.
+  - Thắng thì có 3 giây nghi lễ (bất tử) rồi **Ascend the Throne**: Azshara chuyển sang dạng Highborne.
+- **Đồ rơi** `I180–I186` (Artifact, không bán, giữ khi chết, ai cũng mang được): Shard of Eternity I–VI và **Crown of Zin-Azshari**.
+  - Người mang nhận thêm theo food đang dùng: I +0,10 giáp, II–VI +0,10/0,15/0,20/0,25/0,30 INT, Crown +0,5 mọi chỉ số.
+  - Quân Night Elf (không tính tướng) nhận theo món tốt nhất mỗi chỉ số. Ít food thì nghiêng về hồi phục, nhiều food thì nghiêng về chí mạng:
+
+    | Bậc | Tốc đánh | Hồi máu / s | Hồi mana / s | Chí mạng ban đêm | Nhà hồi máu / s |
+    |---|---|---|---|---|---|
+    | I | +10% | +3 | +1 | +1% | +12 |
+    | II | +12% | +2,5 | +1 | +2% | +10 |
+    | III | +15% | +2 | +0,75 | +4% | +8 |
+    | IV | +20% | +1,5 | +0,5 | +6% | +6 |
+    | V | +25% | +1 | +0,5 | +9% | +4 |
+    | VI | +30% | +0,75 | +0,25 | +12% | +3 |
+    | Crown | +50% | +3 | +1,5 | +15% | +12 |
+
+- **Model Malande được sửa lúc build**: material 0 dùng một texture rỗng mà không phải replaceable, giờ trỏ sang `Textures\white.blp` với alpha 0.
+- **Bảng AI**: Q đổi thành `blizzard` (đánh điểm, kind 3), E là nội tại nên bỏ lệnh (`patch_azshara` trong `_aiw_src\patch_map.py`).
+- **TestSandbox**: menu **Selected heroes** có thêm nút "Azshara: Lady Malande comes now" và "Azshara: ascend the throne now".
+- Đã build lại 12 map và TestSandbox: model check đạt, **pjass `Parse successful` cả 13 map**.
+
+### Build an toàn hơn cho model
+- `MapGen\modelcheck.py` mới. Build dừng khi:
+  - MDX không phải bản 800, hoặc chỉ số material / texture / geoset sai;
+  - một texture rỗng (không phải replaceable) vẫn được material dùng;
+  - đường dẫn texture không được import mà cũng không có trong game;
+  - BLP có alpha bits sai, kích thước không phải lũy thừa 2, hoặc mipmap nằm ngoài file;
+  - hai module import cùng một tên file mà nội dung khác nhau (trước đây `imports.update` ghi đè mà không báo).
+- **Thiếu file hero thì build dừng**. Trước đây `heroes7.load()` trả về None và cả Anya, Gathios, Malande biến khỏi map mà không báo gì. Thêm `--allow-missing` nếu muốn build mà thiếu hero.
+- File gốc của Azshara được chép vào `_aiw_src\assets\azshara\`, gồm model, texture, icon, hiệu ứng DD pack và Spell Marker.
+- **Chưa test trong game**:
+  - Malande sau khi sửa model có hiện ra không;
+  - đổi dạng bằng `robogoblin` do script ra lệnh;
+  - `BlzSetUnitRealField` hồi máu / mana;
+  - đóng băng bằng `BlzPauseUnitEx`.
+
 ## 2026-12-03
 
 ### TestSandbox: chơi được mọi tộc

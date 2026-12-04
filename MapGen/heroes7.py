@@ -1,18 +1,21 @@
-"""Dark Ranger Anya, Gathios the Shatterer and Lady Malande: three more heroes for the Hall of Legends II.
+"""Dark Ranger Anya, Gathios the Shatterer and Queen Azshara: three more heroes for the Hall of Legends II.
 
 Models (the user's own downloads, read as data only; full detail, single-player maps):
   Dark Ranger Anya          Sarsaparilla, Blizzard Entertainment
   Gathios the Shatterer     Sarsaparilla, Blizzard Entertainment
-  Lady Malande              Sarsaparilla, Blizzard Entertainment
-No icons come with them: built-in icons are used (Banshee Ranger, Hero Paladin, Sorceress).
+No icons come with them: built-in icons are used (Banshee Ranger, Hero Paladin).
+Queen Azshara (H0MA) lives in azshara.py; this module only carries her (load / units / w3a / w3h / files / inject), so
+build_map.py and testmap.py need no wiring of their own.  She replaced Lady Malande on 2026-12-04 (Malande's model was
+invisible in the sandbox; Malande is now Azshara's trial boss).
 
 Spells - Blizzard abilities with their own numbers where they fit, the rest written for 1.24 (local variables, the
 "Multi Shot" idea from the Forbidden Spell Pack).  One hero never has two abilities on the same base (shared orders).
   Anya     (AGI, ranged)  Q Multi Shot  W Black Arrow  E Silence  R Rain of Black Arrows
   Gathios  (STR, melee)   Q Hammer of Justice  W Consecration  E Retribution Aura  R Shattering Leap
-  Malande  (INT, ranged)  Q Divine Wrath  W Circle of Healing  E Reflective Shield  R Light's Judgement
+  Azshara  (INT, ranged)  Q Eruption of the Well  W Tides of Zin-Azshari  E Royal Contempt  R Sacrificial Divinity
 """
 import os
+import azshara
 
 M = os.environ.get('MAPGEN_MODELS', r'E:\War3\Model')
 DD_PACK = os.environ.get('MAPGEN_DDPACK', os.path.join(M, 'DD Universal Pack v5.1c', 'DD Universal Pack v5.1c.w3x'))
@@ -21,26 +24,21 @@ BS = B1 * 2
 P = 'ReplaceableTextures' + B1 + 'CommandButtons' + B1
 PP = 'ReplaceableTextures' + B1 + 'PassiveButtons' + B1
 
-ANYA, GATHIOS, MALANDE = 'H0AY', 'H0GA', 'H0MA'
-HEROES = [(ANYA, 'Anya'), (GATHIOS, 'Gathios'), (MALANDE, 'Malande')]
+ANYA, GATHIOS, AZSHARA = 'H0AY', 'H0GA', azshara.HERO
+HEROES = [(ANYA, 'Anya'), (GATHIOS, 'Gathios'), (AZSHARA, 'Azshara')]
 DUMMY = 'h0I0'
-SHIELD_BUFF = 'B0M1'
 
 _A = os.path.join(M, 'Dark Ranger Anya')
 _G = os.path.join(M, 'Gathios the Shatterer')
-_L = os.path.join(M, 'Lady Malande')
 OWN_FILES = {
     'war3mapImported\\DarkRangerAnya.mdx': os.path.join(_A, 'Dark Ranger Anya.mdx'),
     'war3mapImported\\Gathios.mdx': os.path.join(_G, 'Gathios the Shatterer_2.mdx'),
-    'war3mapImported\\LadyMalande.mdx': os.path.join(_L, 'Lady Malande.mdx'),
 }
 for _k in range(1, 12):                       # the models want their textures at the archive root
     OWN_FILES['Enya_%d.blp' % _k] = os.path.join(_A, 'Enya_%d.blp' % _k)
 for _k in range(1, 11):
     OWN_FILES['Gathios%d.blp' % _k] = os.path.join(_G, 'Gathios%d.blp' % _k)
 OWN_FILES['hair00_04_hd.blp'] = os.path.join(_G, 'hair00_04_hd.blp')
-for _k in range(1, 7):
-    OWN_FILES['LadyMalande%d.blp' % _k] = os.path.join(_L, 'LadyMalande%d.blp' % _k)
 PACK_FILES = ['war3mapImported\\instantdummy.mdx']
 
 ZN = {'Ufn1': 0.0, 'Ufn2': 0.0, 'aare': 1.0, 'adur': 0.01, 'ahdu': 0.01}      # Frost Nova with no effect: unit target
@@ -74,21 +72,6 @@ SPELLS = {
          ['Gathios leaps to the target point and shatters the ground: 300 damage and a 2 second stun to enemies within '
           '300.|n|n|cffffcc00Cooldown:|r 90 seconds.'], dict(ZC, aran=700.0)),
     ],
-    MALANDE: [
-        ('A0D1', 'AUfn', 0, 'Q', 'Divine Wrath', P + 'BTNHolyBolt.blp', 3, [100] * 3, [9] * 3,
-         ['Holy fire strikes an enemy: %d damage at once, then %d damage per second for 4 seconds.'
-          '|n|n|cffffcc00Cooldown:|r 9 seconds.' % a for a in ((60, 15), (110, 25), (160, 35))],
-         dict(ZN, aran=700.0, atar=UNIT_TARGET + ',air')),
-        ('A0D2', 'AHtc', 1, 'W', 'Circle of Healing', P + 'BTNHeal.blp', 3, [110] * 3, [12] * 3,
-         ['Heals Malande and every friendly unit within 450 for %d hit points.|n|n|cffffcc00Cooldown:|r 12 seconds.'
-          % d for d in (90, 150, 210)], dict(ZT)),
-        ('A0D3', 'AUfu', 2, 'E', 'Reflective Shield', P + 'BTNManaShield.blp', 3, None, None,
-         ['Wraps a friendly unit in a shield of light for 45 seconds: +%d armor, and its melee attackers are slowed.'
-          % d for d in (3, 5, 7)], {'abuf': SHIELD_BUFF}),
-        ('A0D4', 'AUcs', 3, 'R', "Light's Judgement", P + 'BTNResurrection.blp', 1, [150], [100],
-         ['After 1.5 seconds a pillar of light strikes the target area: 350 damage to enemies and 350 hit points '
-          'restored to friendly units within 350.|n|n|cffffcc00Cooldown:|r 100 seconds.'], dict(ZC, aran=800.0)),
-    ],
 }
 NEW_ABILITIES = [   # (id, base, name, levels, {field: [per level] or value})
     ('A0A5', 'AEsh', 'Multi Shot (arrow)', 1, {'Esh1': [0.0], 'Esh2': [0.0], 'Esh3': [0.0], 'Esh5': [0.0], 'adur': [0.01],
@@ -100,12 +83,6 @@ NEW_ABILITIES = [   # (id, base, name, levels, {field: [per level] or value})
     ('A0C5', 'AHtb', 'Shattering Leap (stun)', 1, {'Htb1': [0.0], 'adur': [2.0], 'ahdu': [2.0], 'amcs': [0],
                                                    'acdn': [0.0], 'aran': [2000.0], 'amat': '', 'amsp': 5000}),
 ]
-NEW_BUFFS = [('BUfa', SHIELD_BUFF, [
-    ('fnam', 3, 'Reflective Shield'), ('ftip', 3, 'Reflective Shield'),
-    ('fube', 3, 'This unit is shielded by holy light: more armor, and melee attackers are slowed.'),
-    ('fart', 3, P + 'BTNManaShield.blp'),
-    ('ftat', 3, B1.join(('Abilities', 'Spells', 'Human', 'ManaShield', 'ManaShieldCaster.mdl'))), ('fta0', 3, 'origin'),
-    ('fsat', 3, B1.join(('Abilities', 'Spells', 'Human', 'HolyBolt', 'HolyBoltSpecialArt.mdl'))), ('fspt', 3, 'chest')])]
 # (base, class, proper, model, icon, scale, stats, extra, blurb, hall button)
 HERO_DATA = {
     ANYA: ('Nbrn', 'Dark Ranger', 'Anya', 'war3mapImported\\DarkRangerAnya.mdl', P + 'BTNBansheeRanger.blp', 0.7,
@@ -117,17 +94,9 @@ HERO_DATA = {
                     ('uinp', 2, 1.8), ('upra', 3, 'STR'), ('ua1b', 0, 0), ('udef', 0, 2)], [('urac', 3, 'human')],
               'Gathios the Shatterer, blood elf paladin of the Illidari Council. A melee hero who stuns, consecrates '
               'and leaps into battle.', (3, 1)),
-    MALANDE: ('Hamg', 'Illidari Council', 'Lady Malande', 'war3mapImported\\LadyMalande.mdl', P + 'BTNSorceress.blp', 0.75,
-              [('ustr', 0, 16), ('uagi', 0, 14), ('uint', 0, 22), ('ustp', 2, 1.8), ('uagp', 2, 1.4), ('uinp', 2, 3.1),
-               ('upra', 3, 'INT'), ('ua1b', 0, 0), ('udef', 0, 0)],
-              [('urac', 3, 'human'), ('usnd', 3, 'Sorceress'),
-               ('ua1m', 3, B1.join(('Abilities', 'Weapons', 'PriestMissile', 'PriestMissile.mdl')))],
-              'Lady Malande, blood elf priestess of the Illidari Council. A ranged caster who smites, shields and heals.',
-              (0, 2)),
 }
 ANIM_NEEDS = {'war3mapImported\\Gathios.mdx': ('Attack Slam 2', 'Spell Slam 2'),
-              'war3mapImported\\DarkRangerAnya.mdx': ('Spell throw 1',),
-              'war3mapImported\\LadyMalande.mdx': ('Spell Channel Throw 1',)}
+              'war3mapImported\\DarkRangerAnya.mdx': ('Spell throw 1',)}
 INT_TYPES = ('channelType', 'channelFlags', 'silenceFlags', 'morphFlags', 'attackBits', 'bool', 'int')   # enums kept as int
 
 
@@ -143,8 +112,13 @@ def seq_names(data):
     return []
 
 
+def missing():
+    """the source files that are not there (heroes7 + Azshara)"""
+    return [p for p in list(OWN_FILES.values()) + [DD_PACK] if not os.path.isfile(p)] + azshara.load_missing()
+
+
 def load():
-    if not all(os.path.isfile(p) for p in list(OWN_FILES.values()) + [DD_PACK]):
+    if missing():
         return None
     from mpq import MPQ
     q = MPQ(DD_PACK)
@@ -162,6 +136,12 @@ def load():
         for n in names:
             anim[n] = seqs.index(n.lower()) if n.lower() in seqs else -1
     out['__anim__'] = anim
+    az = azshara.load()
+    if az['__missing__']:
+        return None
+    for k, v in azshara.files(az).items():
+        assert out.get(k, v) == v, 'two different files for ' + k
+        out[k] = v
     return out
 
 
@@ -203,6 +183,7 @@ def w3a_entries(h7=None):
                     if leveled(fid):
                         ms.append(F(fid, v, lv))
             out.append((base, nid, ms))
+    out += azshara.w3a_entries()
     for nid, base, name, levels, fields in NEW_ABILITIES:
         ms = [F('anam', name), F('alev', levels), F('aher', 0)]
         for fid, vals in fields.items():
@@ -215,7 +196,7 @@ def w3a_entries(h7=None):
 
 
 def w3h_entries(h7=None):
-    return list(NEW_BUFFS)
+    return azshara.w3h_entries()
 
 
 def units(h7=None):
@@ -234,7 +215,7 @@ def units(h7=None):
             ('uhab', 3, ','.join(s[0] for s in sp)), ('uabi', 3, 'AInv'), ('ufoo', 0, 5),
             ('ubpx', 0, bx), ('ubpy', 0, by),
         ] + stats + extra))
-    return out
+    return out + azshara.units()
 
 
 def files(h7):
@@ -258,7 +239,7 @@ FX = {
 }
 
 JASS = r'''//===========================================================================
-//  Hall of Legends II heroes: Anya, Gathios, Malande
+//  Hall of Legends II heroes: Anya, Gathios (Queen Azshara: azshara.py, injected after this)
 //===========================================================================
 function H7_Ok takes unit u, player p returns boolean
     return GetWidgetLife(u) > 0.405 and IsUnitEnemy(u, p) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MAGIC_IMMUNE) and GetUnitAbilityLevel(u, 'Aloc') == 0
@@ -433,54 +414,6 @@ function GT_Leap takes nothing returns nothing
     set c = null
 endfunction
 
-//---------------------------------------------------------------- Malande
-function ML_Wrath takes nothing returns nothing
-    local unit c = GetTriggerUnit()
-    local unit v = GetSpellTargetUnit()
-    local integer lv = GetUnitAbilityLevel(c, 'A0D1')
-    local integer i = 0
-    call DestroyEffect(AddSpecialEffectTarget("@HOLY@", v, "origin"))
-    call UnitDamageTarget(c, v, 10.0 + 50.0 * lv + SS_Bonus(c, 0.6), false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
-    loop
-        exitwhen i >= 4 or GetWidgetLife(v) <= 0.405
-        call TriggerSleepAction(1.0)
-        if GetWidgetLife(v) > 0.405 then
-            call DestroyEffect(AddSpecialEffectTarget("@WRATH@", v, "overhead"))
-            call UnitDamageTarget(c, v, 5.0 + 10.0 * lv + SS_Bonus(c, 0.1), false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
-        endif
-        set i = i + 1
-    endloop
-    set c = null
-    set v = null
-endfunction
-
-function ML_Circle takes nothing returns nothing
-    local unit c = GetTriggerUnit()
-    if @A_CHANNEL@ >= 0 then
-        call SetUnitAnimationByIndex(c, @A_CHANNEL@)
-    endif
-    call DestroyEffect(AddSpecialEffectTarget("@HOLY@", c, "origin"))
-    call H7_Area(c, GetUnitX(c), GetUnitY(c), 450.0, 0.0, false, 30.0 + 60.0 * GetUnitAbilityLevel(c, 'A0D2') + SS_Bonus(c, 1.0))
-    set c = null
-endfunction
-
-function ML_Judgement takes nothing returns nothing
-    local unit c = GetTriggerUnit()
-    local real x = GetSpellTargetX()
-    local real y = GetSpellTargetY()
-    local integer k = 0
-    loop
-        exitwhen k >= 8
-        call DestroyEffect(AddSpecialEffect("@HOLY@", x + 330.0 * Cos(k * 0.7854), y + 330.0 * Sin(k * 0.7854)))
-        set k = k + 1
-    endloop
-    call TriggerSleepAction(1.5)
-    call DestroyEffect(AddSpecialEffect("@PILLAR@", x, y))
-    call DestroyEffect(AddSpecialEffect("@CLAP@", x, y))
-    call H7_Area(c, x, y, 350.0, 350.0 + SS_Bonus(c, 2.0), false, 350.0 + SS_Bonus(c, 2.0))
-    set c = null
-endfunction
-
 //---------------------------------------------------------------- dispatch
 function H7_OnSpell takes nothing returns nothing
     local integer id = GetSpellAbilityId()
@@ -492,12 +425,6 @@ function H7_OnSpell takes nothing returns nothing
         call GT_Consecrate()
     elseif id == 'A0C4' then
         call GT_Leap()
-    elseif id == 'A0D1' then
-        call ML_Wrath()
-    elseif id == 'A0D2' then
-        call ML_Circle()
-    elseif id == 'A0D4' then
-        call ML_Judgement()
     endif
 endfunction
 
@@ -516,7 +443,7 @@ endfunction
 
 '''
 
-GLOBALS = '''    // ---- Hall of Legends II heroes (Anya, Gathios, Malande)
+GLOBALS = '''    // ---- Hall of Legends II heroes (Anya, Gathios)
     hashtable H7_HT = null
 '''
 
@@ -527,7 +454,7 @@ def jass(h7):
     for k, v in FX.items():
         s = s.replace(k, v)
     s = s.replace('@A_THROW@', str(anim['Spell throw 1'])).replace('@A_LEAP@', str(anim['Attack Slam 2']))
-    s = s.replace('@A_LAND@', str(anim['Spell Slam 2'])).replace('@A_CHANNEL@', str(anim['Spell Channel Throw 1']))
+    s = s.replace('@A_LAND@', str(anim['Spell Slam 2']))
     s = s.replace('@LIMITS@', ''.join("        call SetPlayerTechMaxAllowed(Player(i), '%s', 1)\n" % h for h, _ in HEROES))
     assert '@' not in s, s[s.index('@') - 40:s.index('@') + 40]
     return s
@@ -535,7 +462,7 @@ def jass(h7):
 
 def inject(script, h7):
     assert script.count('\nendglobals\n') == 1 and script.count('    call InitBlizzard()\n') == 1
-    script = script.replace('\nendglobals\n', '\n' + GLOBALS + 'endglobals\n', 1)
+    script = script.replace('\nendglobals\n', '\n' + GLOBALS + azshara.GLOBALS + 'endglobals\n', 1)
     k = script.index('\nfunction main takes nothing returns nothing')
-    script = script[:k] + '\n' + jass(h7) + script[k:]
-    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call H7_Init()\n', 1)
+    script = script[:k] + '\n' + jass(h7) + azshara.jass() + script[k:]
+    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call H7_Init()\n    call AZ_Init()\n', 1)
