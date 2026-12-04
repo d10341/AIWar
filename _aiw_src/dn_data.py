@@ -8,6 +8,10 @@ Abilities (ids kept so the hero, the AI table and the spell dispatch stay valid)
   A0N4 Reap              R target   (base AHtb, storm bolt without damage/missile; effect in JASS)
 Dummy item abilities used by the script:
   A0NA attack speed (3 levels)   A0NB damage (3 levels)   A0NC hero damage (40 levels, +level)
+  A0NE Remornia (innate icon: cleave + life steal, the script adds it to him)
+2026-12-05 (user: Denathrius' skills must feel as strong as the heroes made later): STR 27 +3.2, armor 4 (heroes6),
+Remornia, Q every 4 s / more corpses / 900 / stronger and longer skeletons, W +1 and 0.08 x STR, E stronger + life
+steal, R 60% / 25% + 3 x STR, 90 s, the reaped rise as skeletons.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,29 +24,41 @@ R = '|cffff4040%s|r'
 ICON = 'ReplaceableTextures\\CommandButtons\\BTN%s.blp'
 
 # raise every RAISE_EVERY seconds, skeletons live SKEL_LIFE seconds (must match dn_code.j)
-RAISE_EVERY = 5
-SKEL_LIFE = 45
-AURA_DMG = (4, 8, 12)
-AURA_AS = (15, 25, 35)
-FIRST = (2, 3, 4)            # first undead gives this much damage, each further one 10% less
-CAP = (20, 30, 40)           # limit of the series
+RAISE_EVERY = 4
+SKEL_LIFE = 60
+RAISE_R = 900
+AURA_DMG = (6, 10, 14)
+AURA_AS = (20, 30, 40)
+AURA_STEAL = (0.10, 0.15, 0.20)   # E: undead in the aura heal by this part of their attack damage
+FIRST = (3, 4, 5)            # first undead gives this much damage, each further one 10% less
+CAP = (30, 40, 50)           # limit of the series
 # strength scaling (2026-12-03, user: skills must grow with the main attribute; SS_Bonus = k x STR)
-Q_DMG, Q_HP = 0.3, 4.0      # every skeleton: + damage, + life
-W_STR = 0.05                # added to the first undead's bonus, so the limit grows by 10 x this = 0.5 x STR
+Q_DMG, Q_HP = 0.5, 6.0      # every skeleton: + damage, + life
+W_STR = 0.08                # added to the first undead's bonus, so the limit grows by 10 x this = 0.5 x STR
 W_MAX = 200                 # levels of A0NC (= the most bonus damage)
-E_STR = 0.15                # aura: + damage
+E_STR = 0.20                # aura: + damage
 E_MAX = 100                 # levels of A0NB (= the most aura damage)
 W_AS = 5                    # W: + attack speed % per undead (user 2026-12-03: flat, not from STR)
 W_AS_MAX = 80               # levels of A0ND: 80 undead = +400%
 S = '|cff99ccff%s|r'         # light blue: the strength part
+REM_CLEAVE, REM_R, REM_STEAL = 0.35, 250, 0.15   # Remornia (innate)
+REAP_EQ, REAP_HI, REAP_STR, REAP_CD = 0.60, 0.25, 3.0, 90
 
 
 def jass(code):
-    assert AURA_DMG == (4, 8, 12) and FIRST == (2, 3, 4)       # dn_code.j: 4 x level, 1 + level
+    assert AURA_DMG == (6, 10, 14) and FIRST == (3, 4, 5)       # dn_code.j: 2 + 4 x level, 2 + level
+    assert [CAP[k] == FIRST[k] * 10 for k in range(3)] == [True] * 3
     for k, v in (('@Q_DMG@', Q_DMG), ('@Q_HP@', Q_HP), ('@W_STR@', W_STR), ('@E_STR@', E_STR)):
         code = code.replace(k, repr(float(v)))
     code = code.replace('@W_AS_MAX@', str(W_AS_MAX)).replace('@W_AS@', str(W_AS))
-    code = code.replace('@W_MAX@', str(W_MAX)).replace('@E_MAX@', str(E_MAX)).replace('@E_BASE@', '4 * le')
+    code = code.replace('@W_MAX@', str(W_MAX)).replace('@E_MAX@', str(E_MAX)).replace('@E_BASE@', '2 + 4 * le')
+    for k, v in (('@RAISE_EVERY@', RAISE_EVERY), ('@SKEL_LIFE@', SKEL_LIFE), ('@RAISE_R@', RAISE_R),
+                 ('@REM_CLEAVE@', REM_CLEAVE), ('@REM_R@', REM_R), ('@REM_STEAL@', REM_STEAL),
+                 ('@REAP_EQ@', REAP_EQ), ('@REAP_HI@', REAP_HI), ('@REAP_STR@', REAP_STR)):
+        code = code.replace(k, repr(float(v)))
+    for k in (1, 2, 3):
+        code = code.replace('@STEAL%d@' % k, repr(AURA_STEAL[k - 1]))
+    assert '@' not in code.replace('"@"', ''), code[code.index('@') - 40:code.index('@') + 40]
     assert not any(t in code for t in ('@Q_', '@W_', '@E_'))
     return code
 
@@ -66,10 +82,10 @@ def passive(key, name, icon, short, texts, order_xy, hotkey):
 def build_q():
     t = []
     for lv in (1, 2, 3):
-        t.append('Passive. Every %s seconds Denathrius raises up to %s %s lying within 800 range as Skeleton Warriors. '
+        t.append('Passive. Every %s seconds Denathrius raises up to %s %s lying within %d range as Skeleton Warriors. '
                  'They fight for you for %s seconds and count as undead for his other spells. '
                  'Each skeleton gets %s damage and %s life.'
-                 % (G % RAISE_EVERY, G % lv, 'corpse' if lv == 1 else 'corpses', G % SKEL_LIFE,
+                 % (G % RAISE_EVERY, G % (lv + 1), 'corpses', RAISE_R, G % SKEL_LIFE,
                     S % ('+%g x STR' % Q_DMG), S % ('+%g x STR' % Q_HP)))
     return passive('A0N1', 'Grave Call', ICON % 'AnimateDead',
                    'Denathrius wakes the dead that lie around him.', t, 0, 'Q')
@@ -94,8 +110,10 @@ def build_w():
 def build_e():
     t = []
     for lv in (1, 2, 3):
-        t.append('Passive aura. Undead allies within 900 range of Denathrius deal %s %s damage and attack %s faster.'
-                 % (G % ('+%d' % AURA_DMG[lv - 1]), S % ('+%g x STR' % E_STR), G % ('%d%%' % AURA_AS[lv - 1])))
+        t.append('Passive aura. Undead allies within 900 range of Denathrius deal %s %s damage, attack %s faster '
+                 'and heal by %s of the damage of their attacks.'
+                 % (G % ('+%d' % AURA_DMG[lv - 1]), S % ('+%g x STR' % E_STR), G % ('%d%%' % AURA_AS[lv - 1]),
+                    G % ('%d%%' % round(AURA_STEAL[lv - 1] * 100))))
     return passive('A0N3', 'Dominion of Death', ICON % 'UnholyAura',
                    'Undead that fight beside Denathrius are stronger and faster.', t, 2, 'E')
 
@@ -105,8 +123,10 @@ def build_r():
             '|n|n%s the target dies instantly.'
             '|n%s he takes %s of its current life %s and adds it to his own.'
             '|n%s he takes %s of its current life %s and adds it to his own.'
-            % (Y % 'Lower level (hero or unit):', Y % 'Equal level:', R % '50%', S % '+ 2 x STR',
-               Y % 'Higher level:', R % '10%', S % '+ 2 x STR'))
+            '|n|nA unit that Reap kills rises as a Skeleton Warrior for him.'
+            % (Y % 'Lower level (hero or unit):', Y % 'Equal level:', R % ('%d%%' % round(REAP_EQ * 100)),
+               S % ('+ %g x STR' % REAP_STR), Y % 'Higher level:', R % ('%d%%' % round(REAP_HI * 100)),
+               S % ('+ %g x STR' % REAP_STR)))
     m = [['ahky', 3, 0, 0, 'R'], ['arhk', 3, 0, 0, 'R'],
          ['abpx', 0, 0, 0, 3], ['abpy', 0, 0, 0, 2], ['arpx', 0, 0, 0, 3], ['arpy', 0, 0, 0, 0],
          ['aher', 0, 0, 0, 1], ['arlv', 0, 0, 0, 6],
@@ -116,8 +136,8 @@ def build_r():
          ['arut', 3, 0, 0, 'Denathrius reaps the life of his enemy.'],
          ['amat', 3, 0, 0, ''], ['amsp', 0, 0, 0, 5000],
          ['atp1', 3, 1, 0, 'Reap [%s] - [%s]' % (Y % 'R', Y % 'Level 1')],
-         ['aub1', 3, 1, 0, desc + '|n|n%s 120 seconds.' % (Y % 'Cooldown:')],
-         ['amcs', 0, 1, 0, 175], ['acdn', 2, 1, 0, 120.0],
+         ['aub1', 3, 1, 0, desc + '|n|n%s %d seconds.' % (Y % 'Cooldown:', REAP_CD)],
+         ['amcs', 0, 1, 0, 175], ['acdn', 2, 1, 0, float(REAP_CD)],
          ['Htb1', 2, 1, 1, 0.0], ['adur', 2, 1, 0, 0.01], ['ahdu', 2, 1, 0, 0.01],
          ['aran', 2, 1, 0, 600.0],
          ['atar', 3, 1, 0, 'enemies,ground,neutral,organic,mechanical,air']]
@@ -144,6 +164,14 @@ def apply(w3a_bytes, w3u_bytes):
                     + [['Iatt', 0, lv, 1, lv] for lv in range(1, E_MAX + 1)])
     w3a.new_ability(recs, 'A0ND', 'AIsx', [['anam', 3, 0, 0, 'Legion of the Dead (attack speed)'], ['alev', 0, 0, 0, W_AS_MAX], ['aher', 0, 0, 0, 0]]
                     + [['Isx1', 2, lv, 1, W_AS * lv / 100.0] for lv in range(1, W_AS_MAX + 1)])
+    w3a.new_ability(recs, 'A0NE', 'ACev', [
+        ['anam', 3, 0, 0, 'Remornia'], ['alev', 0, 0, 0, 1], ['aher', 0, 0, 0, 0],
+        ['aart', 3, 0, 0, ICON % 'ArcaniteMelee'], ['abpx', 0, 0, 0, 1], ['abpy', 0, 0, 0, 1],
+        ['atp1', 3, 1, 0, 'Remornia'],
+        ['aub1', 3, 1, 0, 'Remornia, the sentient blade of the Sire: Denathrius\' attacks hit enemies within %d of the '
+                          'target for %s of the damage, and he heals by %s of the damage of his attacks.'
+                          % (REM_R, G % ('%d%%' % round(REM_CLEAVE * 100)), G % ('%d%%' % round(REM_STEAL * 100)))],
+        ['Eev1', 2, 1, 1, 0.0]])
     w3a.new_ability(recs, 'A0NC', 'AItc', [['anam', 3, 0, 0, 'Legion of the Dead (damage)'], ['alev', 0, 0, 0, W_MAX], ['aher', 0, 0, 0, 0]]
                     + [['Iatt', 0, lv, 1, lv] for lv in range(1, W_MAX + 1)])
     out_a = w3a.write(recs)

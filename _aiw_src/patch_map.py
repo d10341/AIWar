@@ -61,6 +61,7 @@ def patch_script(j):
     j = patch_yrel(j)
     j = patch_azshara(j)
     j = patch_nazgrim(j)
+    j = patch_zarahshar(j)
     j = patch_lichking(j)
     import lv_data
     j = lv_data.soul_binder_script(j)          # Alexstrasza's Soul Binder at hero level 20 (sb_code.j)
@@ -127,6 +128,22 @@ def patch_nazgrim(j):
     j = sub1(j, 'function CH_Idx takes integer id returns integer\n    local integer i = 0\n',
              "function CH_Idx takes integer id returns integer\n    local integer i = 0\n"
              "    if id == 'H0NY' then\n        set id = 'H0NZ'\n    elseif id == 'H0MB' then\n        set id = 'H0MA'\n    endif\n")
+    return j
+
+def patch_zarahshar(j):
+    """Zarah'Shar rebuilt as the undead leader (H0ZS, the Undying H0ZT; MapGen zarahshar.py, 2026-12-05): same hero
+    row 5 and ability ids, new kinds. Q Plague Bolt = enemy unit (deathcoil, kind 2), W Grasp of the Grave = point
+    (impale, kind 3), E Plagued Flesh = passive, R Plague of Undeath = no-target when enemies are close (howlofterror,
+    kind 1). CH_Idx maps the Undying back to his row. Goes after patch_nazgrim (it extends that CH_Idx block)."""
+    j = sub1(j, '    set chOrd[25] = "frostnova"\n    set chKind[25] = 2\n    set chRng[25] = 600.0\n',
+             '    set chOrd[25] = "deathcoil"\n    set chKind[25] = 2\n    set chRng[25] = 700.0\n')
+    j = sub1(j, '    set chOrd[26] = "carrionswarm"\n    set chKind[26] = 3\n    set chRng[26] = 700.0\n',
+             '    set chOrd[26] = "impale"\n    set chKind[26] = 3\n    set chRng[26] = 700.0\n')
+    j = sub1(j, '    set chOrd[27] = "thunderclap"\n    set chKind[27] = 1\n    set chRng[27] = 700.0\n', '')
+    j = sub1(j, '    set chOrd[28] = "thunderbolt"\n    set chKind[28] = 2\n    set chRng[28] = 600.0\n',
+             '    set chOrd[28] = "howlofterror"\n    set chKind[28] = 1\n    set chRng[28] = 600.0\n')
+    j = sub1(j, "    elseif id == 'H0MB' then\n        set id = 'H0MA'\n    endif\n",
+             "    elseif id == 'H0MB' then\n        set id = 'H0MA'\n    elseif id == 'H0ZT' then\n        set id = 'H0ZS'\n    endif\n")
     return j
 
 def patch_yrel(j):

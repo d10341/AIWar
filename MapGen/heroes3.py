@@ -1,9 +1,9 @@
-"""Drakuru, the Night Elf Blademistress and Zarah'Shar: three more custom heroes for the Hall of Legends.
+"""Drakuru and the Night Elf Blademistress: two more custom heroes for the Hall of Legends.
+(Zarah'Shar lived here until 2026-12-05; he is the undead leader of zarahshar.py now.)
 
 Models (the user's own downloads, read as data only):
   Drakuru - Troll overlord        Pierziz (concept BaiyuGalan); TrollSoul.mdx from the same download
   Night Elf Blademistress         Nyctaeus & Greedy Procrastinator (may only be shared inside a map)
-  Zarah'Shar                      Ustanak
 
 Spells: standard Warcraft III hero abilities where one fits (their numbers are Blizzard's, already balanced) plus
 spells from the packs the user gave earlier, rewritten for 1.24 with local variables:
@@ -11,8 +11,6 @@ spells from the packs the user gave earlier, rewritten for 1.24 with local varia
                                    E Soul Hunger (vampiric aura)                    R Drakkari Uprising (animate dead)
   Blademistress (agility, melee)   Q Slash Strike (DD Universal Pack)                W Fan of Moonblades (fan of knives)
                                    E Lunar Reflexes (evasion)                       R Moonblade Storm (bladestorm)
-  Zarah'Shar (intelligence, ranged) Q Bite of Death  W Nether Chains  E Nether Pulse  R Unholy Execution
-                                   (all four from Forbidden Spell Pack 2.5)
 """
 import os
 
@@ -20,7 +18,6 @@ from mpq import MPQ
 
 DRAKURU_DIR = os.environ.get('MAPGEN_DRAKURU', r'E:\War3\Model\Drakuru - Troll overlord')
 BLADE_DIR = os.environ.get('MAPGEN_BLADEMISTRESS', r'E:\War3\Model\Night Elf Blademistress')
-ZARAH_DIR = os.environ.get('MAPGEN_ZARAHSHAR', r'E:\War3\Model\ZarahShar')
 DD_PACK = os.environ.get('MAPGEN_DDPACK', r'E:\War3\Model\DD Universal Pack v5.1c\DD Universal Pack v5.1c.w3x')
 B1 = chr(92)
 BS = B1 * 2
@@ -28,8 +25,8 @@ P = 'ReplaceableTextures' + B1 + 'CommandButtons' + B1
 PD = 'ReplaceableTextures' + B1 + 'CommandButtonsDisabled' + B1
 PP = 'ReplaceableTextures' + B1 + 'PassiveButtons' + B1
 
-DRAKURU, BLADE, ZARAH = 'H0DK', 'H0BM', 'H0ZS'
-HEROES = [(DRAKURU, 'Drakuru'), (BLADE, 'Blademistress'), (ZARAH, "Zarah'Shar")]
+DRAKURU, BLADE = 'H0DK', 'H0BM'
+HEROES = [(DRAKURU, 'Drakuru'), (BLADE, 'Blademistress')]
 DUMMY = 'h0N0'
 
 OWN_FILES = {
@@ -39,7 +36,6 @@ OWN_FILES = {
     'war3mapImported\\Blademistress.mdx': (BLADE_DIR, 'BlademistressNE2.mdx'),
     'NEBlademistressClassic.blp': (BLADE_DIR, 'NEBlademistressClassic.blp'),
     'NEBlademistressClassicGlo.blp': (BLADE_DIR, 'NEBlademistressClassicGlo.blp'),
-    'war3mapImported\\ZarahShar.mdx': (ZARAH_DIR, "Zarah'Shar.mdx"),
 }
 PACK_FILES = ['war3mapImported\\instantdummy.mdx', P + 'BTN_CR_Amultsrtike.tga', PD + 'DISBTN_CR_Amultsrtike.tga',
               B1.join(('Spells', 'ShadowCrossing', 'DarkPillar.mdx'))]
@@ -85,38 +81,8 @@ SPELLS = {
          'Becomes a whirlwind of blades for 5 seconds: immune to magic, dealing 110 damage per second to nearby '
          'enemy ground units.|n|n|cffffcc00Cooldown:|r 180 seconds.', [None], {}),
     ],
-    ZARAH: [
-        ('A0Z1', 'AUfn', 0, 'Q', 'Bite of Death', P + 'BTNDeathCoil.blp', 3, [90, 100, 110], [8, 8, 8],
-         'Bites an enemy with dark magic, draining its life and armor.',
-         'Bites an enemy with dark magic: deals %d damage, heals Zarah\'Shar by the damage dealt and lowers the target\'s '
-         'armor by %d for 8 seconds.|n|n|cffffcc00Cooldown:|r 8 seconds.', [(75, 3), (150, 4), (225, 5)],
-         {'Ufn1': [0.0] * 3, 'Ufn2': [0.0] * 3, 'aare': [1.0] * 3, 'aran': [600.0] * 3, 'adur': [0.01] * 3,
-          'ahdu': [0.01] * 3, 'atar': ['enemies,ground,air,neutral,organic,mechanical'] * 3}),
-        ('A0Z2', 'AUcs', 1, 'W', 'Nether Chains', P + 'BTNDevourMagic.blp', 3, [120, 135, 150], [15, 15, 15],
-         'Opens a rift to the Nether that lashes out at nearby enemies.',
-         'Opens a rift to the Nether for 6 seconds. Every second it lashes %s within 450 for %d damage.'
-         '|n|n|cffffcc00Cooldown:|r 15 seconds.', [('1 random enemy', 35), ('2 random enemies', 45), ('3 random enemies', 55)],
-         {'Ucs1': [0.0] * 3, 'Ucs2': [0.0] * 3, 'Ucs4': [1.0] * 3, 'aare': [1.0] * 3, 'aran': [700.0] * 3,
-          'amat': [''] * 3}),
-        ('A0Z3', 'AHtc', 2, 'E', 'Nether Pulse', P + 'BTNManaBurn.blp', 3, [100, 100, 100], [12, 12, 12],
-         'A pulse of nether energy that burns life and mana.',
-         'Enemies within 350 take %d damage and lose %d mana.|n|n|cffffcc00Cooldown:|r 12 seconds.',
-         [(50, 50), (90, 90), (130, 130)],
-         {'Htc1': [0.0] * 3, 'Htc3': [0.0] * 3, 'Htc4': [0.0] * 3, 'aare': [350.0] * 3, 'adur': [0.01] * 3,
-          'ahdu': [0.01] * 3}),
-        ('A0Z4', 'AHtb', 3, 'R', 'Unholy Execution', P + 'BTNDeathPact.blp', 1, [175], [120],
-         'Zarah\'Shar trades his own life for an enemy\'s.',
-         'Zarah\'Shar sacrifices 15%% of his current life to deal 300 damage to an enemy. If that leaves the target below '
-         '20%% of its maximum life, it dies instantly.|n|n|cffffcc00Cooldown:|r 120 seconds.', [None],
-         {'Htb1': [0.0], 'aran': [600.0], 'adur': [0.01], 'ahdu': [0.01], 'amat': [''], 'amsp': [5000],
-          'atar': ['enemies,ground,air,neutral,organic,mechanical']}),   # Storm Bolt base: Q is the Frost Nova one
-    ],
 }
-# armor reduction cast by a dummy for Bite of Death
-NEW_ABILITIES = [
-    ('A0Z5', 'Afae', 'Bite of Death (armor)', 3, {'Fae1': [3, 4, 5], 'adur': [8.0] * 3, 'ahdu': [8.0] * 3,
-                                                   'amcs': [0] * 3, 'aran': [2000.0] * 3, 'acdn': [0.0] * 3}),
-]
+NEW_ABILITIES = []
 # (base, class name, proper name, model, icon, scale, stats, extra, blurb)
 HERO_DATA = {
     DRAKURU: ('Otch', 'Troll Overlord', 'Drakuru', 'war3mapImported\\Drakuru.mdl', P + 'BTNIceTrollShaman.blp', 1.0,
@@ -130,12 +96,6 @@ HERO_DATA = {
                   ('upra', 3, 'AGI'), ('ua1b', 0, 0), ('udef', 0, 0)],
             [('ubpx', 0, 1), ('ubpy', 0, 1), ('urac', 3, 'nightelf')],
             'Anayel Lunarblade, Blademistress of the Temple of Elune. A swift melee hero with twin moon blades.'),
-    ZARAH: ('Ulic', 'Nether Warlock', "Zarah'Shar", 'war3mapImported\\ZarahShar.mdl', P + 'BTNSkeletalOrcChampion.blp',
-            1.0, [('ustr', 0, 18), ('uagi', 0, 13), ('uint', 0, 21), ('ustp', 2, 2.1), ('uagp', 2, 1.3), ('uinp', 2, 3.0),
-                  ('upra', 3, 'INT'), ('ua1b', 0, 0), ('udef', 0, 1)],
-            [('ubpx', 0, 2), ('ubpy', 0, 1), ('urac', 3, 'undead'),
-             ('ua1m', 3, B1.join(('Abilities', 'Weapons', 'NecromancerMissile', 'NecromancerMissile.mdl')))],
-            "Zarah'Shar, an undead orc warlock bound to the Nether. A ranged caster who trades life for power."),
 }
 
 
@@ -226,22 +186,15 @@ FX = {
     '@BLINK@': _fx('Abilities', 'Spells', 'NightElf', 'Blink', 'BlinkCaster.mdl'),
     '@MIRROR@': _fx('Abilities', 'Spells', 'Orc', 'MirrorImage', 'MirrorImageCaster.mdl'),
     '@BLOOD@': _fx('Objects', 'Spawnmodels', 'Human', 'HumanBlood', 'BloodElfSpellThiefBlood.mdl'),
-    '@COIL@': _fx('Abilities', 'Spells', 'Undead', 'DeathCoil', 'DeathCoilSpecialArt.mdl'),
-    '@VAMP@': _fx('Abilities', 'Spells', 'Undead', 'VampiricAura', 'VampiricAuraTarget.mdl'),
-    '@RIFT@': _fx('Spells', 'ShadowCrossing', 'DarkPillar.mdx'),
-    '@BURN@': _fx('Abilities', 'Spells', 'NightElf', 'ManaBurn', 'ManaBurnTarget.mdl'),
-    '@PULSE@': _fx('Abilities', 'Spells', 'Human', 'Feedback', 'SpellBreakerAttack.mdl'),
-    '@PACT@': _fx('Abilities', 'Spells', 'Undead', 'DeathPact', 'DeathPactTarget.mdl'),
-    '@DISSIPATE@': _fx('Objects', 'Spawnmodels', 'Undead', 'UndeadDissipate', 'UndeadDissipate.mdl'),
-    '@DUMMY@': DUMMY, '@DRAKURU@': DRAKURU, '@BLADE@': BLADE, '@ZARAH@': ZARAH,
+    '@DRAKURU@': DRAKURU, '@BLADE@': BLADE,
 }
 
-GLOBALS = '''    // ---- Drakuru / Blademistress / Zarah'Shar
+GLOBALS = '''    // ---- Drakuru / Blademistress
     hashtable H3_HT = null
 '''
 
 JASS = r'''//===========================================================================
-//  Blademistress and Zarah'Shar spells (Slash Strike from DD Universal Pack, the rest from
+//  Blademistress spells (Slash Strike from DD Universal Pack, the rest from
 //  Forbidden Spell Pack 2.5), rewritten for 1.24 with local variables
 //===========================================================================
 function H3_Ok takes unit u, player p returns boolean
@@ -337,141 +290,11 @@ function BM_Slash takes nothing returns nothing
     set t = null
 endfunction
 
-//---------------------------------------------------------------- Zarah'Shar: Bite of Death
-function ZS_Bite takes nothing returns nothing
-    local unit c = GetTriggerUnit()
-    local unit v = GetSpellTargetUnit()
-    local integer lv = GetUnitAbilityLevel(c, 'A0Z1')
-    local real before = GetWidgetLife(v)
-    local real dealt
-    local unit d = CreateUnit(GetOwningPlayer(c), '@DUMMY@', GetUnitX(v), GetUnitY(v), 0.0)
-    call UnitApplyTimedLife(d, 'BTLF', 2.0)
-    call UnitAddAbility(d, 'A0Z5')
-    call SetUnitAbilityLevel(d, 'A0Z5', lv)
-    call IssueTargetOrder(d, "faeriefire", v)
-    call DestroyEffect(AddSpecialEffectTarget("@COIL@", v, "origin"))
-    call H3_Spell(c, v, 75.0 * lv)
-    set dealt = before - RMaxBJ(GetWidgetLife(v), 0.0)
-    if dealt > 0.0 then
-        call SetWidgetLife(c, GetWidgetLife(c) + dealt)
-        call DestroyEffect(AddSpecialEffectTarget("@VAMP@", c, "origin"))
-    endif
-    set c = null
-    set v = null
-    set d = null
-endfunction
-
-//---------------------------------------------------------------- Zarah'Shar: Nether Chains
-function ZS_Chains takes nothing returns nothing
-    local unit c = GetTriggerUnit()
-    local real x = GetSpellTargetX()
-    local real y = GetSpellTargetY()
-    local integer lv = GetUnitAbilityLevel(c, 'A0Z2')
-    local integer n = 0
-    local integer i
-    local unit u
-    local group g = CreateGroup()
-    local group pick = CreateGroup()
-    local player p = GetOwningPlayer(c)
-    local lightning array ls
-    local integer m
-    loop
-        exitwhen n >= 6 or GetWidgetLife(c) <= 0.405
-        call DestroyEffect(AddSpecialEffect("@RIFT@", x, y))
-        call GroupEnumUnitsInRange(g, x, y, 450.0, null)
-        loop
-            set u = FirstOfGroup(g)
-            exitwhen u == null
-            call GroupRemoveUnit(g, u)
-            if H3_Ok(u, p) then
-                call GroupAddUnit(pick, u)
-            endif
-        endloop
-        set i = 0
-        set m = 0
-        loop
-            exitwhen i >= lv
-            set u = GroupPickRandomUnit(pick)
-            exitwhen u == null
-            call GroupRemoveUnit(pick, u)
-            set ls[m] = AddLightningEx("AFOD", true, x, y, 120.0, GetUnitX(u), GetUnitY(u), 60.0)
-            set m = m + 1
-            call DestroyEffect(AddSpecialEffectTarget("@COIL@", u, "chest"))
-            call H3_Spell(c, u, 25.0 + 10.0 * lv)
-            set i = i + 1
-        endloop
-        call GroupClear(pick)
-        call TriggerSleepAction(0.35)
-        loop
-            exitwhen m <= 0
-            set m = m - 1
-            call DestroyLightning(ls[m])
-            set ls[m] = null
-        endloop
-        call TriggerSleepAction(0.65)
-        set n = n + 1
-    endloop
-    call DestroyGroup(g)
-    call DestroyGroup(pick)
-    set g = null
-    set pick = null
-    set c = null
-endfunction
-
-//---------------------------------------------------------------- Zarah'Shar: Nether Pulse
-function ZS_Pulse takes nothing returns nothing
-    local unit c = GetTriggerUnit()
-    local integer lv = GetUnitAbilityLevel(c, 'A0Z3')
-    local real amt = 10.0 + 40.0 * lv
-    local player p = GetOwningPlayer(c)
-    local group g = CreateGroup()
-    local unit u
-    call DestroyEffect(AddSpecialEffectTarget("@PULSE@", c, "origin"))
-    call GroupEnumUnitsInRange(g, GetUnitX(c), GetUnitY(c), 350.0, null)
-    loop
-        set u = FirstOfGroup(g)
-        exitwhen u == null
-        call GroupRemoveUnit(g, u)
-        if H3_Ok(u, p) then
-            call DestroyEffect(AddSpecialEffectTarget("@BURN@", u, "overhead"))
-            call SetUnitState(u, UNIT_STATE_MANA, RMaxBJ(0.0, GetUnitState(u, UNIT_STATE_MANA) - amt))
-            call H3_Spell(c, u, amt)
-        endif
-    endloop
-    call DestroyGroup(g)
-    set g = null
-    set c = null
-endfunction
-
-//---------------------------------------------------------------- Zarah'Shar: Unholy Execution (ultimate)
-function ZS_Execute takes nothing returns nothing
-    local unit c = GetTriggerUnit()
-    local unit v = GetSpellTargetUnit()
-    call SetWidgetLife(c, RMaxBJ(1.0, GetWidgetLife(c) * 0.85))
-    call DestroyEffect(AddSpecialEffectTarget("@PACT@", c, "origin"))
-    call DestroyEffect(AddSpecialEffectTarget("@COIL@", v, "origin"))
-    call H3_Spell(c, v, 300.0)
-    if GetWidgetLife(v) > 0.405 and GetWidgetLife(v) < GetUnitState(v, UNIT_STATE_MAX_LIFE) * 0.2 then
-        call DestroyEffect(AddSpecialEffectTarget("@DISSIPATE@", v, "origin"))
-        call UnitDamageTarget(c, v, GetWidgetLife(v) + 1000.0, false, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
-    endif
-    set c = null
-    set v = null
-endfunction
-
 //---------------------------------------------------------------- dispatch
 function H3_OnSpell takes nothing returns nothing
     local integer id = GetSpellAbilityId()
     if id == 'A0B1' then
         call BM_Slash()
-    elseif id == 'A0Z1' then
-        call ZS_Bite()
-    elseif id == 'A0Z2' then
-        call ZS_Chains()
-    elseif id == 'A0Z3' then
-        call ZS_Pulse()
-    elseif id == 'A0Z4' then
-        call ZS_Execute()
     endif
 endfunction
 
@@ -485,7 +308,6 @@ function H3_Init takes nothing returns nothing
         exitwhen i > 11
         call SetPlayerTechMaxAllowed(Player(i), '@DRAKURU@', 1)
         call SetPlayerTechMaxAllowed(Player(i), '@BLADE@', 1)
-        call SetPlayerTechMaxAllowed(Player(i), '@ZARAH@', 1)
         set i = i + 1
     endloop
     set t = null

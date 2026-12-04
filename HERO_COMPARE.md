@@ -33,17 +33,17 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | H0XA | Harbinger of the Void | INT | 270 | 600 | 2.13 | 525 | 975 | 1475 | 1485 | 4.2 | 12.2 | 24-30 | 101-107 | 16 | 39 | 88 |
 | H0DK | Troll Overlord | STR | 290 | 128 | 2.05 | 725 | 1400 | 2650 | 652 | 4.6 | 12.0 | 27-37 | 104-114 | 19 | 42 | 92 |
 | H0BM | Blademistress | AGI | 320 | 100 | 2.05 | 550 | 1000 | 1500 | 666 | 6.3 | 25.4 | 23-43 | 86-106 | 23 | 48 | 126 |
-| H0ZS | Nether Warlock | INT | 290 | 600 | 1.90 | 550 | 1022 | 1547 | 1470 | 4.9 | 12.3 | 23-29 | 100-106 | 17 | 42 | 95 |
+| H0ZS | Zarah'Shar, Warlord of the Scourge (Undead, từ 12-05; H0ZT the Undying sau thử thách Denathrius, cùng chỉ số) | STR | 290 | 128 | 2.00 | 800 | 1565 | 2915 | 696 | 8.6 | 15.4 | 32-42 | 116-126 | 23 | 49 | 103 |
 | H0DR | Deathrose (Thorn) | STR | 300 | 100 | 2.05 | 550 | 1000 | 2000 | 840 | 6.4 | 17.8 | 20-40 | 78-98 | 20 | 40 | 91 |
 | H0DS | Deathrose (Bloom) | INT | 300 | 600 | 2.05 | 550 | 1000 | 1500 | 1140 | 6.4 | 17.8 | 20-40 | 78-98 | 20 | 40 | 91 |
-| H0VW | the King of Stormwind | STR | 290 | 100 | 2.00 | 700 | 1330 | 2530 | 696 | 6.2 | 15.3 | 26-36 | 99-109 | 20 | 44 | 98 |
+| H0VW | the King of Stormwind (giáp gốc 9 từ 12-05) | STR | 290 | 100 | 2.00 | 775 | 1495 | 2795 | 783 | 13.8 | 24.1 | 29-39 | 109-119 | 22 | 52 | 114 |
 | H0EL | Night Goddess | INT | 320 | 600 | 2.18 | 500 | 905 | 1355 | 1470 | 4.5 | 13.0 | 23-29 | 100-106 | 16 | 38 | 88 |
 | H0RB | Death Knight | STR | 320 | 100 | 2.33 | 675 | 1283 | 2458 | 796 | 4.9 | 12.9 | 25-35 | 96-106 | 16 | 35 | 78 |
 | H0YS | Aspect of Dreams | INT | 270 | 600 | 2.13 | 500 | 905 | 1355 | 1513 | 4.5 | 12.5 | 24-30 | 102-108 | 16 | 40 | 90 |
 | H0KL | Darkfallen Prince | INT | 300 | 600 | 1.64 | 525 | 952 | 1427 | 1470 | 4.5 | 13.0 | 23-29 | 100-106 | 21 | 51 | 117 |
 | H0XV | Nightmare Lord | AGI | 290 | 100 | 1.80 | 525 | 930 | 1380 | 825 | 7.3 | 27.0 | 23-33 | 88-98 | 22 | 51 | 141 |
 | H0YR | High Exarch | STR | 290 | 100 | 2.00 | 675 | 1260 | 2410 | 840 | 6.2 | 14.8 | 25-35 | 94-104 | 19 | 41 | 92 |
-| H0DN | Count of Death | STR | 290 | 100 | 1.80 | 700 | 1330 | 2530 | 725 | 5.2 | 13.8 | 26-36 | 99-109 | 22 | 48 | 107 |
+| H0DN | Count of Death (STR 27 +3,2, giáp 4 từ 12-05) | STR | 290 | 100 | 1.80 | 775 | 1495 | 2795 | 725 | 8.2 | 16.8 | 29-39 | 109-119 | 24 | 53 | 117 |
 | H0ZV | The Sealed Jailer | STR | 290 | 100 | 2.05 | 375 | 735 | 1635 | 334 | 1.8 | 5.2 | 15-19 | 65-69 | 9 | 19 | 44 |
 | H0JX | Mogu Titan | STR | 290 | 128 | 2.05 | 1300 | 2200 | 3700 | 609 | 8.0 | 14.8 | 38-48 | 134-144 | 25 | 55 | 112 |
 | H0AY | Dark Ranger | AGI | 320 | 600 | 2.42 | 525 | 952 | 1427 | 725 | 6.3 | 26.0 | 23-33 | 88-98 | 16 | 38 | 105 |
@@ -65,12 +65,14 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 |---|---|---|---|---|
 | 1 | **The Jailer Unbound (Zovaal)** | 8839 | 126 | **1115** |
 | 2 | **Mogu Titan Jan-xi** | 6986 | 112 | **784** |
-| 3 | Nightmare Lord Xavius | 3616 | 141 | 511 |
-| 4 | Count of Death Denathrius | 4625 | 107 | 494 |
-| 5 | Blademistress | 3786 | 126 | 478 |
-| 6 | Varian | 4853 | 98 | 477 |
-| 7 | Tauren Chieftain | 4804 | 97 | 465 |
-| 8 | Crypt Lord | 4474 | 101 | 454 |
+| 3 | **Varian** (giáp 9) | 6837 | 114 | **779** |
+| 4 | General Nazgrim (chưa tính Rage, đánh lan) | 5998 | 128 | 768 |
+| 5 | Count of Death Denathrius (chưa tính Remornia, cộng dồn undead) | 5612 | 117 | 657 |
+| 6 | Zarah'Shar (chưa tính giảm sát thương, độc, Ghoul) | 5609 | 103 | 578 |
+| 7 | Nightmare Lord Xavius | 3616 | 141 | 511 |
+| 8 | Blademistress | 3786 | 126 | 478 |
+| 9 | Tauren Chieftain | 4804 | 97 | 465 |
+| 10 | Crypt Lord | 4474 | 101 | 454 |
 | … | median cả bảng | 3691 | 91 | 358 |
 | thấp | Queen Azshara ~225, Aspect Ysera 214, Night Goddess Elune 213, Keeper 194, Far Seer 183, Archmage 181, **Alexstrasza 165**, **Zovaal Sealed 95** | 2100–2500 | 66–90 | 95–215 |
 
@@ -82,7 +84,8 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 - **Zovaal Unbound**: Str 46 (+5,6/cấp) — gấp đôi bất kỳ hero nào; HP 3985 ở L20, DPS thường 126. Là dạng sau của Sealed Jailer (Sealed chỉ 95 — yếu hơn nhiều so với mọi hero). Nếu dạng Unbound mở sớm thì mất cân bằng.
 - **Jan-xi**: Str 36 (+4/cấp) và HP gốc ghi đè 400 → HP 3700 ở L20 (median STR ~2600); giáp 14,8 + 3 (Titan Hide) + 5 (Stone Stance) + 15 (Colossus) + phản 15% sát thương. Thân hình cao nhất trong các hero không dạng Unbound.
 - **Xavius**: Agi 21 (+2,4) → giáp 27 ở L20 (cao nhất cùng Tyrande), DPS thường 141 (cao nhất bảng), thêm chí mạng, x1,5 tốc đánh ban đêm, x2 trong Eternal Night; HP lại chỉ 1380 (thấp nhất trong nhóm chiến đấu cận chiến).
-- **Denathrius**: DPS 107 thô + cộng dồn +2…+20 damage theo số undead và aura +4 dmg +15% tốc đánh cho quân undead.
+- **Denathrius** (buff 12-05): DPS 117 thô, Remornia đánh lan 35% và hút máu 15%, cộng dồn +3…+30 damage theo số undead, aura +6/10/14 dmg, +20/30/40% tốc đánh và hút máu 10/15/20% cho quân undead.
+- **Zarah'Shar** (12-05): thân hình tank — giảm 1% sát thương mỗi undead quanh (tối đa 15%, dạng Undying 25%), E giảm thêm 8/12/16%, quân undead +15% máu và −10% sát thương nhận, mọi đòn đánh gây độc, kẻ địch chết thành Ghoul.
 
 **Hero yếu thân hình (cần skill/đồ bù)**
 - **Alexstrasza**: không nhận điểm thuộc tính cấp 11–20 (chỉ có soul point, riêng cấp 20 cho 3 điểm) nên thấp hơn cùng nhóm INT khoảng 20 sát thương ở L20. Bù bằng Soul of the Void 3 rank (cấp 6/8/10).
@@ -102,7 +105,8 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 | Khảo nghiệm cấp 10: Xavius ↔ Kyrestia | Kyrestia / Xavius | Hạ được: chỉ số chính **x1,3**; Kyrestia Divine Guardian (+5 giáp, +2 dmg, 1000 bán kính, đốt 20%/s cho quân), Xavius Eternal Night (x2 tốc đánh/chạy ban đêm, chí mạng x5, Corrupted x2 dmg quân) |
 | Soul of the Void 3 rank (cấp 6/8/10) | Alexstrasza | Summon 3000 → 4500 → 6000 HP, giáp 8 → 10 → 12 |
 | +2 Str mỗi lần chết | Mor'Ladim | Tăng vô hạn theo số lần chết; Undying hồi sinh 180 s |
-| Cộng dồn theo số undead | Denathrius | +2…+20 dmg; aura +4 dmg +15% tốc đánh |
+| Cộng dồn theo số undead | Denathrius | +3…+30 dmg (+0,08×STR mỗi con đầu); aura +6/10/14 dmg, +20/30/40% tốc đánh, hút máu |
+| Khảo nghiệm cấp 10: Sire Denathrius | Zarah'Shar | Rơi Sinstone of Revendreth I–VI / Remornia (STR hoặc cả 3 chỉ số theo food; quân undead +5…30% máu, độc, thêm Ghoul); thắng thì thành the Undying (lừa chết mỗi 120 s, quân +25% máu, −15% sát thương nhận, độc 40%, tối đa 10 Ghoul) |
 | Cộng dồn theo quân đồng minh chết gần (Demonic Pact) | Keleseth | Tối đa 15/22/30 cộng dồn: +3 dmg và +1% kháng phép mỗi cộng dồn (tới +90 dmg, +30%); mất dần sau 45 s không có lính chết |
 | Dạng biến hình | Zovaal (Sealed→Unbound), Deathrose (Thorn/Bloom, Rose Ascendant), Xal'atath (2 dạng), Jan-xi (Colossus), Varian (Fury), Blademistress (Moonblade Storm) | Tạm thời (15–60 s) hoặc đổi vĩnh viễn |
 | Nội tại Betrayer (chí mạng) | Quân và hero đồng minh trong 1200 quanh Keleseth | x2 tỷ lệ chí mạng, +30% sát thương chí mạng (x4, +60% khi đánh night elf); chỉ có tác dụng với unit đã có chí mạng |
@@ -112,7 +116,7 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 **Hero ít đường phát triển**: Archmage, Far Seer, Lich, Keeper, Ysera, Elune, Winter Mage — chỉ có +20 Int, skill 3 cấp (và R 1 cấp) theo quy tắc cứng "Q/W/E tối đa 3 cấp, R 1 cấp".
 
 ## Skill: quy mô sát thương thuần ở cấp 1 (từ tooltip)
-- **Burst một mục tiêu**: Xal'atath Black Magic (25% máu tối đa + 180), Zarah'Shar Unholy Execution (300, chết nếu <20% máu), Varian Twin Blades (10×50 = 500 + stun), Zovaal Sentence (100 lan + giết kẻ <10%).
+- **Burst một mục tiêu**: Xal'atath Black Magic (25% máu tối đa + 180), Varian Twin Blades (10×50 = 500 + stun), Zovaal Sentence (100 lan + giết kẻ <10%).
 - **Diện rộng**: Keleseth Fel Flame (120, +15% mỗi lính đồng minh quanh hắn, tối đa +75%), Magni Electrolix Zap (300 mỗi mục tiêu, tối đa 2400 chia), Anya Rain (8×50), Gathios Shattering Leap (300 + stun 2 s), Winter Mage Freezing Field (12×70), Moonblade Storm (110/s trong 5 s), Azshara Eruption of the Well (130/215/290 + 1×AGI mỗi mục tiêu, trần 700/1300/1950 + 5×AGI, đóng băng) và Sacrificial Divinity (5 đợt × 150 + 1×AGI sát thương thuần / hồi máu).
 - **Ultimate (R) chưa cấp dần theo level** — mọi R chỉ 1 cấp, nên R yếu/mạnh khác nhau rất rõ: Electrolix Zap và Zovaal Golem rất cao; Varian Twin Blades cao; Gods Blessing (Kyrestia) thiên hồi máu.
 - Chưa có số liệu cân bằng thật cho từng cấp của Q/W/E nếu tooltip chỉ ghi cấp 1 (Elune, Ysera, Yrel, Tyrande, Zovaal Sealed, Death Knight Ragnok... dùng tooltip "Skill [Q] - [Level 1]" mặc định, số thực nằm trong ability data).
@@ -123,7 +127,7 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 3. **Xavius**: DPS thô 141 (cao nhất) + chí mạng + tăng tốc ban đêm + giáp 27 → cân nhắc giảm Agi/cấp 2,4 → ~2,0 hoặc hạ HP gốc thêm (đã thấp) để không bị "glass cannon không thể giết".
 4. **Alexstrasza / hero INT gốc**: cân nhắc cho Alexstrasza một phần điểm thuộc tính cấp 11–20 (ví dụ +1/cấp) hoặc tăng Int/cấp; hiện tích thân hình gần thấp nhất (165) dù là hero mới.
 5. **Tyrande/Blademistress**: Agi/cấp +2,3–2,4 gần gấp rưỡi hero gốc (+1,5–1,75). Nếu muốn hero gốc ngang tầm thì nâng hero gốc, hoặc hạ hai hero này.
-6. Hero INT mới (Elune, Ysera, Winter Mage, Harbinger, Zarah'Shar) có Int gốc 21–22 và +3/cấp so với hero gốc 19 +2,7…3,4 — chênh nhỏ, chấp nhận được; thực tế cân bằng nằm ở kit chiêu thức.
+6. Hero INT mới (Elune, Ysera, Winter Mage, Harbinger) có Int gốc 21–22 và +3/cấp so với hero gốc 19 +2,7…3,4 — chênh nhỏ, chấp nhận được; thực tế cân bằng nằm ở kit chiêu thức.
 7. Dạng Sealed của Zovaal (tích 95) nên thể hiện chỉ là giai đoạn ngắn; nếu người chơi bắt đầu bằng Sealed thì sẽ rất yếu cho tới khi mở Unbound.
 
 ## Giới hạn của bảng này

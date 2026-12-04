@@ -67,8 +67,10 @@ NEW_ABILITIES = [
     ('A0V8', 'AIsx', 'Fury (attack speed)', 1, {'Isx1': [0.50]}),
 ]
 # 2026-12-03, user: Varian a little stronger (was 24/14/16, +2.8/1.6/1.6 per level, armor 2)
+# 2026-12-05, user: Varian the armoured king next to the other leaders (Nazgrim same body + Rage, Azshara ranged):
+# armor 4 -> 9 (L1 13.8, L20 ~24 with the attribute points)
 STATS = [('ustr', 0, 27), ('uagi', 0, 16), ('uint', 0, 18), ('ustp', 2, 3.2), ('uagp', 2, 1.8), ('uinp', 2, 1.8),
-         ('upra', 3, 'STR'), ('ua1b', 0, 0), ('udef', 0, 4)]
+         ('upra', 3, 'STR'), ('ua1b', 0, 0), ('udef', 0, 9)]
 
 
 def load():

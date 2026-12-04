@@ -34,6 +34,7 @@ HERO_CLASS = {
     'H0DS': 'tall', 'H0EL': 'tall', 'H0YS': 'tall', 'H0XV': 'tall',         # Deathrose (Bloom), Elune, Ysera, Xavius
     'H0YR': 'tall', 'H0DN': 'tall', 'H0MO': 'tall',                         # Yrel, Denathrius, Mor'Ladim
     'H0NZ': 'large', 'H0NY': 'large',                                       # General Nazgrim (both forms)
+    'H0ZT': 'large',                                                        # Zarah'Shar the Undying (H0ZS stays tall)
     'H0MA': 'tall', 'H0MB': 'tall',                                         # Queen Azshara (both forms)
     'H0RB': 'mounted',                                                       # Ragnok (on a wolf)
     'H0DK': 'large', 'H0JX': 'large',                                        # Drakuru, Jan-xi

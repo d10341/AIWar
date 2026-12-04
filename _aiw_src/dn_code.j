@@ -7,7 +7,9 @@
 //  A0NA / A0NB (aura attack speed / damage, level of A0NB = damage) and A0NC (his own damage, level = bonus) are
 //  item-style dummies.  Since 2026-12-03 every part grows with his strength (SS_Bonus, MapGen statbonus.py):
 //    Q skeletons +@Q_DMG@ x STR damage and +@Q_HP@ x STR life, W first undead +@W_STR@ x STR (limit +10 x that),
-//    E aura +@E_STR@ x STR damage, R equal / higher level +2 x STR damage
+//    E aura +@E_STR@ x STR damage, R equal / higher level +@REAP_STR@ x STR damage
+//  2026-12-05: Remornia (A0NE icon; his attacks cleave and steal life), E life steal for the undead in the aura,
+//  Q every @RAISE_EVERY@ s within @RAISE_R@, R takes more and the reaped rise as skeletons (dn_data.py has the numbers)
 //  W also gives +@W_AS@% attack speed per undead (A0ND, level = count), the same at every level and not tied to STR.
 //===========================================================================
 function DN2_IsUndead takes unit u returns boolean
@@ -32,27 +34,31 @@ function DN2_Find takes integer i returns nothing
     set u = null
 endfunction
 
+// one Skeleton Warrior for c at (x, y), with the strength bonus of Grave Call
+function DN2_Skel takes unit c, real x, real y returns nothing
+    local unit s = CreateUnit(GetOwningPlayer(c), 'uske', x, y, GetUnitFacing(c))
+    call UnitApplyTimedLife(s, 'BTLF', @SKEL_LIFE@)
+    call BlzSetUnitBaseDamage(s, BlzGetUnitBaseDamage(s, 0) + R2I(SS_Bonus(c, @Q_DMG@)), 0)
+    call BlzSetUnitMaxHP(s, BlzGetUnitMaxHP(s) + R2I(SS_Bonus(c, @Q_HP@)))
+    call SetWidgetLife(s, I2R(BlzGetUnitMaxHP(s)))
+    call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Undead\\RaiseSkeletonWarrior\\RaiseSkeleton.mdl", x, y))
+    set s = null
+endfunction
+
 // raise up to n corpses around c as skeletons; returns how many were raised
 function DN2_Raise takes unit c, integer n returns integer
     local group g = CreateGroup()
     local unit u
-    local unit s
-    local player p = GetOwningPlayer(c)
     local integer made = 0
     local integer id
-    call GroupEnumUnitsInRange(g, GetUnitX(c), GetUnitY(c), 800.0, null)
+    call GroupEnumUnitsInRange(g, GetUnitX(c), GetUnitY(c), @RAISE_R@, null)
     loop
         set u = FirstOfGroup(g)
         exitwhen u == null or made >= n
         call GroupRemoveUnit(g, u)
         set id = GetUnitTypeId(u)
         if GetWidgetLife(u) <= 0.405 and IsUnitType(u, UNIT_TYPE_DEAD) and not IsUnitType(u, UNIT_TYPE_HERO) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MECHANICAL) and not IsUnitType(u, UNIT_TYPE_SUMMONED) and GetUnitAbilityLevel(u, 'Aloc') == 0 and id != 'uske' and id != 'uskm' then
-            set s = CreateUnit(p, 'uske', GetUnitX(u), GetUnitY(u), GetUnitFacing(c))
-            call UnitApplyTimedLife(s, 'BTLF', 45.0)
-            call BlzSetUnitBaseDamage(s, BlzGetUnitBaseDamage(s, 0) + R2I(SS_Bonus(c, @Q_DMG@)), 0)
-            call BlzSetUnitMaxHP(s, BlzGetUnitMaxHP(s) + R2I(SS_Bonus(c, @Q_HP@)))
-            call SetWidgetLife(s, I2R(BlzGetUnitMaxHP(s)))
-            call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Undead\\RaiseSkeletonWarrior\\RaiseSkeleton.mdl", GetUnitX(u), GetUnitY(u)))
+            call DN2_Skel(c, GetUnitX(u), GetUnitY(u))
             call RemoveUnit(u)
             set made = made + 1
         endif
@@ -60,8 +66,6 @@ function DN2_Raise takes unit c, integer n returns integer
     call DestroyGroup(g)
     set g = null
     set u = null
-    set s = null
-    set p = null
     return made
 endfunction
 
@@ -174,15 +178,19 @@ function DN2_Tick takes nothing returns nothing
             set p = GetOwningPlayer(c)
             set lq = GetUnitAbilityLevel(c, 'A0N1')
             set lw = GetUnitAbilityLevel(c, 'A0N2')
+            if GetUnitAbilityLevel(c, 'A0NE') == 0 then
+                call UnitAddAbility(c, 'A0NE')
+                call UnitMakeAbilityPermanent(c, true, 'A0NE')
+            endif
             set le = GetUnitAbilityLevel(c, 'A0N3')
             // Q: raise the dead
             if lq > 0 then
                 set dnRaise[i] = dnRaise[i] + 0.5
-                if dnRaise[i] >= 5.0 then
-                    if DN2_Raise(c, lq) > 0 then
+                if dnRaise[i] >= @RAISE_EVERY@ then
+                    if DN2_Raise(c, lq + 1) > 0 then
                         set dnRaise[i] = 0.0
                     else
-                        set dnRaise[i] = 5.0
+                        set dnRaise[i] = @RAISE_EVERY@
                     endif
                 endif
             endif
@@ -210,9 +218,9 @@ function DN2_Tick takes nothing returns nothing
                 call DestroyGroup(g)
                 set g = null
                 if lw > 0 then
-                    // first undead gives (1 + level) + @W_STR@ x STR, each further one 10% less than the one before
+                    // first undead gives (2 + level) + @W_STR@ x STR, each further one 10% less than the one before
                     set bonus = 0.0
-                    set term = 1.0 + lw + SS_Bonus(c, @W_STR@)
+                    set term = 2.0 + lw + SS_Bonus(c, @W_STR@)
                     set k = 0
                     loop
                         exitwhen k >= cnt
@@ -241,6 +249,9 @@ function DN2_Reap takes nothing returns nothing
     local integer tl = GetUnitLevel(t)
     local real life = GetWidgetLife(t)
     local real take
+    local real x = GetUnitX(t)
+    local real y = GetUnitY(t)
+    local boolean rise = not IsUnitType(t, UNIT_TYPE_HERO) and not IsUnitType(t, UNIT_TYPE_STRUCTURE) and not IsUnitType(t, UNIT_TYPE_MECHANICAL) and not IsUnitType(t, UNIT_TYPE_SUMMONED) and not IsUnitIllusion(t)
     local lightning l
     if t == null or life <= 0.405 then
         set c = null
@@ -254,11 +265,11 @@ function DN2_Reap takes nothing returns nothing
         call Msg(GetPlayerName(GetOwningPlayer(c)) + "'s Denathrius reaps " + GetUnitName(t) + "!")
     else
         if tl == hl then
-            set take = life * 0.5
+            set take = life * @REAP_EQ@
         else
-            set take = life * 0.1
+            set take = life * @REAP_HI@
         endif
-        set take = RMinBJ(life, take + SS_Bonus(c, 2.0))
+        set take = RMinBJ(life, take + SS_Bonus(c, @REAP_STR@))
         call UnitDamageTarget(c, t, take, false, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_UNIVERSAL, WEAPON_TYPE_WHOKNOWS)
         set take = RMaxBJ(0.0, life - RMaxBJ(0.0, GetWidgetLife(t)))
         if GetWidgetLife(c) > 0.405 then
@@ -267,6 +278,9 @@ function DN2_Reap takes nothing returns nothing
         endif
         call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Undead\\DeathPact\\DeathPactTarget.mdl", t, "origin"))
     endif
+    if rise and GetWidgetLife(t) <= 0.405 then
+        call DN2_Skel(c, x, y)
+    endif
     call TriggerSleepAction(0.5)
     call DestroyLightning(l)
     set c = null
@@ -274,8 +288,67 @@ function DN2_Reap takes nothing returns nothing
     set l = null
 endfunction
 
+// Remornia (Denathrius' attacks: cleave + life steal) and the life steal of Dominion of Death
+function DN2_OnDamage takes nothing returns nothing
+    local unit s = GetEventDamageSource()
+    local unit v = GetTriggerUnit()
+    local real d = GetEventDamage()
+    local real steal = 0.0
+    local integer lv
+    local player p
+    local group g
+    local unit u
+    if dnBusy or s == null or d <= 0.0 or BlzGetEventDamageType() != DAMAGE_TYPE_NORMAL then
+        set s = null
+        set v = null
+        return
+    endif
+    set p = GetOwningPlayer(s)
+    if not IsUnitEnemy(v, p) or IsUnitType(v, UNIT_TYPE_STRUCTURE) then
+        set s = null
+        set v = null
+        return
+    endif
+    set lv = GetUnitAbilityLevel(s, 'A0NA')
+    if lv == 1 then
+        set steal = @STEAL1@
+    elseif lv == 2 then
+        set steal = @STEAL2@
+    elseif lv >= 3 then
+        set steal = @STEAL3@
+    endif
+    if GetUnitTypeId(s) == 'H0DN' then
+        set steal = steal + @REM_STEAL@
+        set g = CreateGroup()
+        call GroupEnumUnitsInRange(g, GetUnitX(v), GetUnitY(v), @REM_R@, null)
+        set dnBusy = true
+        loop
+            set u = FirstOfGroup(g)
+            exitwhen u == null
+            call GroupRemoveUnit(g, u)
+            if u != v and GetWidgetLife(u) > 0.405 and IsUnitEnemy(u, p) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_FLYING) and GetUnitAbilityLevel(u, 'Aloc') == 0 then
+                call UnitDamageTarget(s, u, d * @REM_CLEAVE@, true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
+                call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Cleave\\CleaveDamageTarget.mdl", u, "chest"))
+            endif
+        endloop
+        set dnBusy = false
+        call DestroyGroup(g)
+        set g = null
+    endif
+    if steal > 0.0 and GetWidgetLife(s) > 0.405 then
+        call SetWidgetLife(s, GetWidgetLife(s) + d * steal)
+    endif
+    set s = null
+    set v = null
+    set u = null
+endfunction
+
 function DN2_Init takes nothing returns nothing
+    local trigger t = CreateTrigger()
     set dnBuf = CreateGroup()
     call TimerStart(CreateTimer(), 0.5, true, function DN2_Tick)
+    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_DAMAGING)
+    call TriggerAddAction(t, function DN2_OnDamage)
+    set t = null
 endfunction
 

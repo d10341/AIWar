@@ -458,6 +458,8 @@ def w3t_bytes(have_model=False, override=None):
     import azshara
     import nazgrim
     custom += nazgrim.w3t_entries()            # Thrall's loot (Marks of the Kor'kron, Dra'gora)
+    import zarahshar
+    custom += zarahshar.w3t_entries()          # Denathrius' loot (Sinstones of Revendreth, Remornia)
     custom += azshara.w3t_entries()            # Lady Malande's loot (Shards of Eternity, Crown of Zin-Azshari)
     if override:
         custom = [(b, i, [m for m in mods if m[0] not in override.get(i, {})] +

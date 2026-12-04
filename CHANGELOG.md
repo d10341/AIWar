@@ -2,6 +2,44 @@
 
 ## 2026-12-05
 
+### Zarah'Shar làm lại hoàn toàn: tướng lãnh đạo tộc Undead
+- Zarah'Shar (`H0ZS`, vẫn bán ở Hall of the Dead, vẫn hàng 5 trong bảng AI) bỏ bộ chiêu Nether Warlock cũ (`heroes3.py`) và làm lại từ đầu theo khuôn Varian / Nazgrim / Azshara: **máu cao, càng đánh quân càng đông, chịu đòn tốt, sát thương độc**. Code mới ở `MapGen\zarahshar.py` + `zarahshar.j` + `zarahshar_globals.j`, nối vào `heroes7.py`. Model vẫn là `Zarah'Shar.mdx` (chép vào `_aiw_src\assets\zarahshar`).
+- **Chỉ số**: STR 28 (+3,4), AGI 12 (+1,2), INT 16 (+1,6), **cận chiến** (CD 2,0), giáp 5, tộc Undead (trước đây INT, đánh xa).
+- **Nội tại Undying Plague**: đòn đánh gây độc 10 + 0,2×STR mỗi giây trong 4 s (làm mới, không cộng dồn). Mỗi lính undead của hắn trong 900 giảm 1% sát thương hắn nhận (tối đa 15%).
+- **Nội tại Blight of the Scourge** (khi Zarah'Shar còn sống):
+  - Lính undead của hắn (không tính hero): +15% máu tối đa, −10% sát thương nhận.
+  - Lính và hero undead của hắn: đòn đánh gây độc bằng 25% sát thương đòn đó trong 3 s.
+  - Kẻ địch (sinh vật, không phải hero / triệu hồi / máy / nhà) bị quân undead của hắn giết trong 1200 quanh hắn sống dậy thành **Risen Ghoul** 30 s, tối đa 6 con cùng lúc.
+- **Q Plague Bolt** (mục tiêu, tầm 700): 60/115/170 + 0,6×STR ngay, rồi độc 40/75/110 + 0,4×STR trong 4 s, làm chậm 30% trong 4 s. Nếu mục tiêu chết khi còn độc: nổ (một nửa sát thương đầu cho kẻ địch trong 250) và sống dậy thành Ghoul. Mana 85/95/105, hồi 9/8/7 s.
+- **W Grasp of the Grave** (điểm, tầm 700, bán kính 275): 100/190/280 + 1×STR, choáng 1,5/2/2,5 s (hero 1/1,25/1,5 s), gọi 2/3/4 Risen Ghoul trong 25 s. Mana 100/115/130, hồi 14/13/12 s.
+- **E Plagued Flesh** (bị động): giảm 8/12/16% sát thương nhận; kẻ đánh cận chiến vào hắn bị độc 10/20/30 + 0,1×STR mỗi giây trong 3 s.
+- **R Plague of Undeath** (bán kính 600): 300 + 2×STR, độc 30 + 0,3×STR mỗi giây trong 5 s, chậm 40% trong 3 s. Trong 15 s: +30% máu tối đa, **mọi kẻ địch chết trong 900 đều thành Ghoul (không giới hạn)**, quân undead trong 1200 hồi 25% máu và được Unholy Frenzy (+25% tốc đánh và tốc chạy). Mana 175, hồi 120 s.
+- **Thử thách cấp 10: Sire Denathrius** (7 bậc theo food như Emperor of Mankind):
+  - Ravage (đánh lan 50%); Night Hunter mỗi 10 s kéo Zarah'Shar lại rồi nổ máu; Cleansing Pain mỗi 8 s gây độc 4 s; Grave Call gọi xương từ bậc III (lúc đầu và khi còn 50% máu); Hand of Destruction từ bậc V mỗi 12 s (báo trước 1 s, bán kính 400, choáng 1,5 s); Feeding Time khi còn 50% máu (hút máu 20%, tốc đánh x1,4).
+  - Zarah'Shar chết thì Denathrius rút, hồi sinh thì quay lại. Lời thoại tiếng Anh.
+  - Thắng: lễ 3 giây rồi đổi vĩnh viễn sang **the Undying** (`H0ZT`, cùng model, to hơn — cỡ "large", nhuộm xanh độc, hào quang Unholy Aura): mỗi 120 s một lần lừa chết (còn 1 máu, bất tử 2 s, hồi 30% máu), giảm sát thương theo lính tối đa 25%. Quân: +25% máu, −15% sát thương nhận, độc 40%, tối đa 10 Ghoul sống 45 s.
+- **Đồ rơi** `I200`–`I206`: Sinstone of Revendreth I–VI và **Remornia** (VII).
+  - Người đeo, theo food: I +0,10 giáp; II–VI +0,10/0,15/0,20/0,25/0,30 STR; VII +0,5 cả 3 chỉ số.
+  - Quân undead (không tính hero, lấy món tốt nhất của người chơi): máu +5/7/10/13/16/20/30%, độc +5/5/8/10/12/15/20%, thêm Ghoul tối đa +0/0/1/1/2/2/4.
+- **AI** (`_aiw_src\patch_map.py` `patch_zarahshar`): hàng 25–28 đổi sang Q `deathcoil` (mục tiêu), W `impale` (điểm), E bị động, R `howlofterror` (khi địch ở gần). `CH_Idx` nhận `H0ZT` → `H0ZS`.
+- **Sandbox**: nút thử thách của Azshara, Nazgrim và Zarah'Shar dồn vào trang mới "Hero trials (level 10 bosses)..." trong menu Selected heroes (trang cũ quá 10 nút). Thêm "Zarah'Shar: Denathrius comes now" và "Zarah'Shar: rise as the Undying now".
+- Chưa thử trong game.
+
+### Denathrius (Count of Death) mạnh hơn
+- Để không thua các tướng làm sau: **STR 24 (+2,8) → 27 (+3,2), giáp 1 → 4** (`MapGen\heroes6.py`).
+- **Nội tại mới Remornia** (icon `A0NE`): đòn đánh lan 35% trong 250 và hút máu 15%.
+- **Q Grave Call**: mỗi 4 s (trước 5), dựng 2/3/4 xác (trước 1/2/3) trong 900 (trước 800); xương +0,5×STR sát thương (trước 0,3), +6×STR máu (trước 4), sống 60 s (trước 45).
+- **W Legion of the Dead**: con undead đầu cho +3/4/5 (trước 2/3/4) + 0,08×STR (trước 0,05); giới hạn 30/40/50.
+- **E Dominion of Death**: +6/10/14 + 0,2×STR sát thương (trước 4/8/12 + 0,15), tốc đánh +20/30/40% (trước 15/25/35), **mới: hút máu 10/15/20%** cho quân undead trong aura.
+- **R Reap**: cùng cấp lấy 60% máu (trước 50%), cao cấp hơn 25% (trước 10%), + 3×STR (trước 2), hồi 90 s (trước 120); **kẻ bị Reap giết sống dậy thành Skeleton Warrior**.
+- Code: `_aiw_src\dn_data.py`, `dn_code.j` (`DN2_Skel`, `DN2_OnDamage`), `dn_globals.j`. `HERO_COMPARE.md` cập nhật dòng Denathrius và Zarah'Shar.
+
+### Varian mạnh hơn: giáp dày hơn, Regal Presence mạnh hơn (cân bằng với các tướng lãnh đạo)
+- Nazgrim có cùng thân hình với Varian (STR 27/16/18, +3,2 mỗi cấp) nhưng đánh nhanh hơn và có Rage, còn quân orc của hắn cũng có Rage. Tộc người bị lép vế, nên:
+- **Varian thành vị vua bọc giáp: giáp gốc 4 → 9.** Giáp cấp 1 là 8,8 → **13,8**; cấp 20 (có điểm thuộc tính) là 19,1 → **24,1**. HP hiệu dụng ở cấp 20 khoảng 6000 → **6840**.
+- **Regal Presence** (aura nội tại, mọi đơn vị đồng minh trong 1200 quanh Varian, không tính chính hắn): +2 giáp / +2 sát thương → **+4 giáp / +4 sát thương / +10% tốc đánh** (ability mới `A4V3`).
+- Code: `MapGen\varian.py` (`STATS`), `_aiw_src\vw_data.py` (`AURA_*`, tooltip), `_aiw_src\vw_code.j`. `HERO_COMPARE.md` cập nhật dòng Varian (trước đó vẫn ghi chỉ số cũ trước 12-03) và bảng xếp hạng thân hình.
+
 ### Hero mới: General Nazgrim (Hall of the Dead)
 - **General Nazgrim** (id `H0NZ`), tướng orc cận chiến, bán ở **Hall of the Dead**. Code ở `MapGen\nazgrim.py` (model, icon `BTNHellScream`), nối vào `heroes7.py`, `halls.py`, `sizes.py` (cỡ "large"), `objects.py`, `testmap.py`.
 - **Chỉ số**: STR 27 (+3,2), AGI 16 (+1,8), INT 15 (+1,5), giáp 4, đánh cận chiến (CD 1,8), tốc chạy 300, tộc Orc.

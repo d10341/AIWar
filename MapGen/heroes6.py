@@ -182,8 +182,8 @@ HERO_DATA = {
            'herself to an ally, blinds her foes and makes her friends untouchable. Innate: Valor.',
            (2, 0)),
     DENATHRIUS: ('Udre', 'Sire of Revendreth', 'Denathrius', 'war3mapImported\\Denathrius.mdl', P + 'BTNSireDenathrius.blp',
-                 0.65, [('ustr', 0, 24), ('uagi', 0, 14), ('uint', 0, 16), ('ustp', 2, 2.8), ('uagp', 2, 1.5),
-                        ('uinp', 2, 1.7), ('upra', 3, 'STR'), ('ua1b', 0, 0), ('udef', 0, 1)], [('urac', 3, 'undead')],
+                 0.65, [('ustr', 0, 27), ('uagi', 0, 14), ('uint', 0, 16), ('ustp', 2, 3.2), ('uagp', 2, 1.5),
+                        ('uinp', 2, 1.7), ('upra', 3, 'STR'), ('ua1b', 0, 0), ('udef', 0, 4)], [('urac', 3, 'undead')],
                  'Sire Denathrius, lord of the Venthyr. A melee hero who drags his prey to him and feeds on its blood.',
                  (3, 0)),
     # sealed: half the stats of before (26/11/15 +3.2/1.2/1.5, 100 hp, armor 1, 2d6); zovaal.py unseals him after level 10

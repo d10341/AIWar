@@ -325,6 +325,7 @@ function VW_Tick takes nothing returns nothing
         call GroupRemoveUnit(VW_Aura, u)
         call UnitRemoveAbility(u, 'A4V1')
         call UnitRemoveAbility(u, 'A4V2')
+        call UnitRemoveAbility(u, 'A4V3')
     endloop
     loop
         set h = FirstOfGroup(VW_Heroes)
@@ -343,6 +344,7 @@ function VW_Tick takes nothing returns nothing
                             call GroupAddUnit(VW_Aura, u)
                             call UnitAddAbility(u, 'A4V1')
                             call UnitAddAbility(u, 'A4V2')
+                            call UnitAddAbility(u, 'A4V3')
                         endif
                     endif
                 endloop

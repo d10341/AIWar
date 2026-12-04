@@ -5,7 +5,7 @@ apply(w3a, w3u, w3t, imp) -> (w3a, w3u, w3t, imp)  -- the script side is vw_code
 The hero (H0VW, MapGen\\varian.py) keeps his four spells.  Added here:
   * name "Varian Wrynn", title "the King of Stormwind"
   * A4V0 Regal Presence - innate passive on the command card; the code gives allied non-hero units within
-    AURA_R of him A4V1 (+2 armour) and A4V2 (+2 damage)
+    AURA_R of him A4V1 (armour), A4V2 (damage) and A4V3 (attack speed)
   * seven Emperor of Mankind units (n0E1..n0E7), one per food tier - a trial that appears at hero level 10
   * seven rewards (I170..I176): Heart of Mankind (I..VI) and the Soul of Mankind, whose bonus follows the
     owner's food in real time (digit abilities A4A*/A4B*/A4C*/A4D*) and which buff the owner's human army
@@ -34,8 +34,10 @@ Y = '|cffffcc00%s|r'
 O = '|cffff8000%s|r'
 
 AURA_R = 1200.0               # Regal Presence radius
-AURA_ARMOR = 2
-AURA_DAMAGE = 2
+# 2026-12-05, user: mankind fell behind the orcs (Nazgrim's Rage) - aura was +2 / +2
+AURA_ARMOR = 4
+AURA_DAMAGE = 4
+AURA_AS = 0.10
 BASE_COOLDOWN = 1.8           # the Emperor's attack cooldown at "base attack speed" (x1.0)
 BURN_PART = 0.15              # tier 200+: the burn does this much of the hit per second, for BURN_TICKS seconds
 BURN_TICKS = 3
@@ -111,8 +113,9 @@ def _ability(recs, oid, base, name, levels, fields):
 
 def _presence_text():
     return ('Passive. Every allied unit within %s of Varian - his own human army and the armies of his allies - '
-            'fights under the eye of its king: %s armour and %s damage.'
-            % (G % int(AURA_R), G % ('+%d' % AURA_ARMOR), G % ('+%d' % AURA_DAMAGE)))
+            'fights under the eye of its king: %s armour, %s damage and %s attack speed.'
+            % (G % int(AURA_R), G % ('+%d' % AURA_ARMOR), G % ('+%d' % AURA_DAMAGE),
+               G % ('+%d%%' % round(AURA_AS * 100))))
 
 
 def abilities(recs):
@@ -126,6 +129,7 @@ def abilities(recs):
         ('Idef', 0, 1, PTR['Idef'], 0)])
     _ability(recs, 'A4V1', 'AId1', 'Regal Presence (armour)', 1, {'Idef': (0, [AURA_ARMOR])})
     _ability(recs, 'A4V2', 'AItc', 'Regal Presence (damage)', 1, {'Iatt': (0, [AURA_DAMAGE])})
+    _ability(recs, 'A4V3', 'AIsx', 'Regal Presence (attack speed)', 1, {'Isx1': (2, [AURA_AS])})
     for (a1, a2, a3, base, fids, what) in DIGITS:
         for oid, step in ((a1, 1), (a2, 10), (a3, 100)):
             flds = {}
@@ -161,11 +165,11 @@ def units(recs, model):
     w3o.set_field(recs, HERO, 'utub', 3,
                   'Varian Wrynn, the King of Stormwind and High King of the Alliance. A melee hero who charges into '
                   'the enemy, answers every blow and unleashes the fury of his twin blades.|n|nRegal Presence '
-                  '(innate): allied units around him gain +%d armour and +%d damage.|n|nAt level 10 the Emperor of '
+                  '(innate): allied units around him gain +%d armour, +%d damage and +%d%% attack speed.|n|nAt level 10 the Emperor of '
                   'Mankind appears to test him - the stronger your realm (the food you use), the stronger the '
                   'Emperor, and the greater the Heart of Mankind he leaves behind.|n|nSpells (Forbidden Spell Pack '
                   'by -Berz-): Charge, Heroic Strike, Blade Fury and Twin Blades of Fury (ultimate).'
-                  % (AURA_ARMOR, AURA_DAMAGE))
+                  % (AURA_ARMOR, AURA_DAMAGE, round(AURA_AS * 100)))
     w3o.set_field(recs, HERO, 'uabi', 3, 'AInv,A4V0')
     for t in TIERS:
         (uid, food, hp, dmin, dmax, aspd, armor, item, line_in, line_out, pure) = t
