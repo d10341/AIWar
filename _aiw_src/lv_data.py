@@ -1,8 +1,8 @@
 """Hero level 20 (object data):
   * Soul Codex (A3C0) gets room for 22 soul points; the Soul of the Void has 3 ranks (hero level 6 / 8 / 10):
     summons n3V1 (rank I, existing), n3V2, n3V3; summon A3X7 and codex button A3C7 grow to match;
-  * the attribute-point spell book A4S0 with the buttons A4S1 (strength) / A4S2 (agility) / A4S3 (intelligence)
-    (code: lv_code.j; the button level shows the points left);
+  * the attribute-point spell book A4S0 with the buttons A4S1 (strength) / A4S2 (agility) / A4S3 (intelligence),
+    all three offered, any one can take the point (code: lv_code.j; the button level shows the points left);
   * Racial Hero (A4R0): the passive of the 16 altar heroes, +0.2 main attribute per food used (code: lv_code.j);
   * Soul Binder (A4B0): Alexstrasza's level-10 button in the Soul Codex (code: sb_code.j, soul_binder_script)."""
 import sys, os
@@ -53,8 +53,8 @@ def _attr_book(recs):
     w3a.new_ability(recs, 'A4S0', 'Aspb', [
         f('anam', 'Attribute Points'), f('abpx', 3), f('abpy', 1), f('alev', 1), f('aher', 0), f('aart', BOOK_ART),
         f('atp1', 'Attribute Points', 1),
-        f('aub1', 'From hero level 11 every level gives an attribute point: spend it for |cffffcc00+2|r to the main '
-                  'attribute.', 1),
+        f('aub1', 'From hero level 11 every level gives an attribute point: spend it for |cffffcc00+2|r to any '
+                  'attribute you like - Strength, Agility or Intelligence.', 1),
         f('spb1', ','.join(a[0] for a in ATTRS), 1), f('spb2', 0, 1), f('spb3', 3, 1), f('spb4', 3, 1),
         f('spb5', 'spellbook', 1)])
     # one Channel button per attribute; its level = the points left (1..10)
@@ -64,8 +64,10 @@ def _attr_book(recs):
     def g(src, fid, val, lv):
         m = src[fid]
         return (fid, m[1], lv, m[3], val)
-    for oid, name, icon, order in ATTRS:
-        mods = [g(t0, 'anam', 'Attribute Training: ' + name, 0), g(t0, 'abpx', 0, 0), g(t0, 'abpy', 0, 0),
+    # 2026-12-05 (user): all three buttons are offered, side by side in the book (they were all at (0,0) when only
+    # the main attribute's button was given)
+    for x, (oid, name, icon, order) in enumerate(ATTRS):
+        mods = [g(t0, 'anam', 'Attribute Training: ' + name, 0), g(t0, 'abpx', x, 0), g(t0, 'abpy', 0, 0),
                 g(t0, 'alev', 10, 0), g(t0, 'aher', 0, 0),
                 g(t0, 'aart', 'ReplaceableTextures\\CommandButtons\\' + icon + '.blp', 0), g(t0, 'aani', '', 0)]
         for lv in range(1, 11):

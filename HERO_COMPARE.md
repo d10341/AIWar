@@ -48,7 +48,7 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | H0JX | Mogu Titan | STR | 290 | 128 | 2.05 | 1300 | 2200 | 3700 | 609 | 8.0 | 14.8 | 38-48 | 134-144 | 25 | 55 | 112 |
 | H0AY | Dark Ranger | AGI | 320 | 600 | 2.42 | 525 | 952 | 1427 | 725 | 6.3 | 26.0 | 23-33 | 88-98 | 16 | 38 | 105 |
 | H0GA | Illidari Council | STR | 290 | 100 | 2.00 | 700 | 1330 | 2530 | 753 | 5.9 | 13.9 | 26-36 | 99-109 | 20 | 42 | 93 |
-| H0MA | Queen Azshara (Night Elf; H0MB Highborne sau thử thách, cùng chỉ số) | INT | 320 | 600 | 2.13 | 550 | 1000 | 1500 | 1600 | 4.5 | 13.1 | 26-32 | 108-114 | 18 | 43 | 97 |
+| H0MA | Queen Azshara (Night Elf; H0MB Highborne sau thử thách, cùng chỉ số) | AGI (từ 12-05; số bên phải là lúc còn INT) | 320 | 600 | 2.13 | 550 | 1000 | 1500 | 1600 | 4.5 | 13.1 | 26-32 | 108-114 | 18 | 43 | 97 |
 | H0MO | The Immortal Knight | STR | 320 | 100 | 2.33 | 775 | 1450 | 2700 | 725 | 7.6 | 15.6 | 29-39 | 106-116 | 18 | 39 | 84 |
 | H0TY | Night Warrior | AGI | 320 | 600 | 2.33 | 550 | 977 | 1452 | 796 | 7.3 | 27.0 | 23-33 | 88-98 | 17 | 39 | 109 |
 | H0WM | Winter Mage | INT | 270 | 600 | 2.13 | 500 | 905 | 1355 | 1513 | 4.5 | 13.0 | 24-30 | 102-108 | 16 | 40 | 92 |
@@ -86,7 +86,7 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 **Hero yếu thân hình (cần skill/đồ bù)**
 - **Alexstrasza**: không nhận điểm thuộc tính cấp 11–20 (chỉ có soul point, riêng cấp 20 cho 3 điểm) nên thấp hơn cùng nhóm INT khoảng 20 sát thương ở L20. Bù bằng Soul of the Void 3 rank (cấp 6/8/10).
 - **Zovaal Sealed**: chỉ bằng ~½ hero thường (HP 1635, Dmg 65-69, giáp 5). Hợp lý nếu chỉ là dạng đầu ngắn.
-- **Archmage, Far Seer, Keeper, Lich, Blood Mage, Azshara, Ysera, Elune** (nhóm INT đánh xa): HP L20 1300–1550, 2100–2500 HP hiệu dụng. Đây là thiết kế gốc của game, nhưng hero INT mới (Elune/Ysera/Winter Mage/Harbinger) lại có Int gốc 21–22 (Azshara 24) và +3/cấp, tức mạnh hơn hero INT gốc ~10% về Int/mana.
+- **Archmage, Far Seer, Keeper, Lich, Blood Mage, Ysera, Elune** (nhóm INT đánh xa): HP L20 1300–1550, 2100–2500 HP hiệu dụng. Đây là thiết kế gốc của game, nhưng hero INT mới (Elune/Ysera/Winter Mage/Harbinger) lại có Int gốc 21–22 và +3/cấp, tức mạnh hơn hero INT gốc ~10% về Int/mana.
 
 **Hero AGI (giáp cao, HP thấp)**
 - Giáp L20: Xavius 27, Tyrande 27, Blademistress 25,4, Blademaster 22,6, Warden 21,1, Demon Hunter 20,8, Shadow Hunter 20,5. Hero STR chỉ 10–15. Với giáp 25 giảm ~60% sát thương vật lý.
@@ -108,11 +108,11 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 | Quân đi cùng | Xal'atath (Voidwalkers), Keleseth (Skull of Gul'dan: tới 8 lính của mình thành Imp 650 / Felguard 1300 / Infernal 2400 HP trong 60 s), Lich King, Drakuru (6 xác), Zovaal (Golem of Hate 1800 HP) | Tăng theo số lượng quân |
 
 **Hero phát triển rất mạnh về cuối game**: Xavius sa đọa (chỉ số x1,3 + Eternal Night) và Kyrestia thăng hoa; Varian khi food cao (Soul of Mankind); Mor'Ladim kéo dài; Zovaal Unbound.
-**Hero ít đường phát triển**: Archmage, Far Seer, Lich, Keeper, Azshara, Ysera, Elune, Winter Mage — chỉ có +20 Int, skill 3 cấp (và R 1 cấp) theo quy tắc cứng "Q/W/E tối đa 3 cấp, R 1 cấp".
+**Hero ít đường phát triển**: Archmage, Far Seer, Lich, Keeper, Ysera, Elune, Winter Mage — chỉ có +20 Int, skill 3 cấp (và R 1 cấp) theo quy tắc cứng "Q/W/E tối đa 3 cấp, R 1 cấp".
 
 ## Skill: quy mô sát thương thuần ở cấp 1 (từ tooltip)
 - **Burst một mục tiêu**: Xal'atath Black Magic (25% máu tối đa + 180), Zarah'Shar Unholy Execution (300, chết nếu <20% máu), Varian Twin Blades (10×50 = 500 + stun), Zovaal Sentence (100 lan + giết kẻ <10%).
-- **Diện rộng**: Keleseth Fel Flame (120, +15% mỗi lính đồng minh quanh hắn, tối đa +75%), Magni Electrolix Zap (300 mỗi mục tiêu, tối đa 2400 chia), Anya Rain (8×50), Gathios Shattering Leap (300 + stun 2 s), Winter Mage Freezing Field (12×70), Moonblade Storm (110/s trong 5 s), Azshara Eruption of the Well (130/215/290 + 1×INT mỗi mục tiêu, trần 700/1300/1950 + 5×INT, đóng băng) và Sacrificial Divinity (5 đợt × 150 + 1×INT sát thương thuần / hồi máu).
+- **Diện rộng**: Keleseth Fel Flame (120, +15% mỗi lính đồng minh quanh hắn, tối đa +75%), Magni Electrolix Zap (300 mỗi mục tiêu, tối đa 2400 chia), Anya Rain (8×50), Gathios Shattering Leap (300 + stun 2 s), Winter Mage Freezing Field (12×70), Moonblade Storm (110/s trong 5 s), Azshara Eruption of the Well (130/215/290 + 1×AGI mỗi mục tiêu, trần 700/1300/1950 + 5×AGI, đóng băng) và Sacrificial Divinity (5 đợt × 150 + 1×AGI sát thương thuần / hồi máu).
 - **Ultimate (R) chưa cấp dần theo level** — mọi R chỉ 1 cấp, nên R yếu/mạnh khác nhau rất rõ: Electrolix Zap và Zovaal Golem rất cao; Varian Twin Blades cao; Gods Blessing (Kyrestia) thiên hồi máu.
 - Chưa có số liệu cân bằng thật cho từng cấp của Q/W/E nếu tooltip chỉ ghi cấp 1 (Elune, Ysera, Yrel, Tyrande, Zovaal Sealed, Death Knight Ragnok... dùng tooltip "Skill [Q] - [Level 1]" mặc định, số thực nằm trong ability data).
 
@@ -122,7 +122,7 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 3. **Xavius**: DPS thô 141 (cao nhất) + chí mạng + tăng tốc ban đêm + giáp 27 → cân nhắc giảm Agi/cấp 2,4 → ~2,0 hoặc hạ HP gốc thêm (đã thấp) để không bị "glass cannon không thể giết".
 4. **Alexstrasza / hero INT gốc**: cân nhắc cho Alexstrasza một phần điểm thuộc tính cấp 11–20 (ví dụ +1/cấp) hoặc tăng Int/cấp; hiện tích thân hình gần thấp nhất (165) dù là hero mới.
 5. **Tyrande/Blademistress**: Agi/cấp +2,3–2,4 gần gấp rưỡi hero gốc (+1,5–1,75). Nếu muốn hero gốc ngang tầm thì nâng hero gốc, hoặc hạ hai hero này.
-6. Hero INT mới (Elune, Ysera, Winter Mage, Azshara, Harbinger, Zarah'Shar) có Int gốc 21–22 và +3/cấp so với hero gốc 19 +2,7…3,4 — chênh nhỏ, chấp nhận được; thực tế cân bằng nằm ở kit chiêu thức.
+6. Hero INT mới (Elune, Ysera, Winter Mage, Harbinger, Zarah'Shar) có Int gốc 21–22 và +3/cấp so với hero gốc 19 +2,7…3,4 — chênh nhỏ, chấp nhận được; thực tế cân bằng nằm ở kit chiêu thức.
 7. Dạng Sealed của Zovaal (tích 95) nên thể hiện chỉ là giai đoạn ngắn; nếu người chơi bắt đầu bằng Sealed thì sẽ rất yếu cho tới khi mở Unbound.
 
 ## Giới hạn của bảng này

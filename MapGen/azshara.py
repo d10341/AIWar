@@ -3,7 +3,7 @@
 Two forms (one hero, a permanent morph like Xal'atath's Voidflame stance, voidflame.py):
   H0MA  Queen Azshara, night elf form (dark navy hair)          levels 1..10
   H0MB  Queen Azshara, Light of Lights - Highborne form (silver-white hair), after she beats Lady Malande's trial
-INT hero (24 +3.3 / STR 18 +2.0 / AGI 15 +1.5), ranged 600, night elf race.
+AGI hero (AGI 24 +3.3 / STR 18 +2.0 / INT 15 +1.5; INT until 2026-12-05), ranged 600, night elf race.
 
   Q Eruption of the Well      (DD pack Frost Eruption)  an orb of the Well arcs 2 s to the target point and erupts
   W Tides of Zin-Azshari      (DD pack Bubble Blast)    water orbs rise around her and crash down: purge, knockback,
@@ -92,27 +92,27 @@ W_DMG, W_ORBS, W_DIST = (100, 150, 210), (9, 11, 12), (400, 450, 500)
 W_FALL = ((4.5, 6.5), (3.75, 5.75), (2.75, 4.5))
 E_CHANCE, E_DMG = (0.25, 0.30, 0.30), (20, 35, 50)
 R_DMG, R_RADIUS, R_WAVES, R_COST, R_CD, R_CD_CROWN = 150, 800.0, 5, 0.30, 120.0, 90.0
-INT_LINE = '|n|n|cff99ccffGrows with Intelligence.|r'
+INT_LINE = '|n|n|cff99ccffGrows with Agility.|r'   # main attribute: SS_Bonus follows it
 # (id, base, slot, hotkey, name, icon, levels, mana, cooldown, tips, fields)
 SPELLS = [
     (Q, 'ANcl', 0, 'Q', 'Eruption of the Well', ICON_Q, 3, [140, 170, 200], [14] * 3,
      ['An orb of the Well of Eternity arcs to the target point for 2 seconds and erupts: enemies within %d take %d + '
-      '1 x INT damage each (all of them together at most %d + 5 x INT, shared out), ground units are frozen for %.2g '
+      '1 x AGI damage each (all of them together at most %d + 5 x AGI, shared out), ground units are frozen for %.2g '
       'seconds (heroes half as long) and air units are slowed.%s|n|n|cffffcc00Cooldown:|r 14 seconds.'
       % (Q_R[k], Q_DMG[k], Q_CAP[k], Q_FREEZE[k], INT_LINE) for k in range(3)],
      {'Ncl1': 0.0, 'Ncl2': 2, 'Ncl3': 3, 'Ncl4': 0.0, 'Ncl5': 0, 'Ncl6': 'blizzard', 'aare': [500.0, 515.0, 540.0],
       'aran': 700.0}),
     (W, 'AHtc', 1, 'W', 'Tides of Zin-Azshari', ICON_W, 3, [125, 165, 200], [25] * 3,
      ['%d orbs of water rise around Azshara (up to %d away) and crash down over the next %.4g - %.4g seconds: each '
-      'deals %d + 0.5 x INT damage within 150, purges the enemies\' positive buffs, knocks them back and leaves a '
+      'deals %d + 0.5 x AGI damage within 150, purges the enemies\' positive buffs, knocks them back and leaves a '
       'puddle that slows them.%s|n|n|cffffcc00Cooldown:|r 25 seconds.'
       % (W_ORBS[k], W_DIST[k], W_FALL[k][0], W_FALL[k][1], W_DMG[k], INT_LINE) for k in range(3)], dict(ZT)),
     (E, 'AEev', 2, 'E', 'Royal Contempt', ICON_E, 3, None, None,
-     ['Her attacks have a %d%% chance to deal %d + 1 x INT extra damage and humble the target for 10 seconds: -2 '
+     ['Her attacks have a %d%% chance to deal %d + 1 x AGI extra damage and humble the target for 10 seconds: -2 '
       'armor and -15%% damage.%s' % (E_CHANCE[k] * 100, E_DMG[k], INT_LINE) for k in range(3)], {'Eev1': 0.0}),
     (R, 'AUcs', 3, 'R', 'Sacrificial Divinity', ICON_R, 1, [200], [R_CD],
      ['Azshara offers her own life to the Light for 5 seconds: a divine seal of 800 at the target point strikes '
-      'every second - enemies inside take %d + 1 x INT pure damage (ignores armor and magic immunity), friendly units '
+      'every second - enemies inside take %d + 1 x AGI pure damage (ignores armor and magic immunity), friendly units '
       'inside (not Azshara) are healed by the same amount. It cannot be interrupted or dispelled. When it ends she '
       'loses 30%% of her maximum hit points (it never kills her).%s|n|n|cffffcc00Cooldown:|r 120 seconds (90 while '
       'she wears the Crown of Zin-Azshari).' % (R_DMG, INT_LINE)], dict(ZC, aran=800.0)),
@@ -208,7 +208,7 @@ FIGHT_LINES = {
 }
 
 # ---------------------------------------------------------------------------------------------- the loot
-# (item id, name, icon, bearer per food: armor, INT, all stats;
+# (item id, name, icon, bearer per food: armor, AGI (INT until 2026-12-05), all stats;
 #  army (night elf units, not heroes; best value per player): attack speed level of ARMY_AS (%), hp regen / s,
 #  mana regen / s, night crit chance, building hp regen / s)
 ITEMS = [
@@ -225,12 +225,12 @@ AS_PCT = [10, 12, 15, 20, 25, 30, 50]
 
 
 def _item_text(it):
-    (iid, name, icon, arm, intel, alls, asl, hp, mp, crit, bld) = it
+    (iid, name, icon, arm, agi, alls, asl, hp, mp, crit, bld) = it
     own = []
     if arm:
         own.append('+%.2g armor' % arm)
-    if intel:
-        own.append('+%.2g Intelligence' % intel)
+    if agi:
+        own.append('+%.2g Agility' % agi)
     if alls:
         own.append('+%.2g to all attributes' % alls)
     lines = ['|cffc080ffThe bearer:|r %s per food its owner uses (follows the food).' % ' and '.join(own),
@@ -542,8 +542,8 @@ def _hero_mods(alt):
         ('umdl', 3, (MODEL_HB if alt else MODEL_NE)[:-4] + '.mdl'), ('usca', 1, 1.0),
         ('uico', 3, ICON_HB if alt else ICON_NE), ('ussi', 3, ICON_HB if alt else ICON_NE),
         ('uhab', 3, ','.join(s[0] for s in SPELLS)), ('uabi', 3, 'AInv,' + (ENVOY if alt else BLESS)), ('ufoo', 0, 5),
-        ('ustr', 0, 18), ('uagi', 0, 15), ('uint', 0, 24), ('ustp', 2, 2.0), ('uagp', 2, 1.5), ('uinp', 2, 3.3),
-        ('upra', 3, 'INT'), ('ua1b', 0, 0), ('udef', 0, 0), ('urac', 3, 'nightelf'), ('usnd', 3, 'HeroMoonPriestess'),
+        ('ustr', 0, 18), ('uagi', 0, 24), ('uint', 0, 15), ('ustp', 2, 2.0), ('uagp', 2, 3.3), ('uinp', 2, 1.5),
+        ('upra', 3, 'AGI'), ('ua1b', 0, 0), ('udef', 0, 0), ('urac', 3, 'nightelf'), ('usnd', 3, 'HeroMoonPriestess'),
         ('ua1r', 0, 600), ('ua1w', 3, 'missile'), ('ua1z', 0, 900),
         ('ua1m', 3, _FX('Abilities', 'Weapons', 'PriestMissile' if alt else 'FaerieDragonMissile',
                         ('PriestMissile' if alt else 'FaerieDragonMissile') + '.mdl')),
@@ -553,7 +553,7 @@ def _hero_mods(alt):
                  ('utub', 3, 'Queen Azshara ascended: the Highborne queen, Envoy of Nordrassil.|n|nSpells: ' + names + '.')]
     else:
         mods += [('unam', 3, 'Queen of the Kaldorei'), ('utip', 3, 'Hire |cffffcc00Queen Azshara|r'),
-                 ('utub', 3, 'Queen Azshara of the night elves, Light of Lights to her people. A ranged caster who '
+                 ('utub', 3, 'Queen Azshara of the night elves, Light of Lights to her people. A ranged hero who '
                              'commands the Well of Eternity; at level 10 Lady Malande comes to judge her - beat her and '
                              'Azshara ascends the throne as the Highborne queen.|n|nSpells: ' + names + '.'),
                  ('ubpx', 0, 0), ('ubpy', 0, 2)]
@@ -595,11 +595,11 @@ def _data():
         L.append('    set AZ_LIn[%d] = "%s"\n    set AZ_LRe[%d] = "%s"\n    set AZ_LOut[%d] = "%s"\n'
                  % (t, _jstr(a), t, _jstr(b), t, _jstr(c)))
     for k, it in enumerate(ITEMS):
-        (iid, name, icon, arm, intel, alls, asl, hp, mp, crit, bld) = it
+        (iid, name, icon, arm, agi, alls, asl, hp, mp, crit, bld) = it
         L.append("    set AZ_IId[%d] = '%s'\n    set AZ_IName[%d] = \"%s\"\n    set AZ_IArm[%d] = %.3f\n"
-                 "    set AZ_IInt[%d] = %.3f\n    set AZ_IAll[%d] = %.3f\n    set AZ_IAs[%d] = %d\n    set AZ_IHp[%d] = %.3f\n"
+                 "    set AZ_IAgi[%d] = %.3f\n    set AZ_IAll[%d] = %.3f\n    set AZ_IAs[%d] = %d\n    set AZ_IHp[%d] = %.3f\n"
                  "    set AZ_IMp[%d] = %.3f\n    set AZ_ICrit[%d] = %.3f\n    set AZ_IBld[%d] = %.3f\n"
-                 % (k, iid, k, name, k, arm, k, intel, k, alls, k, asl, k, hp, k, mp, k, crit, k, bld))
+                 % (k, iid, k, name, k, arm, k, agi, k, alls, k, asl, k, hp, k, mp, k, crit, k, bld))
     for k in range(3):
         L.append('    set AZ_QDmg[%d] = %d.0\n    set AZ_QCap[%d] = %d.0\n    set AZ_QR[%d] = %d.0\n    set AZ_QFz[%d] = %.3f\n'
                  % (k + 1, Q_DMG[k], k + 1, Q_CAP[k], k + 1, Q_R[k], k + 1, Q_FREEZE[k]))
@@ -1331,7 +1331,7 @@ function AZ_Bearer takes unit u returns boolean
     local integer food = GetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_USED)
     local integer i = 0
     local real arm = 0.0
-    local real intel = 0.0
+    local real agi = 0.0
     local real al = 0.0
     local boolean any = false
     loop
@@ -1339,7 +1339,7 @@ function AZ_Bearer takes unit u returns boolean
         if UnitHasItemOfTypeBJ(u, AZ_IId[i]) and pid <= 11 then
             set any = true
             set arm = arm + AZ_IArm[i] * food
-            set intel = intel + AZ_IInt[i] * food
+            set agi = agi + AZ_IAgi[i] * food
             set al = al + AZ_IAll[i] * food
             set AZ_WAs[pid] = IMaxBJ(AZ_WAs[pid], AZ_IAs[i])
             set AZ_WHp[pid] = RMaxBJ(AZ_WHp[pid], AZ_IHp[i])
@@ -1350,7 +1350,7 @@ function AZ_Bearer takes unit u returns boolean
         set i = i + 1
     endloop
     call AZ_SetArmor(u, '@BEARARM@', 35, R2I(arm))
-    call AZ_Stats(u, R2I(al), R2I(al), R2I(intel + al))
+    call AZ_Stats(u, R2I(al), R2I(agi + al), R2I(al))
     return any
 endfunction
 
@@ -1828,7 +1828,7 @@ GLOBALS = '''    // ---- Queen Azshara (azshara.py)
     integer array AZ_IId
     string array AZ_IName
     real array AZ_IArm
-    real array AZ_IInt
+    real array AZ_IAgi
     real array AZ_IAll
     integer array AZ_IAs
     real array AZ_IHp

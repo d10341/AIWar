@@ -1,21 +1,12 @@
 //===========================================================================
 //  Hero level 20 (lv_data.py raises the cap). From level 11 every level gives one ATTRIBUTE POINT: the hero gets a
-//  hidden spell book (A4S0) with one button for its main attribute (A4S1 str / A4S2 agi / A4S3 int); each click
-//  adds +2 to it for good. The button's level is the number of points left. Computer players spend theirs at once.
+//  hidden spell book (A4S0) with three buttons, A4S1 str / A4S2 agi / A4S3 int (2026-12-05, user: spend the point on
+//  any attribute, not only the main one); each click adds +2 to that attribute for good. The buttons' level is the
+//  number of points left. Computer players spend theirs at once, on the main attribute.
 //  Alexstrasza earns soul points instead (her Soul Codex), so she is left out.
 //  Also the Racial Hero passive of the altar heroes (see LV_IsAltar below).
 //  Hashtable: hero 0 = highest level already counted, 1 = points spent, 2 = Racial Hero bonus applied
 //===========================================================================
-function LV_Attr takes unit h returns integer
-    local integer pa = BlzGetUnitIntegerField(h, UNIT_IF_PRIMARY_ATTRIBUTE)
-    if pa == 1 then
-        return 'A4S1'
-    elseif pa == 3 then
-        return 'A4S2'
-    endif
-    return 'A4S3'
-endfunction
-
 function LV_AddMain takes unit h, integer n returns nothing
     local integer pa = BlzGetUnitIntegerField(h, UNIT_IF_PRIMARY_ATTRIBUTE)
     if pa == 1 then
@@ -29,6 +20,31 @@ endfunction
 
 function LV_Spend takes unit h returns nothing
     call LV_AddMain(h, 2)
+endfunction
+
+// a = the button clicked: A4S1 / A4S2 / A4S3
+function LV_SpendOn takes unit h, integer a returns nothing
+    if a == 'A4S1' then
+        call SetHeroStr(h, GetHeroStr(h, false) + 2, true)
+    elseif a == 'A4S2' then
+        call SetHeroAgi(h, GetHeroAgi(h, false) + 2, true)
+    else
+        call SetHeroInt(h, GetHeroInt(h, false) + 2, true)
+    endif
+endfunction
+
+function LV_SetButton takes unit h, integer ab, integer pts returns nothing
+    if pts > 0 then
+        if GetUnitAbilityLevel(h, ab) == 0 then
+            call UnitAddAbility(h, ab)
+            call UnitMakeAbilityPermanent(h, true, ab)
+        endif
+        if GetUnitAbilityLevel(h, ab) != pts then
+            call SetUnitAbilityLevel(h, ab, pts)
+        endif
+    else
+        call UnitRemoveAbility(h, ab)
+    endif
 endfunction
 
 //---------------------------------------------------------------------------
@@ -90,7 +106,6 @@ endfunction
 function LV_Refresh takes unit h returns nothing
     local integer key = GetHandleId(h)
     local integer pts = IMinBJ(GetHeroLevel(h), 20) - 10 - LoadInteger(LV_HT, key, 1)
-    local integer ab = LV_Attr(h)
     if pts > 0 and GetPlayerController(GetOwningPlayer(h)) != MAP_CONTROL_USER then
         loop
             exitwhen pts <= 0
@@ -104,15 +119,11 @@ function LV_Refresh takes unit h returns nothing
             call UnitAddAbility(h, 'A4S0')
             call UnitMakeAbilityPermanent(h, true, 'A4S0')
         endif
-        if GetUnitAbilityLevel(h, ab) == 0 then
-            call UnitAddAbility(h, ab)
-            call UnitMakeAbilityPermanent(h, true, ab)
-        endif
-        if GetUnitAbilityLevel(h, ab) != pts then
-            call SetUnitAbilityLevel(h, ab, pts)
-        endif
-    else
-        call UnitRemoveAbility(h, ab)
+    endif
+    call LV_SetButton(h, 'A4S1', pts)
+    call LV_SetButton(h, 'A4S2', pts)
+    call LV_SetButton(h, 'A4S3', pts)
+    if pts <= 0 then
         call UnitRemoveAbility(h, 'A4S0')
     endif
 endfunction
@@ -147,7 +158,7 @@ function LV_OnSpell takes nothing returns nothing
     local integer a = GetSpellAbilityId()
     if a == 'A4S1' or a == 'A4S2' or a == 'A4S3' then
         if GetUnitAbilityLevel(h, a) > 0 then
-            call LV_Spend(h)
+            call LV_SpendOn(h, a)
             call SaveInteger(LV_HT, GetHandleId(h), 1, LoadInteger(LV_HT, GetHandleId(h), 1) + 1)
             call DestroyEffect(AddSpecialEffectTarget("Abilities\\Spells\\Other\\Levelup\\LevelupCaster.mdl", h, "origin"))
             call LV_Refresh(h)

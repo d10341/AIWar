@@ -2,6 +2,17 @@
 
 ## 2026-12-05
 
+### Điểm thuộc tính sau cấp 10: tự chọn chỉ số
+- Trước đây, từ cấp 11 mỗi điểm thuộc tính chỉ cộng **+2 vào chỉ số chính**. Giờ spell book **Attribute Points** (A4S0) có đủ **3 nút**: Train Strength, Train Agility, Train Intelligence, nằm cạnh nhau. Người chơi bấm nút nào thì chỉ số đó được **+2** vĩnh viễn. Cấp của cả 3 nút là số điểm còn lại.
+- Máy (AI) vẫn tự dồn điểm vào chỉ số chính.
+- Code: `_aiw_src\lv_code.j` (`LV_SpendOn`, `LV_SetButton`), `_aiw_src\lv_data.py` (tooltip, vị trí nút 0/1/2 trong sách).
+
+### Queen Azshara thành hero AGI
+- Chỉ số chính chuyển từ INT sang **AGI**: AGI **24 (+3,3)**, STR 18 (+2,0), INT **15 (+1,5)**. Áp dụng cho cả dạng Night Elf và Highborne.
+- Bốn skill Q/W/E/R giờ cộng theo **AGI** thay cho INT, cùng hệ số như cũ (vì skill đi theo chỉ số chính). Tooltip ghi "x AGI", "Grows with Agility".
+- **Shard of Eternity II–VI** cộng **AGI** cho người đeo (trước là INT), cùng mức theo food. Shard I (giáp) và Crown VII (cả 3 chỉ số) giữ nguyên.
+- Mana của Azshara ít hơn trước vì INT thấp hơn.
+
 ### Azshara Highborne đứng thẳng
 - Lỗi: sau khi lên Highborne (`H0MB`), Azshara đứng và đi khom người. Lý do là unit đã đổi dạng (ANrg) chọn các animation có tag "Alternate". Model Highborne là bản port từ WoW, và trong đó `Stand Alternate`, `Walk Alternate`, `Walk Alternate Fast` là dáng đi rón rén, khom lưng.
 - Sửa: `drop_alternate()` trong `MapGen\azshara.py` đổi tên ba animation này thành `Cinematic ...` lúc build. Game không bao giờ chọn chúng, và `slim.py` bỏ chúng khỏi file. Vì vậy dạng Highborne dùng `Stand` / `Walk` đứng thẳng có sẵn trong model.
