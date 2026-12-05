@@ -2,6 +2,25 @@
 
 ## 2026-12-05
 
+### Quỷ của Keleseth giảm lại; Golem of Hate và hai relic triệu hồi mạnh lên
+- **Quỷ của Keleseth (R Skull of Gul'dan) nerf** (hồi chiêu 33 s mà quỷ trâu, sống lâu thì mất cân bằng): sống 75 → **30 s** (hết trước khi R hồi xong, không chồng đợt). Imp 1500 → **800 máu**, 49-60 → **27-32**, giáp 5 → **2**; Felguard 3000 → **1500**, 89-106 → **47-56**, giáp 10 → **5**; Infernal 5400 → **2700**, 151-180 → **81-96**, giáp 15 → **8**. Tốc đánh / tốc chạy về như trước lần buff. Hồi chiêu vẫn 33 s, hiến máu vẫn 30%.
+- **Golem of Hate** (R của Zovaal Unbound): 3600 máu, 118-144 sát thương, 14 giáp → **7200 máu, 230-284 sát thương, 20 giáp**.
+- **Heart of the Migdol Golem, Core of Ragnaros**: avatar 4200 máu, 73-80 sát thương, 6 giáp → **7000 máu, 149-170 sát thương, 12 giáp**. Tooltip đổi theo. Dimensius giữ nguyên.
+- Build lại sandbox + 12 map: sandbox + 12 map đều OK, `jasscheck` 0 lỗi, pjass 0 lỗi. **Chưa thử trong game.**
+
+### Keleseth: quỷ mạnh hơn, R hồi chiêu còn 1/3
+- **R Skull of Gul'dan**: hồi chiêu 100 → **33 s**.
+- **Quỷ mạnh thêm ~x1,5**: Imp 1000 → **1500 máu**, 33-40 → **49-60** sát thương, giáp 3 → **5**, đánh nhanh hơn (1,0 → 0,9 s); Felguard 2000 → **3000**, 59-70 → **89-106**, giáp 7 → **10** (1,25 → 1,15 s); Infernal 3600 → **5400**, 101-120 → **151-180**, giáp 11 → **15** (1,3 → 1,2 s). Cả ba chạy nhanh hơn 20.
+- Build lại sandbox + 12 map: sandbox + 12 map đều OK, `jasscheck` 0 lỗi, pjass 0 lỗi. **Chưa thử trong game.**
+
+### Prince Keleseth mạnh hơn nhiều; R hiến tế máu bản thân khi không có lính
+- **Chỉ số gốc** (`MapGen\heroes5.py`): STR 17 → **22** (+1,9 → **+2,6**/cấp), AGI 15 → **18** (+1,5 → **+1,8**), INT 21 → **26** (+3,0 → **+3,6**), sát thương gốc 0 → **6**, giáp 0 → **3**. Máu cấp 10 ~952 → **~1235**, cấp 20 ~1427 → **~1885**. `HERO_COMPARE.md` cập nhật.
+- **Q Fel Sacrifice**: hồi 60/80/100% → **100/130/160%** máu còn lại của con bị hiến (máu + mana); **con bị hiến nổ fel: kẻ địch trong 400 nhận 50% lượng hồi đó**. Hồi 9 → **6 s**, tầm 800 → 900.
+- **W Fel Flame**: 120/220/330 → **200/340/480**, vùng 300 → **400**; mỗi lính đồng minh quanh 800 (trước 700) **+20%** (trước +15%), tối đa **6** lính (trước 5). Hồi 7 → **6 s**, tầm 900 → 1000.
+- **E Demonic Pact**: phạm vi 1000 → **1200**, tối đa 15/22/30 → **20/30/40** stack, mỗi stack **+4 sát thương** (trước +3) và **+1,5% kháng phép** (trước 1%); giữ stack 45 → **60 s**.
+- **R Skull of Gul'dan**: tối đa 8 → **12** lính trong 800 → **1000**, quỷ sống 60 → **75 s**, hồi 120 → **100 s**. Quỷ mạnh hơn ~x1,5: Imp 1000 máu / 33-40 / 3 giáp, Felguard 2000 / 59-70 / 7, Infernal 3600 / 101-120 / 11. **Không có lính nào trong phạm vi: Keleseth hiến 30% máu tối đa của mình (không chết vì nó, còn ít nhất 1 máu) và 1 Infernal + 2 Felguard trồi lên từ máu ông** (trước: chiêu bị huỷ). AI máy cũng dùng R theo cách này khi máu trên 60%.
+- Build lại sandbox + 12 map: sandbox + 12 map đều OK, `jasscheck` 0 lỗi, pjass 0 lỗi. **Chưa thử trong game.**
+
 ### Zovaal Unbound: chiêu phạm vi rộng (cỡ Xavius), sát thương cao hơn
 - Q Soul Rend: 220/380/540 → **260/440/620**, nổ trúng **mọi kẻ địch trong 500** quanh mục tiêu với **đủ sát thương** (trước 50% trong 250).
 - W Grasp of the Maw: vẫn hút 60/100/140 mỗi giây mục tiêu chính; **trong lúc vận, mọi kẻ địch khác trong 600 quanh Zovaal mất 30/50/70 mỗi giây** và hồi máu cho ông.

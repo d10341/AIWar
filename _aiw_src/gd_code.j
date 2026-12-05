@@ -107,6 +107,24 @@ function GD_OnDeath takes nothing returns nothing
 endfunction
 
 //---------------------------------------------------------------- Q Fel Sacrifice
+// Fel Sacrifice: the victim bursts, d damage to the enemies within @FS_BLAST_R@ of it
+function GD_Burst takes unit c, real x, real y, real d returns nothing
+    local unit u
+    local group g = CreateGroup()
+    call DestroyEffect(AddSpecialEffect("@FF_BOOM@", x, y))
+    call GroupEnumUnitsInRange(g, x, y, @FS_BLAST_R@, null)
+    loop
+        set u = FirstOfGroup(g)
+        exitwhen u == null
+        call GroupRemoveUnit(g, u)
+        if GetWidgetLife(u) > 0.405 and IsUnitEnemy(u, GetOwningPlayer(c)) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MAGIC_IMMUNE) and GetUnitAbilityLevel(u, 'Aloc') == 0 then
+            call UnitDamageTarget(c, u, d, false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
+        endif
+    endloop
+    call DestroyGroup(g)
+    set g = null
+endfunction
+
 function GD_Sacrifice takes unit c, unit t returns nothing
     local integer lv = GetUnitAbilityLevel(c, 'A0P1')
     local real life = GetWidgetLife(t)
@@ -118,6 +136,7 @@ function GD_Sacrifice takes unit c, unit t returns nothing
     // the spell is a Channel now (Dark Ritual only ever took undead units): the code takes the victim
     if GetWidgetLife(t) > 0.405 then
         call DestroyEffect(AddSpecialEffectTarget("@FS_KILL@", t, "origin"))
+        call GD_Burst(c, GetUnitX(t), GetUnitY(t), gain * @FS_BLAST@)
         call KillUnit(t)
     endif
     if gain < 1.0 then
@@ -284,6 +303,35 @@ function GD_Gather takes unit c returns integer
     return i
 endfunction
 
+// Skull of Gul'dan with no soldier near him: he pays @SK_BLOOD@ of his maximum life (never below 1) and an Infernal and
+// two Felguards rise from his blood
+function GD_Blood takes unit c returns nothing
+    local player p = GetOwningPlayer(c)
+    local real a = GetUnitFacing(c) * bj_DEGTORAD
+    local real x = GetUnitX(c)
+    local real y = GetUnitY(c)
+    local real cost = @SK_BLOOD@ * GetUnitState(c, UNIT_STATE_MAX_LIFE)
+    local unit d
+    local integer k = 0
+    call SetWidgetLife(c, RMaxBJ(1.0, GetWidgetLife(c) - cost))
+    call DestroyEffect(AddSpecialEffectTarget("@SK_KILL@", c, "origin"))
+    call GD_Text(c, "-" + I2S(R2I(cost)))
+    loop
+        exitwhen k > 2
+        if k == 1 then
+            set d = CreateUnit(p, '@INF@', x + 220.0 * Cos(a), y + 220.0 * Sin(a), GetUnitFacing(c))
+            call DestroyEffect(AddSpecialEffect("@SK_INF@", GetUnitX(d), GetUnitY(d)))
+        else
+            set d = CreateUnit(p, '@FELG@', x + 200.0 * Cos(a + (k - 1) * 1.2), y + 200.0 * Sin(a + (k - 1) * 1.2), GetUnitFacing(c))
+            call DestroyEffect(AddSpecialEffect("@SK_RISE@", GetUnitX(d), GetUnitY(d)))
+        endif
+        call UnitApplyTimedLife(d, 'BTLF', @SK_DUR@)
+        set k = k + 1
+    endloop
+    set d = null
+    set p = null
+endfunction
+
 function GD_Skull takes unit c returns nothing
     local integer n = GD_Gather(c)
     local integer i = 0
@@ -296,6 +344,10 @@ function GD_Skull takes unit c returns nothing
     local unit u
     local unit d
     call DestroyEffect(AddSpecialEffectTarget("@SK_FX@", c, "origin"))
+    if n == 0 then
+        call GD_Blood(c)
+        return
+    endif
     loop
         exitwhen i >= n
         set u = GD_A[i]
@@ -398,11 +450,6 @@ function GD_OnCast takes nothing returns nothing
             call SaveReal(GD_HT, GetHandleId(c), 2, GetWidgetLife(t))
         endif
         set t = null
-    elseif id == 'A0P4' then
-        if GD_Gather(c) == 0 then
-            set bad = true
-            call DisplayTimedTextToPlayer(GetOwningPlayer(c), 0.0, 0.0, 3.0, "|cffffcc00Skull of Gul'dan:|r none of your soldiers stands near Keleseth.")
-        endif
     endif
     if bad then
         call PauseUnit(c, true)
@@ -461,7 +508,7 @@ function GD_AI takes unit h returns nothing
         endif
     endloop
     // Skull of Gul'dan: in a real fight, with soldiers around to turn
-    if ne >= 4 and GD_Ready(h, 'A0P4') and GD_Gather(h) >= 4 then
+    if ne >= 4 and GD_Ready(h, 'A0P4') and (GD_Gather(h) >= 4 or (GD_Gather(h) == 0 and GetWidgetLife(h) > 0.6 * GetUnitState(h, UNIT_STATE_MAX_LIFE))) then
         call IssueImmediateOrder(h, "channel")
         return
     endif

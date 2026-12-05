@@ -75,8 +75,9 @@ NEW_BUFFS = [('Bcri', 'B0P1', [('fnam', 3, 'Shadow Corruption'), ('ftip', 3, 'Sh
                                ('fart', 3, P + 'BTNTerrorBlade.blp'),
                                ('ftat', 3, B1.join(('Abilities', 'Spells', 'Undead', 'Curse', 'CurseTarget.mdl'))),
                                ('fta0', 3, 'overhead')])]
-STATS = [('ustr', 0, 17), ('uagi', 0, 15), ('uint', 0, 21), ('ustp', 2, 1.9), ('uagp', 2, 1.5), ('uinp', 2, 3.0),
-         ('upra', 3, 'INT'), ('ua1b', 0, 0), ('udef', 0, 0)]
+# 2026-12-05 (user: 'Keleseth needs to be much stronger'): was 17/15/21 +1.9/1.5/3.0, damage 0, armor 0
+STATS = [('ustr', 0, 22), ('uagi', 0, 18), ('uint', 0, 26), ('ustp', 2, 2.6), ('uagp', 2, 1.8), ('uinp', 2, 3.6),
+         ('upra', 3, 'INT'), ('ua1b', 0, 6), ('udef', 0, 3)]
 
 
 def load():

@@ -44,7 +44,8 @@ for _t in ('lordanthricyst_02', 'ragnaros2_skin01', 'ragnaros2_skin02', 'Ragnaro
 
 _T = objects.VAULT_GUARDS[0]                      # ('n002', 'nggr', 'Vault Titan', 14000, 240, 18, 1.7)
 # 2026-12-05 (user): summons now, with 1.5 x the old stats (1/5 of a Titan): 4200 hit points, 72 damage, 6 armor
-HP, DAMAGE, ARMOR = [int(round(1.5 * round(v / 5.0))) for v in _T[3:6]]   # 4200, 72, 6
+# later the same day (user: above Keleseth's Infernal, which costs no gold): 7000 hit points, 148 + 1d22 damage, 12 armor
+HP, DAMAGE, ARMOR, SIDES = 7000, 148, 12, 22
 RAG_SCALE = 0.11
 
 
@@ -105,7 +106,7 @@ def files(av):
 
 def units(av=None):
     av = av or {}
-    common = [('uhpm', 0, HP), ('ua1b', 0, DAMAGE), ('ua1d', 0, 1), ('ua1s', 0, 8), ('udef', 0, ARMOR),
+    common = [('uhpm', 0, HP), ('ua1b', 0, DAMAGE), ('ua1d', 0, 1), ('ua1s', 0, SIDES), ('udef', 0, ARMOR),
               ('ua1t', 3, 'chaos'), ('uhpr', 2, 3.0),
               ('ufoo', 0, 0), ('umpm', 0, 500), ('umpi', 0, 500), ('umpr', 2, 2.0), ('ucol', 2, 48.0)]
     golem = [('unam', 3, 'Migdol Golem'), ('utip', 3, 'Migdol Golem'),

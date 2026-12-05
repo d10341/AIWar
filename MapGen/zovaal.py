@@ -24,7 +24,8 @@ Unbound skills (one hero never has two abilities on the same base).  2026-12-05 
   R Golem of Hate (Inferno): a Golem of Hate crashes down (stun + damage where it lands) and fights for 180 seconds;
     the golem has 1.2 x the stats of the Infernal the original spell calls (1800 hp, 58 + 1d14 damage, 7 armor).
     Model "Darklegion golem of Hate" by Xelos / Tianma (from MU Origins 2), the user's download.
-    2026-12-05 (user: 'Golem of Hate x2 strength'): 2 x those stats - 3600 hp, 116 + 2d14 damage, 14 armor.
+    2026-12-05 (user: 'Golem of Hate x2 strength'): 2 x those stats - 3600 hp, 116 + 2d14 damage, 14 armor; later the
+    same day doubled again to stay above Keleseth's Infernal: 7200 hp, 228 + 2d28 damage, 20 armor.
   Innate Lord of the Maw (2026-12-05, user: 'unbound Zovaal gets a stronger summoner innate, he is still weaker than
     the new heroes'): every 12 s a Mawsworn Soulguard rises next to him (at most 4 from the timer); an enemy non-hero
     unit dying within 900 rises as one 30% of the time and an enemy hero dying within 1200 gives two (at most 6 in
@@ -91,7 +92,7 @@ SPELLS = [
      dict(ZC, aran=800.0)),
     ('A1Z4', 'AUin', 3, 'R', 'Golem of Hate', P + 'BTNInfernal.blp', 1, None, None,
      ['A Golem of Hate crashes down at the target point (%d damage and a stun to enemies within %d) and fights for Zovaal '
-      'for 180 seconds: 3600 hit points, 116 + 2d14 damage, 14 armor, immune to magic, burns nearby enemies. Three '
+      'for 180 seconds: 7200 hit points, 228 + 2d28 damage, 20 armor, immune to magic, burns nearby enemies. Three '
       'Mawsworn Soulguards rise around it.|n|n|cffffcc00Cooldown:|r 180 seconds.' % (R_DMG, R_AREA)],
      {'Uin4': GOLEM, 'Uin1': R_DMG, 'aare': R_AREA}),
 ]
@@ -177,7 +178,7 @@ def units(zv=None):
     # 2.4 x the Infernal (ninf: 1500 hp, 48 + 1d12, armor 6) = 2 x the old 1.2 x; keeps its spell immunity, immolation
     # and resistant skin
     golem = [('unam', 3, 'Golem of Hate'), ('utip', 3, 'Golem of Hate'), ('ides', 3, 'A golem of hate called by Zovaal.'),
-             ('uhpm', 0, 3600), ('ua1b', 0, 116), ('ua1d', 0, 2), ('ua1s', 0, 14), ('udef', 0, 14),
+             ('uhpm', 0, 7200), ('ua1b', 0, 228), ('ua1d', 0, 2), ('ua1s', 0, 28), ('udef', 0, 20),
              ('uico', 3, P + 'BTNInfernal.blp')]
     if (zv or {}).get(GOLEM_MODEL):
         golem += [('umdl', 3, GOLEM_MODEL[:-4] + '.mdl'), ('usca', 1, 0.95)]

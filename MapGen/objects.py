@@ -199,10 +199,10 @@ SUPER_ITEMS += [
 # third wave: transformation relics (avatars.py; same mechanism as the Heart of Dimensius, 1/5 of a Vault Titan)
 SUPER_ITEMS += [
     ('I15A', 'rhth', 'Heart of the Migdol Golem', 'A009,AIl2,AId5', 6000, 1000,
-     ['Use: summon a Migdol Golem for 60 s - 4200 hit points, 72 damage, 6 armor (10 min cooldown)',
+     ['Use: summon a Migdol Golem for 60 s - 7000 hit points, 149-170 damage, 12 armor (10 min cooldown)',
       'The golem casts Boulder Toss, Seismic Slam, Crushing Blows and Fissure', '+300 hit points', '+5 armor'], True),
     ('I15B', 'ofir', 'Core of Ragnaros', 'A00A,AIx3,AIl2', 6000, 1000,
-     ['Use: summon Ragnaros the Firelord for 60 s - 4200 hit points, 72 damage, 6 armor, hurls fire (10 min cooldown)',
+     ['Use: summon Ragnaros the Firelord for 60 s - 7000 hit points, 149-170 damage, 12 armor, hurls fire (10 min cooldown)',
       'Ragnaros casts Wrath of Ragnaros, Lava Wave, Molten Aura and Fury of the Firelord', '+3 to all attributes',
       '+300 hit points'], True),
 ]

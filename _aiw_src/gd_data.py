@@ -42,22 +42,28 @@ PAS = 'ReplaceableTextures\\PassiveButtons\\PASBTN%s.blp'
 # --------------------------------------------------------------------------- numbers (tooltips and code share them)
 # Q Fel Sacrifice
 # (2026-12-02, second pass: every number raised at the user's request; first pass in the comments)
-FS_PART = (0.60, 0.80, 1.00)          # was 0.40 / 0.60 / 0.80
-FS_COST, FS_CD, FS_RANGE = 25, 9.0, 800.0      # cooldown was 12
+# 2026-12-05 third pass (user: 'Keleseth much stronger, every skill buffed hard'): previous values in the comments
+FS_PART = (1.00, 1.30, 1.60)          # was 0.60 / 0.80 / 1.00
+FS_BLAST, FS_BLAST_R = 0.5, 400.0     # new: the victim bursts, half of the gain as damage to enemies around it
+FS_COST, FS_CD, FS_RANGE = 25, 6.0, 900.0      # cooldown was 9, range 800
 # W Fel Flame
-FF_DMG = (120, 220, 330)              # was 75 / 140 / 210
-FF_BONUS, FF_MAXN, FF_ALLY_R = 0.15, 5, 700.0  # was +10% per soldier within 600
-FF_AOE = 300.0                        # was 250
-FF_COST, FF_CD, FF_RANGE = (100, 110, 120), 7.0, 900.0   # cooldown was 9, range 800
+FF_DMG = (200, 340, 480)              # was 120 / 220 / 330
+FF_BONUS, FF_MAXN, FF_ALLY_R = 0.20, 6, 800.0  # was +15% per soldier, 5, within 700
+FF_AOE = 400.0                        # was 300
+FF_COST, FF_CD, FF_RANGE = (100, 110, 120), 6.0, 1000.0  # cooldown was 7, range 900
 FF_SPEED = 1100.0             # fireball speed
 # E Demonic Pact
-DP_R = 1000.0                         # was 800
-DP_CAP = (15, 22, 30)                 # was 10 / 15 / 20
-DP_DMG, DP_RES = 3, 0.01              # damage per stack was 2
-DP_HOLD, DP_STEP = 45.0, 1.0          # hold was 30
+DP_R = 1200.0                         # was 1000
+DP_CAP = (20, 30, 40)                 # was 15 / 22 / 30
+DP_DMG, DP_RES = 4, 0.015             # was 3 / 1%
+DP_HOLD, DP_STEP = 60.0, 1.0          # hold was 45
 # R Skull of Gul'dan
-SK_N, SK_R, SK_DUR = 8, 800.0, 60.0   # was 6 soldiers, 600 range, 45 seconds
-SK_COST, SK_CD = 150, 120.0           # cooldown was 150
+SK_N, SK_R, SK_DUR = 12, 1000.0, 30.0  # was 8 soldiers, 800 range, 60 seconds; 75 s for a while on 2026-12-05,
+                                       # cut to 30 s with the 33 s cooldown (user: short cooldown + tanky + long life = unbalanced)
+SK_COST, SK_CD = 150, 33.0            # cooldown was 100 (2026-12-05 user: a third), before that 120
+# new: no soldier to take -> he sacrifices SK_BLOOD of his own maximum life (never below 1) for an Infernal and two
+# Felguards
+SK_BLOOD = 0.30
 SK_TIER = (2, 4)              # unit level <= 2: Imp, <= 4: Felguard, higher: Infernal
 FAST = 0.04                   # period of the fireball timer in gd_code.j
 # Betrayer (innate): allied units and heroes within BT_R get x BT_X critical strike chance and + BT_ADD critical
@@ -70,9 +76,11 @@ CRIT_ABILS = ('AOcr', 'ACct', 'A0R2', 'A3S1', 'A3S2', 'A3S3')
 
 # demons: (id, base, name, level, hp, armor, (base damage, dice, sides), cooldown, speed, scale, tint or None)
 DEMONS = [
-    (IMP, 'nfgu', 'Imp', 3, 650, 2, (21, 1, 5), 1.0, 340, 0.75, (255, 150, 90)),       # was 400 hp, 14-16 dmg
-    (FELG, 'nfgb', 'Felguard', 5, 1300, 5, (38, 1, 8), 1.25, 310, 1.35, None),     # was 850 hp, 25-30; Cleaving Attack
-    (INF, 'ninf', 'Infernal', 9, 2400, 8, (68, 1, 14), 1.3, 330, 1.15, None),      # was 1500 hp, 49-60; Immolation,
+    # 2026-12-05: raised to 1500 / 3000 / 5400 hp, then nerfed the same day (user: too strong with a 33 s cooldown)
+    # to below the first 12-05 pass
+    (IMP, 'nfgu', 'Imp', 3, 800, 2, (26, 1, 6), 1.0, 340, 0.75, (255, 150, 90)),       # 27-32 dmg
+    (FELG, 'nfgb', 'Felguard', 5, 1500, 5, (46, 1, 10), 1.25, 310, 1.35, None),    # 47-56; Cleaving Attack
+    (INF, 'ninf', 'Infernal', 9, 2700, 8, (80, 1, 16), 1.3, 330, 1.15, None),      # 81-96; Immolation,
 ]                                                                                   # spell immunity
 
 ART = {
@@ -98,8 +106,9 @@ def pct(v):
 def fs_text(lv):
     return ('Keleseth sacrifices one of your own units (any unit but a hero) and regains %s of its remaining hit '
             'points as life and the same amount as mana. The bigger the victim, the bigger the reward: a Tauren or a '
-            'Knight fills him almost to the top.|n|n%s %d seconds.'
-            % (G % pct(FS_PART[lv - 1]), Y % 'Cooldown:', FS_CD))
+            'Knight fills him almost to the top. The victim bursts in fel fire: enemies within %d of it take %s of that gain as '
+            'damage.|n|n%s %d seconds.'
+            % (G % pct(FS_PART[lv - 1]), FS_BLAST_R, G % pct(FS_BLAST), Y % 'Cooldown:', FS_CD))
 
 
 def ff_text(lv):
@@ -119,13 +128,16 @@ def dp_text(lv):
 
 
 def sk_text():
-    return ('Keleseth sacrifices up to %s of your soldiers within %d of him, the nearest first (not heroes, summoned '
+    return (('Keleseth sacrifices up to %s of your soldiers within %d of him, the nearest first (not heroes, summoned '
             'units, workers or machines). Each one rises as a demon for %d seconds, by its level:|n'
             '%s Imp (%s)|n%s Felguard (%s, cleaving attack)|n%s Infernal (%s, immolation, spell immunity)|n|n'
             '%s %d seconds.'
             % (G % SK_N, SK_R, SK_DUR, Y % 'Level 1-%d:' % SK_TIER[0], demon_stats(0),
                Y % 'Level %d-%d:' % (SK_TIER[0] + 1, SK_TIER[1]), demon_stats(1),
                Y % 'Level %d and higher:' % (SK_TIER[1] + 1), demon_stats(2), Y % 'Cooldown:', SK_CD))
+            .replace('|n|n' + Y % 'Cooldown:', '|nNo soldier near him: he sacrifices %s of his own maximum life '
+                     'instead (he cannot die from it) and an Infernal and two Felguards rise from his blood.|n|n'
+                     % (G % pct(SK_BLOOD)) + Y % 'Cooldown:'))
 
 
 def demon_stats(i):
@@ -255,7 +267,8 @@ def jass(name='gd_code.j'):
         'FF_PCT': '%d' % round(FF_BONUS * 100), 'FF_AOE': '%.1f' % FF_AOE, 'FF_STEP': '%.2f' % (FF_SPEED * FAST),
         'FAST': '%.2f' % FAST,
         'DP_R': '%.1f' % DP_R, 'DP_HOLD': '%.1f' % DP_HOLD, 'DP_STEP': '%.2f' % DP_STEP,
-        'SK_N': '%d' % SK_N, 'SK_R': '%.1f' % SK_R, 'SK_DUR': '%.1f' % SK_DUR,
+        'SK_N': '%d' % SK_N, 'SK_R': '%.1f' % SK_R, 'SK_DUR': '%.1f' % SK_DUR, 'SK_BLOOD': '%.3f' % SK_BLOOD,
+        'FS_BLAST': '%.3f' % FS_BLAST, 'FS_BLAST_R': '%.1f' % FS_BLAST_R,
         'T1': '%d' % SK_TIER[0], 'T2': '%d' % SK_TIER[1], 'BT_R': '%.1f' % BT_R, 'BT_AB': BT_AB,
     }
     rep.update({k: esc(v) for k, v in ART.items()})
