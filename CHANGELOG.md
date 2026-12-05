@@ -1,5 +1,25 @@
 ﻿# Changelog
 
+## 2026-12-06
+
+### Winter Mage và Anayel Lunarblade làm lại (mạnh ngang các tướng sửa đợt trước)
+- **Winter Mage** (`H0WM`, `MapGen/heroes11.py`):
+  - **Nội tại mới Eternal Winter** (`A1W7`, aura âm lên kẻ địch): kẻ địch trong **700** quanh bà **chậm 30% tốc chạy, 20% tốc đánh**; hồi mana **+100%** (`A1W8`, AIrm).
+  - Q Glacial Nova: **200/340/480** cho mọi kẻ địch trong **500** + **120/200/280** thêm vào mục tiêu; chậm **8/10/12 s** (hero 4/5/6 s); hồi 8 s.
+  - W Winter Storm: **không cắt được** — cơn bão chuyển cho dummy bất tử ngay lúc cast, Winter Mage đi lại / cast chiêu khác ngay. Vùng 200 → **450**, 10 đợt **60/90/120**; mỗi giây kẻ địch trong bão bị Slow **4 s**. Hồi 10 s.
+  - E Ice Armor: **+6/9/12 giáp, 60 s**, kẻ đánh bị chậm **8/10/12 s** (hero 5/6/7 s). Autocast gốc (`AUfu`) chỉ bật khi đồng minh bị đánh nên hầu như không thấy, giờ thêm **tự phủ**: mỗi 1,5 s bà tự phủ cho mình, rồi đồng minh gần nhất chưa có giáp (ưu tiên hero), qua dummy (`A1W6`).
+  - R Freezing Field: 6 → **8 s**, mỗi 0,5 → **0,33 s** một vụ nổ **150** + chỉ số trong vùng 200 → **300**, tầm 600 → **900**; mọi kẻ địch trúng **bị trói chân 1,5 s** (Ensnare, `A1W9`) và chậm **6 s**.
+  - Chỉ số gốc 16/15/22 → **18/15/26**, tăng mỗi cấp 1,8/1,5/3,1 → **2,2/1,5/3,6**.
+- **Anayel Lunarblade** (`H0BM`, `MapGen/heroes3.py`) — đấu sĩ tự lực, càng đánh càng nhanh:
+  - **Nội tại mới Weapon Master** (`A0B5`): mỗi đòn đánh trúng kẻ địch +1 **Thuần thục** (tối đa **20**, mất hết sau 6 s không đánh). Mỗi điểm **+4% tốc đánh, +3 sát thương, 1% hút máu** (tối đa +80% / +60 / 20%). Đủ 20 điểm: cứ đòn thứ 4 chém thêm **Lunar Edge** 100% sát thương cho mọi kẻ địch trong 250. **Học hỏi vĩnh viễn**: +1 AGI mỗi 5 quân giết, +3 AGI mỗi hero, tối đa +60 AGI.
+  - Q Slash Strike: quân trên đường **150/250/350**, mục tiêu **2 × 200/330/460**; tầm 600 → **800**, hồi 10 → **8 s**; **+5 Thuần thục**.
+  - W Fan of Moonblades: **180/300/420** mỗi kẻ địch, **bỏ giới hạn tổng**, vùng **500**, hồi 9 → **6 s**; +1 Thuần thục mỗi kẻ địch trúng (tối đa +5).
+  - E Lunar Reflexes: né **20/30/40%** + **20% chí mạng ×2/×2,5/×3** (`A0B6` ẩn, theo cấp E; đã thêm vào `gd_data.CRIT_ABILS` cho aura Betrayer).
+  - R Moonblade Storm: 5 → **8 s**, **250** sát thương/giây trong **300** + **AGI mỗi giây**; trong lúc xoay Thuần thục luôn đầy và **hồi 25%** sát thương gây ra; hồi 180 → **120 s**.
+  - Chỉ số gốc 18/21/14 → **22/26/14**, tăng mỗi cấp 2,0/2,3 → **2,4/3,0** (INT 1,6), **+8 sát thương** gốc.
+- `HERO_COMPARE.md` cập nhật hai dòng H0WM, H0BM.
+- Build lại sandbox + 12 map: OK, jasscheck 0 lỗi, pjass 13/13. **Chưa thử trong game.**
+
 ## 2026-12-05
 
 ### Quỷ của Keleseth sống gấp đôi; Marketplace bán sách kinh nghiệm

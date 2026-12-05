@@ -9,6 +9,21 @@ Spells (every one ice and snow); one hero never has two abilities on the same ba
   E Ice Armor        Frost Armor (Blizzard numbers, autocast)
   R Freezing Field   ultimate, written for 1.24: for 6 seconds, every half second a frost nova bursts on a random
                      enemy within 600 of her (70 damage in 200, slowing); she can keep moving and casting
+
+2026-12-06 rework (user: 'an Eternal Winter innate that always slows enemies around her and +100% mana regeneration,
+Frost Armor autocasts but nothing happens, W wider and impossible to interrupt, every slow lasts longer, R must root
+too' - as strong as the heroes reworked the day before):
+  innate Eternal Winter A1W7 (AOae with negative values on enemies: -30% move, -20% attack speed within 700) and
+         A1W8 (AIrm, +100% mana regeneration)
+  Q  Frost Nova 200/340/480 in 500 + 120/200/280 to the target, slow 8/10/12 s (heroes 4/5/6), cd 8
+  W  the hero's Blizzard is handed to an invulnerable dummy (A1WB) at once and she stops channelling: nothing can
+     interrupt it, she moves and casts freely; 450 wide, 10 waves of 60/90/120; every second enemies in it are slowed
+     for 4 s (A1WA, Slow)
+  E  Frost Armor +6/9/12 armor for 60 s, attackers slowed 8/10/12 s (heroes 5/6/7); the AUfu autocast only fires
+     on allies being attacked, so WM_Armor also coats her and the nearest uncoated ally (heroes first) every 1.5 s
+     through a dummy (A1W6)
+  R  8 s, every 0.33 s a nova (150 + main attribute share, 300 wide, slow 6 s) on a random enemy within 900, and
+     every enemy it hits is rooted 1.5 s (A1W9, Ensnare)
 """
 import os
 
@@ -23,18 +38,58 @@ MISSILE = 'war3mapImported\\WinterMissile.mdx'
 OWN_FILES = {MODEL: os.path.join(MODEL_DIR, 'WinterMage2.0.mdx'), MISSILE: os.path.join(MODEL_DIR, 'WinterMissile.mdx')}
 ZT = {'Htc1': 0.0, 'Htc3': 0.0, 'Htc4': 0.0, 'aare': 1.0, 'adur': 0.01, 'ahdu': 0.01, 'acat': ''}   # no target
 # (id, base, slot, hotkey, name, icon or None, levels, mana, cooldown, tips, fields)
+Q_AOE, Q_TGT, Q_SLOW, Q_HSLOW = [200.0, 340.0, 480.0], [120.0, 200.0, 280.0], [8.0, 10.0, 12.0], [4.0, 5.0, 6.0]
+W_R, W_WAVE, W_WAVES, W_SLOW = 450.0, [60.0, 90.0, 120.0], 10, 4.0
+E_ARMOR, E_SLOW, E_HSLOW, E_DUR, E_EVERY = [6.0, 9.0, 12.0], [8.0, 10.0, 12.0], [5.0, 6.0, 7.0], 60.0, 1.5
+R_DUR, R_STEP, R_RANGE, R_DMG, R_AREA, R_SLOW, R_ROOT = 8.0, 0.33, 900.0, 150.0, 300.0, 6.0, 1.5
+R_N = int(R_DUR / R_STEP + 0.5)                              # 24 novas
+AURA_R, AURA_MOVE, AURA_ATK, MANA_REGEN = 700.0, 0.30, 0.20, 1.0
+SP = '|n|n|cffffcc00Cooldown:|r %d seconds.'
 SPELLS = [
-    ('A1W1', 'AUfn', 0, 'Q', 'Glacial Nova', None, 3, None, None, None, {}),
-    ('A1W2', 'AHbz', 1, 'W', 'Winter Storm', None, 3, None, None, None, {}),
-    ('A1W3', 'AUfu', 2, 'E', 'Ice Armor', None, 3, None, None, None, {}),
-    ('A1W4', 'AHtc', 3, 'R', 'Freezing Field', P + 'BTNFreezingBreath.blp', 1, [175], [120],
-     ['For 6 seconds, every half second a frost nova bursts on a random enemy within 600 of the Winter Mage: 70 damage '
-      'to enemies within 200, which are slowed. She can keep moving and casting.|n|n|cffffcc00Cooldown:|r 120 seconds.'],
-     dict(ZT)),
+    ('A1W1', 'AUfn', 0, 'Q', 'Glacial Nova', None, 3, [125] * 3, [8] * 3, None, {}),
+    ('A1W2', 'AHbz', 1, 'W', 'Winter Storm', None, 3, [100, 110, 120], [10] * 3, None, {}),
+    ('A1W3', 'AUfu', 2, 'E', 'Ice Armor', None, 3, [40] * 3, [2] * 3, None, {}),
+    ('A1W4', 'AHtc', 3, 'R', 'Freezing Field', P + 'BTNFreezingBreath.blp', 1, [175], [120], None, dict(ZT)),
 ]
-NEW_ABILITIES = [('A1W5', 'AUfn', 'Freezing Field (nova)', {'Ufn1': 70.0, 'Ufn2': 0.0, 'aare': 200.0, 'adur': 2.0,
-                                                            'ahdu': 1.0, 'amcs': 0, 'acdn': 0.0, 'aran': 2000.0})]
-STATS = [('ustr', 0, 16), ('uagi', 0, 15), ('uint', 0, 22), ('ustp', 2, 1.8), ('uagp', 2, 1.5), ('uinp', 2, 3.1),
+Q_AOE_R = 500.0
+_TIPS = {
+    'A1W1': ['Blasts an enemy with ice: %d damage to it and %d to every other enemy within %d. They are slowed for %d '
+             'seconds (heroes %d).' % (Q_AOE[i] + Q_TGT[i], Q_AOE[i], Q_AOE_R, Q_SLOW[i], Q_HSLOW[i]) + SP % 8
+             for i in range(3)],
+    'A1W2': ['A winter storm rages on the target area (%d wide): %d waves of %d damage. Nothing can interrupt it - the '
+             'Winter Mage is free to move and cast at once. Every second enemies in the storm are slowed for %d '
+             'seconds.' % (W_R, W_WAVES, W_WAVE[i], W_SLOW) + SP % 10 for i in range(3)],
+    'A1W3': ['Coats an ally in ice for %d seconds: +%d armor, and melee attackers are slowed for %d seconds (heroes %d). '
+             'The Winter Mage also coats herself and the nearest uncoated ally (heroes first) by herself every %.1f '
+             'seconds.' % (E_DUR, E_ARMOR[i], E_SLOW[i], E_HSLOW[i], E_EVERY) + SP % 2 for i in range(3)],
+    'A1W4': ['For %d seconds, every %.2f seconds a frost nova bursts on a random enemy within %d of the Winter Mage: '
+             '%d damage to enemies within %d, which are rooted for %.1f seconds and slowed for %d seconds. She can keep '
+             'moving and casting.' % (R_DUR, R_STEP, R_RANGE, R_DMG, R_AREA, R_ROOT, R_SLOW) + SP % 120],
+}
+_FIELDS = {
+    'A1W1': {'Ufn1': Q_AOE, 'Ufn2': Q_TGT, 'aare': Q_AOE_R, 'adur': Q_SLOW, 'ahdu': Q_HSLOW},
+    'A1W2': {'Hbz1': W_WAVES, 'Hbz2': W_WAVE, 'Hbz6': [w * 40 for w in W_WAVE], 'aare': W_R},
+    'A1W3': {'Ufa1': E_DUR, 'Ufa2': E_ARMOR, 'adur': E_SLOW, 'ahdu': E_HSLOW},
+}
+SPELLS = [s[:9] + (_TIPS[s[0]], dict(s[10], **_FIELDS.get(s[0], {}))) for s in SPELLS]
+_NV = {'amcs': 0, 'acdn': 0.0, 'aran': 2000.0, 'acas': 0.0}
+NEW_ABILITIES = [
+    ('A1W5', 'AUfn', 'Freezing Field (nova)', dict(_NV, Ufn1=R_DMG, Ufn2=0.0, aare=R_AREA, adur=R_SLOW, ahdu=R_SLOW)),
+    ('A1W6', 'AUfu', 'Ice Armor (auto)', dict(_NV, Ufa1=E_DUR, Ufa2=E_ARMOR, adur=E_SLOW, ahdu=E_HSLOW)),
+    ('A1W7', 'AOae', 'Eternal Winter', {
+        'Oae1': -AURA_MOVE, 'Oae2': -AURA_ATK, 'aare': AURA_R, 'atar': 'air,ground,enemy,vuln,invu,neutral',
+        'aart': P + 'BTNBreathOfFrost.blp', 'abpx': 3, 'abpy': 1, 'atp1': 'Eternal Winter',
+        'aub1': 'Endless winter follows the Winter Mage: enemies within %d of her move %d%% slower and attack %d%% '
+                'slower, and her mana regenerates %d%% faster.' % (AURA_R, AURA_MOVE * 100, AURA_ATK * 100,
+                                                                  MANA_REGEN * 100)}),
+    ('A1W8', 'AIrm', 'Eternal Winter (mana)', {'Imrp': MANA_REGEN}),
+    ('A1W9', 'Aens', 'Freezing Field (root)', dict(_NV, adur=R_ROOT, ahdu=R_ROOT, aran=600.0,
+                                                   atar='air,ground,enemy,neutral')),
+    ('A1WA', 'Aslo', 'Winter Storm (slow)', dict(_NV, Slo1=0.5, Slo2=0.25, adur=W_SLOW, ahdu=W_SLOW, aran=1200.0)),
+    ('A1WB', 'AHbz', 'Winter Storm (storm)', dict(_NV, Hbz1=W_WAVES, Hbz2=W_WAVE, Hbz6=[w * 40 for w in W_WAVE],
+                                                  aare=W_R, aran=99999.0)),
+]
+STATS = [('ustr', 0, 18), ('uagi', 0, 15), ('uint', 0, 26), ('ustp', 2, 2.2), ('uagp', 2, 1.5), ('uinp', 2, 3.6),
          ('upra', 3, 'INT'), ('ua1b', 0, 0), ('udef', 0, 0)]
 
 
@@ -72,7 +127,7 @@ def w3a_entries(h11=None):
             ms.append(F('arlv', 6))
         for fid, v in fields.items():
             if not leveled(fid):
-                ms.append(F(fid, v))
+                ms.append(F(fid, v[0] if isinstance(v, list) else v))
         for lv in range(1, levels + 1):
             ms.append(F('atp1', '%s [|cffffcc00%s|r] - [|cffffcc00Level %d|r]' % (name, key, lv), lv))
             if tips:
@@ -81,10 +136,17 @@ def w3a_entries(h11=None):
                 ms += [F('amcs', mana[lv - 1], lv), F('acdn', float(cd[lv - 1]), lv)]
             for fid, v in fields.items():
                 if leveled(fid):
-                    ms.append(F(fid, v, lv))
+                    ms.append(F(fid, v[lv - 1] if isinstance(v, list) else v, lv))
         out.append((base, nid, ms))
     for nid, base, name, fields in NEW_ABILITIES:
-        out.append((base, nid, [F('anam', name), F('alev', 1), F('aher', 0)] + [F(f, v, 1) for f, v in fields.items()]))
+        n = max([len(v) for v in fields.values() if isinstance(v, list)] or [1])
+        ms = [F('anam', name), F('alev', n), F('aher', 0)]
+        for fid, v in fields.items():
+            if not leveled(fid):
+                ms.append(F(fid, v[0] if isinstance(v, list) else v))
+            else:
+                ms += [F(fid, v[lv - 1] if isinstance(v, list) else v, lv) for lv in range(1, n + 1)]
+        out.append((base, nid, ms))
     return out
 
 
@@ -99,10 +161,10 @@ def units(h11=None):
         ('Hjai', HERO, [
             ('unam', 3, 'Winter Mage'), ('upro', 3, 'Winter Mage'), ('utip', 3, 'Hire the |cffffcc00Winter Mage|r'),
             ('utub', 3, 'A sorceress of endless winter. A ranged caster who freezes, slows and buries her enemies in '
-                        'snow.|n|nSpells: Glacial Nova, Winter Storm, Ice Armor and Freezing Field (ultimate).'),
+                        'snow.|n|nInnate: Eternal Winter.|nSpells: Glacial Nova, Winter Storm, Ice Armor and Freezing Field (ultimate).'),
             ('umdl', 3, MODEL[:-4] + '.mdl'), ('ua1m', 3, MISSILE[:-4] + '.mdl'), ('usca', 1, 1.0),
             ('uico', 3, icon), ('ussi', 3, icon),
-            ('uhab', 3, ','.join(s[0] for s in SPELLS)), ('uabi', 3, 'AInv'), ('ufoo', 0, 5), ('urac', 3, 'human'),
+            ('uhab', 3, ','.join(s[0] for s in SPELLS)), ('uabi', 3, 'AInv,A1W7,A1W8'), ('ufoo', 0, 5), ('urac', 3, 'human'),
             ('ubpx', 0, 3), ('ubpy', 0, 2),
         ] + STATS)]
 
@@ -111,9 +173,26 @@ def files(h11):
     return dict(h11)
 
 
+GLOBALS = '''    // ---- Winter Mage
+    group WM_G = null
+'''
+
 JASS = r'''//===========================================================================
-//  Winter Mage: Freezing Field
+//  Winter Mage (2026-12-06 rework): Freezing Field, Winter Storm, Ice Armor
 //===========================================================================
+function WM_Foe takes unit u, player p returns boolean
+    return GetWidgetLife(u) > 0.405 and IsUnitEnemy(u, p) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MAGIC_IMMUNE) and GetUnitAbilityLevel(u, 'Aloc') == 0
+endfunction
+
+function WM_Dummy takes player p, real x, real y, integer abil, integer lv, real life returns unit
+    local unit d = CreateUnit(p, '@DUMMY@', x, y, 0.0)
+    call UnitApplyTimedLife(d, 'BTLF', life)
+    call UnitAddAbility(d, abil)
+    call SetUnitAbilityLevel(d, abil, lv)
+    return d
+endfunction
+
+// R: every @R_STEP@ s a nova on a random enemy within @R_RANGE@; everything it hits is rooted
 function WM_Field takes nothing returns nothing
     local unit c = GetTriggerUnit()
     local player p = GetOwningPlayer(c)
@@ -124,15 +203,15 @@ function WM_Field takes nothing returns nothing
     local integer i = 0
     local integer n
     loop
-        exitwhen i >= 12 or GetWidgetLife(c) <= 0.405
-        call GroupEnumUnitsInRange(g, GetUnitX(c), GetUnitY(c), 600.0, null)
+        exitwhen i >= @R_N@ or GetWidgetLife(c) <= 0.405
+        call GroupEnumUnitsInRange(g, GetUnitX(c), GetUnitY(c), @R_RANGE@, null)
         set pick = null
         set n = 0
         loop
             set u = FirstOfGroup(g)
             exitwhen u == null
             call GroupRemoveUnit(g, u)
-            if GetWidgetLife(u) > 0.405 and IsUnitEnemy(u, p) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MAGIC_IMMUNE) and GetUnitAbilityLevel(u, 'Aloc') == 0 and IsUnitVisible(u, p) then
+            if WM_Foe(u, p) and IsUnitVisible(u, p) then
                 set n = n + 1
                 if GetRandomInt(1, n) == 1 then
                     set pick = u
@@ -140,15 +219,23 @@ function WM_Field takes nothing returns nothing
             endif
         endloop
         if pick != null then
-            set d = CreateUnit(p, '@DUMMY@', GetUnitX(pick), GetUnitY(pick), 0.0)
-            call UnitApplyTimedLife(d, 'BTLF', 2.0)
-            call UnitAddAbility(d, 'A1W5')
-            call BlzSetAbilityRealLevelField(BlzGetUnitAbility(d, 'A1W5'), ABILITY_RLF_AREA_OF_EFFECT_DAMAGE, 0, BlzGetAbilityRealLevelField(BlzGetUnitAbility(d, 'A1W5'), ABILITY_RLF_AREA_OF_EFFECT_DAMAGE, 0) + SS_Bonus(c, 0.1667))
+            set d = WM_Dummy(p, GetUnitX(pick), GetUnitY(pick), 'A1W5', 1, 2.0)
+            call BlzSetAbilityRealLevelField(BlzGetUnitAbility(d, 'A1W5'), ABILITY_RLF_AREA_OF_EFFECT_DAMAGE, 0, BlzGetAbilityRealLevelField(BlzGetUnitAbility(d, 'A1W5'), ABILITY_RLF_AREA_OF_EFFECT_DAMAGE, 0) + SS_Bonus(c, @R_K@))
             call IssueTargetOrder(d, "frostnova", pick)
+            call GroupEnumUnitsInRange(g, GetUnitX(pick), GetUnitY(pick), @R_AREA@, null)
+            loop
+                set u = FirstOfGroup(g)
+                exitwhen u == null
+                call GroupRemoveUnit(g, u)
+                if WM_Foe(u, p) and GetUnitAbilityLevel(u, 'Beng') == 0 and GetUnitAbilityLevel(u, 'Bena') == 0 then
+                    set d = WM_Dummy(p, GetUnitX(u), GetUnitY(u), 'A1W9', 1, 2.0)
+                    call IssueTargetOrder(d, "ensnare", u)
+                endif
+            endloop
         else
-            call DestroyEffect(AddSpecialEffect("@SNOW@", GetUnitX(c) + GetRandomReal(-500.0, 500.0), GetUnitY(c) + GetRandomReal(-500.0, 500.0)))
+            call DestroyEffect(AddSpecialEffect("@SNOW@", GetUnitX(c) + GetRandomReal(-700.0, 700.0), GetUnitY(c) + GetRandomReal(-700.0, 700.0)))
         endif
-        call TriggerSleepAction(0.5)
+        call TriggerSleepAction(@R_STEP@)
         set i = i + 1
     endloop
     call DestroyGroup(g)
@@ -158,17 +245,125 @@ function WM_Field takes nothing returns nothing
     set d = null
 endfunction
 
+// W: a dummy takes over the storm (cannot be interrupted) and slows everyone in it every second
+function WM_Storm takes nothing returns nothing
+    local unit c = GetTriggerUnit()
+    local player p = GetOwningPlayer(c)
+    local real x = GetSpellTargetX()
+    local real y = GetSpellTargetY()
+    local integer lv = GetUnitAbilityLevel(c, 'A1W2')
+    local ability a = BlzGetUnitAbility(c, 'A1W2')
+    local unit d = WM_Dummy(p, x, y, 'A1WB', lv, @W_WAVES@ + 6.0)
+    local ability b = BlzGetUnitAbility(d, 'A1WB')
+    local group g = CreateGroup()
+    local unit u
+    local unit s
+    local integer i = 0
+    call BlzSetAbilityRealLevelField(b, ABILITY_RLF_DAMAGE_HBZ2, lv - 1, BlzGetAbilityRealLevelField(a, ABILITY_RLF_DAMAGE_HBZ2, lv - 1))
+    call BlzSetAbilityRealLevelField(b, ABILITY_RLF_MAXIMUM_DAMAGE_PER_WAVE, lv - 1, BlzGetAbilityRealLevelField(a, ABILITY_RLF_MAXIMUM_DAMAGE_PER_WAVE, lv - 1))
+    call IssuePointOrder(d, "blizzard", x, y)
+    call IssueImmediateOrder(c, "stop")
+    loop
+        exitwhen i >= @W_WAVES@
+        call GroupEnumUnitsInRange(g, x, y, @W_R@, null)
+        loop
+            set u = FirstOfGroup(g)
+            exitwhen u == null
+            call GroupRemoveUnit(g, u)
+            if WM_Foe(u, p) then
+                set s = WM_Dummy(p, GetUnitX(u), GetUnitY(u), 'A1WA', 1, 2.0)
+                call IssueTargetOrder(s, "slow", u)
+            endif
+        endloop
+        call TriggerSleepAction(1.0)
+        set i = i + 1
+    endloop
+    call DestroyGroup(g)
+    set g = null
+    set c = null
+    set d = null
+    set s = null
+    set a = null
+    set b = null
+endfunction
+
+// E: she coats herself, then the nearest uncoated ally (heroes first), every @E_EVERY@ s
+function WM_ArmorEach takes nothing returns nothing
+    local unit c = GetEnumUnit()
+    local player p = GetOwningPlayer(c)
+    local integer lv = GetUnitAbilityLevel(c, 'A1W3')
+    local group g
+    local unit u
+    local unit best = null
+    local real bd = 999999.0
+    local real dd
+    local boolean bh = false
+    local boolean h
+    local unit d
+    if lv <= 0 or GetWidgetLife(c) <= 0.405 or IsUnitHidden(c) then
+        set c = null
+        return
+    endif
+    if GetUnitAbilityLevel(c, 'BUfa') == 0 then
+        set best = c
+    else
+        set g = CreateGroup()
+        call GroupEnumUnitsInRange(g, GetUnitX(c), GetUnitY(c), 800.0, null)
+        loop
+            set u = FirstOfGroup(g)
+            exitwhen u == null
+            call GroupRemoveUnit(g, u)
+            if GetWidgetLife(u) > 0.405 and IsUnitAlly(u, p) and GetUnitAbilityLevel(u, 'BUfa') == 0 and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MECHANICAL) and GetUnitAbilityLevel(u, 'Aloc') == 0 and not IsUnitHidden(u) then
+                set h = IsUnitType(u, UNIT_TYPE_HERO)
+                set dd = (GetUnitX(u) - GetUnitX(c)) * (GetUnitX(u) - GetUnitX(c)) + (GetUnitY(u) - GetUnitY(c)) * (GetUnitY(u) - GetUnitY(c))
+                if (h and not bh) or (h == bh and dd < bd) then
+                    set best = u
+                    set bd = dd
+                    set bh = h
+                endif
+            endif
+        endloop
+        call DestroyGroup(g)
+        set g = null
+    endif
+    if best != null then
+        set d = WM_Dummy(p, GetUnitX(best), GetUnitY(best), 'A1W6', lv, 2.0)
+        call IssueTargetOrder(d, "frostarmor", best)
+    endif
+    set c = null
+    set best = null
+    set d = null
+endfunction
+
+function WM_Armor takes nothing returns nothing
+    call ForGroup(WM_G, function WM_ArmorEach)
+endfunction
+
 function WM_OnSpell takes nothing returns nothing
-    if GetSpellAbilityId() == 'A1W4' then
+    local integer id = GetSpellAbilityId()
+    if id == 'A1W4' then
         call WM_Field()
+    elseif id == 'A1W2' then
+        call WM_Storm()
+    endif
+endfunction
+
+function WM_OnLearn takes nothing returns nothing
+    if GetUnitTypeId(GetTriggerUnit()) == '@HERO@' then
+        call GroupAddUnit(WM_G, GetTriggerUnit())
     endif
 endfunction
 
 function WM_Init takes nothing returns nothing
     local trigger t = CreateTrigger()
     local integer i = 0
+    set WM_G = CreateGroup()
     call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)
     call TriggerAddAction(t, function WM_OnSpell)
+    set t = CreateTrigger()
+    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_HERO_SKILL)
+    call TriggerAddAction(t, function WM_OnLearn)
+    call TimerStart(CreateTimer(), @E_EVERY@, true, function WM_Armor)
     loop
         exitwhen i > 11
         call SetPlayerTechMaxAllowed(Player(i), '@HERO@', 1)
@@ -181,14 +376,20 @@ endfunction
 
 
 def jass():
-    s = (JASS.replace('@DUMMY@', DUMMY).replace('@HERO@', HERO)
-         .replace('@SNOW@', BS.join(('Abilities', 'Spells', 'Undead', 'FrostNova', 'FrostNovaTarget.mdl'))))
+    rep = {'@DUMMY@': DUMMY, '@HERO@': HERO, '@R_STEP@': '%.2f' % R_STEP, '@R_RANGE@': '%.1f' % R_RANGE,
+           '@R_N@': str(R_N), '@R_K@': '%.4f' % (2.0 / R_N), '@R_AREA@': '%.1f' % R_AREA, '@W_WAVES@': str(W_WAVES),
+           '@W_R@': '%.1f' % W_R, '@E_EVERY@': '%.1f' % E_EVERY,
+           '@SNOW@': BS.join(('Abilities', 'Spells', 'Undead', 'FrostNova', 'FrostNovaTarget.mdl'))}
+    s = JASS
+    for k, v in rep.items():
+        s = s.replace(k, v)
     assert '@' not in s
     return s
 
 
 def inject(script, h11):
-    assert script.count('    call InitBlizzard()\n') == 1
+    assert script.count('    call InitBlizzard()\n') == 1 and script.count('\nendglobals\n') == 1
+    script = script.replace('\nendglobals\n', '\n' + GLOBALS + 'endglobals\n', 1)
     k = script.index('\nfunction main takes nothing returns nothing')
     script = script[:k] + '\n' + jass() + script[k:]
     return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call WM_Init()\n', 1)

@@ -42,6 +42,15 @@ PACK_FILES = ['war3mapImported\\instantdummy.mdx', P + 'BTN_CR_Amultsrtike.tga',
 
 # (id, base, button x, hotkey, name, icon, levels, mana/level or None, cooldown/level or None, learn, text, args,
 #  {field: [value per level]})  - None keeps the base ability's value
+# Anayel, 2026-12-06 rework
+BQ_PATH, BQ_HIT, BQ_STACK, BQ_CD, BQ_RANGE = [150, 250, 350], [200, 330, 460], 5, 8, 800.0
+BW_DMG, BW_R, BW_STACK, BW_CD = [180.0, 300.0, 420.0], 500.0, 5, 6
+BE_EV, BE_CRIT, BE_MULT = [0.20, 0.30, 0.40], 20, [2.0, 2.5, 3.0]
+BR_DUR, BR_DPS, BR_R, BR_HEAL, BR_CD = 8.0, 250.0, 300.0, 0.25, 120
+BM_MAX, BM_KEEP, BM_AS, BM_DMG, BM_LS = 20, 6.0, 0.04, 3, 0.01
+BM_EDGE_N, BM_EDGE_R = 4, 250.0
+BM_KILLS, BM_HERO_AGI, BM_AGI_CAP = 5, 3, 60
+
 SPELLS = {
     DRAKURU: [
         ('A0T1', 'AUcs', 0, 'Q', 'Soul Swarm', P + 'BTNCarrionSwarm.blp', 3, None, None,
@@ -63,26 +72,45 @@ SPELLS = {
          '|n|n|cffffcc00Cooldown:|r 180 seconds.', [None], {}),
     ],
     BLADE: [
-        ('A0B1', 'AUfn', 0, 'Q', 'Slash Strike', P + 'BTN_CR_Amultsrtike.tga', 3, [100, 110, 125], [10, 10, 10],
+        # 2026-12-06 (user: 'a self-reliant duelist who gets better and faster the longer she fights, innate Weapon
+        # Master, as strong as the heroes reworked the day before'): numbers raised, Mastery stacks from Q / W / R
+        ('A0B1', 'AUfn', 0, 'Q', 'Slash Strike', P + 'BTN_CR_Amultsrtike.tga', 3, [100, 110, 125], [BQ_CD] * 3,
          'The Blademistress dashes to an enemy, slashing everything on her way.',
          'Dashes to the target enemy. Every enemy ground unit on the way takes %d damage; the target is slashed twice '
-         '(%d damage).|n|n|cffffcc00Cooldown:|r 10 seconds.', [(60, 120), (100, 200), (140, 280)],
-         {'Ufn1': [0.0] * 3, 'Ufn2': [0.0] * 3, 'aare': [1.0] * 3, 'aran': [600.0] * 3, 'adur': [0.01] * 3,
+         '(%d damage each). Gives %d Mastery.|n|n|cffffcc00Cooldown:|r %d seconds.',
+         [(BQ_PATH[i], BQ_HIT[i], BQ_STACK, BQ_CD) for i in range(3)],
+         {'Ufn1': [0.0] * 3, 'Ufn2': [0.0] * 3, 'aare': [1.0] * 3, 'aran': [BQ_RANGE] * 3, 'adur': [0.01] * 3,
           'ahdu': [0.01] * 3, 'atar': ['enemies,ground,neutral,organic,mechanical'] * 3}),
-        ('A0B2', 'AEfk', 1, 'W', 'Fan of Moonblades', P + 'BTNFanOfKnives.blp', 3, None, None,
+        ('A0B2', 'AEfk', 1, 'W', 'Fan of Moonblades', P + 'BTNFanOfKnives.blp', 3, None, [BW_CD] * 3,
          'Throws a ring of moon-silvered blades around her.',
-         'Throws a ring of blades that deals %d damage to each nearby enemy (%d at most in total).'
-         '|n|n|cffffcc00Cooldown:|r 9 seconds.', [(75, 300), (125, 625), (190, 950)], {}),
+         'Throws a ring of blades that deals %d damage to every enemy within %d, with no limit on the total. Each '
+         'enemy hit gives 1 Mastery (%d at most).|n|n|cffffcc00Cooldown:|r %d seconds.',
+         [(BW_DMG[i], BW_R, BW_STACK, BW_CD) for i in range(3)],
+         {'Efk1': BW_DMG, 'Efk2': [99999.0] * 3, 'aare': [BW_R] * 3}),
         ('A0B3', 'AEev', 2, 'E', 'Lunar Reflexes', (PP + 'PASBTNEvasion.blp', P + 'BTNEvasion.blp'), 3, None, None,
-         'Years of temple dances let her slip past blows.',
-         'Gives a %d%% chance to avoid an attack.', [10, 20, 30], {}),
-        ('A0B4', 'AOww', 3, 'R', 'Moonblade Storm', P + 'BTNWhirlwind.blp', 1, None, None,
+         'Years of temple dances let her slip past blows and strike back.',
+         'Gives a %d%% chance to avoid an attack and a %d%% chance to deal %.1f times normal damage.',
+         [(BE_EV[i] * 100, BE_CRIT, BE_MULT[i]) for i in range(3)], {'Eev1': BE_EV}),
+        ('A0B4', 'AOww', 3, 'R', 'Moonblade Storm', P + 'BTNWhirlwind.blp', 1, None, [BR_CD],
          'The Blademistress becomes a whirlwind of blades.',
-         'Becomes a whirlwind of blades for 5 seconds: immune to magic, dealing 110 damage per second to nearby '
-         'enemy ground units.|n|n|cffffcc00Cooldown:|r 180 seconds.', [None], {}),
+         'Becomes a whirlwind of blades for %d seconds: immune to magic, dealing %d damage per second to enemy ground '
+         'units within %d, plus her agility every second. While it spins her Mastery stays full and she heals %d%% of '
+         'the damage it deals.|n|n|cffffcc00Cooldown:|r %d seconds.', [(BR_DUR, BR_DPS, BR_R, BR_HEAL * 100, BR_CD)],
+         {'Oww1': [BR_DPS], 'adur': [BR_DUR], 'ahdu': [BR_DUR], 'aare': [BR_R]}),
     ],
 }
-NEW_ABILITIES = []
+NEW_ABILITIES = [
+    ('A0B5', 'ACev', 'Weapon Master', 1, {
+        'Eev1': [0.0], 'aart': [PP + 'PASBTNCriticalStrike.blp'], 'abpx': [3], 'abpy': [1], 'atp1': ['Weapon Master'],
+        'aub1': ['Every hit on an enemy gives Anayel 1 Mastery (at most %d, all lost after %d seconds without a hit). Each '
+                 'Mastery: +%d%% attack speed, +%d damage and %d%% life steal. At full Mastery every %dth hit also '
+                 'cuts every enemy within %d for the same damage (Lunar Edge).|nShe keeps learning: +1 agility for '
+                 'every %d enemies she kills and +%d for each hero, up to +%d agility.'
+                 % (BM_MAX, BM_KEEP, BM_AS * 100, BM_DMG, BM_LS * 100, BM_EDGE_N, BM_EDGE_R, BM_KILLS, BM_HERO_AGI,
+                    BM_AGI_CAP)]}),
+    ('A0B6', 'AOcr', 'Lunar Reflexes (critical)', 3, {'Ocr1': [BE_CRIT * 1.0] * 3, 'Ocr2': BE_MULT, 'Ocr3': [0.0] * 3,
+                                                      'Ocr4': [0.0] * 3}),
+]
 # (base, class name, proper name, model, icon, scale, stats, extra, blurb)
 HERO_DATA = {
     DRAKURU: ('Otch', 'Troll Overlord', 'Drakuru', 'war3mapImported\\Drakuru.mdl', P + 'BTNIceTrollShaman.blp', 1.0,
@@ -92,10 +120,11 @@ HERO_DATA = {
               'Drakuru, overlord of the Drakkari trolls. A melee hero who drives his allies into battle and raises the '
               'fallen as slaves.'),
     BLADE: ('Ewar', 'Blademistress', 'Anayel Lunarblade', 'war3mapImported\\Blademistress.mdl', P + 'BTNHeroWarden.blp',
-            1.0, [('ustr', 0, 18), ('uagi', 0, 21), ('uint', 0, 14), ('ustp', 2, 2.0), ('uagp', 2, 2.3), ('uinp', 2, 1.6),
-                  ('upra', 3, 'AGI'), ('ua1b', 0, 0), ('udef', 0, 0)],
+            1.0, [('ustr', 0, 22), ('uagi', 0, 26), ('uint', 0, 14), ('ustp', 2, 2.4), ('uagp', 2, 3.0), ('uinp', 2, 1.6),
+                  ('upra', 3, 'AGI'), ('ua1b', 0, 8), ('udef', 0, 0)],
             [('ubpx', 0, 1), ('ubpy', 0, 1), ('urac', 3, 'nightelf')],
-            'Anayel Lunarblade, Blademistress of the Temple of Elune. A swift melee hero with twin moon blades.'),
+            'Anayel Lunarblade, Blademistress of the Temple of Elune. A self-reliant duelist with twin moon blades: '
+            'the longer she fights, the faster and deadlier she gets.'),
 }
 
 
@@ -167,9 +196,9 @@ def units(h3=None):
         names = ', '.join(s[4] for s in sp[:3]) + ' and ' + sp[3][4] + ' (ultimate)'
         out.append((base, hid, [
             ('unam', 3, cls), ('upro', 3, proper), ('utip', 3, 'Hire |cffffcc00%s|r' % proper),
-            ('utub', 3, blurb + '|n|nSpells: ' + names + '.'),
+            ('utub', 3, blurb + '|n|n' + ('Innate: Weapon Master.|n' if hid == BLADE else '') + 'Spells: ' + names + '.'),
             ('umdl', 3, model), ('usca', 1, scale), ('uico', 3, icon), ('ussi', 3, icon),
-            ('uhab', 3, ','.join(s[0] for s in sp)), ('uabi', 3, 'AInv'), ('ufoo', 0, 5),
+            ('uhab', 3, ','.join(s[0] for s in sp)), ('uabi', 3, 'AInv,A0B5' if hid == BLADE else 'AInv'), ('ufoo', 0, 5),
         ] + stats + extra))
     return out
 
@@ -187,10 +216,22 @@ FX = {
     '@MIRROR@': _fx('Abilities', 'Spells', 'Orc', 'MirrorImage', 'MirrorImageCaster.mdl'),
     '@BLOOD@': _fx('Objects', 'Spawnmodels', 'Human', 'HumanBlood', 'BloodElfSpellThiefBlood.mdl'),
     '@DRAKURU@': DRAKURU, '@BLADE@': BLADE,
+    '@EDGE_FX@': _fx('Abilities', 'Spells', 'NightElf', 'FanOfKnives', 'FanOfKnivesCaster.mdl'),
+    '@AGI_FX@': _fx('Abilities', 'Spells', 'Items', 'AIam', 'AIamTarget.mdl'),
+    '@BQ_P1@': '%.1f' % (BQ_PATH[1] - BQ_PATH[0]), '@BQ_P0@': '%.1f' % (2 * BQ_PATH[0] - BQ_PATH[1]),
+    '@BQ_H1@': '%.1f' % (BQ_HIT[1] - BQ_HIT[0]), '@BQ_H0@': '%.1f' % (2 * BQ_HIT[0] - BQ_HIT[1]),
+    '@BQ_STACK@': str(BQ_STACK), '@BW_R@': '%.1f' % BW_R, '@BW_STACK@': str(BW_STACK),
+    '@BR_HEAL@': '%.2f' % BR_HEAL, '@BR_R@': '%.1f' % BR_R,
+    '@BM_MAX@': str(BM_MAX), '@BM_KEEP@': '%.1f' % BM_KEEP, '@BM_AS@': '%.3f' % BM_AS, '@BM_DMG@': str(BM_DMG),
+    '@BM_LS@': '%.3f' % BM_LS, '@BM_EDGE_N@': str(BM_EDGE_N), '@BM_EDGE_R@': '%.1f' % BM_EDGE_R,
+    '@BM_KILLS@': str(BM_KILLS), '@BM_HERO_AGI@': str(BM_HERO_AGI), '@BM_AGI_CAP@': str(BM_AGI_CAP),
 }
+assert BQ_PATH[2] - BQ_PATH[1] == BQ_PATH[1] - BQ_PATH[0] and BQ_HIT[2] - BQ_HIT[1] == BQ_HIT[1] - BQ_HIT[0]
 
 GLOBALS = '''    // ---- Drakuru / Blademistress
     hashtable H3_HT = null
+    group BM_G = null
+    boolean BM_Busy = false
 '''
 
 JASS = r'''//===========================================================================
@@ -207,6 +248,202 @@ endfunction
 
 function H3_Spell takes unit c, unit t, real dmg returns nothing
     call UnitDamageTarget(c, t, dmg, false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
+endfunction
+
+//---------------------------------------------------------------- Blademistress: Weapon Master (2026-12-06)
+// per hero (H3_HT, key = hero handle): 10 Mastery, 11 seconds left, 12 damage bonus applied, 13 base attack cooldown,
+// 14 hits at full Mastery, 15 kills, 16 agility learnt
+function BM_Apply takes unit u returns nothing
+    local integer k = GetHandleId(u)
+    local integer n = LoadInteger(H3_HT, k, 10)
+    local integer old = LoadInteger(H3_HT, k, 12)
+    if not HaveSavedReal(H3_HT, k, 13) then
+        call SaveReal(H3_HT, k, 13, BlzGetUnitAttackCooldown(u, 0))
+    endif
+    call BlzSetUnitBaseDamage(u, BlzGetUnitBaseDamage(u, 0) - old + n * @BM_DMG@, 0)
+    call SaveInteger(H3_HT, k, 12, n * @BM_DMG@)
+    call BlzSetUnitAttackCooldown(u, LoadReal(H3_HT, k, 13) / (1.0 + @BM_AS@ * n), 0)
+endfunction
+
+function BM_Add takes unit u, integer d returns nothing
+    local integer k = GetHandleId(u)
+    local integer n = IMinBJ(@BM_MAX@, LoadInteger(H3_HT, k, 10) + d)
+    if not IsUnitInGroup(u, BM_G) then
+        call GroupAddUnit(BM_G, u)
+    endif
+    call SaveReal(H3_HT, k, 11, @BM_KEEP@)
+    if n != LoadInteger(H3_HT, k, 10) then
+        call SaveInteger(H3_HT, k, 10, n)
+        call BM_Apply(u)
+    endif
+endfunction
+
+// 0.5 s: Mastery runs out after @BM_KEEP@ s without a hit; Moonblade Storm keeps it full and cuts for half her agility
+function BM_TickEach takes nothing returns nothing
+    local unit u = GetEnumUnit()
+    local integer k = GetHandleId(u)
+    local real t
+    local group g
+    local unit v
+    local real d
+    if GetWidgetLife(u) <= 0.405 then
+        if LoadInteger(H3_HT, k, 10) > 0 then
+            call SaveInteger(H3_HT, k, 10, 0)
+            call BM_Apply(u)
+        endif
+    elseif GetUnitAbilityLevel(u, 'BOww') > 0 then
+        call BM_Add(u, @BM_MAX@)
+        set d = 0.5 * I2R(GetHeroAgi(u, true))
+        set g = CreateGroup()
+        call GroupEnumUnitsInRange(g, GetUnitX(u), GetUnitY(u), @BR_R@, null)
+        loop
+            set v = FirstOfGroup(g)
+            exitwhen v == null
+            call GroupRemoveUnit(g, v)
+            if H3_Ok(v, GetOwningPlayer(u)) and not IsUnitType(v, UNIT_TYPE_FLYING) then
+                call UnitDamageTarget(u, v, d, false, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
+            endif
+        endloop
+        call DestroyGroup(g)
+        set g = null
+    else
+        set t = LoadReal(H3_HT, k, 11) - 0.5
+        call SaveReal(H3_HT, k, 11, t)
+        if t <= 0.0 and LoadInteger(H3_HT, k, 10) > 0 then
+            call SaveInteger(H3_HT, k, 10, 0)
+            call SaveInteger(H3_HT, k, 14, 0)
+            call BM_Apply(u)
+        endif
+    endif
+    set u = null
+    set v = null
+endfunction
+
+function BM_Tick takes nothing returns nothing
+    call ForGroup(BM_G, function BM_TickEach)
+endfunction
+
+function BM_OnDamage takes nothing returns nothing
+    local unit s = GetEventDamageSource()
+    local unit v = BlzGetEventDamageTarget()
+    local real d = GetEventDamage()
+    local integer k
+    local integer n
+    local real heal = 0.0
+    local group g
+    local unit w
+    if BM_Busy or GetUnitTypeId(s) != '@BLADE@' or d <= 0.0 or not IsUnitEnemy(v, GetOwningPlayer(s)) then
+        set s = null
+        set v = null
+        return
+    endif
+    set k = GetHandleId(s)
+    if GetUnitAbilityLevel(s, 'BOww') > 0 then
+        // Moonblade Storm (its own blades and the agility cuts): heal, no Lunar Edge
+        set heal = d * @BR_HEAL@
+    elseif BlzGetEventDamageType() == DAMAGE_TYPE_NORMAL then
+        // an attack (1.31 has no BlzGetEventIsAttack; Slash Strike's cuts count as hits too)
+        call BM_Add(s, 1)
+        set n = LoadInteger(H3_HT, k, 10)
+        set heal = d * @BM_LS@ * n
+        if n >= @BM_MAX@ then
+            call SaveInteger(H3_HT, k, 14, LoadInteger(H3_HT, k, 14) + 1)
+            if LoadInteger(H3_HT, k, 14) >= @BM_EDGE_N@ then
+                call SaveInteger(H3_HT, k, 14, 0)
+                set BM_Busy = true
+                call DestroyEffect(AddSpecialEffect("@EDGE_FX@", GetUnitX(v), GetUnitY(v)))
+                set g = CreateGroup()
+                call GroupEnumUnitsInRange(g, GetUnitX(v), GetUnitY(v), @BM_EDGE_R@, null)
+                loop
+                    set w = FirstOfGroup(g)
+                    exitwhen w == null
+                    call GroupRemoveUnit(g, w)
+                    if H3_Ok(w, GetOwningPlayer(s)) then
+                        call UnitDamageTarget(s, w, d, true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
+                        set heal = heal + d * @BM_LS@ * n
+                    endif
+                endloop
+                call DestroyGroup(g)
+                set g = null
+                set BM_Busy = false
+            endif
+        endif
+    endif
+    if heal > 0.0 and GetWidgetLife(s) > 0.405 then
+        call SetWidgetLife(s, GetWidgetLife(s) + heal)
+    endif
+    set s = null
+    set v = null
+    set w = null
+endfunction
+
+// she keeps learning: +1 agility every @BM_KILLS@ kills, +@BM_HERO_AGI@ for a hero, @BM_AGI_CAP@ at most
+function BM_OnDeath takes nothing returns nothing
+    local unit s = GetKillingUnit()
+    local unit v = GetTriggerUnit()
+    local integer k
+    local integer add = 0
+    local integer have
+    if s == null or GetUnitTypeId(s) != '@BLADE@' or not IsUnitEnemy(v, GetOwningPlayer(s)) or IsUnitType(v, UNIT_TYPE_STRUCTURE) then
+        set s = null
+        set v = null
+        return
+    endif
+    set k = GetHandleId(s)
+    set have = LoadInteger(H3_HT, k, 16)
+    if IsUnitType(v, UNIT_TYPE_HERO) then
+        set add = @BM_HERO_AGI@
+    else
+        call SaveInteger(H3_HT, k, 15, LoadInteger(H3_HT, k, 15) + 1)
+        if LoadInteger(H3_HT, k, 15) >= @BM_KILLS@ then
+            call SaveInteger(H3_HT, k, 15, 0)
+            set add = 1
+        endif
+    endif
+    set add = IMinBJ(add, @BM_AGI_CAP@ - have)
+    if add > 0 then
+        call SaveInteger(H3_HT, k, 16, have + add)
+        call SetHeroAgi(s, GetHeroAgi(s, false) + add, true)
+        call DestroyEffect(AddSpecialEffectTarget("@AGI_FX@", s, "origin"))
+    endif
+    set s = null
+    set v = null
+endfunction
+
+// Lunar Reflexes: the hidden critical strike follows the skill's level
+function BM_OnLearn takes nothing returns nothing
+    local unit u = GetTriggerUnit()
+    if GetLearnedSkill() == 'A0B3' then
+        if GetUnitAbilityLevel(u, 'A0B6') == 0 then
+            call UnitAddAbility(u, 'A0B6')
+            call UnitMakeAbilityPermanent(u, true, 'A0B6')
+            call BlzUnitHideAbility(u, 'A0B6', true)
+        endif
+        call SetUnitAbilityLevel(u, 'A0B6', GetUnitAbilityLevel(u, 'A0B3'))
+    endif
+    set u = null
+endfunction
+
+function BM_Fan takes nothing returns nothing
+    local unit c = GetTriggerUnit()
+    local group g = CreateGroup()
+    local unit u
+    local integer n = 0
+    call GroupEnumUnitsInRange(g, GetUnitX(c), GetUnitY(c), @BW_R@, null)
+    loop
+        set u = FirstOfGroup(g)
+        exitwhen u == null
+        call GroupRemoveUnit(g, u)
+        if H3_Ok(u, GetOwningPlayer(c)) then
+            set n = n + 1
+        endif
+    endloop
+    call DestroyGroup(g)
+    if n > 0 then
+        call BM_Add(c, IMinBJ(n, @BW_STACK@))
+    endif
+    set g = null
+    set c = null
 endfunction
 
 //---------------------------------------------------------------- Blademistress: Slash Strike
@@ -231,8 +468,8 @@ function BM_SlashTick takes nothing returns nothing
         if d <= 90.0 and GetWidgetLife(c) > 0.405 and GetWidgetLife(v) > 0.405 then
             call DestroyEffect(AddSpecialEffectTarget("@BLOOD@", v, "chest"))
             call DestroyEffect(AddSpecialEffectTarget("@MIRROR@", c, "origin"))
-            call UnitDamageTarget(c, v, dmg, true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
-            call UnitDamageTarget(c, v, dmg, true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
+            call UnitDamageTarget(c, v, LoadReal(H3_HT, k, 5), true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
+            call UnitDamageTarget(c, v, LoadReal(H3_HT, k, 5), true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
             call IssueTargetOrder(c, "attack", v)
         endif
         call SetUnitPathing(c, true)
@@ -278,7 +515,9 @@ function BM_Slash takes nothing returns nothing
     call SaveUnitHandle(H3_HT, k, 0, c)
     call SaveUnitHandle(H3_HT, k, 1, v)
     call SaveGroupHandle(H3_HT, k, 2, CreateGroup())
-    call SaveReal(H3_HT, k, 3, 20.0 + 40.0 * lv)
+    call SaveReal(H3_HT, k, 3, @BQ_P0@ + @BQ_P1@ * lv)
+    call SaveReal(H3_HT, k, 5, @BQ_H0@ + @BQ_H1@ * lv)
+    call BM_Add(c, @BQ_STACK@)
     call SaveInteger(H3_HT, k, 4, 0)
     call DestroyEffect(AddSpecialEffect("@BLINK@", GetUnitX(c), GetUnitY(c)))
     call SetUnitPathing(c, false)
@@ -295,6 +534,8 @@ function H3_OnSpell takes nothing returns nothing
     local integer id = GetSpellAbilityId()
     if id == 'A0B1' then
         call BM_Slash()
+    elseif id == 'A0B2' then
+        call BM_Fan()
     endif
 endfunction
 
@@ -302,8 +543,19 @@ function H3_Init takes nothing returns nothing
     local trigger t = CreateTrigger()
     local integer i = 0
     set H3_HT = InitHashtable()
+    set BM_G = CreateGroup()
     call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)
     call TriggerAddAction(t, function H3_OnSpell)
+    set t = CreateTrigger()
+    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_DAMAGED)
+    call TriggerAddAction(t, function BM_OnDamage)
+    set t = CreateTrigger()
+    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_DEATH)
+    call TriggerAddAction(t, function BM_OnDeath)
+    set t = CreateTrigger()
+    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_HERO_SKILL)
+    call TriggerAddAction(t, function BM_OnLearn)
+    call TimerStart(CreateTimer(), 0.5, true, function BM_Tick)
     loop
         exitwhen i > 11
         call SetPlayerTechMaxAllowed(Player(i), '@DRAKURU@', 1)
