@@ -476,6 +476,8 @@ def w3t_bytes(have_model=False, override=None):
             ('ubpx', 0, slot % 4), ('ubpy', 0, slot // 4)]))
     import azshara
     import nazgrim
+    import anya
+    custom += anya.w3t_entries()               # the Great Hunt's trophies (Fang, Silk, Feather)
     custom += nazgrim.w3t_entries()            # Thrall's loot (Marks of the Kor'kron, Dra'gora)
     import zarahshar
     custom += zarahshar.w3t_entries()          # Denathrius' loot (Sinstones of Revendreth, Remornia)

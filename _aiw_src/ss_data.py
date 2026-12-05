@@ -68,7 +68,7 @@ KINDS = [
 BASES = {b: k for k, (bs, _) in enumerate(KINDS) for b in bs}
 # scaled in their own JASS on a base not in KINDS: they only get the tooltip line
 # (Voidflame Q/W/E/R, Anya's R, Jan-xi's R, Xavius's R, Yrel's Valor, Varian Q/E/R)
-TIP_ONLY = ['A0A4', 'A0W4', 'A0H4', 'A0J9',
+TIP_ONLY = ['A0A4', 'A0A1', 'A0A3', 'A0W4', 'A0H4', 'A0J9',
             'A0V1', 'A0V3', 'A0V4']   # Varian: pack spells, but the user asked for him too (2026-12-03)
 
 

@@ -2,6 +2,31 @@
 
 ## 2026-12-06
 
+### Chiến lợi phẩm Cuộc Đại Săn mạnh hơn relic
+Trước đó chỉ ngang đồ chợ (người chơi: "hơi vô dụng").
+- **Fang of Gorehowl** (`I1Y1`): +25% tốc đánh, hút máu 10% → **+60 sát thương, +50% tốc đánh, hút máu 20%**.
+- **Silk of Gloomfang** (`I1Y2`): +10 sát thương, đòn đánh làm chậm → **+1200 máu, +12 giáp, +30 sát thương (orb băng, làm chậm 4 s / hero 3 s)**.
+- **Feather of Skywrath** (`I1Y3`): +50 tốc chạy, né 10% → **+25 AGI, +100 tốc chạy, né 30%**.
+- Ability mới `A0AE` (AItc), `A0AF` (AIlf), `A0AG` (AIde), `A0AH` (AIa1).
+- Build lại sandbox + 12 map: OK, jasscheck 0 lỗi, pjass 13/13. **Chưa thử trong game.**
+
+### Dark Ranger Anya làm lại: nội tại Nightstalker, khảo nghiệm Cuộc Đại Săn
+Module mới `MapGen/anya.py` (heroes7 và objects.py gọi vào). Anya không gắn với quân đội nào: tự săn mồi.
+- **Nội tại Nightstalker** (`A0A7`):
+  - **Dấu Săn**: mỗi 15 s hero địch gần nhất trong 1500 thành **Con Mồi** 10 s (dấu trên đầu, lộ vị trí cho Anya): nhận **+25% sát thương** từ Anya. Con Mồi chết khi còn dấu: **+150 vàng, +2 sát thương vĩnh viễn** (tối đa +40).
+  - **Tập Trung**: mỗi đòn liên tiếp vào cùng mục tiêu **+5%** sát thương (tối đa 10 lần = +50%), đổi mục tiêu thì mất.
+  - **Lẩn Tránh**: sau mỗi chiêu chạy nhanh **+30% trong 2 s**.
+  - Bộ đếm trên đầu: Focus n/10, +n dmg, và tiến độ Cuộc Đại Săn.
+- Q **Barrage of Shadows**: 5 → **7 mũi**, 70/115/160 → **160/260/360 + AGI**, tầm 800 → **900**, hồi 10 → **8 s**.
+- W **Black Arrow**: **+30/50/70** mỗi phát, **2/3/4 Dark Minion** 40 s; khi đã học W, mọi đòn đánh **giảm 3/5/7 giáp** mục tiêu trong 5 s.
+- E **Silencing Volley** (Silence): vùng **350**, **120/200/280 + AGI** sát thương, câm **4/5/6 s**, chậm **30%**; hồi 12 s.
+- R **Rain of Black Arrows**: 8 × 50 trong 350 → **10 × 180** (+ chỉ số) trong **450**; quân địch (không phải hero) chết trong mưa tên thành **Dark Minion** của Anya 40 s; hồi 120 → **90 s**.
+- Chỉ số gốc 17/21/16 → **20/26/16**, tăng mỗi cấp 1,9/2,4 → **2,2/3,0** (INT 1,7), **+6 sát thương** gốc.
+- **Khảo nghiệm cấp 10 — Cuộc Đại Săn**: báo trước 10 s, rồi 3 quái thú hiện ở chỗ xa (3000–6500 quanh Anya, có ping; AI: ngay cạnh Anya): **Gorehowl** (`n0Y1`, 7000 máu, độc + Roar, kèm bầy 4 sói x2), **Gloomfang** (`n0Y2`, 8000 máu, mỗi 6 s giăng tơ trói kẻ địch gần nhất 2 s, mỗi 5 s đẻ 2 nhện con, tối đa 8), **Skywrath** (`n0Y3`, bay, 6000 máu, né đòn, Chain Lightning, đòn đánh lan 50% trong 200). Có **240 s**, Anya phải **tự tay kết liễu** cả ba (AI: bất kỳ quân nào của người chơi đó). Quái thú bị người khác giết thì **trốn sang hang mới, đầy máu**. Hết giờ hoặc Anya chết: quái thú bỏ đi, săn lại sau **120 s**.
+  - **Thắng**: thành **Huntmaster Anya** — Dấu Săn **2 Con Mồi cùng lúc, +50%**, R thêm **2 loạt**, và 3 chiến lợi phẩm: **Fang of Gorehowl** (`I1Y1`, +25% tốc đánh, hút máu 10%), **Silk of Gloomfang** (`I1Y2`, +10 sát thương, đòn đánh làm chậm), **Feather of Skywrath** (`I1Y3`, +50 tốc chạy, né 10%).
+- `ss_data`: Q và E của Anya thêm dòng "tăng theo chỉ số" (TIP_ONLY). `HERO_COMPARE.md` cập nhật dòng H0AY.
+- Build lại sandbox + 12 map: OK, jasscheck 0 lỗi, pjass 13/13. **Chưa thử trong game.**
+
 ### Sửa sau khi thử: W Winter Mage đủ 10 đợt, R trói chân thật, bộ đếm Thuần thục của Anayel
 - **W Winter Storm** (thử trong game: chỉ ra 1 đợt — dummy nhận Blizzard không chạy): bão giờ **viết bằng code** (`WM_Storm`). Winter Mage dừng vận ngay, rồi **10 đợt, mỗi giây 1 đợt**, mỗi đợt gây sát thương đợt của chính W (60/90/120 + chỉ số) cho mọi kẻ địch trong 450 (công trình nửa sát thương) và Slow 4 s; hiệu ứng băng rơi khắp vùng. Bỏ ability dummy `A1WB`.
 - **R Freezing Field** (thử: không trói chân — Ensnare từ dummy không trúng): trói chân giờ làm bằng code (`WM_Root`): kẻ địch trúng vụ nổ **không di chuyển được 1,5 s** (vẫn đánh / cast), có hiệu ứng lưới Ensnare trên người. Bỏ ability dummy `A1W9`.

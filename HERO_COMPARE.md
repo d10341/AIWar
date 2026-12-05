@@ -46,7 +46,7 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | H0DN | Count of Death (STR 27 +3,2, giáp 4 từ 12-05) | STR | 290 | 100 | 1.80 | 775 | 1495 | 2795 | 725 | 8.2 | 16.8 | 29-39 | 109-119 | 24 | 53 | 117 |
 | H0ZV | The Sealed Jailer | STR | 290 | 100 | 2.05 | 375 | 735 | 1635 | 334 | 1.8 | 5.2 | 15-19 | 65-69 | 9 | 19 | 44 |
 | H0JX | Mogu Titan | STR | 290 | 128 | 2.05 | 1300 | 2200 | 3700 | 609 | 8.0 | 14.8 | 38-48 | 134-144 | 25 | 55 | 112 |
-| H0AY | Dark Ranger | AGI | 320 | 600 | 2.42 | 525 | 952 | 1427 | 725 | 6.3 | 26.0 | 23-33 | 88-98 | 16 | 38 | 105 |
+| H0AY | Dark Ranger | AGI | 320 | 600 | 2.42 | 600 | 1095 | 1645 | 725 | 7.8 | 30.9 | 34-44 | 111-121 | 24 | 56 | 147 |
 | H0GA | Illidari Council | STR | 290 | 100 | 2.00 | 700 | 1330 | 2530 | 753 | 5.9 | 13.9 | 26-36 | 99-109 | 20 | 42 | 93 |
 | H0MA | Queen Azshara (Night Elf; H0MB Highborne sau thử thách, cùng chỉ số) | AGI (từ 12-05; số bên phải là lúc còn INT) | 320 | 600 | 2.13 | 550 | 1000 | 1500 | 1600 | 4.5 | 13.1 | 26-32 | 108-114 | 18 | 43 | 97 |
 | H0NZ | General Nazgrim (Orc; H0NY Deathlord sau thử thách Thrall, cùng chỉ số) | STR | 300 | 100 | 1.80 | 775 | 1495 | 2795 | 653 | 8.8 | 19.1 | 30-40 | 110-120 | 26 | 58 | 128 |

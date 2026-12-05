@@ -10,7 +10,7 @@ invisible in the sandbox; Malande is now Azshara's trial boss).
 
 Spells - Blizzard abilities with their own numbers where they fit, the rest written for 1.24 (local variables, the
 "Multi Shot" idea from the Forbidden Spell Pack).  One hero never has two abilities on the same base (shared orders).
-  Anya     (AGI, ranged)  Q Multi Shot  W Black Arrow  E Silence  R Rain of Black Arrows
+  Anya     (AGI, ranged)  reworked 2026-12-06 in anya.py (innate Nightstalker, the Great Hunt at level 10)
   Gathios  (STR, melee)   Q Hammer of Justice  W Consecration  E Retribution Aura  R Shattering Leap
   Azshara  (INT, ranged)  Q Eruption of the Well  W Tides of Zin-Azshari  E Royal Contempt  R Sacrificial Divinity
 """
@@ -19,6 +19,7 @@ import azshara
 import nazgrim
 import zarahshar
 import xalatath
+import anya
 
 M = os.environ.get('MAPGEN_MODELS', r'E:\War3\Model')
 DD_PACK = os.environ.get('MAPGEN_DDPACK', os.path.join(M, 'DD Universal Pack v5.1c', 'DD Universal Pack v5.1c.w3x'))
@@ -53,18 +54,7 @@ BLACK_ARROW = B1.join(('Abilities', 'Spells', 'Other', 'BlackArrow', 'BlackArrow
 # (id, base, slot, hotkey, name, icon (None = the base ability's own; (icon, learn icon) for passives), levels,
 #  mana, cooldown, tips or None, fields)
 SPELLS = {
-    ANYA: [
-        ('A0A1', 'AUcs', 0, 'Q', 'Multi Shot', P + 'BTNImprovedBows.blp', 3, [90] * 3, [10] * 3,
-         ['Anya looses five shadow arrows at once: up to 5 enemies in front of her (within 800 of her, toward the target '
-          'point) each take %d damage.|n|n|cffffcc00Cooldown:|r 10 seconds.' % d for d in (70, 115, 160)],
-         dict(ZC, aran=800.0)),
-        ('A0A2', 'ANba', 1, 'W', 'Black Arrow', None, 3, None, None, None, {}),
-        ('A0A3', 'ANsi', 2, 'E', 'Silence', None, 3, None, None, None, {}),
-        ('A0A4', 'ANcl', 3, 'R', 'Rain of Black Arrows', P + 'BTNTheBlackArrow.blp', 1, [150], [120],
-         ['Black arrows rain on the target area for 4 seconds: 8 volleys, each dealing 50 damage to the enemies within '
-          '350.|n|n|cffffcc00Cooldown:|r 120 seconds.'],
-         {'Ncl1': 0.0, 'Ncl2': 2, 'Ncl3': 3, 'Ncl4': 0.0, 'Ncl5': 0, 'Ncl6': 'rainoffire', 'aare': 350.0, 'aran': 800.0}),
-    ],
+    ANYA: anya.spells(ZC),           # 2026-12-06 rework: anya.py
     GATHIOS: [
         ('A0C1', 'AHtb', 0, 'Q', 'Hammer of Justice', P + 'BTNHammer.blp', 3, None, None, None, {}),
         ('A0C2', 'AHtc', 1, 'W', 'Consecration', P + 'BTNHolyBolt.blp', 3, [90] * 3, [14] * 3,
@@ -77,21 +67,13 @@ SPELLS = {
     ],
 }
 NEW_ABILITIES = [   # (id, base, name, levels, {field: [per level] or value})
-    ('A0A5', 'AEsh', 'Multi Shot (arrow)', 1, {'Esh1': [0.0], 'Esh2': [0.0], 'Esh3': [0.0], 'Esh5': [0.0], 'adur': [0.01],
-                                                'ahdu': [0.01], 'amcs': [0], 'acdn': [0.0], 'aran': [2000.0],
-                                                'amat': ARROW, 'amsp': 1500}),
-    ('A0A6', 'ANcs', 'Rain of Black Arrows (volley)', 1, {'Ncs1': [0.0], 'Ncs3': [10], 'Ncs4': [0.0], 'aare': [350.0],
-                                                          'amcs': [0], 'acdn': [0.0], 'aran': [3000.0],
-                                                          'amat': BLACK_ARROW, 'amsp': 900, 'amac': 0.35}),
     ('A0C5', 'AHtb', 'Shattering Leap (stun)', 1, {'Htb1': [0.0], 'adur': [2.0], 'ahdu': [2.0], 'amcs': [0],
                                                    'acdn': [0.0], 'aran': [2000.0], 'amat': '', 'amsp': 5000}),
-]
+] + anya.NEW_ABILITIES
 # (base, class, proper, model, icon, scale, stats, extra, blurb, hall button)
 HERO_DATA = {
     ANYA: ('Nbrn', 'Dark Ranger', 'Anya', 'war3mapImported\\DarkRangerAnya.mdl', P + 'BTNBansheeRanger.blp', 0.7,
-           [('ustr', 0, 17), ('uagi', 0, 21), ('uint', 0, 16), ('ustp', 2, 1.9), ('uagp', 2, 2.4), ('uinp', 2, 1.7),
-            ('upra', 3, 'AGI'), ('ua1b', 0, 0), ('udef', 0, 0)], [('urac', 3, 'undead')],
-           'Anya, a dark ranger of the Forsaken. A ranged hero who fills the sky with black arrows.', (2, 1)),
+           anya.STATS, [('urac', 3, 'undead')], anya.BLURB, (2, 1)),
     GATHIOS: ('Hpal', 'Illidari Council', 'Gathios the Shatterer', 'war3mapImported\\Gathios.mdl', P + 'BTNHeroPaladin.blp',
               0.7, [('ustr', 0, 24), ('uagi', 0, 13), ('uint', 0, 16), ('ustp', 2, 2.8), ('uagp', 2, 1.4),
                     ('uinp', 2, 1.8), ('upra', 3, 'STR'), ('ua1b', 0, 0), ('udef', 0, 2)], [('urac', 3, 'human')],
@@ -193,7 +175,7 @@ def w3a_entries(h7=None):
             ms += [F('arlv', 6)] if levels == 1 else [F('arlv', 1), F('alsk', 2)]
             for fid, v in fields.items():
                 if not leveled(fid):
-                    ms.append(F(fid, v))
+                    ms.append(F(fid, v[0] if isinstance(v, list) else v))
             for lv in range(1, levels + 1):
                 ms.append(F('atp1', '%s [|cffffcc00%s|r] - [|cffffcc00Level %d|r]' % (name, key, lv), lv))
                 if tips:
@@ -202,7 +184,7 @@ def w3a_entries(h7=None):
                     ms += [F('amcs', mana[lv - 1], lv), F('acdn', float(cd[lv - 1]), lv)]
                 for fid, v in fields.items():
                     if leveled(fid):
-                        ms.append(F(fid, v, lv))
+                        ms.append(F(fid, v[lv - 1] if isinstance(v, list) else v, lv))
             out.append((base, nid, ms))
     out += azshara.w3a_entries()
     out += nazgrim.w3a_entries()
@@ -236,10 +218,10 @@ def units(h7=None):
             ('unam', 3, cls), ('upro', 3, proper), ('utip', 3, 'Hire |cffffcc00%s|r' % proper),
             ('utub', 3, blurb + '|n|nSpells: ' + names + '.'),
             ('umdl', 3, model), ('usca', 1, scale), ('uico', 3, icon), ('ussi', 3, icon),
-            ('uhab', 3, ','.join(s[0] for s in sp)), ('uabi', 3, 'AInv'), ('ufoo', 0, 5),
-            ('ubpx', 0, bx), ('ubpy', 0, by),
+            ('uhab', 3, ','.join(s[0] for s in sp)), ('uabi', 3, 'AInv,' + anya.INNATE if hid == ANYA else 'AInv'),
+            ('ufoo', 0, 5), ('ubpx', 0, bx), ('ubpy', 0, by),
         ] + stats + extra))
-    return out + azshara.units() + nazgrim.units() + zarahshar.units() + xalatath.units()
+    return out + anya.units() + azshara.units() + nazgrim.units() + zarahshar.units() + xalatath.units()
 
 
 def files(h7):
@@ -304,51 +286,6 @@ function H7_Area takes unit c, real x, real y, real r, real dmg, boolean stun, r
     endloop
     call DestroyGroup(g)
     set g = null
-endfunction
-
-//---------------------------------------------------------------- Anya
-function AY_Multi takes nothing returns nothing
-    local unit c = GetTriggerUnit()
-    local player p = GetOwningPlayer(c)
-    local real dmg = 25.0 + 45.0 * GetUnitAbilityLevel(c, 'A0A1')
-    local real f = Atan2(GetSpellTargetY() - GetUnitY(c), GetSpellTargetX() - GetUnitX(c))
-    local group g = CreateGroup()
-    local unit u
-    local integer n = 0
-    if @A_THROW@ >= 0 then
-        call SetUnitAnimationByIndex(c, @A_THROW@)
-    endif
-    call GroupEnumUnitsInRange(g, GetUnitX(c), GetUnitY(c), 800.0, null)
-    loop
-        set u = FirstOfGroup(g)
-        exitwhen u == null or n >= 5
-        call GroupRemoveUnit(g, u)
-        if H7_Ok(u, p) and IsUnitVisible(u, p) and Cos(Atan2(GetUnitY(u) - GetUnitY(c), GetUnitX(u) - GetUnitX(c)) - f) >= 0.64 then
-            call IssueTargetOrder(H7_Dummy(p, GetUnitX(c), GetUnitY(c), f * bj_RADTODEG, 'A0A5'), "shadowstrike", u)
-            call UnitDamageTarget(c, u, dmg, true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
-            set n = n + 1
-        endif
-    endloop
-    call DestroyGroup(g)
-    set g = null
-    set c = null
-endfunction
-
-function AY_Rain takes nothing returns nothing
-    local unit c = GetTriggerUnit()
-    local player p = GetOwningPlayer(c)
-    local real x = GetSpellTargetX()
-    local real y = GetSpellTargetY()
-    local integer i = 0
-    loop
-        exitwhen i >= 8
-        call IssuePointOrder(H7_Dummy(p, GetUnitX(c), GetUnitY(c), 0.0, 'A0A6'), "clusterrockets", x, y)
-        call TriggerSleepAction(0.5)
-        call DestroyEffect(AddSpecialEffect("@SHADOW@", x + GetRandomReal(-200.0, 200.0), y + GetRandomReal(-200.0, 200.0)))
-        call H7_Area(c, x, y, 350.0, 50.0 + SS_Bonus(c, 0.25), false, 0.0)
-        set i = i + 1
-    endloop
-    set c = null
 endfunction
 
 //---------------------------------------------------------------- Gathios
@@ -441,11 +378,7 @@ endfunction
 //---------------------------------------------------------------- dispatch
 function H7_OnSpell takes nothing returns nothing
     local integer id = GetSpellAbilityId()
-    if id == 'A0A1' then
-        call AY_Multi()
-    elseif id == 'A0A4' then
-        call AY_Rain()
-    elseif id == 'A0C2' then
+    if id == 'A0C2' then
         call GT_Consecrate()
     elseif id == 'A0C4' then
         call GT_Leap()
@@ -486,7 +419,7 @@ def jass(h7):
 
 def inject(script, h7):
     assert script.count('\nendglobals\n') == 1 and script.count('    call InitBlizzard()\n') == 1
-    script = script.replace('\nendglobals\n', '\n' + GLOBALS + azshara.GLOBALS + nazgrim.GLOBALS + zarahshar.GLOBALS + xalatath.GLOBALS + 'endglobals\n', 1)
+    script = script.replace('\nendglobals\n', '\n' + GLOBALS + anya.GLOBALS + azshara.GLOBALS + nazgrim.GLOBALS + zarahshar.GLOBALS + xalatath.GLOBALS + 'endglobals\n', 1)
     k = script.index('\nfunction main takes nothing returns nothing')
-    script = script[:k] + '\n' + jass(h7) + azshara.jass() + nazgrim.jass() + zarahshar.jass() + xalatath.jass() + script[k:]
-    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call H7_Init()\n    call AZ_Init()\n    call NZ_Init()\n    call ZR_Init()\n    call XL_Init()\n', 1)
+    script = script[:k] + '\n' + jass(h7) + anya.jass(h7['__anim__']['Spell throw 1']) + azshara.jass() + nazgrim.jass() + zarahshar.jass() + xalatath.jass() + script[k:]
+    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call H7_Init()\n    call AY_Init()\n    call AZ_Init()\n    call NZ_Init()\n    call ZR_Init()\n    call XL_Init()\n', 1)
