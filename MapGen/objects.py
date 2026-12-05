@@ -162,6 +162,16 @@ _random.Random(7).shuffle(_order)
 MARKET_SLOT_OF = {STAT_ITEMS[i][0]: rank % MARKET_SLOTS for rank, i in enumerate(_order)}
 MARKET_POOL = [[iid for iid in STAT_IDS if MARKET_SLOT_OF[iid] == s] for s in range(MARKET_SLOTS)]
 
+# experience tomes (2026-12-05 user: 'high chance, several kinds: 100, 1000 and 10000 experience'): each has its own
+# marketplace button; whenever that button is restocked it holds the tome with PCT percent chance, else a stat item
+# (id, ability, experience, gold, button 0-9, chance %, name)
+XP_TOMES = [
+    ('I1X1', 'A081', 100,    75,   7, 60, 'Tome of Experience'),
+    ('I1X2', 'A082', 1000,   500,  8, 40, 'Greater Tome of Experience'),
+    ('I1X3', 'A083', 10000,  3000, 9, 20, 'Ancient Tome of Experience'),
+]
+XP_IDS = [t[0] for t in XP_TOMES]
+
 ARMORY_ID = 'n000'
 ARMORY_BASE = 'ngme'
 ARMORY_NAME = 'River Armory'
@@ -456,6 +466,14 @@ def w3t_bytes(have_model=False, override=None):
             ('iusa', 0, 1 if active else 0), ('iuse', 0, 0), ('iper', 0, 0),
         ] + (_cooldown_group(abil) if active else [])
           + ([('iico', 3, DIMENSIUS_ICON)] if (have_model and abil == 'A004') else [])))
+    for (iid, abil, xp, gold, slot, pct, name) in XP_TOMES:
+        body = 'Gives the hero who picks it up %d experience.' % xp
+        custom.append(('texp', iid, [
+            ('unam', 3, '|cff80ff80' + name + '|r'), ('utip', 3, 'Purchase |cff80ff80%s|r (%d experience)' % (name, xp)),
+            ('utub', 3, body + '|n|cffaaaaaaOften sold at marketplaces.|r'), ('ides', 3, body),
+            ('iabi', 3, abil), ('igol', 0, gold), ('ilum', 0, 0), ('ilev', 0, 1), ('iprn', 0, 0),
+            ('icla', 3, 'PowerUp'), ('isel', 0, 1), ('isto', 0, 1), ('istr', 0, 90), ('isst', 0, 0),
+            ('ubpx', 0, slot % 4), ('ubpy', 0, slot // 4)]))
     import azshara
     import nazgrim
     custom += nazgrim.w3t_entries()            # Thrall's loot (Marks of the Kor'kron, Dra'gora)
@@ -559,7 +577,8 @@ if __name__ == '__main__':
     assert not set(SUPER_IDS) & (set(STAT_IDS) | set(ITEM_IDS))
     assert all(len(p) == 10 for p in MARKET_POOL), [len(p) for p in MARKET_POOL]
     assert all(len(p) == SUPER_PER == 11 for p in SUPER_POOL)
-    allids = STAT_IDS + SUPER_IDS + DIVINE_IDS + ITEM_IDS
+    allids = STAT_IDS + SUPER_IDS + DIVINE_IDS + ITEM_IDS + XP_IDS
+    assert 'texp' in known_items and len({t[4] for t in XP_TOMES}) == len(XP_TOMES)
     for (iid, base, name, abil_, lines, act) in DIVINE_ITEMS:
         assert base in known_items, base
         for a in abil_.split(','):

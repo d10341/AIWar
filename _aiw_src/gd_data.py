@@ -58,8 +58,9 @@ DP_CAP = (20, 30, 40)                 # was 15 / 22 / 30
 DP_DMG, DP_RES = 4, 0.015             # was 3 / 1%
 DP_HOLD, DP_STEP = 60.0, 1.0          # hold was 45
 # R Skull of Gul'dan
-SK_N, SK_R, SK_DUR = 12, 1000.0, 30.0  # was 8 soldiers, 800 range, 60 seconds; 75 s for a while on 2026-12-05,
-                                       # cut to 30 s with the 33 s cooldown (user: short cooldown + tanky + long life = unbalanced)
+SK_N, SK_R, SK_DUR = 12, 1000.0, 60.0  # was 8 soldiers, 800 range, 60 seconds; 75 s for a while on 2026-12-05,
+                                       # cut to 30 s with the 33 s cooldown (user: short cooldown + tanky + long life = unbalanced),
+                                       # then doubled back to 60 s the same day (user)
 SK_COST, SK_CD = 150, 33.0            # cooldown was 100 (2026-12-05 user: a third), before that 120
 # new: no soldier to take -> he sacrifices SK_BLOOD of his own maximum life (never below 1) for an Infernal and two
 # Felguards

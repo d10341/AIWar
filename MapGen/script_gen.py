@@ -2,6 +2,7 @@
 import math
 import random
 import divine
+from objects import XP_TOMES
 from objects import ITEM_IDS, ARMORY_ID, STAT_IDS, MARKET_POOL, SUPER_POOL, SUPER_ITEMS, SUMMON_RELICS, DIVINE_IDS, SUPER_PER
 
 MAP_TITLE = 'Great River 6v6 - AI Wars'
@@ -83,6 +84,7 @@ function MarketSetSlot takes integer m, integer s returns nothing
     local integer old = mkStock[m * 12 + s]
     local integer new = mkPool[s * 10 + GetRandomInt(0, 9)]
     local integer tries = 0
+@@XPTOME@@
     loop
         exitwhen new != old or tries > 8
         set new = mkPool[s * 10 + GetRandomInt(0, 9)]
@@ -270,7 +272,10 @@ def jr(v):
 def _drop_code():
     ifs = ''.join("    if r == %d then\n        return '%s'\n    endif\n" % (i, iid) for i, iid in enumerate(ITEM_IDS))
     summon = 'function IsSummonRelic takes integer id returns boolean' + chr(10) + '    return ' + ' or '.join("id == '%s'" % r for r in SUMMON_RELICS) + chr(10) + 'endfunction' + chr(10)
-    return ((NEW_DROP % (len(ITEM_IDS) - 1, ifs, ARMORY_ID, BS)).replace('@@SUMMON@@', summon)
+    # experience tome buttons: the tome replaces the stat item with its chance (tries = 99 skips the re-draw loop)
+    xp = ''.join("    if s == %d and GetRandomInt(1, 100) <= %d then\n        set new = '%s'\n        set tries = 99\n    endif\n"
+                 % (slot, pct, iid) for (iid, ab, x, g, slot, pct, nm) in XP_TOMES)
+    return ((NEW_DROP % (len(ITEM_IDS) - 1, ifs, ARMORY_ID, BS)).replace('@@SUMMON@@', summon).replace('@@XPTOME@@', xp.rstrip(chr(10)))
             .replace('@@SPER@@', str(SUPER_PER)).replace('@@SPER1@@', str(SUPER_PER - 1)))
 
 

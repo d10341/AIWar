@@ -170,6 +170,10 @@ ABILITIES = [
     ('A07B', 'AItb', 'Seeing Dust', {'acdn': 30.0}),
     # ---- misc
     ('A080', 'AIl2', 'Giant Blood', {'Ilif': 500}),
+    # ---- experience tomes sold at marketplaces (objects.XP_TOMES)
+    ('A081', 'AIem', 'Tome of Experience 100', {'Ixpg': 100}),
+    ('A082', 'AIem', 'Tome of Experience 1000', {'Ixpg': 1000}),
+    ('A083', 'AIem', 'Tome of Experience 10000', {'Ixpg': 10000}),
 ]
 ABILITY_IDS = [a[0] for a in ABILITIES]
 TYPE = {'int': 0, 'bool': 0, 'real': 1, 'unreal': 2}

@@ -2,6 +2,16 @@
 
 ## 2026-12-05
 
+### Quỷ của Keleseth sống gấp đôi; Marketplace bán sách kinh nghiệm
+- **Quỷ của Keleseth (R Skull of Gul'dan)**: sống 30 → **60 s** (cả quỷ từ lính lẫn quỷ từ hiến máu). Máu / sát thương / giáp giữ như lần nerf.
+- **Sách kinh nghiệm ở Marketplace** (base `texp`, nhặt là dùng ngay, cộng kinh nghiệm cho hero):
+  - **Tome of Experience** `I1X1`: **100 XP**, 75 vàng, nút 8 của chợ, **60%** mỗi lần nút đó được làm mới.
+  - **Greater Tome of Experience** `I1X2`: **1000 XP**, 500 vàng, nút 9, **40%**.
+  - **Ancient Tome of Experience** `I1X3`: **10000 XP**, 3000 vàng, nút 10, **20%**.
+  - Mỗi chợ có thể bày cả ba cùng lúc; không ra sách thì nút đó vẫn bán đồ chỉ số như cũ. Mỗi phút chợ làm mới 5/10 nút và nút đã bán, nên sách ra thường xuyên. AI không tự mua sách.
+  - Ability mới `A081`/`A082`/`A083` (AIem, Ixpg 100/1000/10000).
+- Build lại sandbox + 12 map: OK, jasscheck 0 lỗi, pjass 13/13. **Chưa thử trong game.**
+
 ### Quỷ của Keleseth giảm lại; Golem of Hate và hai relic triệu hồi mạnh lên
 - **Quỷ của Keleseth (R Skull of Gul'dan) nerf** (hồi chiêu 33 s mà quỷ trâu, sống lâu thì mất cân bằng): sống 75 → **30 s** (hết trước khi R hồi xong, không chồng đợt). Imp 1500 → **800 máu**, 49-60 → **27-32**, giáp 5 → **2**; Felguard 3000 → **1500**, 89-106 → **47-56**, giáp 10 → **5**; Infernal 5400 → **2700**, 151-180 → **81-96**, giáp 15 → **8**. Tốc đánh / tốc chạy về như trước lần buff. Hồi chiêu vẫn 33 s, hiến máu vẫn 30%.
 - **Golem of Hate** (R của Zovaal Unbound): 3600 máu, 118-144 sát thương, 14 giáp → **7200 máu, 230-284 sát thương, 20 giáp**.
