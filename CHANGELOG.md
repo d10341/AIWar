@@ -2,6 +2,13 @@
 
 ## 2026-12-06
 
+### Sửa sau khi thử: W Winter Mage đủ 10 đợt, R trói chân thật, bộ đếm Thuần thục của Anayel
+- **W Winter Storm** (thử trong game: chỉ ra 1 đợt — dummy nhận Blizzard không chạy): bão giờ **viết bằng code** (`WM_Storm`). Winter Mage dừng vận ngay, rồi **10 đợt, mỗi giây 1 đợt**, mỗi đợt gây sát thương đợt của chính W (60/90/120 + chỉ số) cho mọi kẻ địch trong 450 (công trình nửa sát thương) và Slow 4 s; hiệu ứng băng rơi khắp vùng. Bỏ ability dummy `A1WB`.
+- **R Freezing Field** (thử: không trói chân — Ensnare từ dummy không trúng): trói chân giờ làm bằng code (`WM_Root`): kẻ địch trúng vụ nổ **không di chuyển được 1,5 s** (vẫn đánh / cast), có hiệu ứng lưới Ensnare trên người. Bỏ ability dummy `A1W9`.
+- **Anayel**: thêm **bộ đếm trên đầu** "Mastery n/20" (xanh, vàng khi đầy 20) kèm "+n AGI" đã học vĩnh viễn; ẩn khi 0 điểm. Mọi người chơi đều thấy.
+- E tự phủ giáp và tốc đánh tăng dần của Anayel: đã chạy đúng khi thử, giữ nguyên.
+- Build lại sandbox + 12 map: OK, jasscheck 0 lỗi, pjass 13/13. **Chưa thử lại trong game.**
+
 ### Winter Mage và Anayel Lunarblade làm lại (mạnh ngang các tướng sửa đợt trước)
 - **Winter Mage** (`H0WM`, `MapGen/heroes11.py`):
   - **Nội tại mới Eternal Winter** (`A1W7`, aura âm lên kẻ địch): kẻ địch trong **700** quanh bà **chậm 30% tốc chạy, 20% tốc đánh**; hồi mana **+100%** (`A1W8`, AIrm).

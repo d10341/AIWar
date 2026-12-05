@@ -16,14 +16,14 @@ too' - as strong as the heroes reworked the day before):
   innate Eternal Winter A1W7 (AOae with negative values on enemies: -30% move, -20% attack speed within 700) and
          A1W8 (AIrm, +100% mana regeneration)
   Q  Frost Nova 200/340/480 in 500 + 120/200/280 to the target, slow 8/10/12 s (heroes 4/5/6), cd 8
-  W  the hero's Blizzard is handed to an invulnerable dummy (A1WB) at once and she stops channelling: nothing can
-     interrupt it, she moves and casts freely; 450 wide, 10 waves of 60/90/120; every second enemies in it are slowed
-     for 4 s (A1WA, Slow)
+  W  she stops channelling at once and the storm runs in code (WM_Storm; a dummy's Blizzard gave only one wave in
+     game): nothing can interrupt it, she moves and casts freely; 450 wide, 10 waves (1 a second) of 60/90/120 + the
+     stat bonus on her own A1W2; enemies in it are slowed for 4 s (A1WA, Slow)
   E  Frost Armor +6/9/12 armor for 60 s, attackers slowed 8/10/12 s (heroes 5/6/7); the AUfu autocast only fires
      on allies being attacked, so WM_Armor also coats her and the nearest uncoated ally (heroes first) every 1.5 s
      through a dummy (A1W6)
   R  8 s, every 0.33 s a nova (150 + main attribute share, 300 wide, slow 6 s) on a random enemy within 900, and
-     every enemy it hits is rooted 1.5 s (A1W9, Ensnare)
+     every enemy it hits is rooted 1.5 s (WM_Root: prop window 0 + the Ensnare model; a dummy Ensnare did not land)
 """
 import os
 
@@ -83,11 +83,7 @@ NEW_ABILITIES = [
                 'slower, and her mana regenerates %d%% faster.' % (AURA_R, AURA_MOVE * 100, AURA_ATK * 100,
                                                                   MANA_REGEN * 100)}),
     ('A1W8', 'AIrm', 'Eternal Winter (mana)', {'Imrp': MANA_REGEN}),
-    ('A1W9', 'Aens', 'Freezing Field (root)', dict(_NV, adur=R_ROOT, ahdu=R_ROOT, aran=600.0,
-                                                   atar='air,ground,enemy,neutral')),
     ('A1WA', 'Aslo', 'Winter Storm (slow)', dict(_NV, Slo1=0.5, Slo2=0.25, adur=W_SLOW, ahdu=W_SLOW, aran=1200.0)),
-    ('A1WB', 'AHbz', 'Winter Storm (storm)', dict(_NV, Hbz1=W_WAVES, Hbz2=W_WAVE, Hbz6=[w * 40 for w in W_WAVE],
-                                                  aare=W_R, aran=99999.0)),
 ]
 STATS = [('ustr', 0, 18), ('uagi', 0, 15), ('uint', 0, 26), ('ustp', 2, 2.2), ('uagp', 2, 1.5), ('uinp', 2, 3.6),
          ('upra', 3, 'INT'), ('ua1b', 0, 0), ('udef', 0, 0)]
@@ -175,6 +171,8 @@ def files(h11):
 
 GLOBALS = '''    // ---- Winter Mage
     group WM_G = null
+    group WM_RootG = null
+    hashtable WM_HT = null
 '''
 
 JASS = r'''//===========================================================================
@@ -190,6 +188,37 @@ function WM_Dummy takes player p, real x, real y, integer abil, integer lv, real
     call UnitAddAbility(d, abil)
     call SetUnitAbilityLevel(d, abil, lv)
     return d
+endfunction
+
+// root: the unit cannot move (prop window 0) for t seconds; it can still attack and cast
+function WM_Root takes unit u, real t returns nothing
+    local integer k = GetHandleId(u)
+    if not IsUnitInGroup(u, WM_RootG) then
+        call GroupAddUnit(WM_RootG, u)
+        call SetUnitPropWindow(u, 0.0)
+        call IssueImmediateOrder(u, "stop")
+        call SaveEffectHandle(WM_HT, k, 1, AddSpecialEffectTarget("@ROOT_FX@", u, "origin"))
+    endif
+    call SaveReal(WM_HT, k, 0, RMaxBJ(t, LoadReal(WM_HT, k, 0)))
+endfunction
+
+function WM_RootEach takes nothing returns nothing
+    local unit u = GetEnumUnit()
+    local integer k = GetHandleId(u)
+    local real t = LoadReal(WM_HT, k, 0) - 0.1
+    if t <= 0.0 or GetWidgetLife(u) <= 0.405 then
+        call SetUnitPropWindow(u, GetUnitDefaultPropWindow(u) * bj_DEGTORAD)
+        call DestroyEffect(LoadEffectHandle(WM_HT, k, 1))
+        call FlushChildHashtable(WM_HT, k)
+        call GroupRemoveUnit(WM_RootG, u)
+    else
+        call SaveReal(WM_HT, k, 0, t)
+    endif
+    set u = null
+endfunction
+
+function WM_RootTick takes nothing returns nothing
+    call ForGroup(WM_RootG, function WM_RootEach)
 endfunction
 
 // R: every @R_STEP@ s a nova on a random enemy within @R_RANGE@; everything it hits is rooted
@@ -227,9 +256,8 @@ function WM_Field takes nothing returns nothing
                 set u = FirstOfGroup(g)
                 exitwhen u == null
                 call GroupRemoveUnit(g, u)
-                if WM_Foe(u, p) and GetUnitAbilityLevel(u, 'Beng') == 0 and GetUnitAbilityLevel(u, 'Bena') == 0 then
-                    set d = WM_Dummy(p, GetUnitX(u), GetUnitY(u), 'A1W9', 1, 2.0)
-                    call IssueTargetOrder(d, "ensnare", u)
+                if WM_Foe(u, p) then
+                    call WM_Root(u, @R_ROOT@)
                 endif
             endloop
         else
@@ -245,34 +273,47 @@ function WM_Field takes nothing returns nothing
     set d = null
 endfunction
 
-// W: a dummy takes over the storm (cannot be interrupted) and slows everyone in it every second
+// W: the storm is done in code (a dummy's Blizzard gave only one wave in game): the hero stops channelling at once,
+// then @W_WAVES@ waves, one a second, of the hero's own (stat-scaled) wave damage to every enemy within @W_R@, half to
+// buildings, and a @W_SLOW@ s Slow on every enemy unit in it
 function WM_Storm takes nothing returns nothing
     local unit c = GetTriggerUnit()
     local player p = GetOwningPlayer(c)
     local real x = GetSpellTargetX()
     local real y = GetSpellTargetY()
     local integer lv = GetUnitAbilityLevel(c, 'A1W2')
-    local ability a = BlzGetUnitAbility(c, 'A1W2')
-    local unit d = WM_Dummy(p, x, y, 'A1WB', lv, @W_WAVES@ + 6.0)
-    local ability b = BlzGetUnitAbility(d, 'A1WB')
+    local real dmg = BlzGetAbilityRealLevelField(BlzGetUnitAbility(c, 'A1W2'), ABILITY_RLF_DAMAGE_HBZ2, lv - 1)
     local group g = CreateGroup()
     local unit u
     local unit s
     local integer i = 0
-    call BlzSetAbilityRealLevelField(b, ABILITY_RLF_DAMAGE_HBZ2, lv - 1, BlzGetAbilityRealLevelField(a, ABILITY_RLF_DAMAGE_HBZ2, lv - 1))
-    call BlzSetAbilityRealLevelField(b, ABILITY_RLF_MAXIMUM_DAMAGE_PER_WAVE, lv - 1, BlzGetAbilityRealLevelField(a, ABILITY_RLF_MAXIMUM_DAMAGE_PER_WAVE, lv - 1))
-    call IssuePointOrder(d, "blizzard", x, y)
+    local integer j
+    local real a
+    local real r
     call IssueImmediateOrder(c, "stop")
     loop
         exitwhen i >= @W_WAVES@
+        set j = 0
+        loop
+            exitwhen j >= 7
+            set a = GetRandomReal(0.0, 6.2832)
+            set r = GetRandomReal(0.0, @W_R@ * 0.85)
+            call DestroyEffect(AddSpecialEffect("@SHARD@", x + r * Cos(a), y + r * Sin(a)))
+            set j = j + 1
+        endloop
         call GroupEnumUnitsInRange(g, x, y, @W_R@, null)
         loop
             set u = FirstOfGroup(g)
             exitwhen u == null
             call GroupRemoveUnit(g, u)
-            if WM_Foe(u, p) then
-                set s = WM_Dummy(p, GetUnitX(u), GetUnitY(u), 'A1WA', 1, 2.0)
-                call IssueTargetOrder(s, "slow", u)
+            if GetWidgetLife(u) > 0.405 and IsUnitEnemy(u, p) and GetUnitAbilityLevel(u, 'Aloc') == 0 then
+                if IsUnitType(u, UNIT_TYPE_STRUCTURE) then
+                    call UnitDamageTarget(c, u, dmg * 0.5, false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
+                elseif not IsUnitType(u, UNIT_TYPE_MAGIC_IMMUNE) then
+                    call UnitDamageTarget(c, u, dmg, false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
+                    set s = WM_Dummy(p, GetUnitX(u), GetUnitY(u), 'A1WA', 1, 2.0)
+                    call IssueTargetOrder(s, "slow", u)
+                endif
             endif
         endloop
         call TriggerSleepAction(1.0)
@@ -281,10 +322,7 @@ function WM_Storm takes nothing returns nothing
     call DestroyGroup(g)
     set g = null
     set c = null
-    set d = null
     set s = null
-    set a = null
-    set b = null
 endfunction
 
 // E: she coats herself, then the nearest uncoated ally (heroes first), every @E_EVERY@ s
@@ -358,6 +396,9 @@ function WM_Init takes nothing returns nothing
     local trigger t = CreateTrigger()
     local integer i = 0
     set WM_G = CreateGroup()
+    set WM_RootG = CreateGroup()
+    set WM_HT = InitHashtable()
+    call TimerStart(CreateTimer(), 0.1, true, function WM_RootTick)
     call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)
     call TriggerAddAction(t, function WM_OnSpell)
     set t = CreateTrigger()
@@ -378,7 +419,9 @@ endfunction
 def jass():
     rep = {'@DUMMY@': DUMMY, '@HERO@': HERO, '@R_STEP@': '%.2f' % R_STEP, '@R_RANGE@': '%.1f' % R_RANGE,
            '@R_N@': str(R_N), '@R_K@': '%.4f' % (2.0 / R_N), '@R_AREA@': '%.1f' % R_AREA, '@W_WAVES@': str(W_WAVES),
-           '@W_R@': '%.1f' % W_R, '@E_EVERY@': '%.1f' % E_EVERY,
+           '@W_R@': '%.1f' % W_R, '@E_EVERY@': '%.1f' % E_EVERY, '@R_ROOT@': '%.2f' % R_ROOT, '@W_SLOW@': '%d' % W_SLOW,
+           '@ROOT_FX@': BS.join(('Abilities', 'Spells', 'Orc', 'Ensnare', 'ensnareTarget.mdl')),
+           '@SHARD@': BS.join(('Abilities', 'Spells', 'Human', 'Blizzard', 'BlizzardTarget.mdl')),
            '@SNOW@': BS.join(('Abilities', 'Spells', 'Undead', 'FrostNova', 'FrostNovaTarget.mdl'))}
     s = JASS
     for k, v in rep.items():

@@ -323,6 +323,40 @@ function BM_Tick takes nothing returns nothing
     call ForGroup(BM_G, function BM_TickEach)
 endfunction
 
+// Mastery counter over her head (2026-12-06, user: hard to follow without one), seen by everyone; key 17 = texttag
+function BM_TagEach takes nothing returns nothing
+    local unit u = GetEnumUnit()
+    local integer k = GetHandleId(u)
+    local integer n = LoadInteger(H3_HT, k, 10)
+    local texttag tt = LoadTextTagHandle(H3_HT, k, 17)
+    local string col = "|cff9fd4ff"
+    local string agi = ""
+    if LoadInteger(H3_HT, k, 16) > 0 then
+        set agi = "  |cff80ff80+" + I2S(LoadInteger(H3_HT, k, 16)) + " AGI|r"
+    endif
+    if tt == null then
+        set tt = CreateTextTag()
+        call SetTextTagPermanent(tt, true)
+        call SaveTextTagHandle(H3_HT, k, 17, tt)
+    endif
+    if n > 0 and GetWidgetLife(u) > 0.405 and not IsUnitHidden(u) then
+        if n >= @BM_MAX@ then
+            set col = "|cffffd700"
+        endif
+        call SetTextTagText(tt, col + "Mastery " + I2S(n) + "/@BM_MAX@|r" + agi, 0.023)
+        call SetTextTagPosUnit(tt, u, 230.0)
+        call SetTextTagVisibility(tt, true)
+    else
+        call SetTextTagVisibility(tt, false)
+    endif
+    set u = null
+    set tt = null
+endfunction
+
+function BM_Tags takes nothing returns nothing
+    call ForGroup(BM_G, function BM_TagEach)
+endfunction
+
 function BM_OnDamage takes nothing returns nothing
     local unit s = GetEventDamageSource()
     local unit v = BlzGetEventDamageTarget()
@@ -556,6 +590,7 @@ function H3_Init takes nothing returns nothing
     call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_HERO_SKILL)
     call TriggerAddAction(t, function BM_OnLearn)
     call TimerStart(CreateTimer(), 0.5, true, function BM_Tick)
+    call TimerStart(CreateTimer(), 0.04, true, function BM_Tags)
     loop
         exitwhen i > 11
         call SetPlayerTechMaxAllowed(Player(i), '@DRAKURU@', 1)
