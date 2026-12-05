@@ -2,6 +2,13 @@
 
 ## 2026-12-05
 
+### Zovaal Unbound: chiêu phạm vi rộng (cỡ Xavius), sát thương cao hơn
+- Q Soul Rend: 220/380/540 → **260/440/620**, nổ trúng **mọi kẻ địch trong 500** quanh mục tiêu với **đủ sát thương** (trước 50% trong 250).
+- W Grasp of the Maw: vẫn hút 60/100/140 mỗi giây mục tiêu chính; **trong lúc vận, mọi kẻ địch khác trong 600 quanh Zovaal mất 30/50/70 mỗi giây** và hồi máu cho ông.
+- E Sentence of the Maw: 170/260/350 → **220/340/460 + 1,5×INT**, vùng 350 → **600**.
+- R Golem of Hate: cú rơi gây **600 sát thương + choáng trong 500**.
+- Build lại sandbox + 12 map: sandbox + 12 map đều OK, `jasscheck` 0 lỗi, pjass 0 lỗi. **Chưa thử trong game.**
+
 ### Void Step toàn bản đồ, thử thách cấp 10 khó hơn; vật phẩm biến thân thành triệu hồi; Golem of Hate x2; Zovaal Unbound mạnh lên
 - **Void Step** (Xal'atath dạng Voidflame): **dịch chuyển tới bất kỳ đâu trên bản đồ** (trước tối đa 650).
 - **Thử thách cấp 10 (The Void's Judgement) khó hơn** vì vậy: 6 Greater + 4 Elder Voidwalker (trước 6 Voidwalker, 3 Greater, 1 Elder), mỗi con **x2,5 máu, x2 sát thương**; thời gian **150 s** (trước 180 s).

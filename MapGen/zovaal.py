@@ -15,8 +15,9 @@
      over (ReplaceUnitBJ); the new skills are learned again with the skill points of his level.
 
 Unbound skills (one hero never has two abilities on the same base).  2026-12-05 upgrade ('as strong as Xavius'):
-  Q 220/380/540 + 50% splash within 250 (cd 8), W drains 60/100/140 a second for 8 s (overheal 50%), E 170/260/350
-  + 1.5 x INT within 350, executes under 15/20/25% (cd 12), R also raises 3 Soulguards.  Older notes below:
+  Q 260/440/620 to the target and every enemy within 500 (cd 8), W drains 60/100/140 a second for 8 s (overheal 50%)
+  and half that from every enemy within 600 while channelled, E 220/340/460 + 1.5 x INT within 600, executes under
+  15/20/25% (cd 12), R lands for 600 within 500 and raises 3 Soulguards.  Older notes below:
   Q Soul Rend (Finger of Death)  W Grasp of the Maw (Life Drain)
   E Sentence of the Maw (written for 1.24, was the ultimate - weaker now, 3 levels): 1 second later 100/160/220
     damage to enemies within 300 of the target point; non-hero enemies left under 10/15/20% of their hit points die.
@@ -65,19 +66,22 @@ ZC = {'Ucs1': 0.0, 'Ucs2': 0.0, 'Ucs4': 1.0, 'aare': 1.0, 'amat': ''}           
 # (id, base, slot, hotkey, name, icon or None, levels, mana, cooldown, tips, {field: value or [per level]})
 # 2026-12-05 (user: 'upgrade Zovaal's skills, as strong as Xavius'): bigger numbers, Q splashes, W drains far more,
 # E hits harder and executes more, R also raises three Soulguards (his innate's minions) where the golem lands.
-Q_DMG, Q_SPLASH, Q_SPLASH_R = (220, 380, 540), 0.5, 250.0
-W_DRAIN = (60, 100, 140)
-E_DMG, E_K, E_CUT, E_R = (170, 260, 350), 1.5, (0.15, 0.20, 0.25), 350.0
-R_MAW = 3
+# 2nd pass the same day ('wide areas and more damage, as wide as Xavius'): Q hits everything within 500 of the target
+# at full damage, W also drains every enemy within 600 of him while he channels, E covers 600, R lands on 500.
+Q_DMG, Q_SPLASH, Q_SPLASH_R = (260, 440, 620), 1.0, 500.0
+W_DRAIN, W_AREA, W_AREA_R = (60, 100, 140), 0.5, 600.0
+E_DMG, E_K, E_CUT, E_R = (220, 340, 460), 1.5, (0.15, 0.20, 0.25), 600.0
+R_MAW, R_AREA, R_DMG = 3, 500.0, 600.0
 SPELLS = [
     ('A1Z1', 'ANfd', 0, 'Q', 'Soul Rend', P + 'BTNOrbOfDeath.blp', 3, [100, 110, 120], [8] * 3,
-     ['Rends the soul of an enemy with a bolt of death: %d damage, and %d%% of it to the other enemies within %d of '
-      'it.|n|n|cffffcc00Cooldown:|r 8 seconds.' % (d, Q_SPLASH * 100, Q_SPLASH_R) for d in Q_DMG],
+     ['Rends the soul of an enemy with a bolt of death that bursts: %d damage to it and to every other enemy within '
+      '%d of it.|n|n|cffffcc00Cooldown:|r 8 seconds.' % (d, Q_SPLASH_R) for d in Q_DMG],
      {'Nfd3': [float(d) for d in Q_DMG], 'aran': 800.0, 'atar': 'enemies,ground,air,neutral,organic,mechanical'}),
     ('A1Z2', 'ANdr', 1, 'W', 'Grasp of the Maw', P + 'BTNLifeDrain.blp', 3, [100, 110, 120], [12] * 3,
      ['The Maw grasps an enemy for up to 8 seconds: it loses %d hit points every second and Zovaal heals as much; '
-      'life he drains above his maximum stays as extra life for a while.|n|n|cffffcc00Cooldown:|r 12 seconds.' % d
-      for d in W_DRAIN],
+      'while he channels, every other enemy within %d of him loses %d every second too and heals him. Life he drains '
+      'above his maximum stays as extra life for a while.|n|n|cffffcc00Cooldown:|r 12 seconds.'
+      % (d, W_AREA_R, d * W_AREA) for d in W_DRAIN],
      {'Ndr1': [float(d) for d in W_DRAIN], 'Ndr4': [float(d) for d in W_DRAIN], 'Ndr3': 1.0, 'Ndr6': 0.5,
       'adur': 8.0, 'ahdu': 8.0, 'aran': 800.0}),
     ('A1Z3', 'AUcs', 2, 'E', 'Sentence of the Maw', P + 'BTNDeathAndDecay.blp', 3, [110] * 3, [12] * 3,
@@ -86,10 +90,10 @@ SPELLS = [
       'seconds.' % (E_R, E_DMG[k], E_K, E_CUT[k] * 100) for k in range(3)],
      dict(ZC, aran=800.0)),
     ('A1Z4', 'AUin', 3, 'R', 'Golem of Hate', P + 'BTNInfernal.blp', 1, None, None,
-     ['A Golem of Hate crashes down at the target point, stunning and damaging the enemies there, and fights for Zovaal '
+     ['A Golem of Hate crashes down at the target point (%d damage and a stun to enemies within %d) and fights for Zovaal '
       'for 180 seconds: 3600 hit points, 116 + 2d14 damage, 14 armor, immune to magic, burns nearby enemies. Three '
-      'Mawsworn Soulguards rise around it.|n|n|cffffcc00Cooldown:|r 180 seconds.'],
-     {'Uin4': GOLEM}),
+      'Mawsworn Soulguards rise around it.|n|n|cffffcc00Cooldown:|r 180 seconds.' % (R_DMG, R_AREA)],
+     {'Uin4': GOLEM, 'Uin1': R_DMG, 'aare': R_AREA}),
 ]
 # 3.5 x the sealed Zovaal (heroes6): 13/6/8 +1.6/0.6/0.75, 50 hp, armor 0.5, 2d3; main attribute INT (sealed: STR),
 # strength and intelligence swapped so that INT is the highest and grows fastest
@@ -201,6 +205,8 @@ FX = {
     '@MAW_DMG_K@': '%.2f' % MAW_DMG_K, '@MAW_TIME@': '%.1f' % MAW_TIME, '@MAW_EVERY@': str(MAW_EVERY),
     '@MAW_CAP@': str(MAW_CAP), '@MAW_MAX@': str(MAW_MAX), '@MAW_HERO_R@': '%.1f' % MAW_HERO_R,
     '@MAW_KILL_R@': '%.1f' % MAW_KILL_R, '@MAW_KILL_PCT@': str(MAW_KILL_PCT),
+    '@W_AREA@': '%.2f' % W_AREA, '@W_AREA_R@': '%.1f' % W_AREA_R,
+    '@DRAIN@': BS.join(('Abilities', 'Spells', 'Other', 'Drain', 'DrainTarget.mdl')),
     '@E_K@': '%.2f' % E_K, '@E_R@': '%.1f' % E_R, '@Q_SPLASH@': '%.2f' % Q_SPLASH, '@Q_SPLASH_R@': '%.1f' % Q_SPLASH_R,
     '@SEALED@': SEALED, '@UNBOUND@': UNBOUND, '@ITEM@': SEAL_ITEM, '@USE@': SEAL_ABIL,
 }
@@ -354,6 +360,29 @@ function ZV_Raise takes unit h, real x, real y returns nothing
     set m = null
 endfunction
 
+// Grasp of the Maw while channelled: every enemy within @W_AREA_R@ of him loses @W_AREA@ x the drain and heals him
+function ZV_AreaDrain takes unit h returns nothing
+    local group g = CreateGroup()
+    local unit u
+    local integer lv = GetUnitAbilityLevel(h, 'A1Z2')
+    local real d = @W_AREA@ * BlzGetAbilityRealLevelField(BlzGetUnitAbility(h, 'A1Z2'), ABILITY_RLF_HIT_POINTS_DRAINED, lv - 1)
+    local real heal = 0.0
+    call GroupEnumUnitsInRange(g, GetUnitX(h), GetUnitY(h), @W_AREA_R@, null)
+    loop
+        set u = FirstOfGroup(g)
+        exitwhen u == null
+        call GroupRemoveUnit(g, u)
+        if GetWidgetLife(u) > 0.405 and IsUnitEnemy(u, GetOwningPlayer(h)) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MAGIC_IMMUNE) and GetUnitAbilityLevel(u, 'Aloc') == 0 then
+            call DestroyEffect(AddSpecialEffectTarget("@DRAIN@", u, "chest"))
+            call UnitDamageTarget(h, u, d, false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
+            set heal = heal + d
+        endif
+    endloop
+    call SetWidgetLife(h, GetWidgetLife(h) + heal)
+    call DestroyGroup(g)
+    set g = null
+endfunction
+
 function ZV_MawEach takes nothing returns nothing
     local unit h = GetEnumUnit()
     local integer k = GetHandleId(h)
@@ -369,6 +398,9 @@ function ZV_MawEach takes nothing returns nothing
             set t = 0
         endif
         call SaveInteger(ZV_HT, k, 52, IMinBJ(t, @MAW_EVERY@))
+        if GetUnitCurrentOrder(h) == OrderId("drain") and GetUnitAbilityLevel(h, 'A1Z2') > 0 then
+            call ZV_AreaDrain(h)
+        endif
     endif
     set h = null
 endfunction
