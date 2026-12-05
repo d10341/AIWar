@@ -2,6 +2,26 @@
 
 ## 2026-12-05
 
+### Void Step toàn bản đồ, thử thách cấp 10 khó hơn; vật phẩm biến thân thành triệu hồi; Golem of Hate x2; Zovaal Unbound mạnh lên
+- **Void Step** (Xal'atath dạng Voidflame): **dịch chuyển tới bất kỳ đâu trên bản đồ** (trước tối đa 650).
+- **Thử thách cấp 10 (The Void's Judgement) khó hơn** vì vậy: 6 Greater + 4 Elder Voidwalker (trước 6 Voidwalker, 3 Greater, 1 Elder), mỗi con **x2,5 máu, x2 sát thương**; thời gian **150 s** (trước 180 s).
+- **Heart of the Migdol Golem, Core of Ragnaros (relic) và Heart of Dimensius (Ancient Vault)**: giờ là **triệu hồi** chứ không biến hero thành avatar nữa. Avatar hiện cạnh hero trong 60 s, hero vẫn đánh tiếp. Chỉ số **x1,5**: Migdol Golem / Ragnaros 2800 máu, 48 sát thương, 4 giáp → **4200 / 72 / 6**; Dimensius 28000 / 480 / 36 → **42000 / 720 / 54** (3 lần Vault Titan). Tooltip đổi theo.
+- **Golem of Hate** (R của Zovaal Unbound): **x2** — 1800 máu, 58 + 1d14, 7 giáp → **3600 máu, 116 + 2d14, 14 giáp**.
+- **Zovaal Unbound: nội tại mới Lord of the Maw** (`A1Z5`): mỗi 12 s một **Mawsworn Soulguard** (`n0ZM`) trồi lên cạnh ông (tối đa 4 con từ cách này). Kẻ địch không phải hero chết trong 900 quanh ông có 30% hoá Soulguard; hero địch chết trong 1200 cho 2 con (tổng tối đa 6, 2 con từ hero luôn có). Soulguard sống 40 s, **450 + 10×INT máu, 20 + 0,6×INT sát thương**, 4 giáp, không cho vàng khi bị giết.
+- **Zovaal Unbound: chiêu mạnh lên (ngang Xavius)**:
+  - Q Soul Rend: 150/275/400 → **220/380/540**, thêm **50% lan sang kẻ địch trong 250** quanh mục tiêu; tầm 700 → 800, hồi 10 → **8 s**.
+  - W Grasp of the Maw: hút **60/100/140 máu mỗi giây trong 8 s**, Zovaal hồi bằng lượng đó, máu hút dư thành máu thêm tạm thời; hồi 12 s.
+  - E Sentence of the Maw: 100/160/220 → **170/260/350 + 1,5×INT**, vùng 300 → **350**, kết liễu quân dưới 10/15/20% → **15/20/25%** máu; hồi 14 → **12 s**.
+  - R Golem of Hate: thêm **3 Mawsworn Soulguard** trồi lên quanh chỗ golem rơi.
+- Build lại sandbox + 12 map: sandbox + 12 map đều OK, `jasscheck` 0 lỗi, pjass 0 lỗi. **Chưa thử trong game.**
+
+### Xal'atath: bỏ biến hình sang Forsaken, thay bằng hero Forsaken mới (thử trong game lần 2)
+- **Lỗi đã gặp**: sau bản sửa trước, điểm đã được cộng lại vào chiêu Forsaken nhưng Forsaken vẫn **không có chiêu nào** trên bảng lệnh.
+- **Nguyên nhân** (suy ra, không chạy game để xác nhận): hai lần đều hỏng ở cùng một chỗ là lần biến hình (`ANrg` / "robogoblin") từ `H0XA` sang `H0XC`; chiêu học sau lần biến hình đó không hiện ra.
+- **Sửa**: không biến hình sang Forsaken nữa. Thua thử thách thì `XL_FsSwap` tạo **một hero Forsaken Xal'atath (`H0XC`) mới** đúng chỗ cô đứng rồi xoá hero cũ. Hero mới giữ: chủ, hướng, cấp, kinh nghiệm, chỉ số (cộng thêm +8 STR), đồ theo đúng ô, tỉ lệ máu / mana, việc đang được chọn. Dữ liệu của cô (INT đã nhận, Undying Pact…) và số điểm thuộc tính sau cấp 10 đã dùng (`lv_code`, qua `XL_LvHT`) chuyển sang hero mới, nên không nhận lại điểm thuộc tính lần hai. Điểm kỹ năng: điểm chưa dùng + điểm đã cộng vào 4 ô được trả lại rồi tự học chiêu Forsaken cùng cấp.
+- Nhóm điều khiển (Ctrl+số) có hero cũ phải gán lại. Ability biến hình `A0XK` không còn dùng.
+- Build lại sandbox + 12 map: sandbox + 12 map đều OK, `jasscheck` 0 lỗi, pjass 0 lỗi. **Chưa thử trong game.**
+
 ### Xal'atath: sửa dạng Forsaken không có chiêu, Forsaken thành support mạnh (sau khi thử trong game)
 - **Lỗi đã gặp**: thành Forsaken thì bảng lệnh không có chiêu nào; bảng học vẫn hiện icon / tên chiêu Void nên cộng điểm xong như bị mất điểm; Forsaken quá yếu.
 - **Nguyên nhân** (suy ra từ code, không chạy game để xác nhận): chiêu của cả 3 dạng nằm chung trên hero, dạng không dùng bị ẩn **theo người chơi** bằng `SetPlayerAbilityAvailable`, trùng đúng vị trí nút; sau lần biến hình sang Forsaken cách ẩn / hiện này không cho chiêu Forsaken (và nội tại) hiện ra. Bảng học là 4 ô ẩn dùng chung, mang icon và tên của dạng Void.

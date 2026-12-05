@@ -4,6 +4,8 @@
     group XL_Tracked = null
     group XL_SiegeG = null
     group XL_Swap = null
+    group XL_FsG = null
+    hashtable XL_LvHT = null
     trigger XL_TrgVoid = null
     boolean XL_Busy = false
     boolean XL_Half = false

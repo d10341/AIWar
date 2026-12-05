@@ -43,7 +43,8 @@ for _t in ('lordanthricyst_02', 'ragnaros2_skin01', 'ragnaros2_skin02', 'Ragnaro
     RAGNAROS_FILES[_t + '.blp'] = os.path.join(_RD, _t + '.blp')
 
 _T = objects.VAULT_GUARDS[0]                      # ('n002', 'nggr', 'Vault Titan', 14000, 240, 18, 1.7)
-HP, DAMAGE, ARMOR = int(round(_T[3] / 5.0)), int(round(_T[4] / 5.0)), int(round(_T[5] / 5.0))   # 2800, 48, 4
+# 2026-12-05 (user): summons now, with 1.5 x the old stats (1/5 of a Titan): 4200 hit points, 72 damage, 6 armor
+HP, DAMAGE, ARMOR = [int(round(1.5 * round(v / 5.0))) for v in _T[3:6]]   # 4200, 72, 6
 RAG_SCALE = 0.11
 
 

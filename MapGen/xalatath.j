@@ -7,7 +7,7 @@
 //  21 Undying Pact effect, 22 chaos mark heal for allied attackers
 //  Xal'atath: 30 Voidflame unlocked, 31 trial (0 none, 1 warning, 2 hunted, 3 won, 4 lost, 5 Forsaken),
 //  32 creatures left, 33 trial seconds left, 34 INT gained, 35 form her spells are set for + 1, 36 hunt re-order
-//  counter, 37 learned levels saved for the Forsaken morph, 38 unspent skill points then, 40-43 slot levels then,
+//  counter, 40-43 unused,
 //  45 Undying Pact ready at, 60 + form * 4 + slot spell ready at, 70 + form * 4 + slot spell greyed;
 //  creature: 50 its Xal'atath
 //===========================================================================
@@ -578,10 +578,6 @@ function XL_Step takes unit c, integer lv, real x, real y returns nothing
     local real d = SquareRoot(dx * dx + dy * dy)
     local real dmg = XL_WF[lv] + SS_Bonus(c, @WF_K@)
     local integer i
-    if d > @WF_RANGE@ then
-        set x = x0 + dx / d * @WF_RANGE@
-        set y = y0 + dy / d * @WF_RANGE@
-    endif
     call DestroyEffect(AddSpecialEffect("@BLINK1@", x0, y0))
     call SetUnitPosition(c, x, y)
     call DestroyEffect(AddSpecialEffectTarget("@BLINK2@", c, "origin"))
@@ -938,6 +934,9 @@ function XL_SpawnSiege takes unit h returns nothing
         set c = CreateUnit(Player(PLAYER_NEUTRAL_AGGRESSIVE), XL_SiegeId[k], x, y, a * bj_RADTODEG + 180.0)
         call DestroyEffect(AddSpecialEffect("@PORTAL@", x, y))
         call RemoveGuardPosition(c)
+        call BlzSetUnitMaxHP(c, R2I(BlzGetUnitMaxHP(c) * @SIEGE_HP@))
+        call SetUnitState(c, UNIT_STATE_LIFE, GetUnitState(c, UNIT_STATE_MAX_LIFE))
+        call BlzSetUnitBaseDamage(c, R2I(BlzGetUnitBaseDamage(c, 0) * @SIEGE_DMG@ + 0.5), 0)
         call SaveUnitHandle(XL_HT, GetHandleId(c), 50, h)
         call GroupAddUnit(XL_SiegeG, c)
         call TriggerRegisterUnitEvent(XL_TrgVoid, c, EVENT_UNIT_DEATH)
@@ -976,49 +975,107 @@ function XL_Fail takes unit h returns nothing
     call Msg("|cff80e0ffThe Void casts out " + GetPlayerName(GetOwningPlayer(h)) + "'s Xal'atath.|r She returns as |cff80e0ffForsaken Xal'atath|r, a mistress of chaos magic.")
 endfunction
 
-// ---- Forsaken for good (once, right after the morph).  The Void / Voidflame leftovers go (whatever the engine kept
-// through the morph); the skill points she had put in the slots come back and buy the same levels of her own Forsaken
-// skills (keys 38 / 40-43, saved before the morph).  Her innate and armor come with the unit type.
-function XL_FsDone takes unit h returns nothing
-    local integer k = GetHandleId(h)
-    local integer i = 0
-    local integer n
-    local integer need = 0
-    call SaveInteger(XL_HT, k, 31, 5)
-    call BlzUnitDisableAbility(h, '@FMORPH@', true, true)
-    call UnitRemoveAbility(h, '@VMORPH@')
-    call UnitRemoveAbility(h, XL_Inn[0])
-    call UnitRemoveAbility(h, XL_Inn[1])
+// ---- Forsaken for good: a NEW Forsaken Xal'atath (@FS@) takes her place.  (A morph to the Forsaken type left her
+// without spells in game, twice, so there is no morph any more.)  Same owner, spot, facing, level, experience,
+// attributes (+@FS_STR@ STR), items, life / mana share and selection; the skill points she had spent come back and buy the
+// same levels of the Forsaken skills.  Her XL_HT data (keys 30+) and LV_HT data (levels counted / attribute points
+// spent, via XL_LvHT = LV_HT set by the AIW layer's lv_code) move to the new hero first, so its level-up gives nothing twice.  Her innate and armor come with the type.
+function XL_FsSwap takes unit u returns nothing
+    local integer k = GetHandleId(u)
+    local player p = GetOwningPlayer(u)
+    local unit n
+    local integer kn
+    local integer i = 30
+    local integer lv = 0
+    local item it
+    local real lf = GetWidgetLife(u) / RMaxBJ(1.0, GetUnitState(u, UNIT_STATE_MAX_LIFE))
+    local real mf = GetUnitState(u, UNIT_STATE_MANA) / RMaxBJ(1.0, GetUnitState(u, UNIT_STATE_MAX_MANA))
+    local integer pts = GetHeroSkillPoints(u)
+    local boolean sel = IsUnitSelected(u, GetLocalPlayer())
+    set n = CreateUnit(p, '@FS@', GetUnitX(u), GetUnitY(u), GetUnitFacing(u))
+    set kn = GetHandleId(n)
     loop
-        exitwhen i > 3
-        call UnitRemoveAbility(h, XL_Slot[i])
-        call UnitRemoveAbility(h, XL_S[i])
-        call UnitRemoveAbility(h, XL_S[4 + i])
-        set n = LoadInteger(XL_HT, k, 40 + i) - GetUnitAbilityLevel(h, XL_S[8 + i])
-        if n > 0 then
-            set need = need + n
+        exitwhen i > 99
+        if HaveSavedInteger(XL_HT, k, i) then
+            call SaveInteger(XL_HT, kn, i, LoadInteger(XL_HT, k, i))
+        endif
+        if HaveSavedReal(XL_HT, k, i) then
+            call SaveReal(XL_HT, kn, i, LoadReal(XL_HT, k, i))
+        endif
+        if HaveSavedBoolean(XL_HT, k, i) then
+            call SaveBoolean(XL_HT, kn, i, LoadBoolean(XL_HT, k, i))
         endif
         set i = i + 1
     endloop
-    if LoadBoolean(XL_HT, k, 37) then
-        call UnitModifySkillPoints(h, LoadInteger(XL_HT, k, 38) + need - GetHeroSkillPoints(h))
-        set i = 0
-        loop
-            exitwhen i > 3
-            set n = LoadInteger(XL_HT, k, 40 + i) - GetUnitAbilityLevel(h, XL_S[8 + i])
-            loop
-                exitwhen n <= 0
-                call SelectHeroSkill(h, XL_S[8 + i])
-                set n = n - 1
-            endloop
-            set i = i + 1
-        endloop
+    call SaveInteger(XL_HT, kn, 31, 5)
+    call SaveInteger(XL_HT, kn, 35, 3)
+    if XL_LvHT != null then
+        call SaveInteger(XL_LvHT, kn, 0, LoadInteger(XL_LvHT, k, 0))
+        call SaveInteger(XL_LvHT, kn, 1, LoadInteger(XL_LvHT, k, 1))
     endif
-    call SetHeroStr(h, GetHeroStr(h, false) + @FS_STR@, true)
-    call SetPlayerTechMaxAllowed(GetOwningPlayer(h), '@HERO@', 0)
-    call DestroyEffect(AddSpecialEffectTarget("@ANIMATE@", h, "origin"))
-    call DestroyEffect(AddSpecialEffect("@DISSIPATE@", GetUnitX(h), GetUnitY(h)))
-    call DisplayTextToPlayer(GetOwningPlayer(h), 0, 0, "|cff80e0ffForsaken Xal'atath|r learns her own skills now (Chaos Volley, Sigil of the Lamb, Chaos Mark, Chaos Convergence): the points you had spent were moved to them.")
+    if not IsUnitInGroup(n, XL_G) then
+        call GroupAddUnit(XL_G, n)
+    endif
+    if GetHeroLevel(u) > 1 then
+        call SetHeroLevel(n, GetHeroLevel(u), false)
+    endif
+    call SetHeroXP(n, GetHeroXP(u), false)
+    call SetHeroStr(n, GetHeroStr(u, false) + @FS_STR@, true)
+    call SetHeroAgi(n, GetHeroAgi(u, false), true)
+    call SetHeroInt(n, GetHeroInt(u, false), true)
+    set i = 0
+    loop
+        exitwhen i > 5
+        set it = UnitItemInSlot(u, i)
+        if it != null then
+            call UnitRemoveItem(u, it)
+            call UnitAddItem(n, it)
+            call UnitDropItemSlot(n, it, i)
+        endif
+        set i = i + 1
+    endloop
+    // her points: the unspent ones + the ones in the slots, then the same levels of the Forsaken skills
+    set i = 0
+    loop
+        exitwhen i > 3
+        set lv = lv + GetUnitAbilityLevel(u, XL_Slot[i])
+        set i = i + 1
+    endloop
+    call UnitModifySkillPoints(n, pts + lv - GetHeroSkillPoints(n))
+    set i = 0
+    loop
+        exitwhen i > 3
+        set lv = GetUnitAbilityLevel(u, XL_Slot[i])
+        loop
+            exitwhen lv <= 0
+            call SelectHeroSkill(n, XL_S[8 + i])
+            set lv = lv - 1
+        endloop
+        set i = i + 1
+    endloop
+    call SetWidgetLife(n, RMaxBJ(1.0, lf * GetUnitState(n, UNIT_STATE_MAX_LIFE)))
+    call SetUnitState(n, UNIT_STATE_MANA, mf * GetUnitState(n, UNIT_STATE_MAX_MANA))
+    call SetPlayerTechMaxAllowed(p, '@HERO@', 0)
+    call GroupRemoveUnit(XL_G, u)
+    call FlushChildHashtable(XL_HT, k)
+    if XL_LvHT != null then
+        call FlushChildHashtable(XL_LvHT, k)
+    endif
+    call ShowUnit(u, false)
+    call RemoveUnit(u)
+    if sel then
+        call SelectUnit(n, true)
+    endif
+    call DestroyEffect(AddSpecialEffectTarget("@ANIMATE@", n, "origin"))
+    call DestroyEffect(AddSpecialEffect("@DISSIPATE@", GetUnitX(n), GetUnitY(n)))
+    call DisplayTextToPlayer(p, 0, 0, "|cff80e0ffForsaken Xal'atath|r has her own skills (Chaos Volley, Sigil of the Lamb, Chaos Mark, Chaos Convergence): the points you had spent were moved to them.")
+    set n = null
+    set it = null
+    set p = null
+endfunction
+
+function XL_FsEach takes nothing returns nothing
+    call XL_FsSwap(GetEnumUnit())
 endfunction
 
 function XL_OnVoidDeath takes nothing returns nothing
@@ -1094,7 +1151,7 @@ endfunction
 // ---- her spells follow her form (per unit: no player-wide hiding).  Void / Voidflame: the spells of the current form
 // at the levels of the hidden slots; the other form's spells are REMOVED when the form changes, and one that left
 // while cooling down comes back greyed until its time is up (keys 60+ / 70+).  Forsaken: her own hero skills, nothing
-// to do here (XL_FsDone sets her up once).
+// to do here (XL_FsSwap sets her up once).
 function XL_Sync takes unit u returns nothing
     local integer h = GetHandleId(u)
     local integer f = XL_Form(u)
@@ -1169,9 +1226,6 @@ function XL_FormEach takes nothing returns nothing
     local integer f = XL_Form(u)
     if f >= 0 and f != LoadInteger(XL_HT, GetHandleId(u), 35) - 1 then
         call XL_Sync(u)
-        if f == 2 and LoadInteger(XL_HT, GetHandleId(u), 31) == 4 and GetWidgetLife(u) > 0.405 then
-            call XL_FsDone(u)
-        endif
     endif
     set u = null
 endfunction
@@ -1243,36 +1297,9 @@ function XL_Each takes nothing returns nothing
             call XL_Fail(u)
         endif
     elseif st == 4 and live then
-        if XL_Form(u) == 2 then
-            call XL_FsDone(u)
-        elseif not IsUnitPaused(u) then
-            // what she has learned, kept up to date until the morph: XL_FsDone buys it back in Forsaken skills
-            call SaveBoolean(XL_HT, h, 37, true)
-            call SaveInteger(XL_HT, h, 38, GetHeroSkillPoints(u))
-            set n = 0
-            loop
-                exitwhen n > 3
-                call SaveInteger(XL_HT, h, 40 + n, GetUnitAbilityLevel(u, XL_Slot[n]))
-                set n = n + 1
-            endloop
-            if XL_Form(u) == 1 then
-                // the Forsaken morph starts from her Void form: back to the Void first
-                if GetUnitAbilityLevel(u, '@VMORPH@') == 0 then
-                    call UnitAddAbility(u, '@VMORPH@')
-                    call UnitMakeAbilityPermanent(u, true, '@VMORPH@')
-                endif
-                call BlzEndUnitAbilityCooldown(u, '@VMORPH@')
-                call IssueImmediateOrder(u, "unrobogoblin")
-            else
-                if GetUnitAbilityLevel(u, '@VMORPH@') > 0 then
-                    call UnitRemoveAbility(u, '@VMORPH@')
-                endif
-                if GetUnitAbilityLevel(u, '@FMORPH@') == 0 then
-                    call UnitAddAbility(u, '@FMORPH@')
-                    call UnitMakeAbilityPermanent(u, true, '@FMORPH@')
-                endif
-                call IssueImmediateOrder(u, "robogoblin")
-            endif
+        // lost the trial: swapped for a new Forsaken Xal'atath after this pass over XL_G (XL_Tick)
+        if XL_Form(u) != 2 and not IsUnitPaused(u) then
+            call GroupAddUnit(XL_FsG, u)
         endif
     elseif live and XL_Form(u) == 0 and LoadBoolean(XL_HT, h, 30) and st < 4 and GetPlayerController(GetOwningPlayer(u)) == MAP_CONTROL_COMPUTER and GetUnitCurrentOrder(u) != OrderId("drain") then
         call IssueImmediateOrder(u, "robogoblin")
@@ -1284,6 +1311,8 @@ function XL_Tick takes nothing returns nothing
     set XL_Clock = XL_Clock + 0.25
     set XL_Half = not XL_Half
     call ForGroup(XL_G, function XL_Each)
+    call ForGroup(XL_FsG, function XL_FsEach)
+    call GroupClear(XL_FsG)
     call ForGroup(XL_Tracked, function XL_TrackEach)
 endfunction
 
@@ -1340,6 +1369,7 @@ function XL_Init takes nothing returns nothing
     set XL_Tracked = CreateGroup()
     set XL_SiegeG = CreateGroup()
     set XL_Swap = CreateGroup()
+    set XL_FsG = CreateGroup()
     call XL_Data()
     call RegionAddRect(r, bj_mapInitialPlayableArea)
     call TriggerRegisterEnterRegion(t, r, null)

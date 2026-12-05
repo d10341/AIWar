@@ -199,10 +199,10 @@ SUPER_ITEMS += [
 # third wave: transformation relics (avatars.py; same mechanism as the Heart of Dimensius, 1/5 of a Vault Titan)
 SUPER_ITEMS += [
     ('I15A', 'rhth', 'Heart of the Migdol Golem', 'A009,AIl2,AId5', 6000, 1000,
-     ['Use: become a Migdol Golem for 60 s - 2800 hit points, 48 damage, 4 armor (10 min cooldown)',
+     ['Use: summon a Migdol Golem for 60 s - 4200 hit points, 72 damage, 6 armor (10 min cooldown)',
       'The golem casts Boulder Toss, Seismic Slam, Crushing Blows and Fissure', '+300 hit points', '+5 armor'], True),
     ('I15B', 'ofir', 'Core of Ragnaros', 'A00A,AIx3,AIl2', 6000, 1000,
-     ['Use: become Ragnaros the Firelord for 60 s - 2800 hit points, 48 damage, 4 armor, hurls fire (10 min cooldown)',
+     ['Use: summon Ragnaros the Firelord for 60 s - 4200 hit points, 72 damage, 6 armor, hurls fire (10 min cooldown)',
       'Ragnaros casts Wrath of Ragnaros, Lava Wave, Molten Aura and Fury of the Firelord', '+3 to all attributes',
       '+300 hit points'], True),
 ]
@@ -223,7 +223,7 @@ DIVINE_ITEMS = [
     ('I161', 'ckng', 'Crown of the Ascended', 'A000', ['+200 to all attributes'], False),
     ('I162', 'ratf', 'Tempest Blades',        'A001', ['+500% attack speed'], False),
     ('I163', 'rde4', 'Bulwark of the Gods',   'A002', ['+200 armor'], False),
-    ('I164', 'dsum', 'Heart of Dimensius',    'A004', ['Use: become Dimensius for 60 s - a ranged colossus with twice the might of a Vault Titan (15 min cooldown)',
+    ('I164', 'dsum', 'Heart of Dimensius',    'A004', ['Use: summon Dimensius for 60 s - a ranged colossus with three times the might of a Vault Titan (15 min cooldown)',
                                                                    'Dimensius casts Dark Matter, Gravity Collapse, Consume and Stellar Collapse'], True),
     ('I165', 'ward', 'Eternal Warbanner',     'A6D1', ['Aura over the whole map: every unit of yours and of your allies deals double damage (+100% base damage)',
                                                     'and has triple armor (+5 armor if its armor is 0 or less)',
@@ -285,7 +285,8 @@ def imp_bytes(paths):
 
 def dimensius_unit(have_model):
     # twice a Vault Titan: 28000 hp, 480 base damage, 36 armor; ranged (600 -> 700) splash, chaos
-    hp, dmg, armor = [2 * v for v in VAULT_GUARDS[0][3:6]]
+    # 2026-12-05 (user): a summon now, 1.5 x the old stats -> 3 x a Vault Titan: 42000 hp, 720 damage, 54 armor
+    hp, dmg, armor = [3 * v for v in VAULT_GUARDS[0][3:6]]
     mods = [
         ('unam', 3, 'Dimensius'),
         ('utip', 3, 'Dimensius'),

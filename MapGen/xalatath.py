@@ -16,10 +16,11 @@ set, and Forsaken is too weak - she must stay a strong support with a support in
   check) and REMOVES the other form's spells.  No SetPlayerAbilityAvailable any more: hiding by player was the weak
   point.  A spell that was still cooling down when it left comes back greyed (BlzUnitDisableAbility) until its time
   is up (1.31 cannot restart a cooldown).
-  Forsaken (H0XC) has the Chaos spells A0XD-A0XG as her OWN hero skills (uhab), so her learn menu shows them.  At the
-  morph the levels she had in the slots are bought back for her (points refunded, SelectHeroSkill), whatever the
-  engine does with the old slots.  Each form's innate (and Forsaken's armor) is in the unit type's 'uabi', so the
-  morph itself swaps them.
+  Forsaken (H0XC) has the Chaos spells A0XD-A0XG as her OWN hero skills (uhab), so her learn menu shows them.
+  Second test (same day): learned Forsaken skills still did not show after the morph, so there is NO morph to
+  Forsaken any more: XL_FsSwap creates a new H0XC in her place (level, XP, attributes, items, life/mana share,
+  selection, XL_HT / LV_HT data) and buys back the levels she had in the slots (SelectHeroSkill).  A0XK (the old
+  morph) is unused.  Each form's innate (and Forsaken's armor) is in the unit type's 'uabi'.
 
   Innate     Void / Voidflame - Dark Heart Ritual: +2 INT for good per enemy hero that dies within 1000 (max +30);
              her spells heal her for 10% of their damage.
@@ -36,7 +37,7 @@ set, and Forsaken is too weak - she must stay a strong support with a support in
              attack faster and take less damage, enemies take chaos damage and slow)
   Chaos damage = ATTACK_TYPE_CHAOS + DAMAGE_TYPE_UNIVERSAL (hits magic immune units, full damage on every armor type).
   Level 10: The Void's Judgement - 5 s warning, then 10 void creatures hunt her.  All dead: the Voidflame Ember (+4
-  all stats, splash + burn; unlocks D).  She dies first, or 180 s pass: they vanish and she becomes Forsaken.
+  all stats, splash + burn; unlocks D).  She dies first, or 150 s pass (6 Greater + 4 Elder Voidwalkers, 2.5 x hp, 2 x damage): they vanish and she becomes Forsaken.
 
 Assets (the user's downloads, read as data only, vendored to _aiw_src/assets/xalatath): Xal'atath (HotS) and
 Xal'atath-Voidflame (HotS) - Missing Shadowsong, Blizzard Entertainment, YC_Lianyi / ONI; Forsaken Xal'atath -
@@ -63,7 +64,10 @@ VMORPH = 'A2V0'                                           # Voidflame Ascension 
 B_SLOW, B_FRENZY = 'B0X1', 'B0X2'
 EMBER = 'I0VF'                                            # objects.py (and its splash A2V5 in abilities.py)
 DUMMY = 'h0I0'                                            # heroes7's instant dummy
-SIEGE = ['nvdw'] * 6 + ['nvdg'] * 3 + ['nvde']
+# 2026-12-05 user: harder (her Void Step crosses the whole map now): 6 Greater + 4 Elder Voidwalkers (was 6 Voidwalkers,
+# 3 Greater, 1 Elder) with 2.5 x hit points and 2 x damage, 150 s (was 180)
+SIEGE = ['nvdg'] * 6 + ['nvde'] * 4
+SIEGE_HP, SIEGE_DMG = 2.5, 2.0
 
 MODEL = IMP + 'XalatathHotS.mdx'
 MODEL_VF = IMP + 'XalatathVoidflame.mdx'
@@ -80,6 +84,7 @@ E_V_AMP, E_V_DET, E_V_K, MARK_T = (0.08, 0.12, 0.16), (40, 70, 100), 0.4, 6.0
 R_V, R_V_K, R_V_R, R_V_PULL = 400, 2.0, 450.0, 1.5
 Q_F, Q_F_K, Q_F_R, Q_F_DELAY, Q_F_BURN, BURN_T = (130, 230, 330), 1.1, 250.0, 0.6, (15, 25, 35), 3.0
 W_F, W_F_K, W_F_RANGE, W_F_R, W_F_DELAY = (80, 150, 220), 0.6, 650.0, 250.0, 1.0
+W_F_MAX = 99999.0                        # 2026-12-05 user: Void Step reaches anywhere on the map (no limit)
 E_F_N, E_F_TYPE, E_F_LIFE, E_F_HP, E_F_DMG, E_F_BURN = (2, 2, 3), (VW1, VW2, VW2), 40.0, 8.0, 0.4, (10, 15, 20)
 R_F_PCT, R_F_PCT_H, R_F_K, R_F_TIME, R_F_RANGE, R_F_REFUND = 0.12, 0.08, 0.6, 3.0, 600.0, 0.30
 # Forsaken: a strong support (2026-12-05 second pass, the first one was too weak)
@@ -91,7 +96,7 @@ R_X_R, R_X_TIME, R_X_HEAL, R_X_K, R_X_DMG, R_X_DK = 600.0, 10, 0.04, 0.5, 50, 0.
 R_X_AS, R_X_DR = 0.30, 0.15
 AURA_R, AURA_REGEN, AURA_K = 900.0, 3.0, 0.1
 PACT_R, PACT_CD, PACT_HEAL, PACT_T = 900.0, 60.0, 0.25, 1.5
-WARN, TIMEOUT, FS_STR, FS_ARMOR = 5, 180, 8, 4
+WARN, TIMEOUT, FS_STR, FS_ARMOR = 5, 150, 8, 4
 
 INT_LINE = '|n|n|cff9f80ffGrows with Intelligence.|r'
 CHAOS_LINE = '|n|cff80e0ffChaos damage: hits magic immune units and every armor type in full.|r'
@@ -140,11 +145,11 @@ FLAME_SPELLS = [
       % (Q_F_DELAY, Q_F[k], Q_F_R, Q_F_BURN[k], BURN_T, INT_LINE) for k in range(3)],
      {'Ncl1': 0.0, 'Ncl2': 2, 'Ncl3': 3, 'Ncl6': 'blizzard', 'aare': Q_F_R, 'aran': 800.0, 'aani': 'spell'}, 'ANcl'),
     (FLAME[1], 1, 'W', 'Void Step', _icon('VoidStep', 3), 3, [80] * 3, [12, 11, 10],
-     ['She steps through the Void to the target point (at most %d). %.4g second later both the place she left and the '
+     ['She steps through the Void to the target point, anywhere on the map. %.4g second later both the place she left and the '
       'place she arrived explode: %d + 0.6 x INT damage to enemies within %d of each.%s'
-      '|n|n|cffffcc00Cooldown:|r %d seconds.' % (W_F_RANGE, W_F_DELAY, W_F[k], W_F_R, INT_LINE, (12, 11, 10)[k])
+      '|n|n|cffffcc00Cooldown:|r %d seconds.' % (W_F_DELAY, W_F[k], W_F_R, INT_LINE, (12, 11, 10)[k])
       for k in range(3)],
-     {'Ncl1': 0.0, 'Ncl2': 2, 'Ncl3': 1, 'Ncl6': 'blink', 'aran': W_F_RANGE, 'aani': 'spell'}, 'ANcl'),
+     {'Ncl1': 0.0, 'Ncl2': 2, 'Ncl3': 1, 'Ncl6': 'blink', 'aran': W_F_MAX, 'aani': 'spell'}, 'ANcl'),
     (FLAME[2], 2, 'E', 'Void Summoner', _icon('VoidSummoner', 3), 3, [125] * 3, [30] * 3,
      ['Opens the Void and calls %s for %d seconds. They have 8 x INT more life and 0.4 x INT more damage, and their '
       'attacks burn for %d damage per second for %d seconds.%s|n|n|cffffcc00Cooldown:|r 30 seconds.'
@@ -514,12 +519,12 @@ FX = {
     '@GODFX@': _mdl('Abilities', 'Spells', 'Human', 'DivineShield', 'DivineShieldTarget.mdl'),
     '@HERO@': HERO, '@ALT@': ALT, '@FS@': FORSAKEN, '@DUMMY@': DUMMY, '@EMBER@': EMBER,
     '@FMORPH@': FMORPH, '@VMORPH@': VMORPH, '@STUN@': STUN, '@SLOW@': SLOW, '@SILENCE@': SILENCE,
-    '@FRENZY@': FRENZY, '@ARMOR@': ARMOR, '@NSIEGE@': str(len(SIEGE)),
+    '@FRENZY@': FRENZY, '@ARMOR@': ARMOR, '@NSIEGE@': str(len(SIEGE)), '@SIEGE_HP@': '%.2f' % SIEGE_HP, '@SIEGE_DMG@': '%.2f' % SIEGE_DMG,
     '@WSTEP@': FLAME[1], '@QV_K@': '%.2f' % Q_V_K, '@QRANGE@': '%.1f' % Q_RANGE,
     '@WV_K@': '%.2f' % W_V_K, '@WV_R@': '%.1f' % W_V_R, '@WAMP@': '%.3f' % W_AMP, '@EV_K@': '%.2f' % E_V_K,
     '@MARK_T@': '%.1f' % MARK_T, '@RV@': '%d.0' % R_V, '@RV_K@': '%.2f' % R_V_K, '@RV_R@': '%.1f' % R_V_R,
     '@RV_PULL@': '%.2f' % R_V_PULL, '@QF_K@': '%.2f' % Q_F_K, '@QF_R@': '%.1f' % Q_F_R, '@QF_DELAY@': '%.2f' % Q_F_DELAY,
-    '@BURN_T@': '%.1f' % BURN_T, '@WF_K@': '%.2f' % W_F_K, '@WF_RANGE@': '%.1f' % W_F_RANGE, '@WF_R@': '%.1f' % W_F_R,
+    '@BURN_T@': '%.1f' % BURN_T, '@WF_K@': '%.2f' % W_F_K, '@WF_RANGE@': '%.1f' % W_F_RANGE,  '@WF_R@': '%.1f' % W_F_R,
     '@WF_DELAY@': '%.2f' % W_F_DELAY, '@EF_LIFE@': '%.1f' % E_F_LIFE, '@EF_HP@': '%.2f' % E_F_HP,
     '@EF_DMG@': '%.2f' % E_F_DMG, '@RF_PCT@': '%.3f' % R_F_PCT, '@RF_PCTH@': '%.3f' % R_F_PCT_H, '@RF_K@': '%.2f' % R_F_K,
     '@RF_TIME@': '%.2f' % R_F_TIME, '@RF_REFUND@': '%.2f' % R_F_REFUND, '@QX_K@': '%.2f' % Q_X_K,

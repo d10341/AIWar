@@ -171,6 +171,8 @@ function LV_Init takes nothing returns nothing
     local trigger t = CreateTrigger()
     local group g
     set LV_HT = InitHashtable()
+    // Xal'atath's swap to a new Forsaken hero (MapGen xalatath.j XL_FsSwap) moves her keys 0 / 1 through this
+    set XL_LvHT = LV_HT
     call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_HERO_LEVEL)
     call TriggerAddAction(t, function LV_OnLevel)
     set t = CreateTrigger()

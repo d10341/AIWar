@@ -74,6 +74,8 @@ function Div_OnDrop takes nothing returns nothing
     call Div_Detach(GetManipulatedItem())
 endfunction
 
+// 2026-12-05 (user): the avatars are SUMMONS now (they were transformations of the bearer): the avatar appears next to
+// the hero for @TIME@ s (timed life) and the hero keeps fighting.  The old restore / death code below is unused.
 function Avatar_Restore takes unit hero, unit av, boolean survived returns nothing
     local real x = GetUnitX(hero)
     local real y = GetUnitY(hero)
@@ -126,27 +128,20 @@ endfunction
     local unit av
     local timer t
     local integer uid = Avatar_UnitOf(GetSpellAbilityId())
-    if uid == 0 or LoadBoolean(divHT, GetHandleId(hero), 9) then
+    local real a = GetUnitFacing(hero) * bj_DEGTORAD
+    local real x = GetUnitX(hero) + 180.0 * Cos(a)
+    local real y = GetUnitY(hero) + 180.0 * Sin(a)
+    if uid == 0 then
         set hero = null
         return
     endif
-    set av = CreateUnit(p, uid, GetUnitX(hero), GetUnitY(hero), GetUnitFacing(hero))
+    set av = CreateUnit(p, uid, x, y, GetUnitFacing(hero))
     if Avatar_IsScaled(GetSpellAbilityId()) then
         call Avatar_Scale(av, hero)
     endif
-    call DestroyEffect(AddSpecialEffect("@PORTAL@", GetUnitX(hero), GetUnitY(hero)))
-    call SaveBoolean(divHT, GetHandleId(hero), 9, true)
-    call ShowUnit(hero, false)
-    call PauseUnit(hero, true)
-    call SetUnitInvulnerable(hero, true)
-    call SaveUnitHandle(divHT, GetHandleId(av), 0, hero)
-    call TriggerRegisterUnitEvent(trgAvatarDie, av, EVENT_UNIT_DEATH)
-    set t = CreateTimer()
-    call SaveUnitHandle(divHT, GetHandleId(t), 0, hero)
-    call SaveUnitHandle(divHT, GetHandleId(t), 1, av)
-    call TimerStart(t, @TIME@, false, function Avatar_End)
-    call SelectUnitForPlayerSingle(av, p)
-    call Msg(GetPlayerName(p) + " has become " + Avatar_NameOf(GetSpellAbilityId()) + "!")
+    call UnitApplyTimedLife(av, 'BTLF', @TIME@)
+    call DestroyEffect(AddSpecialEffect("@PORTAL@", x, y))
+    call Msg(GetPlayerName(p) + " summons " + Avatar_NameOf(GetSpellAbilityId()) + "!")
     set hero = null
     set av = null
     set t = null

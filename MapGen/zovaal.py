@@ -14,13 +14,20 @@
      strength, agility, intelligence, hit points and mana are shown on screen.  The level, experience and items carry
      over (ReplaceUnitBJ); the new skills are learned again with the skill points of his level.
 
-Unbound skills (one hero never has two abilities on the same base):
+Unbound skills (one hero never has two abilities on the same base).  2026-12-05 upgrade ('as strong as Xavius'):
+  Q 220/380/540 + 50% splash within 250 (cd 8), W drains 60/100/140 a second for 8 s (overheal 50%), E 170/260/350
+  + 1.5 x INT within 350, executes under 15/20/25% (cd 12), R also raises 3 Soulguards.  Older notes below:
   Q Soul Rend (Finger of Death)  W Grasp of the Maw (Life Drain)
   E Sentence of the Maw (written for 1.24, was the ultimate - weaker now, 3 levels): 1 second later 100/160/220
     damage to enemies within 300 of the target point; non-hero enemies left under 10/15/20% of their hit points die.
   R Golem of Hate (Inferno): a Golem of Hate crashes down (stun + damage where it lands) and fights for 180 seconds;
     the golem has 1.2 x the stats of the Infernal the original spell calls (1800 hp, 58 + 1d14 damage, 7 armor).
     Model "Darklegion golem of Hate" by Xelos / Tianma (from MU Origins 2), the user's download.
+    2026-12-05 (user: 'Golem of Hate x2 strength'): 2 x those stats - 3600 hp, 116 + 2d14 damage, 14 armor.
+  Innate Lord of the Maw (2026-12-05, user: 'unbound Zovaal gets a stronger summoner innate, he is still weaker than
+    the new heroes'): every 12 s a Mawsworn Soulguard rises next to him (at most 4 from the timer); an enemy non-hero
+    unit dying within 900 rises as one 30% of the time and an enemy hero dying within 1200 gives two (at most 6 in
+    all, except the hero's two).  Soulguards last 40 s with 450 + 10 x INT hit points and 20 + 0.6 x INT damage.
 
 Model: "Zovaal (Original Version)" by Missing Shadowsong and Rex-Leikesi (thanks to ChangshaFendou, HuohuoXiaomao),
 the user's own download, read as data only.  Without it the unbound form keeps the sealed model.
@@ -40,27 +47,48 @@ for _t in ('ZovaalTheJailer01', 'ZovaalTheJailer01wq01', 'ZovaalTheJailer02'):
     OWN_FILES[_t + '.blp'] = os.path.join(MODEL_DIR, _t + '.blp')
 SEALED_SKILLS = ['A0Q1', 'A0Q2', 'A0Q3', 'A0Q4']
 GOLEM = 'n0ZG'
+INNATE, MAW = 'A1Z5', 'n0ZM'
+MAW_EVERY, MAW_CAP, MAW_MAX, MAW_TIME = 12, 4, 6, 40.0
+MAW_HP, MAW_HP_K, MAW_DMG, MAW_DMG_K, MAW_ARMOR = 450, 10.0, 20, 0.6, 4
+MAW_KILL_R, MAW_KILL_PCT, MAW_HERO_R = 900.0, 30, 1200.0
+INNATE_TIP = ('Every %d seconds a Mawsworn Soulguard rises next to Zovaal (at most %d at once from this). An enemy unit '
+              'that is not a hero and dies within %d of him rises as a Soulguard %d%% of the time, and an enemy hero '
+              'that dies within %d gives two (at most %d Soulguards in all, the hero\'s two always come). Soulguards '
+              'fight for %d seconds with %d + %d x INT hit points, %d + %.4g x INT damage and %d armor.'
+              % (MAW_EVERY, MAW_CAP, MAW_KILL_R, MAW_KILL_PCT, MAW_HERO_R, MAW_MAX, MAW_TIME, MAW_HP, MAW_HP_K, MAW_DMG,
+                 MAW_DMG_K, MAW_ARMOR))
 GOLEM_DIR = os.environ.get('MAPGEN_GOLEM_HATE', r'E:\War3\Model\Darklegion golem of Hate')
 GOLEM_MODEL = 'war3mapImported\\GolemOfHate.mdx'
 GOLEM_FILES = {GOLEM_MODEL: os.path.join(GOLEM_DIR, 'Darklegion golemofhate.mdx'),
                'Darklegion golemofhate.blp': os.path.join(GOLEM_DIR, 'Darklegion golemofhate.blp')}
 ZC = {'Ucs1': 0.0, 'Ucs2': 0.0, 'Ucs4': 1.0, 'aare': 1.0, 'amat': ''}            # Carrion Swarm with no effect: point
 # (id, base, slot, hotkey, name, icon or None, levels, mana, cooldown, tips, {field: value or [per level]})
+# 2026-12-05 (user: 'upgrade Zovaal's skills, as strong as Xavius'): bigger numbers, Q splashes, W drains far more,
+# E hits harder and executes more, R also raises three Soulguards (his innate's minions) where the golem lands.
+Q_DMG, Q_SPLASH, Q_SPLASH_R = (220, 380, 540), 0.5, 250.0
+W_DRAIN = (60, 100, 140)
+E_DMG, E_K, E_CUT, E_R = (170, 260, 350), 1.5, (0.15, 0.20, 0.25), 350.0
+R_MAW = 3
 SPELLS = [
-    ('A1Z1', 'ANfd', 0, 'Q', 'Soul Rend', P + 'BTNOrbOfDeath.blp', 3, [100] * 3, [10] * 3,
-     ['Rends the soul of an enemy with a bolt of death: %d damage.|n|n|cffffcc00Cooldown:|r 10 seconds.' % d
-      for d in (150, 275, 400)],
-     {'Nfd3': [150.0, 275.0, 400.0], 'aran': 700.0, 'atar': 'enemies,ground,air,neutral,organic,mechanical'}),
-    ('A1Z2', 'ANdr', 1, 'W', 'Grasp of the Maw', None, 3, None, None, None, {}),
-    ('A1Z3', 'AUcs', 2, 'E', 'Sentence of the Maw', P + 'BTNDeathAndDecay.blp', 3, [110] * 3, [14] * 3,
-     ['Zovaal passes sentence on an area: 1 second later every enemy within 300 takes %d damage, and enemies that '
-      'are not heroes and are left under %d%% of their hit points die.|n|n|cffffcc00Cooldown:|r 14 seconds.' % a
-      for a in ((100, 10), (160, 15), (220, 20))],
-     dict(ZC, aran=700.0)),
+    ('A1Z1', 'ANfd', 0, 'Q', 'Soul Rend', P + 'BTNOrbOfDeath.blp', 3, [100, 110, 120], [8] * 3,
+     ['Rends the soul of an enemy with a bolt of death: %d damage, and %d%% of it to the other enemies within %d of '
+      'it.|n|n|cffffcc00Cooldown:|r 8 seconds.' % (d, Q_SPLASH * 100, Q_SPLASH_R) for d in Q_DMG],
+     {'Nfd3': [float(d) for d in Q_DMG], 'aran': 800.0, 'atar': 'enemies,ground,air,neutral,organic,mechanical'}),
+    ('A1Z2', 'ANdr', 1, 'W', 'Grasp of the Maw', P + 'BTNLifeDrain.blp', 3, [100, 110, 120], [12] * 3,
+     ['The Maw grasps an enemy for up to 8 seconds: it loses %d hit points every second and Zovaal heals as much; '
+      'life he drains above his maximum stays as extra life for a while.|n|n|cffffcc00Cooldown:|r 12 seconds.' % d
+      for d in W_DRAIN],
+     {'Ndr1': [float(d) for d in W_DRAIN], 'Ndr4': [float(d) for d in W_DRAIN], 'Ndr3': 1.0, 'Ndr6': 0.5,
+      'adur': 8.0, 'ahdu': 8.0, 'aran': 800.0}),
+    ('A1Z3', 'AUcs', 2, 'E', 'Sentence of the Maw', P + 'BTNDeathAndDecay.blp', 3, [110] * 3, [12] * 3,
+     ['Zovaal passes sentence on an area: 1 second later every enemy within %d takes %d + %.4g x INT damage, and '
+      'enemies that are not heroes and are left under %d%% of their hit points die.|n|n|cffffcc00Cooldown:|r 12 '
+      'seconds.' % (E_R, E_DMG[k], E_K, E_CUT[k] * 100) for k in range(3)],
+     dict(ZC, aran=800.0)),
     ('A1Z4', 'AUin', 3, 'R', 'Golem of Hate', P + 'BTNInfernal.blp', 1, None, None,
      ['A Golem of Hate crashes down at the target point, stunning and damaging the enemies there, and fights for Zovaal '
-      'for 180 seconds. It is 1.2 times as strong as an Infernal: 1800 hit points, 58 + 1d14 damage, 7 armor, immune '
-      'to magic, burns nearby enemies.|n|n|cffffcc00Cooldown:|r 180 seconds.'],
+      'for 180 seconds: 3600 hit points, 116 + 2d14 damage, 14 armor, immune to magic, burns nearby enemies. Three '
+      'Mawsworn Soulguards rise around it.|n|n|cffffcc00Cooldown:|r 180 seconds.'],
      {'Uin4': GOLEM}),
 ]
 # 3.5 x the sealed Zovaal (heroes6): 13/6/8 +1.6/0.6/0.75, 50 hp, armor 0.5, 2d3; main attribute INT (sealed: STR),
@@ -122,6 +150,10 @@ def w3a_entries(zv=None):
                 if leveled(fid):
                     ms.append(F(fid, v[lv - 1] if isinstance(v, list) else v, lv))
         out.append((base, nid, ms))
+    ms = [F('anam', 'Lord of the Maw'), F('aher', 0), F('alev', 1), F('abpx', 3), F('abpy', 1),
+          F('aart', P + 'BTNAnimateDead.blp'), F('Eev1', 0.0, 1),
+          F('atp1', 'Lord of the Maw', 1), F('aub1', INNATE_TIP, 1)]
+    out.append(('ACev', INNATE, ms))
     return out
 
 
@@ -131,19 +163,26 @@ def units(zv=None):
         ('unam', 3, 'The Jailer Unbound'), ('upro', 3, 'Zovaal'), ('utip', 3, 'Zovaal Unbound'),
         ('utub', 3, 'Zovaal freed from his seal: a ranged caster of death with 3.5 times his sealed might; his main '
                     'attribute is now intelligence, his strength turned into intelligence.|n|nSpells: '
-                    'Soul Rend, Grasp of the Maw, Sentence of the Maw and Golem of Hate (ultimate).'),
-        ('uico', 3, icon), ('ussi', 3, icon), ('uhab', 3, ','.join(s[0] for s in SPELLS)), ('uabi', 3, 'AInv'),
+                    'Soul Rend, Grasp of the Maw, Sentence of the Maw and Golem of Hate (ultimate); innate Lord of the '
+                    'Maw (Mawsworn Soulguards rise around him).'),
+        ('uico', 3, icon), ('ussi', 3, icon), ('uhab', 3, ','.join(s[0] for s in SPELLS)), ('uabi', 3, 'AInv,' + INNATE),
         ('ufoo', 0, 5), ('urac', 3, 'undead'),
         ('ua1m', 3, B1.join(('Abilities', 'Weapons', 'AvengerMissile', 'AvengerMissile.mdl'))),
     ] + STATS
     mods.append(('umdl', 3, MODEL[:-4] + '.mdl') if (zv or {}).get(MODEL) else ('umdl', 3, 'war3mapImported\\Zovaal.mdl'))
-    # 1.2 x the Infernal (ninf: 1500 hp, 48 + 1d12, armor 6); keeps its spell immunity, immolation and resistant skin
+    # 2.4 x the Infernal (ninf: 1500 hp, 48 + 1d12, armor 6) = 2 x the old 1.2 x; keeps its spell immunity, immolation
+    # and resistant skin
     golem = [('unam', 3, 'Golem of Hate'), ('utip', 3, 'Golem of Hate'), ('ides', 3, 'A golem of hate called by Zovaal.'),
-             ('uhpm', 0, 1800), ('ua1b', 0, 58), ('ua1d', 0, 1), ('ua1s', 0, 14), ('udef', 0, 7),
+             ('uhpm', 0, 3600), ('ua1b', 0, 116), ('ua1d', 0, 2), ('ua1s', 0, 14), ('udef', 0, 14),
              ('uico', 3, P + 'BTNInfernal.blp')]
     if (zv or {}).get(GOLEM_MODEL):
         golem += [('umdl', 3, GOLEM_MODEL[:-4] + '.mdl'), ('usca', 1, 0.95)]
-    return [('Ulic', UNBOUND, mods), ('ninf', GOLEM, golem)]
+    maw = [('unam', 3, 'Mawsworn Soulguard'), ('utip', 3, 'Mawsworn Soulguard'),
+           ('ides', 3, 'A soul of the Maw risen to fight for Zovaal.'),
+           ('uhpm', 0, MAW_HP), ('ua1b', 0, MAW_DMG), ('ua1d', 0, 1), ('ua1s', 0, 6), ('udef', 0, MAW_ARMOR),
+           ('ufoo', 0, 0), ('ubba', 0, 0), ('ubdi', 0, 0), ('ubsi', 0, 0), ('umvs', 0, 300), ('usca', 1, 1.15),
+           ('uhpr', 2, 1.0), ('upgr', 3, '')]
+    return [('Ulic', UNBOUND, mods), ('ninf', GOLEM, golem), ('nsoc', MAW, maw)]
 
 
 def files(zv):
@@ -157,6 +196,12 @@ FX = {
     '@SOUL@': BS.join(('Abilities', 'Spells', 'Undead', 'DeathCoil', 'DeathCoilSpecialArt.mdl')),
     '@CLAP@': BS.join(('Abilities', 'Spells', 'Human', 'Thunderclap', 'ThunderClapCaster.mdl')),
     '@DUST@': BS.join(('Objects', 'Spawnmodels', 'Undead', 'ImpaleTargetDust', 'ImpaleTargetDust.mdl')),
+    '@RAISE@': BS.join(('Abilities', 'Spells', 'Undead', 'AnimateDead', 'AnimateDeadTarget.mdl')),
+    '@MAW@': MAW, '@MAW_HP@': str(MAW_HP), '@MAW_HP_K@': '%.2f' % MAW_HP_K, '@MAW_DMG@': str(MAW_DMG),
+    '@MAW_DMG_K@': '%.2f' % MAW_DMG_K, '@MAW_TIME@': '%.1f' % MAW_TIME, '@MAW_EVERY@': str(MAW_EVERY),
+    '@MAW_CAP@': str(MAW_CAP), '@MAW_MAX@': str(MAW_MAX), '@MAW_HERO_R@': '%.1f' % MAW_HERO_R,
+    '@MAW_KILL_R@': '%.1f' % MAW_KILL_R, '@MAW_KILL_PCT@': str(MAW_KILL_PCT),
+    '@E_K@': '%.2f' % E_K, '@E_R@': '%.1f' % E_R, '@Q_SPLASH@': '%.2f' % Q_SPLASH, '@Q_SPLASH_R@': '%.1f' % Q_SPLASH_R,
     '@SEALED@': SEALED, '@UNBOUND@': UNBOUND, '@ITEM@': SEAL_ITEM, '@USE@': SEAL_ABIL,
 }
 
@@ -285,10 +330,130 @@ function ZV_Unseal takes unit h returns nothing
     call ZV_Line("Strength  " + I2S(s0) + "  ->  " + I2S(GetHeroStr(n, false)), n, 260.0, 4)
     call Msg("|cff9370dbZOVAAL IS UNBOUND!|r  Strength " + I2S(s0) + " -> " + I2S(GetHeroStr(n, false)) + ", agility " + I2S(a0) + " -> " + I2S(GetHeroAgi(n, false)) + ", intelligence " + I2S(i0) + " -> " + I2S(GetHeroInt(n, false)) + ", hit points " + I2S(R2I(hp0)) + " -> " + I2S(R2I(GetUnitState(n, UNIT_STATE_MAX_LIFE))) + ", mana " + I2S(R2I(mp0)) + " -> " + I2S(R2I(GetUnitState(n, UNIT_STATE_MAX_MANA))) + ". Learn his new death skills.")
     call SelectUnitForPlayerSingle(n, p)
+    if not IsUnitInGroup(n, ZV_G) then
+        call GroupAddUnit(ZV_G, n)
+    endif
     call TriggerSleepAction(2.0)
     call SetUnitInvulnerable(n, false)
     set n = null
     set e = null
+endfunction
+
+// ---- Lord of the Maw (Zovaal Unbound's innate): Mawsworn Soulguards.  ZV_HT: hero 50 Soulguards alive, 52 seconds
+// since the last; Soulguard 51 its Zovaal
+function ZV_Raise takes unit h, real x, real y returns nothing
+    local unit m = CreateUnit(GetOwningPlayer(h), '@MAW@', x, y, GetUnitFacing(h))
+    local integer n = GetHeroInt(h, true)
+    call BlzSetUnitMaxHP(m, @MAW_HP@ + R2I(@MAW_HP_K@ * n))
+    call SetUnitState(m, UNIT_STATE_LIFE, GetUnitState(m, UNIT_STATE_MAX_LIFE))
+    call BlzSetUnitBaseDamage(m, @MAW_DMG@ + R2I(@MAW_DMG_K@ * n), 0)
+    call UnitApplyTimedLife(m, 'BTLF', @MAW_TIME@)
+    call SaveUnitHandle(ZV_HT, GetHandleId(m), 51, h)
+    call SaveInteger(ZV_HT, GetHandleId(h), 50, LoadInteger(ZV_HT, GetHandleId(h), 50) + 1)
+    call DestroyEffect(AddSpecialEffect("@RAISE@", x, y))
+    set m = null
+endfunction
+
+function ZV_MawEach takes nothing returns nothing
+    local unit h = GetEnumUnit()
+    local integer k = GetHandleId(h)
+    local integer t
+    local real a
+    if GetUnitTypeId(h) == 0 then
+        call GroupRemoveUnit(ZV_G, h)
+    elseif GetWidgetLife(h) > 0.405 and GetUnitTypeId(h) == '@UNBOUND@' then
+        set t = LoadInteger(ZV_HT, k, 52) + 1
+        if t >= @MAW_EVERY@ and LoadInteger(ZV_HT, k, 50) < @MAW_CAP@ then
+            set a = GetRandomReal(0.0, 6.2832)
+            call ZV_Raise(h, GetUnitX(h) + 150.0 * Cos(a), GetUnitY(h) + 150.0 * Sin(a))
+            set t = 0
+        endif
+        call SaveInteger(ZV_HT, k, 52, IMinBJ(t, @MAW_EVERY@))
+    endif
+    set h = null
+endfunction
+
+function ZV_MawTick takes nothing returns nothing
+    call ForGroup(ZV_G, function ZV_MawEach)
+endfunction
+
+function ZV_DeadEach takes nothing returns nothing
+    local unit h = GetEnumUnit()
+    local unit d = ZV_Dead
+    local real dx
+    local real dy
+    if ZV_Done or GetUnitTypeId(h) != '@UNBOUND@' or GetWidgetLife(h) <= 0.405 or not IsUnitEnemy(d, GetOwningPlayer(h)) then
+        set h = null
+        set d = null
+        return
+    endif
+    set dx = GetUnitX(d) - GetUnitX(h)
+    set dy = GetUnitY(d) - GetUnitY(h)
+    if IsUnitType(d, UNIT_TYPE_HERO) then
+        if dx * dx + dy * dy <= @MAW_HERO_R@ * @MAW_HERO_R@ then
+            set ZV_Done = true
+            call ZV_Raise(h, GetUnitX(d), GetUnitY(d))
+            call ZV_Raise(h, GetUnitX(d) + 60.0, GetUnitY(d))
+        endif
+    elseif dx * dx + dy * dy <= @MAW_KILL_R@ * @MAW_KILL_R@ and LoadInteger(ZV_HT, GetHandleId(h), 50) < @MAW_MAX@ then
+        set ZV_Done = true
+        if GetRandomInt(1, 100) <= @MAW_KILL_PCT@ then
+            call ZV_Raise(h, GetUnitX(d), GetUnitY(d))
+        endif
+    endif
+    set h = null
+    set d = null
+endfunction
+
+function ZV_OnDeath takes nothing returns nothing
+    local unit d = GetTriggerUnit()
+    local unit h
+    if GetUnitTypeId(d) == '@MAW@' then
+        set h = LoadUnitHandle(ZV_HT, GetHandleId(d), 51)
+        if h != null then
+            call SaveInteger(ZV_HT, GetHandleId(h), 50, IMaxBJ(0, LoadInteger(ZV_HT, GetHandleId(h), 50) - 1))
+        endif
+        call FlushChildHashtable(ZV_HT, GetHandleId(d))
+    elseif not IsUnitType(d, UNIT_TYPE_STRUCTURE) and not IsUnitIllusion(d) and not IsUnitType(d, UNIT_TYPE_SUMMONED) then
+        set ZV_Dead = d
+        set ZV_Done = false
+        call ForGroup(ZV_G, function ZV_DeadEach)
+        set ZV_Dead = null
+    endif
+    set d = null
+    set h = null
+endfunction
+
+function ZV_OnEnter takes nothing returns nothing
+    if GetUnitTypeId(GetTriggerUnit()) == '@UNBOUND@' and not IsUnitInGroup(GetTriggerUnit(), ZV_G) then
+        call GroupAddUnit(ZV_G, GetTriggerUnit())
+    endif
+endfunction
+
+// Soul Rend: half of its damage to the other enemies around the target
+function ZV_Splash takes unit c, unit t returns nothing
+    local group g = CreateGroup()
+    local unit u
+    local integer lv = GetUnitAbilityLevel(c, 'A1Z1')
+    local real d = @Q_SPLASH@ * BlzGetAbilityRealLevelField(BlzGetUnitAbility(c, 'A1Z1'), ABILITY_RLF_DAMAGE_NFD3, lv - 1)
+    if t == null then
+        call DestroyGroup(g)
+        set g = null
+        return
+    endif
+    call GroupEnumUnitsInRange(g, GetUnitX(t), GetUnitY(t), @Q_SPLASH_R@, null)
+    loop
+        set u = FirstOfGroup(g)
+        exitwhen u == null
+        call GroupRemoveUnit(g, u)
+        if u != t and GetWidgetLife(u) > 0.405 and IsUnitEnemy(u, GetOwningPlayer(c)) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MAGIC_IMMUNE) then
+            call DestroyEffect(AddSpecialEffectTarget("@SOUL@", u, "chest"))
+            call UnitDamageTarget(c, u, d, false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
+        endif
+    endloop
+    call DestroyGroup(g)
+    set g = null
+    set t = null
 endfunction
 
 function ZV_OnUse takes nothing returns nothing
@@ -298,6 +463,12 @@ function ZV_OnUse takes nothing returns nothing
         endif
     elseif GetSpellAbilityId() == 'A1Z3' then
         call ZV_Sentence()
+    elseif GetSpellAbilityId() == 'A1Z1' then
+        call ZV_Splash(GetTriggerUnit(), GetSpellTargetUnit())
+    elseif GetSpellAbilityId() == 'A1Z4' then
+        call ZV_Raise(GetTriggerUnit(), GetSpellTargetX() + 200.0, GetSpellTargetY())
+        call ZV_Raise(GetTriggerUnit(), GetSpellTargetX() - 100.0, GetSpellTargetY() + 173.0)
+        call ZV_Raise(GetTriggerUnit(), GetSpellTargetX() - 100.0, GetSpellTargetY() - 173.0)
     endif
 endfunction
 
@@ -319,7 +490,17 @@ endfunction
 function ZV_Init takes nothing returns nothing
     local trigger t = CreateTrigger()
     local integer i = 0
+    local region r = CreateRegion()
     set ZV_HT = InitHashtable()
+    set ZV_G = CreateGroup()
+    call RegionAddRect(r, bj_mapInitialPlayableArea)
+    call TriggerRegisterEnterRegion(t, r, null)
+    call TriggerAddAction(t, function ZV_OnEnter)
+    set t = CreateTrigger()
+    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_DEATH)
+    call TriggerAddAction(t, function ZV_OnDeath)
+    call TimerStart(CreateTimer(), 1.0, true, function ZV_MawTick)
+    set t = CreateTrigger()
     set trgZvShadow = CreateTrigger()
     call TriggerAddAction(trgZvShadow, function ZV_OnShadowDeath)
     call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_HERO_LEVEL)
@@ -349,17 +530,17 @@ SENTENCE = r'''function ZV_Sentence takes nothing returns nothing
     local unit u
     local integer k = 0
     local integer lv = GetUnitAbilityLevel(c, 'A1Z3')
-    local real dmg = 40.0 + 60.0 * lv + SS_Bonus(c, 1.0)
-    local real cut = 0.05 + 0.05 * lv
+    local real dmg = 80.0 + 90.0 * lv + SS_Bonus(c, @E_K@)
+    local real cut = 0.10 + 0.05 * lv
     loop
         exitwhen k >= 8
-        call DestroyEffect(AddSpecialEffect("@SOUL@", x + 280.0 * Cos(k * 0.7854), y + 280.0 * Sin(k * 0.7854)))
+        call DestroyEffect(AddSpecialEffect("@SOUL@", x + (@E_R@ - 20.0) * Cos(k * 0.7854), y + (@E_R@ - 20.0) * Sin(k * 0.7854)))
         set k = k + 1
     endloop
     call TriggerSleepAction(1.0)
     call DestroyEffect(AddSpecialEffect("@DOOM@", x, y))
     call DestroyEffect(AddSpecialEffect("@DUST@", x, y))
-    call GroupEnumUnitsInRange(g, x, y, 300.0, null)
+    call GroupEnumUnitsInRange(g, x, y, @E_R@, null)
     loop
         set u = FirstOfGroup(g)
         exitwhen u == null
@@ -381,6 +562,9 @@ endfunction
 
 GLOBALS = '''    // ---- Zovaal unsealing
     hashtable ZV_HT = null
+    group ZV_G = null
+    unit ZV_Dead = null
+    boolean ZV_Done = false
     trigger trgZvShadow = null
 '''
 
