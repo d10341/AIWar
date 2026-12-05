@@ -30,7 +30,7 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | H0LK | Lord of the Scourge | STR | 270 | 100 | 2.20 | 675 | 1283 | 2458 | 855 | 4.9 | 13.4 | 25-35 | 96-106 | 17 | 38 | 84 |
 | H0KY | Archon | INT | 290 | 100 | 2.00 | 600 | 1117 | 1692 | 1356 | 6.2 | 14.8 | 23-33 | 92-102 | 18 | 40 | 90 |
 | H0MG | King of Ironforge | STR | 290 | 100 | 2.22 | 700 | 1353 | 2578 | 696 | 4.6 | 13.2 | 26-36 | 101-111 | 17 | 39 | 86 |
-| H0XA | Harbinger of the Void | INT | 270 | 600 | 2.13 | 525 | 975 | 1475 | 1485 | 4.2 | 12.2 | 24-30 | 101-107 | 16 | 39 | 88 |
+| H0XA | Harbinger of the Void (làm lại 12-05: STR 20 +2,5, INT 24 +3,2, giáp 3) | INT | 270 | 600 | 2.13 | 600 | 1163 | 1788 | 1572 | 7.2 | 15.2 | 26-32 | 107-113 | 17 | 42 | 93 |
 | H0DK | Troll Overlord | STR | 290 | 128 | 2.05 | 725 | 1400 | 2650 | 652 | 4.6 | 12.0 | 27-37 | 104-114 | 19 | 42 | 92 |
 | H0BM | Blademistress | AGI | 320 | 100 | 2.05 | 550 | 1000 | 1500 | 666 | 6.3 | 25.4 | 23-43 | 86-106 | 23 | 48 | 126 |
 | H0ZS | Zarah'Shar, Warlord of the Scourge (Undead, từ 12-05; H0ZT the Undying sau thử thách Denathrius, cùng chỉ số) | STR | 290 | 128 | 2.00 | 800 | 1565 | 2915 | 696 | 8.6 | 15.4 | 32-42 | 116-126 | 23 | 49 | 103 |
@@ -55,7 +55,8 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | H0WM | Winter Mage | INT | 270 | 600 | 2.13 | 500 | 905 | 1355 | 1513 | 4.5 | 13.0 | 24-30 | 102-108 | 16 | 40 | 92 |
 | H0AL | Life-Binder | INT | 270 | 600 | 2.13 | 525 | 975 | 1475 | 1113 | 4.2 | 11.6 | 23-29 | 76-82 | 16 | 36 | 66 |
 | H0ZU | The Jailer Unbound | INT | 290 | 600 | 1.90 | 1325 | 2585 | 3985 | 1470 | 8.3 | 20.3 | 30-48 | 99-117 | 29 | 59 | 126 |
-| H0XB | Voidflame Harbinger | INT | 270 | 600 | 2.13 | 525 | 975 | 1475 | 1485 | 4.2 | 12.2 | 24-30 | 101-107 | 16 | 39 | 88 |
+| H0XB | Voidflame Harbinger (thắng thử thách cấp 10, cùng chỉ số H0XA) | INT | 270 | 600 | 2.13 | 600 | 1163 | 1788 | 1572 | 7.2 | 15.2 | 26-32 | 107-113 | 17 | 42 | 93 |
+| H0XC | Forsaken Harbinger (thua thử thách cấp 10: +8 STR, +4 giáp, support; L1 chỉ để so) | INT | 270 | 600 | 2.13 | 800 | 1363 | 1988 | 1572 | 11.2 | 19.2 | 26-32 | 107-113 | 17 | 42 | 93 |
 
 \* = đã cộng 10 điểm thuộc tính cấp 11–20 (Alexstrasza không có). Tên hero gốc là tên đơn vị của game (paladin = Hpal, ...). Tên hiển thị trong map đã đổi theo `MapGen\factions.py`.
 
@@ -108,15 +109,15 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 | Cộng dồn theo số undead | Denathrius | +3…+30 dmg (+0,08×STR mỗi con đầu); aura +6/10/14 dmg, +20/30/40% tốc đánh, hút máu |
 | Khảo nghiệm cấp 10: Sire Denathrius | Zarah'Shar | Rơi Sinstone of Revendreth I–VI / Remornia (STR hoặc cả 3 chỉ số theo food; quân undead +5…30% máu, độc, thêm Ghoul); thắng thì thành the Undying (lừa chết mỗi 120 s, quân +25% máu, −15% sát thương nhận, độc 40%, tối đa 10 Ghoul) |
 | Cộng dồn theo quân đồng minh chết gần (Demonic Pact) | Keleseth | Tối đa 15/22/30 cộng dồn: +3 dmg và +1% kháng phép mỗi cộng dồn (tới +90 dmg, +30%); mất dần sau 45 s không có lính chết |
-| Dạng biến hình | Zovaal (Sealed→Unbound), Deathrose (Thorn/Bloom, Rose Ascendant), Xal'atath (2 dạng), Jan-xi (Colossus), Varian (Fury), Blademistress (Moonblade Storm) | Tạm thời (15–60 s) hoặc đổi vĩnh viễn |
+| Dạng biến hình | Zovaal (Sealed→Unbound), Deathrose (Thorn/Bloom, Rose Ascendant), Xal'atath (3 dạng: Void / Voidflame bật tắt bằng D sau thử thách, Forsaken vĩnh viễn nếu thua), Jan-xi (Colossus), Varian (Fury), Blademistress (Moonblade Storm) | Tạm thời (15–60 s) hoặc đổi vĩnh viễn |
 | Nội tại Betrayer (chí mạng) | Quân và hero đồng minh trong 1200 quanh Keleseth | x2 tỷ lệ chí mạng, +30% sát thương chí mạng (x4, +60% khi đánh night elf); chỉ có tác dụng với unit đã có chí mạng |
-| Quân đi cùng | Xal'atath (Voidwalkers), Keleseth (Skull of Gul'dan: tới 8 lính của mình thành Imp 650 / Felguard 1300 / Infernal 2400 HP trong 60 s), Lich King, Drakuru (6 xác), Zovaal (Golem of Hate 1800 HP) | Tăng theo số lượng quân |
+| Quân đi cùng | Xal'atath Voidflame (Void Summoner: 2–3 Voidwalker +8×INT máu, đốt), Keleseth (Skull of Gul'dan: tới 8 lính của mình thành Imp 650 / Felguard 1300 / Infernal 2400 HP trong 60 s), Lich King, Drakuru (6 xác), Zovaal (Golem of Hate 1800 HP) | Tăng theo số lượng quân |
 
 **Hero phát triển rất mạnh về cuối game**: Xavius sa đọa (chỉ số x1,3 + Eternal Night) và Kyrestia thăng hoa; Varian khi food cao (Soul of Mankind); Mor'Ladim kéo dài; Zovaal Unbound.
 **Hero ít đường phát triển**: Archmage, Far Seer, Lich, Keeper, Ysera, Elune, Winter Mage — chỉ có +20 Int, skill 3 cấp (và R 1 cấp) theo quy tắc cứng "Q/W/E tối đa 3 cấp, R 1 cấp".
 
 ## Skill: quy mô sát thương thuần ở cấp 1 (từ tooltip)
-- **Burst một mục tiêu**: Xal'atath Black Magic (25% máu tối đa + 180), Varian Twin Blades (10×50 = 500 + stun), Zovaal Sentence (100 lan + giết kẻ <10%).
+- **Burst một mục tiêu**: Xal'atath Harbinger's Consumption (3 s: 8% máu tối đa hero / 12% lính + 0,6×INT mỗi giây, hút về), Varian Twin Blades (10×50 = 500 + stun), Zovaal Sentence (100 lan + giết kẻ <10%).
 - **Diện rộng**: Keleseth Fel Flame (120, +15% mỗi lính đồng minh quanh hắn, tối đa +75%), Magni Electrolix Zap (300 mỗi mục tiêu, tối đa 2400 chia), Anya Rain (8×50), Gathios Shattering Leap (300 + stun 2 s), Winter Mage Freezing Field (12×70), Moonblade Storm (110/s trong 5 s), Azshara Eruption of the Well (130/215/290 + 1×AGI mỗi mục tiêu, trần 700/1300/1950 + 5×AGI, đóng băng) và Sacrificial Divinity (5 đợt × 150 + 1×AGI sát thương thuần / hồi máu).
 - **Ultimate (R) chưa cấp dần theo level** — mọi R chỉ 1 cấp, nên R yếu/mạnh khác nhau rất rõ: Electrolix Zap và Zovaal Golem rất cao; Varian Twin Blades cao; Gods Blessing (Kyrestia) thiên hồi máu.
 - Chưa có số liệu cân bằng thật cho từng cấp của Q/W/E nếu tooltip chỉ ghi cấp 1 (Elune, Ysera, Yrel, Tyrande, Zovaal Sealed, Death Knight Ragnok... dùng tooltip "Skill [Q] - [Level 1]" mặc định, số thực nằm trong ability data).

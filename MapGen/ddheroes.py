@@ -27,15 +27,13 @@ PACK_MAP = os.environ.get('MAPGEN_DDPACK', r'E:\War3\Model\DD Universal Pack v5.
 BS = chr(92) * 2
 B1 = chr(92)
 
-MAGNI, XAL = 'H0MG', 'H0XA'
-HEROES = [(MAGNI, 'Magni'), (XAL, "Xal'atath")]
-DUMMY, MISSILE, BLADE = 'h0D0', 'h0D1', 'h0D2'
-VOID1, VOID2, VOID3 = 'n0X1', 'n0X2', 'n0X3'
+MAGNI = 'H0MG'
+HEROES = [(MAGNI, 'Magni')]          # Xal'atath moved to xalatath.py (2026-12-05)
+DUMMY, MISSILE = 'h0D0', 'h0D1'
 
 # pack object id -> ours
 IDMAP = {'InFl': 'A0M1', 'Nbls': 'A0M2', 'Algd': 'A0M3', 'elfd': 'A0M4',
-         'scrs': 'A0X1', 'A000': 'A0X2', 'Drkt': 'A0X3', 'Bmgc': 'A0X7', 'blrt': 'A0X8',
-         'Alga': 'B0D1', 'Algb': 'B0D2', 'Bbmg': 'B0D3'}
+         'Alga': 'B0D1', 'Algb': 'B0D2'}
 P = 'ReplaceableTextures' + B1 + 'CommandButtons' + B1
 PD = 'ReplaceableTextures' + B1 + 'CommandButtonsDisabled' + B1
 # files copied out of the pack map (archive path, same path in our maps)
@@ -43,26 +41,14 @@ PACK_FILES = [B1.join(p) for p in (
     ('Lightning', 'Great Lightning.mdx'),
     ('Spells', 'NatureBlessing', 'GaiaMissle.mdx'), ('Spells', 'NatureBlessing', 'GaiaShield.mdx'),
     ('Spells', 'NatureBlessing', 'NatureExplosion.mdx'), ('Spells', 'AlgidAura', 'AuraOfChilliness.mdx'),
-    ('Spells', 'ShadowCrossing', 'DarkNova.mdx'), ('Spells', 'ShadowCrossing', 'DarkPillar.mdx'),
-    ('Spells', 'ShadowCrossing', 'DeathMark.MDX'), ('Spells', 'ShadowCrossing', 'SkullBuff.mdx'),
-    ('Spells', 'SummonSkeletons', 'NecroticBlast.mdx'), ('Spells', 'BlackMagic', 'BRoots.mdx'),
-    ('Spells', 'FrostmourneImpale', 'Frostmourne.mdx'), ('war3mapImported', 'instantdummy.mdx'))]
-for _n in ('InstinctFlash.blp', 'NatureBlessing.BLP', 'AlgidAura.blp', '_CR_Alightings.tga', 'Necromancy.blp',
-           'DarkTorture.blp', 'BlackMagic.blp'):
+    ('war3mapImported', 'instantdummy.mdx'))]
+for _n in ('InstinctFlash.blp', 'NatureBlessing.BLP', 'AlgidAura.blp', '_CR_Alightings.tga'):
     PACK_FILES += [P + 'BTN' + _n, PD + 'DISBTN' + _n]
 PACK_FILES += [P + 'PASAlgidAura.blp', PD + 'DISPASAlgidAura.blp']
 OWN_FILES = {   # archive path -> file in a model folder
     'war3mapImported\\Magni.mdx': (MAGNI_DIR, 'MagniBronzebeardV2.mdx'),
     'war3mapImported\\MagniHammer.mdx': (MAGNI_DIR, 'HammerMissileV2.mdx'),
-    # Xal'atath (HotS) - Missing Shadowsong, Blizzard Entertainment, YC_Lianyi; textures at the archive root
-    'war3mapImported\\XalatathHotS.mdx': (XAL_HOTS_DIR, 'Xalatath.mdx'),
-    P + 'BTNXalatath.blp': (XAL_DIR, os.path.join('assets', 'Xalatath', "BTNXal'atath.blp")),
-    PD + 'DISBTNXalatath.blp': (XAL_DIR, os.path.join('assets', 'Xalatath', "DISBTNXal'atath.blp")),
 }
-for _t in ('fm-bkgjkxaa', 'fm-bkgjkxaa2', 'fm-bkgjkxaa3', 'fm-bkgjkxaa4x4', 'lizixsaadfsf',
-           'storm_hero_xalatath_base_diff', "Xal'atathQueen_Ball"):
-    OWN_FILES[_t + '.blp'] = (XAL_HOTS_DIR, _t + '.blp')
-XAL_MORPH = 'A2V0'      # Voidflame stance switch (voidflame.py), on Xal'atath from level 1, usable from level 10
 
 # (id, button x, hotkey, name, icon, learn icon, mana/level, cooldown/level, learn text, level text, level args)
 SPELLS = {
@@ -86,27 +72,6 @@ SPELLS = {
          '(2400 at most, shared between the targets) and purged; units it kills are burned to ash.'
          '|n|n|cffffcc00Cooldown:|r %d seconds.', [75]),
     ],
-    XAL: [
-        ('A0X1', 0, 'Q', 'Shadow Crossing', P + 'BTNNecromancy.blp', None, [100, 120, 150], [20, 20, 20],
-         'A void explosion that turns its victims into shadows serving Xal\'atath.',
-         'A void explosion in an area of %d deals %d damage to enemies and slows survivors by %d%% for %s seconds. Enemy '
-         'heroes take %s x the difference in intelligence (when Xal\'atath\'s is higher) as extra damage. Units it kills '
-         'rise as shadow copies under her control for 20 seconds (60%% weaker attacks, %d%% evasion).'
-         '|n|n|cffffcc00Cooldown:|r 20 seconds.',
-         [(375, 60, 40, '3', '2.25', 15), (425, 100, 45, '3.25', '3', 20), (485, 160, 50, '3.6', '4', 25)]),
-        ('A0X2', 1, 'W', 'Summon Voidwalkers', P + 'BTNVoidWalker.blp', None, [100, 150, 200], [30, 30, 30],
-         'Tears open the Void and calls its creatures to fight for Xal\'atath.',
-         'Tears open the Void and calls %s for 40 seconds.|n|n|cffffcc00Cooldown:|r 30 seconds.',
-         ['3 Lesser Voidwalkers', '3 Voidwalkers', '2 Voidwalkers and a Greater Voidwalker']),
-        ('A0X3', 2, 'E', 'Void Blades', P + 'BTNDarkTorture.blp', None, [110, 130, 150], [14, 14, 14],
-         'Hurls a wave of void blades in a line.',
-         'Hurls a wave of %d void blades toward the target point. Each blade deals %d damage to the enemy ground units it '
-         'passes, pushes them back and slows them.|n|n|cffffcc00Cooldown:|r 14 seconds.', [(5, 60), (6, 100), (7, 140)]),
-        ('A0X7', 3, 'R', 'Black Magic', P + 'BTNBlackMagic.blp', None, [175], [90],
-         'Fires a cursed blade at an enemy ground unit.',
-         'Fires a cursed blade at an enemy ground unit. On impact it deals 25%% of the target\'s maximum life and roots it '
-         'for 3 seconds, then 3 more blades stab it for 60 damage each.|n|n|cffffcc00Cooldown:|r %d seconds.', [90]),
-    ],
 }
 # abilities that are not in the pack: (id, base, name, levels, {field: [value per level] or value})
 NEW_ABILITIES = [
@@ -114,23 +79,8 @@ NEW_ABILITIES = [
     ('A0M7', 'Aslo', 'Algid Slow (dummy)', 3, {'Slo1': [0.5] * 3, 'Slo2': [0.25] * 3, 'adur': [1.2, 2.0, 2.0],
                                                'ahdu': [1.2, 2.0, 2.0], 'abuf': ['B0D2'] * 3, 'amcs': [0] * 3,
                                                'aran': [2000.0] * 3, 'acdn': [0.0] * 3}),
-    ('A0X4', 'Aslo', 'Void Slow (dummy)', 3, {'Slo1': [0.4, 0.45, 0.5], 'Slo2': [0.0] * 3, 'adur': [3.0, 3.25, 3.6],
-                                              'ahdu': [3.0, 3.25, 3.6], 'abuf': ['B0D4'] * 3, 'amcs': [0] * 3,
-                                              'aran': [2000.0] * 3, 'acdn': [0.0] * 3}),
-    ('A0X5', 'Acri', 'Shadow Copy (dummy)', 1, {'Cri1': [0.0], 'Cri2': [0.0], 'Cri3': [0.6], 'adur': [20.0],
-                                                'ahdu': [20.0], 'abuf': ['B0D5'], 'amcs': [0], 'aran': [2000.0],
-                                                'acdn': [0.0],
-                                                'atar': ['air,ground,friend,player,vulnerable,invulnerable,organic,mechanical']}),
-    ('A0X6', 'AEev', 'Shadow Copy (evasion)', 3, {'Eev1': [0.15, 0.2, 0.25]}),
 ]
-NEW_BUFFS = [
-    ('Bslo', 'B0D4', [('fnam', 3, 'Void Slow'), ('ftip', 3, 'Void Slow'), ('fube', 3, 'This unit is slowed by the Void.'),
-                      ('fart', 3, P + 'BTNNecromancy.blp'), ('ftat', 3, B1.join(('Spells', 'ShadowCrossing', 'DeathMark.MDX'))),
-                      ('fta0', 3, 'overhead')]),
-    ('Bcri', 'B0D5', [('fnam', 3, 'Shadow Copy'), ('ftip', 3, 'Shadow Copy'),
-                      ('fube', 3, 'A shadow raised by Xal\'atath; it deals 60% less damage.'),
-                      ('fart', 3, P + 'BTNNecromancy.blp'), ('ftat', 3, '')]),
-]
+NEW_BUFFS = []
 # heroes: (id, base, class name, proper name, model, icon, scale, stats, extra fields)
 HERO_DATA = {
     MAGNI: ('Hmkg', 'King of Ironforge', 'Magni Bronzebeard', 'war3mapImported\\Magni.mdl', P + 'BTNHeroMountainKing.blp',
@@ -139,13 +89,6 @@ HERO_DATA = {
             [('ubpx', 0, 1), ('ubpy', 0, 0), ('urac', 3, 'human')],
             'Magni Bronzebeard, King of Ironforge. A melee hero who charges into battle, blesses his allies and calls '
             'down the storm.'),
-    XAL: ('Hjai', 'Harbinger of the Void', "Xal'atath", 'war3mapImported\\XalatathHotS.mdl', P + 'BTNXalatath.blp',
-          0.85, [('ustr', 0, 17), ('uagi', 0, 14), ('uint', 0, 22), ('ustp', 2, 2.0), ('uagp', 2, 1.4), ('uinp', 2, 3.0),
-                 ('upra', 3, 'INT'), ('ua1b', 0, 0), ('udef', 0, 0)],
-          [('ubpx', 0, 0), ('ubpy', 0, 0), ('urac', 3, 'undead'), ('usnd', 3, 'HeroNagaSeaWitch'),
-           ('ua1m', 3, B1.join(('Abilities', 'Weapons', 'VoidWalkerMissile', 'VoidWalkerMissile.mdl'))), ('ua1z', 0, 900)],
-          "Xal'atath, the voice of the Void. A ranged caster who summons Void creatures and tears her enemies apart "
-          'with shadow magic.'),
 }
 
 
@@ -252,18 +195,14 @@ def units(dd):
         _dummy('hfoo', DUMMY, 'Dummy (DD)', 'war3mapImported\\instantdummy.mdl'),
         _dummy('hfoo', MISSILE, 'Nature Blessing missile', B1.join(('Spells', 'NatureBlessing', 'GaiaMissle.mdl')),
                [('usca', 1, 1.25)]),
-        _dummy('hfoo', BLADE, 'Void blade', B1.join(('Spells', 'FrostmourneImpale', 'Frostmourne.mdl')),
-               [('usca', 1, 1.2), ('umxp', 1, 0.0), ('umxr', 1, 0.0)]),
     ]
-    for nid, base in ((VOID1, 'nvdl'), (VOID2, 'nvdw'), (VOID3, 'nvdg')):
-        out.append((base, nid, [('ufoo', 0, 0)]))
     for hid, (base, cls, proper, model, icon, scale, stats, extra, blurb) in HERO_DATA.items():
         names = ', '.join(s[3] for s in SPELLS[hid][:3]) + ' and ' + SPELLS[hid][3][3] + ' (ultimate)'
         out.append((base, hid, [
             ('unam', 3, cls), ('upro', 3, proper), ('utip', 3, 'Hire |cffffcc00%s|r' % proper),
             ('utub', 3, blurb + '|n|nSpells (DD Universal Pack by Dark_Dragon): ' + names + '.'),
             ('umdl', 3, model), ('usca', 1, scale), ('uico', 3, icon), ('ussi', 3, icon),
-            ('uhab', 3, ','.join(s[0] for s in SPELLS[hid])), ('uabi', 3, 'AInv,' + XAL_MORPH if hid == XAL else 'AInv'),
+            ('uhab', 3, ','.join(s[0] for s in SPELLS[hid])), ('uabi', 3, 'AInv'),
             ('ufoo', 0, 5),
         ] + stats + extra))
     return out
@@ -296,8 +235,7 @@ FX = {
     '@RAISE@': _fx('Abilities', 'Spells', 'Undead', 'AnimateDead', 'AnimateDeadTarget.mdl'),
     '@NECRO@': _fx('Spells', 'SummonSkeletons', 'NecroticBlast.mdx'),
     '@PORTAL@': _fx('Abilities', 'Spells', 'Demon', 'DarkPortal', 'DarkPortalTarget.mdl'),
-    '@DUMMY@': DUMMY, '@MISSILE@': MISSILE, '@BLADE@': BLADE,
-    '@VW1@': VOID1, '@VW2@': VOID2, '@VW3@': VOID3, '@MAGNI@': MAGNI, '@XAL@': XAL,
+    '@DUMMY@': DUMMY, '@MISSILE@': MISSILE, '@MAGNI@': MAGNI,
 }
 
 GLOBALS = '''    // ---- Magni / Xal'atath (DD Universal Pack spells, rewritten)
@@ -696,355 +634,6 @@ function MG_Zap takes nothing returns nothing
     set c = null
 endfunction
 
-//---------------------------------------------------------------- Xal'atath: Shadow Crossing
-function XA_Clone takes unit c, unit t, integer lv returns nothing
-    local unit k = CreateUnit(GetOwningPlayer(c), GetUnitTypeId(t), GetUnitX(t), GetUnitY(t), GetUnitFacing(t))
-    call SetUnitVertexColor(k, 120, 60, 200, 170)
-    call UnitAddType(k, UNIT_TYPE_SUMMONED)
-    call UnitApplyTimedLife(k, 'BTLF', 20.0)
-    call UnitAddAbility(k, 'A0X6')
-    call SetUnitAbilityLevel(k, 'A0X6', lv)
-    call DX_Cast(GetOwningPlayer(c), k, 'A0X5', 1, "cripple")
-    call DestroyEffect(AddSpecialEffectTarget("@RAISE@", k, "origin"))
-    call DestroyEffect(AddSpecialEffectTarget("@SKULL@", k, "overhead"))
-    set k = null
-endfunction
-
-function XA_Shadow takes nothing returns nothing
-    local unit c = GetTriggerUnit()
-    local player p = GetOwningPlayer(c)
-    local integer lv = GetUnitAbilityLevel(c, 'A0X1')
-    local real x = GetSpellTargetX()
-    local real y = GetSpellTargetY()
-    local real aoe = 375.0
-    local real dmg = 60.0
-    local real mul = 2.25
-    local real d
-    local integer i = 0
-    local group g = CreateGroup()
-    local unit u
-    if lv == 2 then
-        set aoe = 425.0
-        set dmg = 100.0
-        set mul = 3.0
-    elseif lv >= 3 then
-        set aoe = 485.0
-        set dmg = 160.0
-        set mul = 4.0
-    endif
-    call DestroyEffect(AddSpecialEffect("@NOVA@", x, y))
-    loop
-        exitwhen i >= 8
-        call DestroyEffect(AddSpecialEffect("@PILLAR@", x + aoe * 0.7 * Cos(i * 0.7854), y + aoe * 0.7 * Sin(i * 0.7854)))
-        set i = i + 1
-    endloop
-    call TriggerSleepAction(0.35)
-    call GroupEnumUnitsInRange(g, x, y, aoe, null)
-    loop
-        set u = FirstOfGroup(g)
-        exitwhen u == null
-        call GroupRemoveUnit(g, u)
-        if DX_Ok(u, p) then
-            set d = dmg
-            if IsUnitType(u, UNIT_TYPE_HERO) and GetHeroInt(c, true) > GetHeroInt(u, true) then
-                set d = d + mul * (GetHeroInt(c, true) - GetHeroInt(u, true))
-            endif
-            call DestroyEffect(AddSpecialEffectTarget("@MARK@", u, "origin"))
-            call DX_Spell(c, u, d)
-            if GetWidgetLife(u) <= 0.405 then
-                if not IsUnitType(u, UNIT_TYPE_HERO) and not IsUnitType(u, UNIT_TYPE_FLYING) and not IsUnitType(u, UNIT_TYPE_SUMMONED) and not IsUnitType(u, UNIT_TYPE_MECHANICAL) then
-                    call XA_Clone(c, u, lv)
-                endif
-            else
-                call DX_Cast(p, u, 'A0X4', lv, "slow")
-            endif
-        endif
-    endloop
-    call DestroyGroup(g)
-    set g = null
-    set c = null
-endfunction
-
-//---------------------------------------------------------------- Xal'atath: Summon Voidwalkers
-function XA_Summon takes nothing returns nothing
-    local unit c = GetTriggerUnit()
-    local integer lv = GetUnitAbilityLevel(c, 'A0X2')
-    local integer i = 0
-    local integer id
-    local real a
-    local real r
-    local real x
-    local real y
-    local unit u
-    loop
-        exitwhen i >= 3
-        set id = '@VW1@'
-        if lv == 2 then
-            set id = '@VW2@'
-        elseif lv >= 3 then
-            set id = '@VW2@'
-            if i == 0 then
-                set id = '@VW3@'
-            endif
-        endif
-        set a = GetRandomReal(0.0, 6.2832)
-        set r = GetRandomReal(100.0, 300.0)
-        set x = GetUnitX(c) + r * Cos(a)
-        set y = GetUnitY(c) + r * Sin(a)
-        if not DX_InMap(x, y) then
-            set x = GetUnitX(c)
-            set y = GetUnitY(c)
-        endif
-        set u = CreateUnit(GetOwningPlayer(c), id, x, y, GetUnitFacing(c))
-        call UnitAddType(u, UNIT_TYPE_SUMMONED)
-        call UnitApplyTimedLife(u, 'BTLF', 40.0)
-        call DestroyEffect(AddSpecialEffect("@NECRO@", x, y))
-        call DestroyEffect(AddSpecialEffect("@PORTAL@", x, y))
-        set i = i + 1
-    endloop
-    set c = null
-    set u = null
-endfunction
-
-//---------------------------------------------------------------- Xal'atath: Void Blades
-function XA_BladeTick takes nothing returns nothing
-    local timer t = GetExpiredTimer()
-    local integer k = GetHandleId(t)
-    local unit c = LoadUnitHandle(DX_HT, k, 0)
-    local group bl = LoadGroupHandle(DX_HT, k, 1)
-    local real vx = LoadReal(DX_HT, k, 2)
-    local real vy = LoadReal(DX_HT, k, 3)
-    local integer n = LoadInteger(DX_HT, k, 4) - 1
-    local real dmg = LoadReal(DX_HT, k, 5)
-    local integer lv = LoadInteger(DX_HT, k, 6)
-    local player p = GetOwningPlayer(c)
-    local group g = CreateGroup()
-    local group e = CreateGroup()
-    local group hit
-    local unit b
-    local unit u
-    local real x
-    local real y
-    call SaveInteger(DX_HT, k, 4, n)
-    call GroupAddGroup(bl, g)
-    loop
-        set b = FirstOfGroup(g)
-        exitwhen b == null
-        call GroupRemoveUnit(g, b)
-        set hit = LoadGroupHandle(DX_HT, GetHandleId(b), 40)
-        set x = GetUnitX(b) + vx
-        set y = GetUnitY(b) + vy
-        if n <= 0 or not DX_InMap(x, y) then
-            call GroupRemoveUnit(bl, b)
-            call DestroyGroup(hit)
-            call FlushChildHashtable(DX_HT, GetHandleId(b))
-            call RemoveUnit(b)
-        else
-            call SetUnitX(b, x)
-            call SetUnitY(b, y)
-            call GroupEnumUnitsInRange(e, x, y, 100.0, null)
-            loop
-                set u = FirstOfGroup(e)
-                exitwhen u == null
-                call GroupRemoveUnit(e, u)
-                if DX_Ok(u, p) and not IsUnitType(u, UNIT_TYPE_FLYING) and not IsUnitInGroup(u, hit) then
-                    call GroupAddUnit(hit, u)
-                    call DestroyEffect(AddSpecialEffectTarget("@BLOOD@", u, "chest"))
-                    call DX_Spell(c, u, dmg)
-                    if GetWidgetLife(u) > 0.405 then
-                        call SetUnitPosition(u, GetUnitX(u) + vx * 1.5, GetUnitY(u) + vy * 1.5)
-                        call DX_Cast(p, u, 'A0X4', lv, "slow")
-                    endif
-                endif
-            endloop
-        endif
-    endloop
-    if FirstOfGroup(bl) == null then
-        call DestroyGroup(bl)
-        call FlushChildHashtable(DX_HT, k)
-        call DestroyTimer(t)
-    endif
-    call DestroyGroup(g)
-    call DestroyGroup(e)
-    set g = null
-    set e = null
-    set t = null
-    set c = null
-    set bl = null
-    set hit = null
-endfunction
-
-function XA_Blades takes nothing returns nothing
-    local unit c = GetTriggerUnit()
-    local integer lv = GetUnitAbilityLevel(c, 'A0X3')
-    local real cx = GetUnitX(c)
-    local real cy = GetUnitY(c)
-    local real a = Atan2(GetSpellTargetY() - cy, GetSpellTargetX() - cx)
-    local integer n = 4 + lv
-    local integer i = 0
-    local real off
-    local real x
-    local real y
-    local timer t = CreateTimer()
-    local integer k = GetHandleId(t)
-    local group bl = CreateGroup()
-    local unit b
-    loop
-        exitwhen i >= n
-        set off = -225.0 + 450.0 * i / (n - 1)
-        set x = cx + off * Cos(a + 1.5708) + 50.0 * Cos(a)
-        set y = cy + off * Sin(a + 1.5708) + 50.0 * Sin(a)
-        if DX_InMap(x, y) then
-            set b = CreateUnit(GetOwningPlayer(c), '@BLADE@', x, y, a * bj_RADTODEG)
-            call SetUnitVertexColor(b, 170, 80, 255, 255)
-            call SetUnitFlyHeight(b, 60.0, 0.0)
-            call SaveGroupHandle(DX_HT, GetHandleId(b), 40, CreateGroup())
-            call GroupAddUnit(bl, b)
-        endif
-        set i = i + 1
-    endloop
-    call SaveUnitHandle(DX_HT, k, 0, c)
-    call SaveGroupHandle(DX_HT, k, 1, bl)
-    call SaveReal(DX_HT, k, 2, 30.0 * Cos(a))
-    call SaveReal(DX_HT, k, 3, 30.0 * Sin(a))
-    call SaveInteger(DX_HT, k, 4, 40)
-    call SaveReal(DX_HT, k, 5, 20.0 + 40.0 * lv)
-    call SaveInteger(DX_HT, k, 6, lv)
-    call TimerStart(t, 0.03, true, function XA_BladeTick)
-    set c = null
-    set t = null
-    set bl = null
-    set b = null
-endfunction
-
-//---------------------------------------------------------------- Xal'atath: Black Magic (ultimate)
-function XA_StabTick takes nothing returns nothing
-    local timer t = GetExpiredTimer()
-    local integer k = GetHandleId(t)
-    local unit c = LoadUnitHandle(DX_HT, k, 0)
-    local unit v = LoadUnitHandle(DX_HT, k, 1)
-    local group sw = LoadGroupHandle(DX_HT, k, 2)
-    local integer n = LoadInteger(DX_HT, k, 3) + 1
-    local group g = CreateGroup()
-    local unit s
-    call SaveInteger(DX_HT, k, 3, n)
-    call GroupAddGroup(sw, g)
-    loop
-        set s = FirstOfGroup(g)
-        exitwhen s == null
-        call GroupRemoveUnit(g, s)
-        if n > 20 and n < 30 then
-            call SetUnitX(s, GetUnitX(s) + (GetUnitX(v) - GetUnitX(s)) / (30 - n))
-            call SetUnitY(s, GetUnitY(s) + (GetUnitY(v) - GetUnitY(s)) / (30 - n))
-        elseif n >= 30 then
-            call GroupRemoveUnit(sw, s)
-            call RemoveUnit(s)
-            if GetWidgetLife(v) > 0.405 then
-                call DestroyEffect(AddSpecialEffectTarget("@BLOOD@", v, "chest"))
-                call DX_Spell(c, v, 60.0)
-            endif
-        endif
-    endloop
-    if n >= 30 then
-        call DestroyGroup(sw)
-        call FlushChildHashtable(DX_HT, k)
-        call DestroyTimer(t)
-    endif
-    call DestroyGroup(g)
-    set g = null
-    set t = null
-    set c = null
-    set v = null
-    set sw = null
-endfunction
-
-function XA_MagicHit takes unit c, unit v returns nothing
-    local timer t = CreateTimer()
-    local integer k = GetHandleId(t)
-    local group sw = CreateGroup()
-    local integer i = 0
-    local real a = GetRandomReal(0.0, 6.2832)
-    local real x
-    local real y
-    local unit s
-    call DestroyEffect(AddSpecialEffectTarget("@BLOOD@", v, "chest"))
-    call DX_Spell(c, v, GetUnitState(v, UNIT_STATE_MAX_LIFE) * 0.25)
-    if GetWidgetLife(v) > 0.405 then
-        call DX_Cast(GetOwningPlayer(c), v, 'A0X8', 1, "entanglingroots")
-        loop
-            exitwhen i >= 3
-            set x = GetUnitX(v) + 300.0 * Cos(a + i * 2.0944)
-            set y = GetUnitY(v) + 300.0 * Sin(a + i * 2.0944)
-            if not DX_InMap(x, y) then
-                set x = GetUnitX(v)
-                set y = GetUnitY(v)
-            endif
-            set s = CreateUnit(GetOwningPlayer(c), '@BLADE@', x, y, (a + i * 2.0944) * bj_RADTODEG + 180.0)
-            call SetUnitVertexColor(s, 170, 80, 255, 255)
-            call SetUnitFlyHeight(s, 120.0, 0.0)
-            call GroupAddUnit(sw, s)
-            set i = i + 1
-        endloop
-    endif
-    call SaveUnitHandle(DX_HT, k, 0, c)
-    call SaveUnitHandle(DX_HT, k, 1, v)
-    call SaveGroupHandle(DX_HT, k, 2, sw)
-    call SaveInteger(DX_HT, k, 3, 0)
-    call TimerStart(t, 0.03, true, function XA_StabTick)
-    set t = null
-    set sw = null
-    set s = null
-endfunction
-
-function XA_MagicTick takes nothing returns nothing
-    local timer t = GetExpiredTimer()
-    local integer k = GetHandleId(t)
-    local unit c = LoadUnitHandle(DX_HT, k, 0)
-    local unit s = LoadUnitHandle(DX_HT, k, 1)
-    local unit v = LoadUnitHandle(DX_HT, k, 2)
-    local integer n = LoadInteger(DX_HT, k, 3) + 1
-    local real dx = GetUnitX(v) - GetUnitX(s)
-    local real dy = GetUnitY(v) - GetUnitY(s)
-    local real d = SquareRoot(dx * dx + dy * dy)
-    call SaveInteger(DX_HT, k, 3, n)
-    if GetWidgetLife(v) <= 0.405 or n > 300 or d <= 35.0 then
-        call RemoveUnit(s)
-        if d <= 35.0 and GetWidgetLife(v) > 0.405 then
-            call XA_MagicHit(c, v)
-        endif
-        call FlushChildHashtable(DX_HT, k)
-        call DestroyTimer(t)
-    else
-        call SetUnitX(s, GetUnitX(s) + dx / d * 30.0)
-        call SetUnitY(s, GetUnitY(s) + dy / d * 30.0)
-        call SetUnitFacing(s, Atan2(dy, dx) * bj_RADTODEG)
-    endif
-    set t = null
-    set c = null
-    set s = null
-    set v = null
-endfunction
-
-function XA_Magic takes nothing returns nothing
-    local unit c = GetTriggerUnit()
-    local unit v = GetSpellTargetUnit()
-    local timer t = CreateTimer()
-    local integer k = GetHandleId(t)
-    local real a = Atan2(GetUnitY(v) - GetUnitY(c), GetUnitX(v) - GetUnitX(c))
-    local unit s = CreateUnit(GetOwningPlayer(c), '@BLADE@', GetUnitX(c) + 60.0 * Cos(a), GetUnitY(c) + 60.0 * Sin(a), a * bj_RADTODEG)
-    call SetUnitVertexColor(s, 170, 80, 255, 255)
-    call SetUnitFlyHeight(s, 70.0, 0.0)
-    call SaveUnitHandle(DX_HT, k, 0, c)
-    call SaveUnitHandle(DX_HT, k, 1, s)
-    call SaveUnitHandle(DX_HT, k, 2, v)
-    call SaveInteger(DX_HT, k, 3, 0)
-    call TimerStart(t, 0.03, true, function XA_MagicTick)
-    set c = null
-    set v = null
-    set t = null
-    set s = null
-endfunction
-
 //---------------------------------------------------------------- dispatch
 function DX_OnSpell takes nothing returns nothing
     local integer id = GetSpellAbilityId()
@@ -1054,14 +643,6 @@ function DX_OnSpell takes nothing returns nothing
         call MG_Blessing()
     elseif id == 'A0M4' then
         call MG_Zap()
-    elseif id == 'A0X1' then
-        call XA_Shadow()
-    elseif id == 'A0X2' then
-        call XA_Summon()
-    elseif id == 'A0X3' then
-        call XA_Blades()
-    elseif id == 'A0X7' then
-        call XA_Magic()
     endif
 endfunction
 
@@ -1079,7 +660,6 @@ function DX_Init takes nothing returns nothing
     loop
         exitwhen i > 11
         call SetPlayerTechMaxAllowed(Player(i), '@MAGNI@', 1)
-        call SetPlayerTechMaxAllowed(Player(i), '@XAL@', 1)
         set i = i + 1
     endloop
     set t = null

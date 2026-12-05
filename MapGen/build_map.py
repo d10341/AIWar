@@ -36,7 +36,6 @@ import avatars
 import sizes
 import zovaal
 import halls
-import voidflame
 import objects
 import slim
 import modelcheck
@@ -76,11 +75,10 @@ def main():
     h11 = heroes11.load()         # Winter Mage (Hall of Legends II)
     h12 = heroes12.load()         # Alexstrasza, the soul summoner (Hall of Light)
     zv = zovaal.load() if h6 else None   # Zovaal's original-design model (unbound form); needs the sealed Zovaal
-    vf = voidflame.load() if dd else None   # Xal'atath's Voidflame stance model
     av = avatars.load()           # Migdol Golem / Ragnaros models for the transformation relics
     modelcheck.require([('lichking', lk), ('kyrestia', ky), ('ddheroes', dd), ('heroes3', h3), ('deathrose', dr), ('varian', vr),
                         ('heroes4', h4), ('heroes5', h5), ('heroes6', h6), ('heroes7', h7), ('heroes8', h8), ('heroes10', h10),
-                        ('heroes11', h11), ('heroes12', h12), ('zovaal', zv), ('voidflame', vf)], allow_missing)
+                        ('heroes11', h11), ('heroes12', h12), ('zovaal', zv)], allow_missing)
     cfg = lay.cfg
     FINAL = args[0] if args else os.path.join(AIWAR, cfg['file'])
     # the generator's own map goes to _build\clean\ first; _aiw_src then writes the finished map to FINAL
@@ -128,8 +126,6 @@ def main():
         script = heroes12.inject(script, h12)
     if h6:
         script = zovaal.inject(script, zv)
-    if dd:
-        script = voidflame.inject(script, vf)
     import statbonus
     script = statbonus.inject(script)        # SS_Bonus: custom spells grow with the main attribute
     errs = check(script, 'war3map.j', load_env())
@@ -154,7 +150,7 @@ def main():
 
     model = dimensius_files()
     # custom heroes are sold by the Hall of Legends next to every tavern; taverns keep the 8 standard heroes
-    legends = [h for h, on in ((lichking.HERO, lk), (kyrestia.HERO, ky), (ddheroes.MAGNI, dd), (ddheroes.XAL, dd),
+    legends = [h for h, on in ((lichking.HERO, lk), (kyrestia.HERO, ky), (ddheroes.MAGNI, dd),
                                (heroes3.DRAKURU, h3), (heroes3.BLADE, h3), (deathrose.HERO, dr), (varian.HERO, vr),
                                (heroes4.ELUNE, h4), (heroes4.RAGNOK, h4), (heroes4.YSERA, h4)) if on]
     print('Lich King ground freeze %s' % ('on' if lk_freeze else 'off'))
@@ -181,10 +177,10 @@ def main():
         'war3map.w3c': struct.pack('<ii', 0, 0),
         'war3map.w3t': w3t_bytes(bool(model)),
         'war3map.w3u': w3u_bytes(originals, bool(model), (lichking.units(lk) if lk else []) + (kyrestia.units(ky) if ky else []) + (ddheroes.units(dd) if dd else [])
-                                 + (heroes3.units(h3) if h3 else []) + (deathrose.units(dr) if dr else []) + (varian.units(vr) if vr else []) + (heroes4.units(h4) if h4 else []) + (heroes5.units(h5) if h5 else []) + (heroes6.units(h6) if h6 else []) + (heroes7.units(h7) if h7 else []) + (heroes8.units(h8) if h8 else []) + (heroes9.units(h9) if h9 else []) + (heroes10.units(h10) if h10 else []) + (heroes11.units(h11) if h11 else []) + (heroes12.units(h12) if h12 else []) + (zovaal.units(zv) if h6 else []) + (voidflame.units(vf, next(u for u in ddheroes.units(dd) if u[1] == ddheroes.XAL)) if dd else []) + avatars.units(av)
+                                 + (heroes3.units(h3) if h3 else []) + (deathrose.units(dr) if dr else []) + (varian.units(vr) if vr else []) + (heroes4.units(h4) if h4 else []) + (heroes5.units(h5) if h5 else []) + (heroes6.units(h6) if h6 else []) + (heroes7.units(h7) if h7 else []) + (heroes8.units(h8) if h8 else []) + (heroes9.units(h9) if h9 else []) + (heroes10.units(h10) if h10 else []) + (heroes11.units(h11) if h11 else []) + (heroes12.units(h12) if h12 else []) + (zovaal.units(zv) if h6 else []) + avatars.units(av)
                                  + halls.map_hall_units(loaded)),
         'war3map.w3a': w3a_bytes(extra=(lichking.w3a_entries(lk) if lk else []) + (kyrestia.w3a_entries(ky) if ky else []) + (ddheroes.w3a_entries(dd) if dd else [])
-                                  + (heroes3.w3a_entries(h3) if h3 else []) + (deathrose.w3a_entries(dr) if dr else []) + (varian.w3a_entries(vr) if vr else []) + (heroes4.w3a_entries(h4) if h4 else []) + (heroes5.w3a_entries(h5) if h5 else []) + (heroes6.w3a_entries(h6) if h6 else []) + (heroes7.w3a_entries(h7) if h7 else []) + (heroes8.w3a_entries(h8) if h8 else []) + (heroes9.w3a_entries(h9) if h9 else []) + (heroes10.w3a_entries(h10) if h10 else []) + (heroes11.w3a_entries(h11) if h11 else []) + (heroes12.w3a_entries(h12) if h12 else []) + (zovaal.w3a_entries(zv) if h6 else []) + (voidflame.w3a_entries(vf) if dd else []) + avatars.w3a_entries(av)),
+                                  + (heroes3.w3a_entries(h3) if h3 else []) + (deathrose.w3a_entries(dr) if dr else []) + (varian.w3a_entries(vr) if vr else []) + (heroes4.w3a_entries(h4) if h4 else []) + (heroes5.w3a_entries(h5) if h5 else []) + (heroes6.w3a_entries(h6) if h6 else []) + (heroes7.w3a_entries(h7) if h7 else []) + (heroes8.w3a_entries(h8) if h8 else []) + (heroes9.w3a_entries(h9) if h9 else []) + (heroes10.w3a_entries(h10) if h10 else []) + (heroes11.w3a_entries(h11) if h11 else []) + (heroes12.w3a_entries(h12) if h12 else []) + (zovaal.w3a_entries(zv) if h6 else []) + avatars.w3a_entries(av)),
     }
     imports = dict(model)
     buffs = (lichking.w3h_entries(lk) if lk else []) + (ddheroes.w3h_entries(dd) if dd else []) + (heroes5.w3h_entries(h5) if h5 else []) + (heroes7.w3h_entries(h7) if h7 else []) + divine.w3h_entries()
@@ -222,8 +218,6 @@ def main():
         modelcheck.merge(imports, heroes12.files(h12), 'heroes12.files(h12)')
     if h6:
         modelcheck.merge(imports, zovaal.files(zv), 'zovaal.files(zv)')
-    if dd:
-        modelcheck.merge(imports, voidflame.files(vf), 'voidflame.files(vf)')
     modelcheck.merge(imports, avatars.files(av), 'avatars.files(av)')
     modelcheck.stop_on_problems(imports)      # broken / missing models and textures stop the build (modelcheck.py)
     imports = slim.slim_imports(imports, files['war3map.w3u'])     # smaller textures / models (slim.py)

@@ -16,8 +16,8 @@ hero learns a skill, when it starts casting and every 2 seconds.  A field whose 
 touched: the custom spells written in JASS keep such fields at 0 and deal their damage in code.
 The ability list is read from the finished map's war3map.w3a, so it follows every layer before this one.
 
-Left out (custom spells from the packs, as the user asked): Varian A0V*, Kyrestia A0K*, Magni A0M*, Xal'atath's void
-set (A0X1-A0X4, A0X7), Lich King A0L*, Zarah'Shar A0Z* (Forbidden Spell Pack), Anayel's Slash Strike A0B1,
+Left out (custom spells from the packs, as the user asked): Varian A0V*, Kyrestia A0K*, Magni A0M*, Xal'atath A0X* (her
+own INT lines), Lich King A0L*, Zarah'Shar A0Z* (Forbidden Spell Pack), Anayel's Slash Strike A0B1,
 Ragnok's Taste of Death A0G2, Anya's Multi Shot A0A1 (the pack's idea).
 
 The custom spells written for these maps (not from a pack) get the same rule in their own JASS through SS_Bonus
@@ -29,8 +29,8 @@ import os, struct
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # custom spells from the packs: never scaled
-EXCLUDE_PREFIX = ('A0V', 'A0K', 'A0M', 'A0L', 'A0Z')
-EXCLUDE = {'A0X1', 'A0X2', 'A0X3', 'A0X4', 'A0X7', 'A0B1', 'A0G2', 'A0A1'}
+EXCLUDE_PREFIX = ('A0V', 'A0K', 'A0M', 'A0L', 'A0Z', 'A0X')
+EXCLUDE = {'A0B1', 'A0G2', 'A0A1'}
 
 # kind: (bases, [(slot, field constant, how, arg)])
 #   hit  : + coef x main                         tick : + coef x main / n   (arg: number, or 'waves' / 'dur' / 'sf')
@@ -68,7 +68,7 @@ KINDS = [
 BASES = {b: k for k, (bs, _) in enumerate(KINDS) for b in bs}
 # scaled in their own JASS on a base not in KINDS: they only get the tooltip line
 # (Voidflame Q/W/E/R, Anya's R, Jan-xi's R, Xavius's R, Yrel's Valor, Varian Q/E/R)
-TIP_ONLY = ['A2V1', 'A2V2', 'A2V3', 'A2V4', 'A0A4', 'A0W4', 'A0H4', 'A0J9',
+TIP_ONLY = ['A0A4', 'A0W4', 'A0H4', 'A0J9',
             'A0V1', 'A0V3', 'A0V4']   # Varian: pack spells, but the user asked for him too (2026-12-03)
 
 

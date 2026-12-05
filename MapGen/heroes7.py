@@ -18,6 +18,7 @@ import os
 import azshara
 import nazgrim
 import zarahshar
+import xalatath
 
 M = os.environ.get('MAPGEN_MODELS', r'E:\War3\Model')
 DD_PACK = os.environ.get('MAPGEN_DDPACK', os.path.join(M, 'DD Universal Pack v5.1c', 'DD Universal Pack v5.1c.w3x'))
@@ -27,7 +28,7 @@ P = 'ReplaceableTextures' + B1 + 'CommandButtons' + B1
 PP = 'ReplaceableTextures' + B1 + 'PassiveButtons' + B1
 
 ANYA, GATHIOS, AZSHARA = 'H0AY', 'H0GA', azshara.HERO
-HEROES = [(ANYA, 'Anya'), (GATHIOS, 'Gathios'), (AZSHARA, 'Azshara'), (nazgrim.HERO, 'Nazgrim'), (zarahshar.HERO, "Zarah'Shar")]
+HEROES = [(ANYA, 'Anya'), (GATHIOS, 'Gathios'), (AZSHARA, 'Azshara'), (nazgrim.HERO, 'Nazgrim'), (zarahshar.HERO, "Zarah'Shar"), (xalatath.HERO, "Xal'atath")]
 DUMMY = 'h0I0'
 
 _A = os.path.join(M, 'Dark Ranger Anya')
@@ -116,7 +117,7 @@ def seq_names(data):
 
 def missing():
     """the source files that are not there (heroes7 + Azshara)"""
-    return [p for p in list(OWN_FILES.values()) + [DD_PACK] if not os.path.isfile(p)] + azshara.load_missing() + nazgrim.load_missing() + zarahshar.load_missing()
+    return [p for p in list(OWN_FILES.values()) + [DD_PACK] if not os.path.isfile(p)] + azshara.load_missing() + nazgrim.load_missing() + zarahshar.load_missing() + xalatath.load_missing()
 
 
 def load():
@@ -154,6 +155,12 @@ def load():
     if zs is None or zs.get('__missing__'):
         return None
     for k, v in zarahshar.files(zs).items():
+        assert out.get(k, v) == v, 'two different files for ' + k
+        out[k] = v
+    xl = xalatath.load()
+    if xl is None or xl.get('__missing__'):
+        return None
+    for k, v in xalatath.files(xl).items():
         assert out.get(k, v) == v, 'two different files for ' + k
         out[k] = v
     return out
@@ -200,6 +207,7 @@ def w3a_entries(h7=None):
     out += azshara.w3a_entries()
     out += nazgrim.w3a_entries()
     out += zarahshar.w3a_entries()
+    out += xalatath.w3a_entries()
     for nid, base, name, levels, fields in NEW_ABILITIES:
         ms = [F('anam', name), F('alev', levels), F('aher', 0)]
         for fid, vals in fields.items():
@@ -212,7 +220,7 @@ def w3a_entries(h7=None):
 
 
 def w3h_entries(h7=None):
-    return azshara.w3h_entries() + nazgrim.w3h_entries() + zarahshar.w3h_entries()
+    return azshara.w3h_entries() + nazgrim.w3h_entries() + zarahshar.w3h_entries() + xalatath.w3h_entries()
 
 
 def units(h7=None):
@@ -231,7 +239,7 @@ def units(h7=None):
             ('uhab', 3, ','.join(s[0] for s in sp)), ('uabi', 3, 'AInv'), ('ufoo', 0, 5),
             ('ubpx', 0, bx), ('ubpy', 0, by),
         ] + stats + extra))
-    return out + azshara.units() + nazgrim.units() + zarahshar.units()
+    return out + azshara.units() + nazgrim.units() + zarahshar.units() + xalatath.units()
 
 
 def files(h7):
@@ -478,7 +486,7 @@ def jass(h7):
 
 def inject(script, h7):
     assert script.count('\nendglobals\n') == 1 and script.count('    call InitBlizzard()\n') == 1
-    script = script.replace('\nendglobals\n', '\n' + GLOBALS + azshara.GLOBALS + nazgrim.GLOBALS + zarahshar.GLOBALS + 'endglobals\n', 1)
+    script = script.replace('\nendglobals\n', '\n' + GLOBALS + azshara.GLOBALS + nazgrim.GLOBALS + zarahshar.GLOBALS + xalatath.GLOBALS + 'endglobals\n', 1)
     k = script.index('\nfunction main takes nothing returns nothing')
-    script = script[:k] + '\n' + jass(h7) + azshara.jass() + nazgrim.jass() + zarahshar.jass() + script[k:]
-    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call H7_Init()\n    call AZ_Init()\n    call NZ_Init()\n    call ZR_Init()\n', 1)
+    script = script[:k] + '\n' + jass(h7) + azshara.jass() + nazgrim.jass() + zarahshar.jass() + xalatath.jass() + script[k:]
+    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call H7_Init()\n    call AZ_Init()\n    call NZ_Init()\n    call ZR_Init()\n    call XL_Init()\n', 1)

@@ -62,6 +62,7 @@ def patch_script(j):
     j = patch_azshara(j)
     j = patch_nazgrim(j)
     j = patch_zarahshar(j)
+    j = patch_xalatath(j)
     j = patch_lichking(j)
     import lv_data
     j = lv_data.soul_binder_script(j)          # Alexstrasza's Soul Binder at hero level 20 (sb_code.j)
@@ -144,6 +145,34 @@ def patch_zarahshar(j):
              '    set chOrd[28] = "howlofterror"\n    set chKind[28] = 1\n    set chRng[28] = 600.0\n')
     j = sub1(j, "    elseif id == 'H0MB' then\n        set id = 'H0MA'\n    endif\n",
              "    elseif id == 'H0MB' then\n        set id = 'H0MA'\n    elseif id == 'H0ZT' then\n        set id = 'H0ZS'\n    endif\n")
+    return j
+
+def patch_xalatath(j):
+    """Xal'atath rebuilt (H0XA; Voidflame H0XB, Forsaken H0XC; MapGen xalatath.py, 2026-12-05): a new row so the AI
+    hires her. Void and Voidflame learn the same hidden slots A0X1-A0X4 (CH_Learn), so rows 22 / 23 list the slots with
+    the orders of that form's own spells (only the current form's spells are on her); Forsaken (fix 2026-12-05) has her
+    own hero skills A0XD-A0XG, so row 24 lists those.
+    Row 22 = Void (hired), rows 23 / 24 = Voidflame / Forsaken, reached only through CH_Idx (chN stays 23).
+      Void      Q carrionswarm point, W silence point, E passive, R stampede point
+      Voidflame Q blizzard point, W blink point (onto the enemy: both ends explode), E spiritwolf (summon), R drain unit
+      Forsaken  Q shockwave point, W innerfire on a hurt ally (kind 4), E passive, R rainoffire point
+    Goes after patch_zarahshar (it extends that CH_Idx block)."""
+    j = sub1(j, '    set chN = 22\n', '    set chN = 23\n')
+    rows = "    set chHero[22] = 'H0XA'\n"
+    forms = [[('carrionswarm', 3, 800.0), ('silence', 3, 750.0), None, ('stampede', 3, 800.0)],
+             [('blizzard', 3, 800.0), ('blink', 3, 500.0), ('spiritwolf', 6, 0.0), ('drain', 2, 600.0)],
+             [('shockwave', 3, 800.0), ('innerfire', 4, 700.0), None, ('rainoffire', 3, 800.0)]]
+    for f, spells in enumerate(forms):
+        for n, sp in enumerate(spells):
+            r = (22 + f) * 5 + n
+            rows += "    set chAb[%d] = '%s'\n" % (r, 'A0X' + ('1234' if f < 2 else 'DEFG')[n])
+            if sp:
+                rows += '    set chOrd[%d] = "%s"\n    set chKind[%d] = %d\n    set chRng[%d] = %.1f\n' % (r, sp[0], r, sp[1], r, sp[2])
+            rows += '    set chLvMax[%d] = %d\n    set chLvReq[%d] = %d\n' % (r, 1 if n == 3 else 3, r, 6 if n == 3 else 1)
+    j = sub1(j, '    set chLvReq[108] = 6\nendfunction\n', '    set chLvReq[108] = 6\n' + rows + 'endfunction\n')
+    j = sub1(j, 'function CH_Idx takes integer id returns integer\n    local integer i = 0\n',
+             "function CH_Idx takes integer id returns integer\n    local integer i = 0\n"
+             "    if id == 'H0XB' then\n        return 23\n    elseif id == 'H0XC' then\n        return 24\n    endif\n")
     return j
 
 def patch_yrel(j):

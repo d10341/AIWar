@@ -51,7 +51,7 @@ ABILITIES = [
                 'damage. Dimensius must keep channeling.|n|n|cffffcc00Cooldown:|r 30 seconds.'}),
     # ---- transformation relics (avatars.py, divine.py): Migdol Golem n006 and Ragnaros n007, 3/4 of a Vault Titan
     ('A009', 'AIsp', 'Avatar of the Migdol Golem', {'Ispi': 0.0, 'adur': 0.01, 'ahdu': 0.01, 'acdn': 600.0}),
-    ('A2V5', 'AIfb', 'Voidflame Splash', {'Idam': 12.0, 'aare': 200.0,                         # voidflame.py
+    ('A2V5', 'AIfb', 'Voidflame Splash', {'Idam': 12.0, 'aare': 200.0,                         # Ember (xalatath.py)
                                          'amat': 'Abilities\\Spells\\Undead\\OrbOfDeath\\OrbOfDeathMissile.mdl'}),
     ('A00B', 'AIsp', 'Break the Seal', {'Ispi': 0.0, 'adur': 0.01, 'ahdu': 0.01, 'acdn': 0.0}),   # zovaal.py
     ('A00A', 'AIsp', 'Avatar of Ragnaros', {'Ispi': 0.0, 'adur': 0.01, 'ahdu': 0.01, 'acdn': 600.0}),

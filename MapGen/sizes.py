@@ -26,7 +26,7 @@ CLASS_NAMES = {'dwarf': 'Dwarves', 'human': 'Humans and elves', 'tall': 'Tall (n
                'mounted': 'Mounted', 'large': 'Large (orc, troll, titan)', 'huge': 'Huge (demon lord)'}
 HERO_CLASS = {
     'H0MG': 'dwarf',                                                         # Magni
-    'H0XB': 'human', 'H0XA': 'human', 'H0VW': 'human', 'H0KL': 'human', 'H0AY': 'human',     # Xal'atath, Varian, Keleseth, Anya
+    'H0XB': 'human', 'H0XA': 'human', 'H0XC': 'human', 'H0VW': 'human', 'H0KL': 'human', 'H0AY': 'human',     # Xal'atath, Varian, Keleseth, Anya
     'H0GA': 'human', 'H0TY': 'human', 'H0WM': 'human',                     # Gathios, Tyrande, Winter Mage
     'H0BM': 'human',                                                         # Anayel Lunarblade
     'H0AL': 'tall',                                                          # Alexstrasza

@@ -2,6 +2,48 @@
 
 ## 2026-12-05
 
+### Xal'atath: sửa dạng Forsaken không có chiêu, Forsaken thành support mạnh (sau khi thử trong game)
+- **Lỗi đã gặp**: thành Forsaken thì bảng lệnh không có chiêu nào; bảng học vẫn hiện icon / tên chiêu Void nên cộng điểm xong như bị mất điểm; Forsaken quá yếu.
+- **Nguyên nhân** (suy ra từ code, không chạy game để xác nhận): chiêu của cả 3 dạng nằm chung trên hero, dạng không dùng bị ẩn **theo người chơi** bằng `SetPlayerAbilityAvailable`, trùng đúng vị trí nút; sau lần biến hình sang Forsaken cách ẩn / hiện này không cho chiêu Forsaken (và nội tại) hiện ra. Bảng học là 4 ô ẩn dùng chung, mang icon và tên của dạng Void.
+- **Sửa**:
+  - Forsaken (`H0XC`) có **4 chiêu hero riêng** `A0XD`–`A0XG`: bảng học hiện đúng Chaos Volley / Sigil of the Lamb / Chaos Mark / Chaos Convergence. Lúc biến Forsaken, điểm đã cộng vào các ô cũ được **trả lại và tự cộng vào chiêu Forsaken cùng cấp** (Q3 W2 → Chaos Volley 3, Sigil 2…), điểm chưa dùng giữ nguyên; nếu không tự cộng được thì điểm vẫn còn để tự học.
+  - Nội tại của từng dạng (và giáp của Forsaken) nằm sẵn trong dữ liệu unit (`uabi`), biến hình là tự đổi, không cần trigger.
+  - Void / Voidflame vẫn dùng chung 4 ô học ẩn (tooltip học giờ chỉ ghi 2 dạng này) nhưng **không ẩn nữa**: đổi dạng là gỡ hẳn chiêu dạng cũ, gắn chiêu dạng mới (kiểm tra mỗi 0,03 s; vừa học là chiêu hiện ngay). Chiêu rời đi khi còn hồi thì quay lại ở dạng **xám** đến khi hết thời gian hồi (1.31 không có lệnh bắt đầu hồi chiêu).
+  - Nút biến hình Forsaken (`A0XK`) dời ra ngoài bảng lệnh (chỉ trigger dùng). Code của cô không còn dùng `SetPlayerAbilityAvailable`.
+- **Forsaken mạnh hơn, hướng support**:
+  - Nội tại mới **Forsaken Heart**: đồng minh trong 900 hồi **3 + 0,1×INT máu mỗi giây**. **Undying Pact** (60 s một lần): hero đồng minh đầu tiên trong 900 (kể cả cô) sắp chết thì còn 1 máu, hồi 25% máu tối đa và **miễn mọi sát thương 1,5 s**. Vẫn giữ: 20% sát thương chiêu hồi cho hero đồng minh mất máu nhiều nhất trong 700, +2 INT mỗi hero địch chết trong 1000 (tối đa +30). Thân Forsaken **+8 STR** (trước +6), **+4 giáp** (trước +3).
+  - Q Chaos Volley: 90/170/250 + 0,8×INT → **100/190/280 + 1×INT** chaos; hồi đồng minh 70/130/190 + 0,8×INT → **100/180/260 + 1×INT**. Mana 90/100/110 → **85/95/105**, hồi 8 → **7 s**.
+  - W Sigil of the Lamb: khiên 120/220/320 + 1,2×INT trong 6 s → **150/275/400 + 1,5×INT trong 8 s**; **hero đồng minh trong 400 quanh mục tiêu nhận khiên bằng 50%** (mỗi khiên tự nổ khi vỡ / hết giờ: câm 2 s, chaos bằng nửa khiên đó).
+  - E Chaos Mark: +8/12/16% → **+10/14/18%** sát thương nhận; đồng minh đánh thường hút 10% → **10/15/20%**; **đòn đánh của cô cũng đánh dấu** (trước chỉ chiêu).
+  - R Chaos Convergence: vùng 500 / 8 s → **600 / 10 s**; đồng minh hồi 3% + 0,4×INT → **4% + 0,5×INT** mỗi giây, tốc đánh +25% → **+30%**, **thêm giảm 15% sát thương nhận** khi đứng trong vùng; kẻ địch 40 + 0,4×INT → **50 + 0,5×INT** chaos mỗi giây, chậm 30%.
+- **AI**: hàng 24 (Forsaken) giờ học / dùng `A0XD`–`A0XG`.
+- `HERO_COMPARE.md`: hàng `H0XC` theo +8 STR / +4 giáp.
+- Build lại sandbox + 12 map: sandbox + 12 map đều OK, `jasscheck` 0 lỗi, pjass 0 lỗi. **Chưa thử trong game**: việc tự chuyển điểm khi biến Forsaken (`SelectHeroSkill`), chiêu xám khi đổi Void / Voidflame, Undying Pact, khiên lan.
+
+### Xal'atath làm lại: bộ chiêu Harbinger of the Void, 3 dạng (Void / Voidflame / Forsaken)
+- Bỏ bộ chiêu cũ (Shadow Crossing, Summon Voidwalkers, Void Blades, Black Magic trong `ddheroes.py`) và bộ Voidflame cũ (`voidflame.py`, đã xoá). Code mới ở `MapGen\xalatath.py` + `xalatath.j` + `xalatath_globals.j`, nối vào `heroes7.py`; Magni ở lại `ddheroes.py`. Icon từ gói "Xalatath - The Harbinger of the Void" (Dartz / Blizzard, bản Classic); model Forsaken Xal'atath (Missing Shadowsong, Changshafendou, ONI) — texture `.tga` giữ nguyên, đổi đường dẫn sang `war3mapImported\XalatathForsaken.tga`. Mọi file được chép vào `_aiw_src\assets\xalatath`.
+- **Chỉ số**: STR 17 (+2,0) → **20 (+2,5)**, INT 22 (+3,0) → **24 (+3,2)**, giáp 0 → **3**; AGI giữ nguyên.
+- **Học chiêu**: Void / Voidflame dùng chung 4 ô học ẩn `A0X1`–`A0X4` (Q/W/E tối đa 3 cấp, R 1 cấp), tooltip học ghi chiêu của cả 2 dạng; mỗi dạng tự nhận 4 chiêu của mình theo cấp đã học. Forsaken có 4 chiêu hero riêng (xem mục sửa ở trên).
+- **Nội tại Dark Heart Ritual** (Void / Voidflame, icon theo dạng): mỗi hero địch chết trong 1000 quanh cô: +2 INT vĩnh viễn (tối đa +30); chiêu hồi cho cô 10% sát thương. Forsaken có nội tại support riêng (xem mục sửa ở trên).
+- **Dạng Void** (icon bản 1):
+  - Q Void Volley: nón 800, 110/200/290 + 1×INT, chậm 25% trong 2 s. Mana 90/100/110, hồi 8 s.
+  - W Silence of the Lamb: vùng 300, 100/180/260 + 0,8×INT, câm 2/2,5/3 s; trong lúc câm nhận thêm 15% sát thương chiêu của cô. Mana 110/120/130, hồi 14/13/12 s.
+  - E Shadow Mark (bị động): đòn đánh đánh dấu 6 s (+8/12/16% sát thương từ cô và lính triệu hồi); chiêu trúng mục tiêu có dấu nổ thêm 40/70/100 + 0,4×INT.
+  - R Void Convergence: vùng 450, kéo vào tâm 1,5 s rồi nổ 400 + 2×INT, choáng 1,5 s (hero 1 s). Mana 200, hồi 110 s.
+- **Thử thách cấp 10 — The Void's Judgement**: báo trước 5 s, rồi 10 sinh vật Void (6 / 3 / 1 như cũ) săn cô liên tục (không quay về chỗ cũ, ra lệnh lại mỗi 3 s).
+  - Thắng (giết hết): rơi **Voidflame Ember** như cũ, mở nút **D** đổi qua lại dạng Voidflame (`H0XB`). AI: Ember tự vào túi và tự đổi sang Voidflame.
+  - Thua (cô chết khi còn sinh vật, hoặc quá 180 s): sinh vật biến mất, cô thành **Forsaken Xal'atath** (`H0XC`) vĩnh viễn (ngay nếu còn sống, khi hồi sinh nếu đã chết): +8 STR, +4 giáp, không còn đường Voidflame.
+- **Dạng Voidflame** (icon bản 3):
+  - Q Void Eruption: vùng 250, sau 0,6 s nổ 130/230/330 + 1,1×INT, đốt 15/25/35 mỗi giây trong 3 s. Mana 100/110/120, hồi 7 s.
+  - W Void Step: dịch chuyển tối đa 650; 1 s sau cả hai đầu nổ trong 250: 80/150/220 + 0,6×INT. Mana 80, hồi 12/11/10 s.
+  - E Void Summoner: 2 Voidwalker / 2 Greater / 3 Greater trong 40 s, +8×INT máu, +0,4×INT sát thương, đòn đánh đốt 10/15/20 mỗi giây trong 3 s. Mana 125, hồi 30 s.
+  - R Harbinger's Consumption: kênh 3 s (tầm 600), mỗi giây rút 12% máu tối đa (hero 8%) + 0,6×INT, hồi cho cô, chậm 50%; mục tiêu chết khi đang rút: hoàn 30% mana và hồi ngay Void Step. Mana 175, hồi 100 s.
+- **Dạng Forsaken — support chaos magic** (icon bản 2 / 3, nội tại bản 4): bản đầu quá yếu và không hiện chiêu; bộ chiêu hiện tại ở mục sửa phía trên.
+- **AI** (`_aiw_src\patch_map.py` `patch_xalatath`): hàng 22 mới (`chN` 23) nên **AI giờ thuê Xal'atath**. Hàng 23 / 24 là chiêu dạng Voidflame / Forsaken, đến qua `CH_Idx` (`H0XB` → 23, `H0XC` → 24); hàng 22 / 23 học các ô ẩn `A0X1`–`A0X4`, hàng 24 học chiêu riêng `A0XD`–`A0XG`. W Forsaken được AI thả lên đồng minh dưới 60% máu.
+- `ss_data.py`: tiền tố `A0X` ra khỏi tự động tăng theo chỉ số (chiêu tự tính SS_Bonus); bỏ `A2V1`–`A2V4` khỏi `TIP_ONLY`.
+- **Sandbox**: trang "Hero trials" thêm "Xal'atath: the Void comes now", "win the trial (Ember)", "fail it (Forsaken)".
+- Chưa thử trong game.
+
 ### Zarah'Shar làm lại hoàn toàn: tướng lãnh đạo tộc Undead
 - Zarah'Shar (`H0ZS`, vẫn bán ở Hall of the Dead, vẫn hàng 5 trong bảng AI) bỏ bộ chiêu Nether Warlock cũ (`heroes3.py`) và làm lại từ đầu theo khuôn Varian / Nazgrim / Azshara: **máu cao, càng đánh quân càng đông, chịu đòn tốt, sát thương độc**. Code mới ở `MapGen\zarahshar.py` + `zarahshar.j` + `zarahshar_globals.j`, nối vào `heroes7.py`. Model vẫn là `Zarah'Shar.mdx` (chép vào `_aiw_src\assets\zarahshar`).
 - **Chỉ số**: STR 28 (+3,4), AGI 12 (+1,2), INT 16 (+1,6), **cận chiến** (CD 2,0), giáp 5, tộc Undead (trước đây INT, đánh xa).
