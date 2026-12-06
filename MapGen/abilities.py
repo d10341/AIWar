@@ -185,6 +185,18 @@ def _meta():
     return {r['ID']: r for r in meta}
 
 
+def _check_bases(entries):
+    """Every custom ability must be based on a real ability id (AbilityData.slk 'alias'). 2026-12-06: A0AG was based on
+    'AIde' - the internal code of AId1, not an id - and the game crashed (access violation) as soon as an item carrying
+    it was given to a hero."""
+    import slk
+    _, ad = slk.load('Units/AbilityData.slk')
+    known = {r['alias'] for r in ad}
+    bad = sorted({(nid, base) for base, nid, _ in entries if base not in known})
+    if bad:
+        raise SystemExit('custom abilities based on unknown ability ids (crash in game): %s' % bad)
+
+
 def w3a_bytes(meta=None, extra=()):
     """extra: ready entries (base, new id, [(field, type, level, data pointer, value)]), e.g. the Lich King pack"""
     meta = meta or _meta()
@@ -199,6 +211,7 @@ def w3a_bytes(meta=None, extra=()):
             mods.append((fid, typ, level, dp, val))
         entries.append((base, nid, mods))
     entries += list(extra)
+    _check_bases(entries)
     out = struct.pack('<ii', 2, 0)                     # version, no changed originals
     out += struct.pack('<i', len(entries))
     for base, nid, mods in entries:

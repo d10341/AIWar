@@ -11,7 +11,8 @@ Innate Nightstalker (A0A7, creep Evasion at 0% for the icon), all in JASS:
   * Evasive: after each of her spells she runs SPEED_K faster for SPEED_TIME s.
   * A counter over her head: Focus n/10, +n damage learnt, and the hunt while it runs.
 Spells (Q/W/E 3 levels, R 1):
-  Q Barrage of Shadows (A0A1, Carrion Swarm with no effect): 7 arrows in a cone, Q_DMG + 1 x main attribute each.
+  Q Barrage of Shadows (A0A1, ANcl point, order carrionswarm like before so the AI table still fits): black arrows
+    fall on the target area, Q_DMG + 1 x agility to every enemy within Q_R (was 7 arrows in a cone, often missed).
   W Black Arrow (A0A2, ANba): +30/50/70 per arrow, 2/3/4 Dark Minions (ndr1/2/3) for 40 s from kills; her attacks also
     strip W_SHRED armor for W_SHRED_T s while W is learnt (code: BlzSetUnitArmor, restored after).
   E Silencing Volley (A0A3, ANsi): silence E_DUR s within E_R, plus E_DMG + 1 x main and a 30% Slow (dummy A0AD).
@@ -35,6 +36,8 @@ PP = 'ReplaceableTextures' + B1 + 'PassiveButtons' + B1
 HERO, DUMMY = 'H0AY', 'h0I0'
 INNATE, SLOW = 'A0A7', 'A0AD'
 GOREHOWL, GLOOMFANG, SKYWRATH = 'n0Y1', 'n0Y2', 'n0Y3'
+VISION = 'h0Y4'                     # invisible flyer that follows a Prey and gives Anya its sight (no fog modifiers)
+VISION_R = 400
 FANG, SILK, FEATHER = 'I1Y1', 'I1Y2', 'I1Y3'
 
 # ---- numbers
@@ -42,7 +45,7 @@ PREY_EVERY, PREY_TIME, PREY_R, PREY_BONUS, HM_BONUS = 15.0, 10.0, 1500.0, 0.25, 
 PREY_GOLD, PREY_DMG, PREY_DMG_CAP = 150, 2, 40
 FOCUS_STEP, FOCUS_MAX = 0.05, 10
 SPEED_K, SPEED_TIME = 1.30, 2.0
-Q_DMG, Q_N, Q_RANGE, Q_CD = (160, 260, 360), 7, 900.0, 8
+Q_DMG, Q_R, Q_RANGE, Q_CD = (240, 360, 480), 300.0, 900.0, 8
 W_BONUS, W_MINIONS, W_LIFE, W_SHRED, W_SHRED_T = (30.0, 50.0, 70.0), (2, 3, 4), 40.0, (3, 5, 7), 5.0
 E_DMG, E_DUR, E_R, E_CD, E_SLOW = (120, 200, 280), (4.0, 5.0, 6.0), 350.0, 12, 0.30
 R_VOLLEYS, R_DMG, R_R, R_CD, R_MINION = 10, 180.0, 450.0, 90, 40.0
@@ -60,10 +63,11 @@ CD = '|n|n|cffffcc00Cooldown:|r %d seconds.'
 def spells(ZC):
     """her four learnable spells in heroes7.SPELLS format"""
     return [
-        ('A0A1', 'AUcs', 0, 'Q', 'Barrage of Shadows', P + 'BTNImprovedBows.blp', 3, [90] * 3, [Q_CD] * 3,
-         ['Anya looses %d shadow arrows at once: up to %d enemies in front of her (within %d of her, toward the target '
-          'point) each take %d damage plus her agility.' % (Q_N, Q_N, Q_RANGE, d) + CD % Q_CD for d in Q_DMG],
-         dict(ZC, aran=Q_RANGE)),
+        ('A0A1', 'ANcl', 0, 'Q', 'Barrage of Shadows', P + 'BTNImprovedBows.blp', 3, [90] * 3, [Q_CD] * 3,
+         ['A barrage of shadow arrows falls on the target area: every enemy within %d takes %d damage plus her '
+          'agility.' % (Q_R, d) + CD % Q_CD for d in Q_DMG],
+         {'Ncl1': 0.0, 'Ncl2': 2, 'Ncl3': 3, 'Ncl4': 0.0, 'Ncl5': 0, 'Ncl6': 'carrionswarm', 'aare': Q_R,
+          'aran': Q_RANGE}),
         ('A0A2', 'ANba', 1, 'W', 'Black Arrow', None, 3, None, None,
          ['Black arrows deal %d bonus damage; a unit killed by one rises as %d Dark Minions for %d seconds. While she '
           'knows Black Arrow, every attack also strips %d armor from its target for %d seconds.'
@@ -92,9 +96,9 @@ INNATE_TIP = ('Mark of the Hunt: every %d seconds the nearest enemy hero within 
 
 # heroes7.NEW_ABILITIES format: (id, base, name, levels, {field: [per level] or value})
 NEW_ABILITIES = [
-    ('A0A5', 'AEsh', 'Barrage of Shadows (arrow)', 1, {
-        'Esh1': [0.0], 'Esh2': [0.0], 'Esh3': [0.0], 'Esh5': [0.0], 'adur': [0.01], 'ahdu': [0.01], 'amcs': [0],
-        'acdn': [0.0], 'aran': [2000.0], 'amat': ARROW, 'amsp': 1500}),
+    ('A0A5', 'ANcs', 'Barrage of Shadows (volley)', 1, {
+        'Ncs1': [0.0], 'Ncs3': [8], 'Ncs4': [0.0], 'aare': [Q_R], 'amcs': [0], 'acdn': [0.0], 'aran': [3000.0],
+        'amat': BLACK_ARROW, 'amsp': 1200, 'amac': 0.25}),
     ('A0A6', 'ANcs', 'Rain of Black Arrows (volley)', 1, {
         'Ncs1': [0.0], 'Ncs3': [10], 'Ncs4': [0.0], 'aare': [R_R], 'amcs': [0], 'acdn': [0.0], 'aran': [3000.0],
         'amat': BLACK_ARROW, 'amsp': 900, 'amac': 0.35}),
@@ -111,7 +115,7 @@ NEW_ABILITIES = [
     ('A0AE', 'AItc', 'Fang of Gorehowl (damage)', 1, {'Iatt': [60]}),
     ('A0AA', 'AIob', 'Silk of Gloomfang (frost)', 1, {'Idam': [30.0], 'adur': [4.0], 'ahdu': [3.0]}),
     ('A0AF', 'AIlf', 'Silk of Gloomfang (life)', 1, {'Ilif': [1200]}),
-    ('A0AG', 'AIde', 'Silk of Gloomfang (armor)', 1, {'Idef': [12]}),
+    ('A0AG', 'AId1', 'Silk of Gloomfang (armor)', 1, {'Idef': [12]}),
     ('A0AB', 'AIms', 'Feather of Skywrath (speed)', 1, {'Imvb': [100]}),
     ('A0AC', 'AIev', 'Feather of Skywrath (evasion)', 1, {'Eev1': [0.30]}),
     ('A0AH', 'AIa1', 'Feather of Skywrath (agility)', 1, {'Iagi': [25], 'Istr': [0], 'Iint': [0]}),
@@ -126,7 +130,11 @@ BEASTS = [
 
 
 def units():
-    out = []
+    out = [('hfoo', VISION, [
+        ('unam', 3, 'Prey Sight (Anya)'), ('uabi', 3, 'Aloc,Avul'), ('umdl', 3, 'war3mapImported\\instantdummy.mdl'),
+        ('ushu', 3, ''), ('uaen', 0, 0), ('udea', 0, 0), ('umvt', 3, 'fly'), ('ucol', 2, 0.0), ('ufoo', 0, 0),
+        ('usid', 0, VISION_R), ('usin', 0, VISION_R), ('umvs', 0, 0), ('usnd', 3, ''), ('upgr', 3, ''),
+        ('utar', 3, ''), ('ulev', 0, 10), ('uhom', 0, 1)])]
     for (uid, base, name, hp, (dmg, dice, sides), armor, scale, abil, (r, g, b)) in BEASTS:
         out.append((base, uid, [
             ('unam', 3, '|cffffcc00' + name + '|r'), ('uhpm', 0, hp), ('ua1b', 0, dmg), ('ua1d', 0, dice),
@@ -167,6 +175,7 @@ GLOBALS = '''    // ---- Anya (anya.py)
     group AY_PackG = null
     group AY_RootG = null
     group AY_ShredG = null
+    group AY_ShredQ = null
     boolean AY_Spell = false
     unit AY_Dead = null
     unit AY_Cur = null
@@ -176,8 +185,9 @@ GLOBALS = '''    // ---- Anya (anya.py)
 JASS = r'''//===========================================================================
 //  Dark Ranger Anya (anya.py): Nightstalker, her spells and the Great Hunt
 //  hero keys (AY_HT): 0 focus target, 1 focus, 2 damage learnt, 3/4 Preys, 5 Prey time left, 6 next Prey in,
-//  7 speed time left, 8 texttag, 9 hunt state (0 none, 1 warning, 2 hunting, 3 won, 4 resting), 10 hunt time,
-//  11 beasts left, 13/14 fog modifiers, 15/16 Prey marks, 17 fog clock
+//  7 speed time left, 8 texttag, 9 hunt state (0 none, 1 warning, 2 hunting, 3 won, 4 resting, 5 won - rewards pending), 10 hunt time,
+//  12 trophies still to give (state 5),
+//  11 beasts left, 13/14 Prey sight units (@VISION@), 15/16 Prey marks, 17 fog clock
 //  beast / pack keys: 0 hunter, 1 kind, 2 clock;  other units: 20/21 root time / model, 30/31 armor stripped / time
 //===========================================================================
 function AY_Foe takes unit u, player p returns boolean
@@ -230,15 +240,31 @@ function AY_RootEach takes nothing returns nothing
     set u = null
 endfunction
 
+// only queued here (key 32): the armor changes in the next tick, never inside a damage event (2026-12-06: the game
+// crashed in the sandbox - an access violation - and changing armor in the middle of a damage event is the suspect)
 function AY_Shred takes unit u, integer a returns nothing
     local integer k = GetHandleId(u)
-    local integer cur = LoadInteger(AY_HT, k, 30)
-    if a > cur then
-        call BlzSetUnitArmor(u, BlzGetUnitArmor(u) - I2R(a - cur))
-        call SaveInteger(AY_HT, k, 30, a)
+    if a > LoadInteger(AY_HT, k, 32) then
+        call SaveInteger(AY_HT, k, 32, a)
     endif
-    call SaveReal(AY_HT, k, 31, @W_SHRED_T@)
-    call GroupAddUnit(AY_ShredG, u)
+    call GroupAddUnit(AY_ShredQ, u)
+endfunction
+
+function AY_ShredApply takes nothing returns nothing
+    local unit u = GetEnumUnit()
+    local integer k = GetHandleId(u)
+    local integer a = LoadInteger(AY_HT, k, 32)
+    local integer cur = LoadInteger(AY_HT, k, 30)
+    call RemoveSavedInteger(AY_HT, k, 32)
+    if GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 then
+        if a > cur then
+            call BlzSetUnitArmor(u, BlzGetUnitArmor(u) - I2R(a - cur))
+            call SaveInteger(AY_HT, k, 30, a)
+        endif
+        call SaveReal(AY_HT, k, 31, @W_SHRED_T@)
+        call GroupAddUnit(AY_ShredG, u)
+    endif
+    set u = null
 endfunction
 
 function AY_ShredEach takes nothing returns nothing
@@ -264,22 +290,29 @@ function AY_Multi takes nothing returns nothing
     local player p = GetOwningPlayer(c)
     local integer lv = GetUnitAbilityLevel(c, 'A0A1')
     local real dmg = @Q0@ + @Q1@ * lv + SS_Bonus(c, 1.0)
-    local real f = Atan2(GetSpellTargetY() - GetUnitY(c), GetSpellTargetX() - GetUnitX(c))
+    local real x = GetSpellTargetX()
+    local real y = GetSpellTargetY()
     local group g = CreateGroup()
     local unit u
-    local integer n = 0
+    local integer i = 0
     if @A_THROW@ >= 0 then
         call SetUnitAnimationByIndex(c, @A_THROW@)
     endif
-    call GroupEnumUnitsInRange(g, GetUnitX(c), GetUnitY(c), @Q_RANGE@, null)
+    call IssuePointOrder(AY_Dummy(p, GetUnitX(c), GetUnitY(c), 0.0, 'A0A5'), "clusterrockets", x, y)
+    call TriggerSleepAction(0.35)
+    loop
+        exitwhen i >= 5
+        call DestroyEffect(AddSpecialEffect("@SHADOW@", x + GetRandomReal(-@Q_R@, @Q_R@) * 0.7, y + GetRandomReal(-@Q_R@, @Q_R@) * 0.7))
+        set i = i + 1
+    endloop
+    call GroupEnumUnitsInRange(g, x, y, @Q_R@, null)
     loop
         set u = FirstOfGroup(g)
-        exitwhen u == null or n >= @Q_N@
+        exitwhen u == null
         call GroupRemoveUnit(g, u)
-        if AY_Foe(u, p) and IsUnitVisible(u, p) and Cos(Atan2(GetUnitY(u) - GetUnitY(c), GetUnitX(u) - GetUnitX(c)) - f) >= 0.64 then
-            call IssueTargetOrder(AY_Dummy(p, GetUnitX(c), GetUnitY(c), f * bj_RADTODEG, 'A0A5'), "shadowstrike", u)
+        if AY_Foe(u, p) then
+            call DestroyEffect(AddSpecialEffectTarget("@SHADOW@", u, "chest"))
             call AY_Hit(c, u, dmg)
-            set n = n + 1
         endif
     endloop
     call DestroyGroup(g)
@@ -363,11 +396,13 @@ endfunction
 // ---- Mark of the Hunt
 function AY_Unmark takes unit h, integer slot returns nothing
     local integer k = GetHandleId(h)
-    call DestroyEffect(LoadEffectHandle(AY_HT, k, 15 + slot))
-    call RemoveSavedHandle(AY_HT, k, 15 + slot)
+    if HaveSavedHandle(AY_HT, k, 15 + slot) then
+        call DestroyEffect(LoadEffectHandle(AY_HT, k, 15 + slot))
+        call RemoveSavedHandle(AY_HT, k, 15 + slot)
+    endif
     call RemoveSavedHandle(AY_HT, k, 3 + slot)
     if HaveSavedHandle(AY_HT, k, 13 + slot) then
-        call DestroyFogModifier(LoadFogModifierHandle(AY_HT, k, 13 + slot))
+        call RemoveUnit(LoadUnitHandle(AY_HT, k, 13 + slot))
         call RemoveSavedHandle(AY_HT, k, 13 + slot)
     endif
 endfunction
@@ -419,22 +454,26 @@ function AY_Pick takes unit h returns nothing
     set b2 = null
 endfunction
 
-// reveal each Prey to her (a small fog modifier that follows it)
+// reveal each Prey to her: an invisible sight unit of hers follows it (2026-12-06: this used to destroy and
+// recreate a fog modifier every 0.25 s, and the game crashed twice right after a Prey was marked)
 function AY_Reveal takes unit h, integer slot returns nothing
     local integer k = GetHandleId(h)
     local unit v = LoadUnitHandle(AY_HT, k, 3 + slot)
-    local fogmodifier f
-    if HaveSavedHandle(AY_HT, k, 13 + slot) then
-        call DestroyFogModifier(LoadFogModifierHandle(AY_HT, k, 13 + slot))
+    local unit e = LoadUnitHandle(AY_HT, k, 13 + slot)
+    if v != null and GetWidgetLife(v) > 0.405 then
+        if e == null or GetUnitTypeId(e) == 0 then
+            set e = CreateUnit(GetOwningPlayer(h), '@VISION@', GetUnitX(v), GetUnitY(v), 0.0)
+            call SaveUnitHandle(AY_HT, k, 13 + slot, e)
+        else
+            call SetUnitX(e, GetUnitX(v))
+            call SetUnitY(e, GetUnitY(v))
+        endif
+    elseif e != null then
+        call RemoveUnit(e)
         call RemoveSavedHandle(AY_HT, k, 13 + slot)
     endif
-    if v != null and GetWidgetLife(v) > 0.405 then
-        set f = CreateFogModifierRadius(GetOwningPlayer(h), FOG_OF_WAR_VISIBLE, GetUnitX(v), GetUnitY(v), 300.0, true, false)
-        call FogModifierStart(f)
-        call SaveFogModifierHandle(AY_HT, k, 13 + slot, f)
-    endif
     set v = null
-    set f = null
+    set e = null
 endfunction
 
 function AY_PreyDeathEach takes nothing returns nothing
@@ -588,16 +627,35 @@ function AY_Give takes unit h, integer id returns nothing
 endfunction
 
 function AY_Win takes unit h returns nothing
-    local integer k = GetHandleId(h)
-    call AY_Clear(h)
-    call SaveInteger(AY_HT, k, 9, 3)
     call BlzSetHeroProperName(h, "Huntmaster Anya")
     call DestroyEffect(AddSpecialEffectTarget("@WIN@", h, "origin"))
-    call AY_Give(h, '@FANG@')
-    call AY_Give(h, '@SILK@')
-    call AY_Give(h, '@FEATHER@')
     call PingMinimap(GetUnitX(h), GetUnitY(h), 4.0)
     call Msg("|cff80ff80The Great Hunt is won!|r " + GetPlayerName(GetOwningPlayer(h)) + "'s Anya becomes |cff80ff80Huntmaster Anya|r: two Preys at once, +@HM_PCT@% damage to them, a longer Rain of Black Arrows and three trophies.")
+endfunction
+
+// the win runs in the tick, one step at a time: clear the packs, one trophy per tick, then AY_Win (state 3).
+// (2026-12-06: the game crashed at every win - the cause was Silk's armor ability A0AG based on 'AIde', which is not
+// an ability id; abilities._check_bases now refuses that at build time)
+function AY_WinStep takes unit h returns nothing
+    local integer k = GetHandleId(h)
+    local integer n = LoadInteger(AY_HT, k, 12)
+    if n == 0 then
+        call AY_Clear(h)
+        call SaveInteger(AY_HT, k, 12, 1)
+    elseif n == 1 then
+        call AY_Give(h, '@FANG@')
+        call SaveInteger(AY_HT, k, 12, 2)
+    elseif n == 2 then
+        call AY_Give(h, '@SILK@')
+        call SaveInteger(AY_HT, k, 12, 3)
+    elseif n == 3 then
+        call AY_Give(h, '@FEATHER@')
+        call SaveInteger(AY_HT, k, 12, 4)
+    else
+        call RemoveSavedInteger(AY_HT, k, 12)
+        call SaveInteger(AY_HT, k, 9, 3)
+        call AY_Win(h)
+    endif
 endfunction
 
 function AY_BeastDeath takes unit b, unit killer returns nothing
@@ -614,7 +672,8 @@ function AY_BeastDeath takes unit b, unit killer returns nothing
     if mine then
         call SaveInteger(AY_HT, k, 11, LoadInteger(AY_HT, k, 11) - 1)
         if LoadInteger(AY_HT, k, 11) <= 0 then
-            call AY_Win(h)
+            call SaveInteger(AY_HT, k, 9, 5)
+            call SaveInteger(AY_HT, k, 12, 0)
         else
             call DisplayTextToPlayer(GetOwningPlayer(h), 0, 0, "|cff80ff80" + GetUnitName(b) + " falls to Anya.|r " + I2S(LoadInteger(AY_HT, k, 11)) + " beasts left.")
         endif
@@ -708,9 +767,17 @@ function AY_HeroEach takes nothing returns nothing
         if LoadReal(AY_HT, k, 6) <= 0.0 and LoadReal(AY_HT, k, 5) <= 0.0 then
             call AY_Pick(h)
         endif
+    elseif LoadReal(AY_HT, k, 5) > 0.0 then
+        call SaveReal(AY_HT, k, 5, 0.0)
+        call AY_Unmark(h, 0)
+        call AY_Unmark(h, 1)
     endif
     // the Great Hunt
-    if st == 1 or st == 2 or st == 4 then
+    if st == 5 then
+        if GetWidgetLife(h) > 0.405 then
+            call AY_WinStep(h)
+        endif
+    elseif st == 1 or st == 2 or st == 4 then
         set t = LoadReal(AY_HT, k, 10) - 0.25
         call SaveReal(AY_HT, k, 10, t)
         if st == 1 and t <= 0.0 then
@@ -741,6 +808,8 @@ function AY_Tick takes nothing returns nothing
     call ForGroup(AY_BeastG, function AY_BeastEach)
     call ForGroup(AY_BeastG, function AY_PingEach)
     call ForGroup(AY_RootG, function AY_RootEach)
+    call ForGroup(AY_ShredQ, function AY_ShredApply)
+    call GroupClear(AY_ShredQ)
     call ForGroup(AY_ShredG, function AY_ShredEach)
 endfunction
 
@@ -769,6 +838,9 @@ function AY_TagEach takes nothing returns nothing
     if LoadInteger(AY_HT, k, 9) == 2 then
         set s = s + "  |cffffcc00Hunt " + I2S(LoadInteger(AY_HT, k, 11)) + " left, " + I2S(R2I(LoadReal(AY_HT, k, 10))) + "s|r"
     endif
+    if LoadInteger(AY_HT, k, 9) == 3 then
+        set s = "|cff80ff80Huntmaster|r  " + s
+    endif
     if s != "" and GetWidgetLife(h) > 0.405 and not IsUnitHidden(h) then
         call SetTextTagText(tt, s, 0.023)
         call SetTextTagPosUnit(tt, h, 230.0)
@@ -794,23 +866,6 @@ function AY_OnDamaging takes nothing returns nothing
     local real d = GetEventDamage()
     local group g
     local unit u
-    // Skywrath's attacks splash half their damage within 200
-    if GetUnitTypeId(s) == '@SKYWRATH@' and BlzGetEventDamageType() == DAMAGE_TYPE_NORMAL and not AY_Spell then
-        set AY_Spell = true
-        set g = CreateGroup()
-        call GroupEnumUnitsInRange(g, GetUnitX(v), GetUnitY(v), 200.0, null)
-        loop
-            set u = FirstOfGroup(g)
-            exitwhen u == null
-            call GroupRemoveUnit(g, u)
-            if u != v and AY_Foe(u, GetOwningPlayer(s)) then
-                call UnitDamageTarget(s, u, d * 0.5, false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_LIGHTNING, WEAPON_TYPE_WHOKNOWS)
-            endif
-        endloop
-        call DestroyGroup(g)
-        set g = null
-        set AY_Spell = false
-    endif
     if GetUnitTypeId(s) != '@HERO@' or not IsUnitEnemy(v, GetOwningPlayer(s)) then
         set s = null
         set v = null
@@ -839,6 +894,34 @@ function AY_OnDamaging takes nothing returns nothing
     endif
     if m != 1.0 then
         call BlzSetEventDamage(d * m)
+    endif
+    set s = null
+    set v = null
+endfunction
+
+// after the damage (EVENT_PLAYER_UNIT_DAMAGED), not inside DAMAGING
+function AY_OnDamaged takes nothing returns nothing
+    local unit s = GetEventDamageSource()
+    local unit v = BlzGetEventDamageTarget()
+    local real d = GetEventDamage()
+    local group g
+    local unit u
+    // Skywrath's attacks splash half their damage within 200
+    if GetUnitTypeId(s) == '@SKYWRATH@' and BlzGetEventDamageType() == DAMAGE_TYPE_NORMAL and not AY_Spell then
+        set AY_Spell = true
+        set g = CreateGroup()
+        call GroupEnumUnitsInRange(g, GetUnitX(v), GetUnitY(v), 200.0, null)
+        loop
+            set u = FirstOfGroup(g)
+            exitwhen u == null
+            call GroupRemoveUnit(g, u)
+            if u != v and AY_Foe(u, GetOwningPlayer(s)) then
+                call UnitDamageTarget(s, u, d * 0.5, false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_LIGHTNING, WEAPON_TYPE_WHOKNOWS)
+            endif
+        endloop
+        call DestroyGroup(g)
+        set g = null
+        set AY_Spell = false
     endif
     set s = null
     set v = null
@@ -911,6 +994,7 @@ function AY_Init takes nothing returns nothing
     set AY_PackG = CreateGroup()
     set AY_RootG = CreateGroup()
     set AY_ShredG = CreateGroup()
+    set AY_ShredQ = CreateGroup()
     set AY_Swap = CreateGroup()
     call RegionAddRect(r, bj_mapInitialPlayableArea)
     call TriggerRegisterEnterRegion(t, r, null)
@@ -921,6 +1005,9 @@ function AY_Init takes nothing returns nothing
     set t = CreateTrigger()
     call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_DAMAGING)
     call TriggerAddAction(t, function AY_OnDamaging)
+    set t = CreateTrigger()
+    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_DAMAGED)
+    call TriggerAddAction(t, function AY_OnDamaged)
     set t = CreateTrigger()
     call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_DEATH)
     call TriggerAddAction(t, function AY_OnDeath)
@@ -942,12 +1029,12 @@ def _fx(*p):
 
 def jass(throw_anim):
     rep = {
-        '@DUMMY@': DUMMY, '@HERO@': HERO, '@SLOW@': SLOW,
+        '@DUMMY@': DUMMY, '@VISION@': VISION, '@HERO@': HERO, '@SLOW@': SLOW,
         '@GOREHOWL@': GOREHOWL, '@GLOOMFANG@': GLOOMFANG, '@SKYWRATH@': SKYWRATH,
         '@FANG@': FANG, '@SILK@': SILK, '@FEATHER@': FEATHER, '@A_THROW@': str(throw_anim),
         '@Q0@': '%.1f' % (2 * Q_DMG[0] - Q_DMG[1]), '@Q1@': '%.1f' % (Q_DMG[1] - Q_DMG[0]),
         '@E0@': '%.1f' % (2 * E_DMG[0] - E_DMG[1]), '@E1@': '%.1f' % (E_DMG[1] - E_DMG[0]),
-        '@Q_RANGE@': '%.1f' % Q_RANGE, '@Q_N@': str(Q_N), '@E_R@': '%.1f' % E_R,
+        '@Q_R@': '%.1f' % Q_R, '@E_R@': '%.1f' % E_R,
         '@R_VOLLEYS@': str(R_VOLLEYS), '@R_DMG@': '%.1f' % R_DMG, '@R_R@': '%.1f' % R_R, '@R_MINION@': '%.1f' % R_MINION,
         '@W_SHRED_T@': '%.1f' % W_SHRED_T,
         '@PREY_R@': '%.1f' % PREY_R, '@PREY_TIME@': '%.1f' % PREY_TIME, '@PREY_EVERY@': '%.1f' % PREY_EVERY,

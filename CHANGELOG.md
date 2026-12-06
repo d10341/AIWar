@@ -2,6 +2,24 @@
 
 ## 2026-12-06
 
+### Anya: Q Barrage of Shadows thành chiêu AOE
+Người chơi thử: Q "không làm gì cả" (bắn tối đa 7 mục tiêu theo hình nón về phía điểm nhắm, nên dễ trượt).
+- **Q mới** (`A0A1`, base Channel `ANcl`, nhắm điểm, tầm 900): mưa tên bóng tối rơi xuống vùng nhắm, **mọi kẻ địch trong 300** nhận **240/360/480 + AGI** sát thương. Cũ: 160/260/360 + AGI cho mỗi mục tiêu trong hình nón. Hồi 8 s, 90 mana như cũ.
+- Hình ảnh: dummy bắn loạt 8 mũi tên đen (`A0A5` đổi từ Shadow Strike sang Cluster Rockets), sát thương sau 0.35 s khi tên rơi.
+- Order vẫn là `carrionswarm` nên AI dùng Q như trước, không phải sửa bảng chiêu của AI.
+- Build lại sandbox + 12 map: OK, jasscheck 0 lỗi, pjass 13/13. **Chưa thử trong game.**
+
+### Sửa crash khi thắng Cuộc Đại Săn của Anya
+Game văng 4 lần (ACCESS_VIOLATION) khi thử Anya trong sandbox, lần nào cũng ngay sau khi hạ con thú thứ ba.
+- **Nguyên nhân:** ability +12 giáp của **Silk of Gloomfang** (`A0AG`) khai base `AIde`. `AIde` không phải id ability mà chỉ là mã lớp nội bộ của `AId1`. Trao Silk cho hero là game văng. Xác định từ 4 file dump: cả 4 đều đã nạp dữ liệu của Silk nhưng chưa nạp Feather (món trao sau), và việc đổi tên hero (chạy trước Silk) không gây lỗi.
+- **Sửa:** `A0AG` dùng base `AId1`.
+- **Kiểm tra lúc build** (`abilities._check_bases`): mọi ability tự tạo phải dựa trên id có trong `AbilityData.slk`, nếu không build dừng. Lần kiểm tra đầu chỉ bắt được đúng `A0AG`.
+- Các thay đổi làm trong lúc dò lỗi, giữ lại vì gọn và an toàn hơn:
+  - Thắng săn chạy dần ở tick 0.25 s thay vì trong sự kiện con thú chết: xoá bầy quái, trao mỗi tick một chiến lợi phẩm (chờ nếu Anya đang chết), rồi đổi tên "Huntmaster Anya" và báo thắng. Bộ đếm trên đầu có thêm chữ "Huntmaster".
+  - Dấu Săn lộ vị trí Con Mồi bằng một unit tầm nhìn vô hình (`h0Y4`, tầm nhìn 400) bám theo, thay vì tạo lại fog modifier mỗi 0.25 s. Anya chết thì gỡ dấu ngay.
+  - Giảm giáp của W chạy ở tick (`AY_ShredQ`), không đổi giáp trong sự kiện DAMAGING; đòn lan của Skywrath chạy ở sự kiện DAMAGED.
+- Build lại sandbox + 12 map: OK, jasscheck 0 lỗi, pjass 13/13. **Chưa thử lại trong game.**
+
 ### Chiến lợi phẩm Cuộc Đại Săn mạnh hơn relic
 Trước đó chỉ ngang đồ chợ (người chơi: "hơi vô dụng").
 - **Fang of Gorehowl** (`I1Y1`): +25% tốc đánh, hút máu 10% → **+60 sát thương, +50% tốc đánh, hút máu 20%**.
