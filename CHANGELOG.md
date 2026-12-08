@@ -1,5 +1,41 @@
 ﻿# Changelog
 
+## 2026-12-08
+
+### Tyrande làm lại: tướng solo, khảo nghiệm của Nữ hoàng Azshara
+Người chơi: viết lại bộ skill gần với lore WoW, mạnh ngang các tướng mới, có khảo nghiệm, là tướng solo (không aura, không buff quân). Code mới ở `MapGen/tyrande.py`; `heroes10.py` chỉ giữ model và nối module vào.
+- **Thân hình:** STR 20 / AGI 26 / INT 18, tăng +2,2 / +3,0 / +2,0 mỗi cấp, +6 sát thương gốc, giáp 2. Tên đơn vị "High Priestess of Elune", tên riêng "Tyrande Whisperwind". Giữ id `H0TY` và `A1T1`–`A1T4`.
+- **Nội tại Elune's Chosen** (`A1T5`):
+  - Moonfire: cứ 3 đòn đánh, đòn thứ 3 gây thêm 50 + 0,5×AGI sát thương phép, 50% lan ra kẻ địch trong 200.
+  - Giờ của Elune (ban đêm): +25% tốc đánh (`A1T6`), +30 tốc chạy (`A1T7`, ~10%), chiêu gây sát thương và hồi máu +15%. Có Shadowmeld (`Ashm`, chỉ ban đêm như gốc).
+  - Lính gác đơn độc: không có hero đồng minh trong 900 → gây +15% sát thương, nhận −15%.
+- **Q Lunar Flare** (Channel, nhắm điểm, tầm 900): 0,5 s sau ánh trăng giáng xuống, 220/340/460 + AGI cho mọi kẻ địch trong 275 và choáng 1/1,25/1,5 s (dummy `A1T8`). Hồi 9 s, 90/100/110 mana.
+- **W Shadowstalk** (Wind Walk): tàng hình 10 s, +20/30/40% tốc chạy. Khi đang tàng hình hồi 2/3/4% máu tối đa mỗi giây. Đòn đầu khi lộ diện +120/220/320 (+AGI theo luật SS cho backstab). Hồi 20/17/14 s, 75 mana.
+- **E Light of Elune** (Channel, không mục tiêu): hồi 160/260/360 + 1,5×AGI máu. Máu dưới 30% thì tự ra lệnh dùng khi chiêu sẵn sàng và đủ mana. Hồi 12 s, 60/75/90 mana. (Ý "đòn đánh giảm hồi chiêu" bị bỏ: 1.31 không có `BlzStartUnitAbilityCooldown`.)
+- **R Starfall** (Channel, không đứng niệm): sao rơi quanh nàng 10 s, đi đâu theo đó, mỗi 0,5 s gây 60 + 0,25×AGI cho mọi kẻ địch trong 650 (tổng ~1200 + 5×AGI). Hồi 100 s, 200 mana.
+- **Khảo nghiệm cấp 10 – Nữ hoàng Azshara** (`n1TA`, model Highborne của Azshara):
+  - Báo trước 10 s, rồi Azshara hiện 450 trước mặt Tyrande và nhắm vào nàng. 9000 máu, giáp 8, đánh xa 600, 80–100 sát thương mỗi 1,8 s, có True Sight 900 (`A1T9`).
+  - Chỉ Tyrande gây được sát thương lên Azshara (máy chơi Tyrande: mọi unit của người đó).
+  - Eruption of the Well: mỗi 9 s đánh dấu chỗ Tyrande đứng, 2 s sau nổ 300 trong 300 và đóng băng 1,5 s.
+  - Tides of Eternity: mỗi 15 s, 8 quả cầu nước rơi quanh Tyrande, mỗi quả 150 trong 150 và đẩy lùi 250.
+  - Còn 50% máu: gọi 2 Naga Myrmidon + 1 Naga Siren (ai cũng giết được, tự biến mất sau 90 s).
+  - Còn 25% máu: Sacrificial Divinity, vòng 800 trong 5 s, mỗi giây 100 sát thương thuần nếu Tyrande còn đứng trong vòng.
+  - Thua: Tyrande chết, hoặc ở xa Azshara hơn 2500 quá 15 s. Azshara rút lui (lần sau đầy máu), 120 s sau quay lại.
+  - Thắng: nghi lễ 3 s, Tyrande thành **Night Warrior** (tên "Tyrande, the Night Warrior", tông tím, tay phát sáng): Giờ của Elune cả ngày, Moonfire mỗi 2 đòn, Starfall bán kính 800 và +50% sát thương, nhận **Azshara's Font of Power** (`I1T1`, xem mục nâng cấp bên dưới).
+  - Lời thoại của Azshara theo không khí War of the Ancients.
+- **AI** dùng cả 4 chiêu (`_aiw_src/patch_map.py` `patch_tyrande`): Q điểm `flamestrike`, W `windwalk` khi máu thấp, E `rejuvination` khi máu thấp, R `starfall` khi địch ở gần.
+- Sandbox: trang thử khảo nghiệm có thêm trang 2 (Xal'atath, Tyrande) với nút "Queen Azshara comes now" và "become the Night Warrior now" (một trang chỉ chứa tối đa 11 nút).
+- HERO_COMPARE: cập nhật dòng `H0TY`.
+- **Nâng kỹ năng lần 2** (người chơi: "skill vẫn không được mạnh lắm"):
+  - Moonfire: 50 + 0,5×AGI lan 200 → **80 + 1×AGI, lan 250** (lan vẫn 50%). Đòn đầu tiên khi ra khỏi Shadowstalk **luôn gọi Moonfire**.
+  - Giờ của Elune: chiêu +15% → **+20%**. Lính gác đơn độc: ±15% → **±20%**.
+  - Q Lunar Flare: 220/340/460 + 1×AGI trong 275, choáng 1/1,25/1,5 s, hồi 9 s → **300/450/600 + 1,5×AGI trong 300, choáng 1,25/1,5/1,75 s, hồi 8 s**.
+  - W Shadowstalk: hồi máu 2/3/4%/s → **3/4/5%/s**, đánh úp 120/220/320 → **150/275/400** (+AGI), hồi chiêu 20/17/14 → **16/14/12 s**.
+  - E Light of Elune: hồi 160/260/360 + 1,5×AGI, hồi chiêu 12 s → **250/400/550 + 2×AGI, hồi chiêu 10 s**, và **gây một nửa lượng hồi thành sát thương cho kẻ địch trong 350**.
+  - R Starfall: 60 + 0,25×AGI mỗi 0,5 s trong 650, hồi 100 s → **90 + 0,4×AGI trong 700, hồi 90 s** (tổng ~1800 + 8×AGI trong 10 s). Night Warrior: **850** và +50%.
+- **Azshara's Font of Power nâng cấp** (người chơi: Anya được 3 món, Tyrande chỉ 1 món thì món đó phải xứng hơn): từ +30 AGI / +600 máu / +8 giáp lên **+50 AGI, +1500 máu, +15 giáp, +50% tốc đánh, hút máu 20%, +80 tốc chạy**, và khi Tyrande mang: **mọi chiêu của nàng gây sát thương / hồi máu thêm 25%** (nhân với +15% ban đêm). Ability mới `A1TD` (AIsx), `A1TE` (AIva), `A1TF` (AIms). Gộp lại ngang ba chiến lợi phẩm của Anya (+60 sát thương, +50% tốc đánh, hút máu 20%, +1200 máu, +12 giáp, +25 AGI, +100 tốc chạy, né 30%).
+- Build lại sandbox + 12 map: OK, jasscheck 0 lỗi, pjass 13/13. **Chưa thử trong game.**
+
 ## 2026-12-06
 
 ### Anya: Q Barrage of Shadows thành chiêu AOE

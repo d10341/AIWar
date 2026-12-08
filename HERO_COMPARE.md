@@ -51,7 +51,7 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | H0MA | Queen Azshara (Night Elf; H0MB Highborne sau thử thách, cùng chỉ số) | AGI (từ 12-05; số bên phải là lúc còn INT) | 320 | 600 | 2.13 | 550 | 1000 | 1500 | 1600 | 4.5 | 13.1 | 26-32 | 108-114 | 18 | 43 | 97 |
 | H0NZ | General Nazgrim (Orc; H0NY Deathlord sau thử thách Thrall, cùng chỉ số) | STR | 300 | 100 | 1.80 | 775 | 1495 | 2795 | 653 | 8.8 | 19.1 | 30-40 | 110-120 | 26 | 58 | 128 |
 | H0MO | The Immortal Knight | STR | 320 | 100 | 2.33 | 775 | 1450 | 2700 | 725 | 7.6 | 15.6 | 29-39 | 106-116 | 18 | 39 | 84 |
-| H0TY | Night Warrior | AGI | 320 | 600 | 2.33 | 550 | 977 | 1452 | 796 | 7.3 | 27.0 | 23-33 | 88-98 | 17 | 39 | 109 |
+| H0TY | High Priestess of Elune | AGI | 320 | 600 | 2.33 | 600 | 1095 | 1645 | 840 | 9.8 | 32.9 | 34-44 | 111-121 | 25 | 58 | 152 |
 | H0WM | Winter Mage | INT | 270 | 600 | 2.13 | 550 | 1045 | 1595 | 1716 | 4.5 | 13.0 | 28-34 | 116-122 | 19 | 47 | 105 |
 | H0AL | Life-Binder | INT | 270 | 600 | 2.13 | 525 | 975 | 1475 | 1113 | 4.2 | 11.6 | 23-29 | 76-82 | 16 | 36 | 66 |
 | H0ZU | The Jailer Unbound | INT | 290 | 600 | 1.90 | 1325 | 2585 | 3985 | 1470 | 8.3 | 20.3 | 30-48 | 99-117 | 29 | 59 | 126 |
@@ -84,7 +84,7 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 **Hero thân hình quá cao (cần xem lại)**
 - **Zovaal Unbound**: Str 46 (+5,6/cấp) — gấp đôi bất kỳ hero nào; HP 3985 ở L20, DPS thường 126. Là dạng sau của Sealed Jailer (Sealed chỉ 95 — yếu hơn nhiều so với mọi hero). Nếu dạng Unbound mở sớm thì mất cân bằng.
 - **Jan-xi**: Str 36 (+4/cấp) và HP gốc ghi đè 400 → HP 3700 ở L20 (median STR ~2600); giáp 14,8 + 3 (Titan Hide) + 5 (Stone Stance) + 15 (Colossus) + phản 15% sát thương. Thân hình cao nhất trong các hero không dạng Unbound.
-- **Xavius**: Agi 21 (+2,4) → giáp 27 ở L20 (cao nhất cùng Tyrande), DPS thường 141 (cao nhất bảng), thêm chí mạng, x1,5 tốc đánh ban đêm, x2 trong Eternal Night; HP lại chỉ 1380 (thấp nhất trong nhóm chiến đấu cận chiến).
+- **Xavius**: Agi 21 (+2,4) → giáp 27 ở L20 (cao nhì, sau Tyrande 32,9), DPS thường 141 (cao nhất bảng), thêm chí mạng, x1,5 tốc đánh ban đêm, x2 trong Eternal Night; HP lại chỉ 1380 (thấp nhất trong nhóm chiến đấu cận chiến).
 - **Denathrius** (buff 12-05): DPS 117 thô, Remornia đánh lan 35% và hút máu 15%, cộng dồn +3…+30 damage theo số undead, aura +6/10/14 dmg, +20/30/40% tốc đánh và hút máu 10/15/20% cho quân undead.
 - **Zarah'Shar** (12-05): thân hình tank — giảm 1% sát thương mỗi undead quanh (tối đa 15%, dạng Undying 25%), E giảm thêm 8/12/16%, quân undead +15% máu và −10% sát thương nhận, mọi đòn đánh gây độc, kẻ địch chết thành Ghoul.
 
@@ -94,8 +94,8 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 - **Archmage, Far Seer, Keeper, Lich, Blood Mage, Ysera, Elune** (nhóm INT đánh xa): HP L20 1300–1550, 2100–2500 HP hiệu dụng. Đây là thiết kế gốc của game, nhưng hero INT mới (Elune/Ysera/Winter Mage/Harbinger) lại có Int gốc 21–22 và +3/cấp, tức mạnh hơn hero INT gốc ~10% về Int/mana.
 
 **Hero AGI (giáp cao, HP thấp)**
-- Giáp L20: Xavius 27, Tyrande 27, Blademistress 25,4, Blademaster 22,6, Warden 21,1, Demon Hunter 20,8, Shadow Hunter 20,5. Hero STR chỉ 10–15. Với giáp 25 giảm ~60% sát thương vật lý.
-- Đáng chú ý: **Tyrande (Night Warrior)** và **Blademistress** thêm +2,3–2,4 Agi/cấp so với hero gốc cùng loại (+1,5–1,75): ra sức mạnh/giáp/DPS vượt bản gốc. Anya và Tyrande đánh xa nhưng vẫn có giáp ~20+.
+- Giáp L20: Tyrande 32,9 (làm lại 2026-12-08: Agi 26 +3,0, giáp gốc 2), Xavius 27, Blademistress 25,4, Blademaster 22,6, Warden 21,1, Demon Hunter 20,8, Shadow Hunter 20,5. Hero STR chỉ 10–15. Với giáp 25 giảm ~60% sát thương vật lý.
+- Đáng chú ý: **Tyrande** (từ 2026-12-08: +3,0 Agi/cấp, thân hình như Anya, là tướng solo) và **Blademistress** thêm +2,3–3,0 Agi/cấp so với hero gốc cùng loại (+1,5–1,75): ra sức mạnh/giáp/DPS vượt bản gốc. Anya và Tyrande đánh xa nhưng vẫn có giáp ~20+.
 
 ## Khả năng phát triển (nguồn tăng sức mạnh ngoài chỉ số cơ bản)
 
@@ -127,7 +127,7 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 2. **Jan-xi**: bỏ override HP 400 hoặc giảm Str +4 → +3; hiện HP L20 3700 và EHP gần gấp đôi median.
 3. **Xavius**: DPS thô 141 (cao nhất) + chí mạng + tăng tốc ban đêm + giáp 27 → cân nhắc giảm Agi/cấp 2,4 → ~2,0 hoặc hạ HP gốc thêm (đã thấp) để không bị "glass cannon không thể giết".
 4. **Alexstrasza / hero INT gốc**: cân nhắc cho Alexstrasza một phần điểm thuộc tính cấp 11–20 (ví dụ +1/cấp) hoặc tăng Int/cấp; hiện tích thân hình gần thấp nhất (165) dù là hero mới.
-5. **Tyrande/Blademistress**: Agi/cấp +2,3–2,4 gần gấp rưỡi hero gốc (+1,5–1,75). Nếu muốn hero gốc ngang tầm thì nâng hero gốc, hoặc hạ hai hero này.
+5. **Tyrande/Blademistress**: Agi/cấp +3,0 / +2,3 gần gấp rưỡi – gấp đôi hero gốc (+1,5–1,75). Nếu muốn hero gốc ngang tầm thì nâng hero gốc, hoặc hạ hai hero này.
 6. Hero INT mới (Elune, Ysera, Winter Mage, Harbinger) có Int gốc 21–22 và +3/cấp so với hero gốc 19 +2,7…3,4 — chênh nhỏ, chấp nhận được; thực tế cân bằng nằm ở kit chiêu thức.
 7. Dạng Sealed của Zovaal (tích 95) nên thể hiện chỉ là giai đoạn ngắn; nếu người chơi bắt đầu bằng Sealed thì sẽ rất yếu cho tới khi mở Unbound.
 

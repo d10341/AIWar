@@ -60,6 +60,7 @@ def patch_script(j):
     j = patch_guldan(j)
     j = patch_yrel(j)
     j = patch_azshara(j)
+    j = patch_tyrande(j)
     j = patch_nazgrim(j)
     j = patch_zarahshar(j)
     j = patch_xalatath(j)
@@ -108,6 +109,27 @@ def patch_azshara(j):
              '    set chOrd[85] = "blizzard"\n    set chKind[85] = 3\n    set chRng[85] = 700.0\n')
     j = sub1(j, '    set chOrd[87] = "frostarmor"\n    set chKind[87] = 7\n    set chRng[87] = 700.0\n', '')
     return j
+
+def patch_tyrande(j):
+    """Tyrande's kit was rewritten (H0TY, A1T1-A1T4; MapGen tyrande.py, 2026-12-08). The AI spell table still has the
+    old rows (only R Avatar had an order). New rows: Q Lunar Flare = point area (Channel, flamestrike, kind 3),
+    W Shadowstalk = Wind Walk when hurt with enemies near (windwalk, kind 5), E Light of Elune = self heal when hurt
+    (Channel, rejuvination, kind 5), R Starfall = no-target when enemies are close (Channel, starfall, kind 1)."""
+    old = ("    set chAb[95] = 'A1T1'\n    set chLvMax[95] = 3\n    set chLvReq[95] = 1\n"
+           "    set chAb[96] = 'A1T2'\n    set chLvMax[96] = 3\n    set chLvReq[96] = 1\n"
+           "    set chAb[97] = 'A1T3'\n    set chLvMax[97] = 3\n    set chLvReq[97] = 1\n"
+           "    set chAb[98] = 'A1T4'\n    set chOrd[98] = \"avatar\"\n    set chKind[98] = 6\n    set chRng[98] = 700.0\n"
+           "    set chLvMax[98] = 1\n    set chLvReq[98] = 6\n")
+    rows = ''
+    for n, (ab, order, kind, rng, mx, req) in enumerate([('A1T1', 'flamestrike', 3, 900.0, 3, 1),
+                                                         ('A1T2', 'windwalk', 5, 700.0, 3, 1),
+                                                         ('A1T3', 'rejuvination', 5, 700.0, 3, 1),
+                                                         ('A1T4', 'starfall', 1, 550.0, 1, 6)]):
+        r = 95 + n
+        rows += "    set chAb[%d] = '%s'\n" % (r, ab)
+        rows += '    set chOrd[%d] = "%s"\n    set chKind[%d] = %d\n    set chRng[%d] = %.1f\n' % (r, order, r, kind, r, rng)
+        rows += '    set chLvMax[%d] = %d\n    set chLvReq[%d] = %d\n' % (r, mx, r, req)
+    return sub1(j, old, rows)
 
 def patch_nazgrim(j):
     """General Nazgrim (H0NZ, Deathlord form H0NY; MapGen nazgrim.py, 2026-12-05): a new row in the AI hero table so the
