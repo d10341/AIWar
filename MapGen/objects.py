@@ -484,6 +484,10 @@ def w3t_bytes(have_model=False, override=None):
     custom += azshara.w3t_entries()            # Lady Malande's loot (Shards of Eternity, Crown of Zin-Azshari)
     import tyrande
     custom += tyrande.w3t_entries()            # Queen Azshara's trial (Azshara's Font of Power)
+    import ragnok
+    import ysera
+    custom += ragnok.w3t_entries()             # the Tomb Warden's trial (Jeweled Scepter of Sargeras)
+    custom += ysera.w3t_entries()              # the Emerald Nightmare's trial (Emerald Dreamheart)
     if override:
         custom = [(b, i, [m for m in mods if m[0] not in override.get(i, {})] +
                    [(f, t, v) for f, (t, v) in override.get(i, {}).items()]) for (b, i, mods) in custom]

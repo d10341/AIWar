@@ -18,7 +18,8 @@ The ability list is read from the finished map's war3map.w3a, so it follows ever
 
 Left out (custom spells from the packs, as the user asked): Varian A0V*, Kyrestia A0K*, Magni A0M*, Xal'atath A0X* (her
 own INT lines), Lich King A0L*, Zarah'Shar A0Z* (Forbidden Spell Pack), Anayel's Slash Strike A0B1,
-Ragnok's Taste of Death A0G2, Anya's Multi Shot A0A1 (the pack's idea).
+Ragnok's Death Coil A0G1 (2026-12-08: ragnok.py sets the damage when the coil lands; A0G2 was Taste of Death, now a
+Channel), Anya's Multi Shot A0A1 (the pack's idea).
 
 The custom spells written for these maps (not from a pack) get the same rule in their own JASS through SS_Bonus
 (MapGen\statbonus.py): Yrel, Gathios, Malande, Anya's R, Winter Mage's R, Zovaal Unbound, Voidflame, Xavius (kx),
@@ -30,7 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # custom spells from the packs: never scaled
 EXCLUDE_PREFIX = ('A0V', 'A0K', 'A0M', 'A0L', 'A0Z', 'A0X')
-EXCLUDE = {'A0B1', 'A0G2', 'A0A1'}
+EXCLUDE = {'A0B1', 'A0G1', 'A0G2', 'A0A1'}
 
 # kind: (bases, [(slot, field constant, how, arg)])
 #   hit  : + coef x main                         tick : + coef x main / n   (arg: number, or 'waves' / 'dur' / 'sf')

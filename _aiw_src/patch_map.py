@@ -61,6 +61,7 @@ def patch_script(j):
     j = patch_yrel(j)
     j = patch_azshara(j)
     j = patch_tyrande(j)
+    j = patch_ragnok_ysera(j)
     j = patch_nazgrim(j)
     j = patch_zarahshar(j)
     j = patch_xalatath(j)
@@ -130,6 +131,36 @@ def patch_tyrande(j):
         rows += '    set chOrd[%d] = "%s"\n    set chKind[%d] = %d\n    set chRng[%d] = %.1f\n' % (r, order, r, kind, r, rng)
         rows += '    set chLvMax[%d] = %d\n    set chLvReq[%d] = %d\n' % (r, mx, r, req)
     return sub1(j, old, rows)
+
+def _ch_rows(first, spec):
+    """AI table rows from (ability, order or None, kind, range, max level, level needed)"""
+    rows = ''
+    for n, (ab, order, kind, rng, mx, req) in enumerate(spec):
+        r = first + n
+        rows += "    set chAb[%d] = '%s'\n" % (r, ab)
+        if order:
+            rows += '    set chOrd[%d] = "%s"\n    set chKind[%d] = %d\n    set chRng[%d] = %.1f\n' % (r, order, r, kind, r, rng)
+        rows += '    set chLvMax[%d] = %d\n    set chLvReq[%d] = %d\n' % (r, mx, r, req)
+    return rows
+
+def patch_ragnok_ysera(j):
+    """Ragnok (H0RB, A0G1-A0G4) and Ysera (H0YS, A0Y1-A0Y4) were reworked (MapGen ragnok.py / ysera.py, 2026-12-08):
+    same rows 40-43 / 45-48, new orders and kinds.  Ragnok: Q Death Coil = enemy unit (deathcoil, kind 2), W Unholy
+    Armor = when hurt with enemies near (Channel, divineshield, kind 5), E Death and Decay = point area (Channel,
+    deathanddecay, kind 3), R Whirlwind = no-target when enemies are close (Channel, whirlwind, kind 1).  Ysera: Q
+    Emerald Breath and W Dream Fog = point area (Channel, breathoffire / cloudoffog, kind 3), E Emerald Blossom = self
+    heal when hurt (Channel, rejuvination, kind 5), R Awakening = no-target when enemies are close (Channel,
+    tranquility, kind 1)."""
+    old_rg = _ch_rows(40, [('A0G1', 'deathcoil', 2, 700.0, 3, 1), ('A0G2', 'thunderclap', 1, 700.0, 3, 1),
+                           ('A0G3', None, 0, 0.0, 3, 1), ('A0G4', 'deathanddecay', 3, 700.0, 1, 6)])
+    new_rg = _ch_rows(40, [('A0G1', 'deathcoil', 2, 800.0, 3, 1), ('A0G2', 'divineshield', 5, 700.0, 3, 1),
+                           ('A0G3', 'deathanddecay', 3, 900.0, 3, 1), ('A0G4', 'whirlwind', 1, 450.0, 1, 6)])
+    old_ys = _ch_rows(45, [('A0Y1', 'breathoffire', 3, 700.0, 3, 1), ('A0Y2', 'sleep', 2, 700.0, 3, 1),
+                           ('A0Y3', 'healingwave', 4, 700.0, 3, 1), ('A0Y4', None, 0, 0.0, 1, 6)])
+    new_ys = _ch_rows(45, [('A0Y1', 'breathoffire', 3, 900.0, 3, 1), ('A0Y2', 'cloudoffog', 3, 900.0, 3, 1),
+                           ('A0Y3', 'rejuvination', 5, 700.0, 3, 1), ('A0Y4', 'tranquility', 1, 600.0, 1, 6)])
+    j = sub1(j, old_rg, new_rg)
+    return sub1(j, old_ys, new_ys)
 
 def patch_nazgrim(j):
     """General Nazgrim (H0NZ, Deathlord form H0NY; MapGen nazgrim.py, 2026-12-05): a new row in the AI hero table so the

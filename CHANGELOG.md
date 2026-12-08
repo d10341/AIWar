@@ -2,6 +2,71 @@
 
 ## 2026-12-08
 
+### Đợt nâng cấp tướng 1: Ragnok và Ysera thành tướng solo, có khảo nghiệm cấp 10
+Người chơi duyệt đề xuất nâng 10 tướng chưa được nâng cấp và chọn làm đợt 1 trước: Ysera + Ragnok (hai tướng đang dùng phép mặc định nên yếu nhất), dựng theo khung của Tyrande. Code mới ở `MapGen/ysera.py` và `MapGen/ragnok.py`; `heroes4.py` chỉ giữ model, nút Hall và nối hai module vào (Elune giữ nguyên).
+
+#### Ysera (`H0YS`)
+- **Thân hình:** INT 27 / STR 19 / AGI 16, tăng +3,0 / +2,0 / +1,5 mỗi cấp, giáp 3, +4 sát thương gốc. Giữ id `A0Y1`–`A0Y4`, đổi sang Channel để số liệu là của nàng.
+- **Nội tại Dreamer** (`A1Y1`):
+  - Buồn ngủ (Drowsy): chiêu nào trúng kẻ địch cũng làm nó Buồn ngủ 4 s (dummy Slow `A1Y2`: −20% tốc chạy và tốc đánh). Chiêu của nàng gây thêm 25% lên kẻ địch đang Buồn ngủ. Trạng thái này đọc theo buff Slow, nên kẻ địch đang dính Slow của Sorceress cũng tính.
+  - Đòn của nàng đánh thức một kẻ địch đang ngủ gây thêm 50%.
+  - Dream Shelter: đòn đáng lẽ giết nàng thì nàng vào Giấc mơ, bất tử 2 s và hồi 25% máu tối đa. 120 s một lần.
+- **Q Emerald Breath** (nhắm điểm, tầm 900): 0,3 s sau gây 300/450/600 + 1,5×INT cho mọi kẻ địch trong 300. Hồi 8 s, 90/100/110 mana.
+- **W Dream Fog** (nhắm điểm, tầm 900): kẻ địch trong 300 ngủ 2/2,5/3 s (hero 1/1,25/1,5 s; dummy Sleep `A1Y3`). Hồi 14 s, 100 mana.
+- **E Emerald Blossom** (không mục tiêu): hồi 250/400/550 + 2×INT trong 4 s. Phần hồi tràn quá máu tối đa nổ thành sát thương cho kẻ địch trong 350, mỗi giây một lần. Hồi 12 s, 75/90/105 mana.
+- **R Awakening:** sóng 900 quanh nàng, 500 + 3×INT sát thương và ngủ 2 s (hero 1 s). Sau đó 12 s Q/W/E không tốn mana và hồi chiêu giảm một nửa. Hồi 100 s, 200 mana.
+- **Khảo nghiệm cấp 10 – Emerald Nightmare:** báo trước 10 s. Sau đó 4 Rồng Ác mộng lần lượt xuất hiện (model rồng xanh nhuộm màu, `n1Y1`–`n1Y4`; 3000/3200/3400/3600 máu, giáp 5, 70–80 sát thương mỗi 1,8 s).
+  - Cả bốn con:
+    - Noxious Breath mỗi 10 s: đánh dấu chỗ Ysera, 1,5 s sau gây 200 trong 300 và độc 30/s trong 5 s.
+    - Seeping Fog mỗi 16 s: vòng 250; 1,5 s sau ai còn trong vòng thì ngủ 3 s (hero 1,5 s) và không bị đánh thức trong 1 s đầu.
+  - Ysondre:
+    - Sóng sét mỗi 8 s: 8 điểm nối thành hàng từ rồng qua Ysera, mỗi điểm 250 trong 150.
+    - Ở 75/50/25% máu gọi 2 Demented Druid (`n1Y7`, 600 máu, tồn tại 60 s).
+  - Lethon:
+    - Xoáy bóng tối mỗi 6 s: 150 trong 600.
+    - Ở 66/33% máu kéo Ysera lại sát mình và gọi 3 Spirit Shade (`n1Y6`, 200 máu). Con nào bay tới được Lethon thì hồi cho hắn 250.
+  - Emeriss:
+    - Volatile Infection mỗi 9 s: 40/s trong 6 s.
+    - Mỗi 6 s mọc 2 nấm: 2,5 s sau nổ 250 trong 200.
+  - Taerar:
+    - Arcane Blast mỗi 7 s: 1 s sau gây 200 trong 350 và đẩy lùi 300.
+    - Ở 66/33% máu ẩn mình (bất tử, đứng yên) và tách 3 Shade of Taerar (`n1Y5`, 1000 máu). Giết hết 3 bóng (hoặc sau 30 s) thì hắn hiện lại.
+  - Chỉ Ysera gây được sát thương lên rồng và Shade of Taerar (nếu máy chơi Ysera: mọi unit của người đó). Druid và Spirit Shade thì ai cũng giết được.
+  - Thua khi Ysera chết, ở xa rồng hơn 2500 quá 15 s, hoặc hết 300 s cho cả lượt. Ác mộng rút đi và 120 s sau quay lại; **rồng đã hạ thì không phải đánh lại**.
+  - Thắng: nghi lễ 3 s, nàng thành **Ysera the Awakened**:
+    - Buồn ngủ lan sang kẻ địch gần nhất (trong 400).
+    - Dream Shelter hồi 60 s.
+    - Nhận **Emerald Dreamheart** (`I1S1`): +50 INT, +1500 máu, +12 giáp, +60 tốc chạy, +4 mana/s. Khi Ysera mang: chiêu gây sát thương và hồi máu +25%, hút máu bằng phép 20%.
+- **AI:** Q `breathoffire` và W `cloudoffog` nhắm điểm, E `rejuvination` khi máu thấp, R `tranquility` khi địch trong 600.
+
+#### Ragnok Bloodreaver (`H0RB`)
+- **Thân hình:** STR 27 / AGI 15 / INT 18, tăng +3,0 / +1,6 / +2,0 mỗi cấp, giáp 4, +6 sát thương gốc. Giữ id `A0G1`–`A0G4`. Bỏ Taste of Death và blood rampage (`A0G5`/`A0G6`).
+- **Nội tại Bloodreaver** (`A1R1`):
+  - Đòn đánh hút 15% máu.
+  - Kẻ địch bị hắn gây sát thương mà chết trong vòng 3 s thì hắn hồi 5% máu tối đa (hero: 25%) và mọi hồi chiêu giảm 1 s (hero: 5 s).
+  - Bản 1.31 không có native rút ngắn hồi chiêu đang chạy. Vì vậy phần giảm được cộng dồn riêng cho từng chiêu; khi tổng đủ bằng thời gian hồi còn lại thì chiêu được làm mới ngay (`BlzEndUnitAbilityCooldown`).
+- **Q Death Coil** (Death Coil gốc, tầm 800): 250/400/550 + 1,5×STR (sát thương được thay lúc coil chạm mục tiêu), hoặc hồi 500/800/1100 cho undead đồng minh. 3 đòn đánh tiếp theo vào mục tiêu đó hút thêm 50% máu. Hồi 8 s, 80/90/100 mana. Đưa vào danh sách loại trừ của SS (`ss_data` EXCLUDE `A0G1`).
+- **W Unholy Armor:** trả 20% máu hiện tại. Đổi lại miễn sát thương đòn đánh 2/2,5/3 s và có khiên bằng 2 lần lượng máu đã trả, chặn các sát thương khác trong 8 s. Hồi 20/18/16 s, 50 mana.
+- **E Death and Decay** (nhắm điểm, tầm 900): kéo dài 6 s, mỗi 0,5 s gây 25/38/50 + 0,25×STR cho kẻ địch trong 400. **Không phá cây** như bản gốc (chiêu Channel không phá cây được). Hồi 14 s, 100/110/120 mana.
+- **R Whirlwind:** một cơn lốc (`n1R2`) tồn tại 15 s, tự săn kẻ địch trong 900 quanh Ragnok. Mỗi 0,5 s gây 60 + 0,3×STR trong 250. Mỗi 3 s hất tung (choáng 1 s) lính không phải hero đang ở trong lốc. Hồi 100 s, 200 mana.
+- **Khảo nghiệm cấp 10 – Tomb of Sargeras:** báo trước 10 s. Sau đó **Tomb Warden** (`n1R1`) hiện trước mặt Ragnok: model Pit Lord, 9000 máu, giáp 8, cận chiến 90–110 mỗi 1,8 s, đánh lan 50% trong 250.
+  - Rain of Fire mỗi 10 s: 3 điểm (1 ngay trên Ragnok, 2 quanh hắn), 1,5 s sau mỗi điểm gây 200 trong 200.
+  - Howl of Terror mỗi 15 s: nếu Ragnok trong 700 thì sát thương hắn gây ra giảm 30% trong 5 s.
+  - Ở 66% máu gọi 3 Felhound; ở 33% gọi 1 Doom Guard + 2 Felhound (tồn tại 90 s).
+  - Dưới 25% máu: Fel Eruption mỗi 6 s ngay chỗ Ragnok đứng, 2 s sau gây 400 trong 350.
+  - Chỉ Ragnok gây được sát thương lên Warden.
+  - Thua khi hắn chết hoặc ở xa hơn 2500 quá 15 s. Warden rút đi và 120 s sau quay lại, đầy máu.
+  - Thắng: hắn thành **Ragnok, Bearer of the Scepter**:
+    - Whirlwind ra 2 cơn lốc.
+    - Nhận **Jeweled Scepter of Sargeras** (`I1R1`): +50 STR, +1500 máu, +15 giáp, +40% tốc đánh, hút máu 20%, +60 tốc chạy. Khi Ragnok mang: chiêu +25%.
+    - Kỹ năng dùng của gậy: **Open Rift** (`A1R3`), dịch chuyển tới 1500, nổ 300 + STR trong 350 ở cả điểm đi lẫn điểm đến, hồi 30 s.
+- **AI:** Q `deathcoil` (800), W `divineshield` khi máu thấp, E `deathanddecay` nhắm điểm, R `whirlwind` khi địch trong 450 (`_aiw_src/patch_map.py` `patch_ragnok_ysera`).
+
+#### Chung
+- Sandbox: trang khảo nghiệm 2 thêm 4 nút (Tomb Warden, bear the Scepter, Emerald Nightmare, awaken). Nút ở trang 1 đổi thành "More trials (Xal'atath to Ysera)..." vì nhãn nút tối đa 40 ký tự.
+- HERO_COMPARE: cập nhật dòng `H0RB` và `H0YS`, bảng xếp hạng thân hình (Ragnok lên hạng 7), thêm hai khảo nghiệm vào bảng phát triển.
+- Build lại sandbox + 12 map: OK, jasscheck 0 lỗi, pjass 13/13. **Chưa thử trong game.**
+
 ### Tyrande làm lại: tướng solo, khảo nghiệm của Nữ hoàng Azshara
 Người chơi: viết lại bộ skill gần với lore WoW, mạnh ngang các tướng mới, có khảo nghiệm, là tướng solo (không aura, không buff quân). Code mới ở `MapGen/tyrande.py`; `heroes10.py` chỉ giữ model và nối module vào.
 - **Thân hình:** STR 20 / AGI 26 / INT 18, tăng +2,2 / +3,0 / +2,0 mỗi cấp, +6 sát thương gốc, giáp 2. Tên đơn vị "High Priestess of Elune", tên riêng "Tyrande Whisperwind". Giữ id `H0TY` và `A1T1`–`A1T4`.

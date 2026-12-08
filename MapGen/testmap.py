@@ -286,8 +286,12 @@ def menu_code():
     btn(trials2, "Xal'atath: fail it (Forsaken)", 'set XL_TestP = pl' + chr(10) + 'call ExecuteFunc("XL_TestFail")')
     btn(trials2, 'Tyrande: Queen Azshara comes now', 'set TY_TestP = pl' + chr(10) + 'call ExecuteFunc("TY_TestTrial")')
     btn(trials2, 'Tyrande: become the Night Warrior now', 'set TY_TestP = pl' + chr(10) + 'call ExecuteFunc("TY_TestAscend")')
+    btn(trials2, 'Ragnok: the Tomb Warden comes now', 'set RG_TestP = pl' + chr(10) + 'call ExecuteFunc("RG_TestTrial")')
+    btn(trials2, 'Ragnok: bear the Scepter now', 'set RG_TestP = pl' + chr(10) + 'call ExecuteFunc("RG_TestAscend")')
+    btn(trials2, 'Ysera: the Emerald Nightmare comes now', 'set YS_TestP = pl' + chr(10) + 'call ExecuteFunc("YS_TestTrial")')
+    btn(trials2, 'Ysera: awaken now', 'set YS_TestP = pl' + chr(10) + 'call ExecuteFunc("YS_TestAscend")')
     btn(trials2, 'Back', 'call Menu_Show(p, %d)' % trials)
-    btn(trials, "More trials (Xal'atath, Tyrande)...", 'call Menu_Show(p, %d)' % trials2)
+    btn(trials, "More trials (Xal'atath to Ysera)...", 'call Menu_Show(p, %d)' % trials2)
     btn(trials, 'Back', 'call Menu_Show(p, %d)' % sel)
     btn(sel, 'Back', 'call Menu_Show(p, %d)' % main)
     for r, rname in enumerate(('Human', 'Orc', 'Undead', 'Night Elf')):
