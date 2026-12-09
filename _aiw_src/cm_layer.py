@@ -1,10 +1,13 @@
 """The "AI Commander" layer: what turned MapGen's maps (backup_original) into the maps AIW is built on
 (backup_before_aiw). It was made outside this repo, so it is kept here as a recorded patch:
 
-  * war3map.j: 30 edits (AI Commander CM_/CH_/Nav_, Vault Key on the ground, Jan-xi and Mor'Ladim rework,
-    help text), each found by its surrounding lines; the Nav_Rows path table differs per map (cm_layer/nav/)
+  * war3map.j: 18 edits (AI Commander CM_/CH_/Nav_, Vault Key on the ground, help text), each found by its
+    surrounding lines; the Nav_Rows path table differs per map (cm_layer/nav/)
   * war3map.w3u / .w3a / .w3t: the object records it changed, stored whole (cm_layer/objects.json)
   * (4)TestSandbox.w3x got only the hero edits and their records (cm_layer/sandbox_script.json, sandbox_objects.json)
+  * the layer also carried a Jan-xi and a Mor'Ladim rework; both were taken out when MapGen rebuilt those heroes
+    (2026-12-09: janxi.py, morladim.py), which leaves the sandbox part with object records only.  'make' and
+    'make-sandbox' would record them again from the old backups.
 
 usage: python -I cm_layer.py make                       record the layer from backup_original -> backup_before_aiw
        python -I cm_layer.py make-sandbox <ref.w3x>     record the Test Sandbox part (heroes only) from a reference sandbox

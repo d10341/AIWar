@@ -34,8 +34,8 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | H0DK | Troll Overlord (làm lại 12-09: STR 27 +3,2, Agi 14 +1,5, Int 18 +2,0, giáp 4, dmg +4; tướng chủng tộc Orc (troll); H0DL Overlord Drakuru sau thử thách Rhunok, cùng chỉ số) | STR | 300 | 128 | 2.05 | 775 | 1495 | 2795 | 840 | 8.2 | 16.8 | 33-43 | 113-123 | 24 | 50 | 106 |
 | H0BM | Blademistress | AGI | 320 | 100 | 2.05 | 650 | 1190 | 1790 | 666 | 7.8 | 30.9 | 36-56 | 113-133 | 34 | 73 | 184 |
 | H0ZS | Zarah'Shar, Warlord of the Scourge (Undead, từ 12-05; H0ZT the Undying sau thử thách Denathrius, cùng chỉ số) | STR | 290 | 128 | 2.00 | 800 | 1565 | 2915 | 696 | 8.6 | 15.4 | 32-42 | 116-126 | 23 | 49 | 103 |
-| H0DR | Deathrose (Thorn) | STR | 300 | 100 | 2.05 | 550 | 1000 | 2000 | 840 | 6.4 | 17.8 | 20-40 | 78-98 | 20 | 40 | 91 |
-| H0DS | Deathrose (Bloom) | INT | 300 | 600 | 2.05 | 550 | 1000 | 1500 | 1140 | 6.4 | 17.8 | 20-40 | 78-98 | 20 | 40 | 91 |
+| H0DR | Deathrose (Thorn) (làm lại 12-09: STR 25 +2,8, Agi 16 +1,6, Int 25 +2,8, giáp 4, dmg +3; tướng solo, thử thách Heart of Felwood) | STR | 300 | 100 | 2.05 | 725 | 1355 | 2555 | 1173 | 8.8 | 17.9 | 30-50 | 103-123 | 26 | 51 | 106 |
+| H0DS | Deathrose (Bloom) (cùng chỉ số với Thorn, đánh xa) | INT | 300 | 600 | 2.05 | 725 | 1355 | 2055 | 1473 | 8.8 | 17.9 | 30-50 | 103-123 | 26 | 51 | 106 |
 | H0VW | the King of Stormwind (giáp gốc 9 từ 12-05) | STR | 290 | 100 | 2.00 | 775 | 1495 | 2795 | 783 | 13.8 | 24.1 | 29-39 | 109-119 | 22 | 52 | 114 |
 | H0EL | Night Goddess (làm lại 12-09: INT 27 +3,2, Str 18 +2,0, Agi 16 +1,6, giáp 1, dmg +2; tướng chủng tộc Night Elf; H0EM Mother Moon sau thử thách Archimonde, cùng chỉ số) | INT | 320 | 600 | 2.18 | 550 | 1000 | 1500 | 1617 | 5.8 | 14.9 | 31-37 | 111-117 | 21 | 46 | 101 |
 | H0RB | Death Knight (làm lại 12-08: STR 27 +3,0, Agi 15 +1,6, Int 18 +2,0, giáp 4, dmg +6; tướng solo) | STR | 320 | 100 | 2.33 | 775 | 1450 | 2700 | 840 | 8.5 | 17.6 | 35-45 | 112-122 | 22 | 46 | 96 |
@@ -50,7 +50,7 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | H0GA | Illidari Council (làm lại 12-09: STR 27 +3,0, Agi 15 +1,6, Int 18 +2,0, giáp 5, dmg +4; tướng solo, thử thách Sunwell) | STR | 290 | 100 | 2.00 | 775 | 1450 | 2700 | 840 | 9.5 | 18.6 | 33-43 | 110-120 | 25 | 52 | 110 |
 | H0MA | Queen Azshara (Night Elf; H0MB Highborne sau thử thách, cùng chỉ số) | AGI (từ 12-05; số bên phải là lúc còn INT) | 320 | 600 | 2.13 | 550 | 1000 | 1500 | 1600 | 4.5 | 13.1 | 26-32 | 108-114 | 18 | 43 | 97 |
 | H0NZ | General Nazgrim (Orc; H0NY Deathlord sau thử thách Thrall, cùng chỉ số) | STR | 300 | 100 | 1.80 | 775 | 1495 | 2795 | 653 | 8.8 | 19.1 | 30-40 | 110-120 | 26 | 58 | 128 |
-| H0MO | The Immortal Knight | STR | 320 | 100 | 2.33 | 775 | 1450 | 2700 | 725 | 7.6 | 15.6 | 29-39 | 106-116 | 18 | 39 | 84 |
+| H0MO | Knight of Duskwood (làm lại 12-09: STR 27 +3,0, Agi 14 +1,5, Int 16 +1,7, giáp 4, dmg +4; tướng solo, thử thách Night Watch) | STR | 320 | 100 | 2.33 | 775 | 1450 | 2700 | 725 | 8.2 | 16.8 | 32-42 | 109-119 | 20 | 43 | 91 |
 | H0TY | High Priestess of Elune | AGI | 320 | 600 | 2.33 | 600 | 1095 | 1645 | 840 | 9.8 | 32.9 | 34-44 | 111-121 | 25 | 58 | 152 |
 | H0WM | Winter Mage | INT | 270 | 600 | 2.13 | 550 | 1045 | 1595 | 1716 | 4.5 | 13.0 | 28-34 | 116-122 | 19 | 47 | 105 |
 | H0AL | Life-Binder | INT | 270 | 600 | 2.13 | 525 | 975 | 1475 | 1113 | 4.2 | 11.6 | 23-29 | 76-82 | 16 | 36 | 66 |
@@ -73,7 +73,8 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | 7 | Drakuru (làm lại 12-09; chưa tính Blood of the Loa +10…30 + 0,3×STR mỗi đòn, hút máu, hồn +1 dmg) | 5604 | 106 | 597 |
 | 8 | Zarah'Shar (chưa tính giảm sát thương, độc, Ghoul) | 5609 | 103 | 578 |
 | 9 | Magni Bronzebeard (làm lại 12-09; chưa tính Stoneform, Avatar +1000 máu) | 5772 | 98 | 568 |
-| 10 | Lich King (làm lại 12-09; chưa tính làm chậm, đánh lan mỗi 4 đòn, Frostmourne +2 dmg mỗi hero chết) | 5772 | 94 | 541 |
+| 10 | Deathrose (Thorn) (làm lại 12-09; chưa tính cánh hoa −3…30% sát thương nhận, Bramble Hide phản đòn, Death's Thorn hút máu, Rose Ascendant +1000 máu +15 giáp; Bloom: 4264 × 106 = 454) | 5302 | 106 | 564 |
+| 11 | Lich King (làm lại 12-09; chưa tính làm chậm, đánh lan mỗi 4 đòn, Frostmourne +2 dmg mỗi hero chết) | 5772 | 94 | 541 |
 | … | median cả bảng | 3691 | 91 | 358 |
 | thấp | Queen Azshara ~225, Keeper 194, Far Seer 183, Archmage 181, **Alexstrasza 165**, **Zovaal Sealed 95** | 2100–2500 | 66–90 | 95–215 |
 
@@ -105,7 +106,7 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 | Khảo nghiệm cấp 10: Emperor of Mankind | Varian | Rơi Heart/Soul of Mankind; bonus giáp theo food (100 food = +10 giáp với Heart I; Soul = 0,5×food cho Str/Agi/Int) |
 | Khảo nghiệm cấp 10: Xavius ↔ Kyrestia | Kyrestia / Xavius | Hạ được: chỉ số chính **x1,3**; Kyrestia Divine Guardian (+5 giáp, +2 dmg, 1000 bán kính, đốt 20%/s cho quân), Xavius Eternal Night (x2 tốc đánh/chạy ban đêm, chí mạng x5, Corrupted x2 dmg quân) |
 | Soul of the Void 3 rank (cấp 6/8/10) | Alexstrasza | Summon 3000 → 4500 → 6000 HP, giáp 8 → 10 → 12 |
-| +2 Str mỗi lần chết | Mor'Ladim | Tăng vô hạn theo số lần chết; Undying hồi sinh 180 s |
+| Unresting (+2 STR mỗi lần đứng dậy) | Mor'Ladim | Đòn đáng lẽ giết hắn chỉ làm hắn gục: 3 s sau đứng dậy với 50% máu, hồi 120 s; +2 STR vĩnh viễn mỗi lần, tối đa +30; hút máu 15% |
 | Cộng dồn theo số undead | Denathrius | +3…+30 dmg (+0,08×STR mỗi con đầu); aura +6/10/14 dmg, +20/30/40% tốc đánh, hút máu |
 | Khảo nghiệm cấp 10: Sire Denathrius | Zarah'Shar | Rơi Sinstone of Revendreth I–VI / Remornia (STR hoặc cả 3 chỉ số theo food; quân undead +5…30% máu, độc, thêm Ghoul); thắng thì thành the Undying (lừa chết mỗi 120 s, quân +25% máu, −15% sát thương nhận, độc 40%, tối đa 10 Ghoul) |
 | Khảo nghiệm cấp 10: Tomb of Sargeras | Ragnok | Thắng thì thành Bearer of the Scepter (Whirlwind ra 2 lốc), nhận Jeweled Scepter of Sargeras (+50 STR, +1500 máu, +15 giáp, +40% tốc đánh, hút máu 20%, +60 tốc chạy, chiêu +25%, Open Rift: dịch chuyển 1500 nổ hai đầu) |
@@ -116,6 +117,9 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 | Khảo nghiệm cấp 10: Altar of Rhunok (loa gấu) | Drakuru | Rơi Vial of Loa Blood I–VI / Heart of Rhunok (STR hoặc cả 3 chỉ số theo food; lính troll +10…50% sát thương, Heart thêm hút máu 15%); thắng thì thành Overlord Drakuru (tối đa 30 hồn, lính troll dưới nửa máu hồi 3%/s) |
 | Khảo nghiệm cấp 10: Sunwell (M'uru → Entropius) | Gathios | Thắng thì thành Gathios, Light of M'uru (Seal of Command mỗi đòn thứ 2), nhận Light of M'uru (+50 STR, +1500 máu, +15 giáp, +40% tốc đánh, hút máu 20%, +60 tốc chạy, chiêu +25%, Hammer of Justice nảy thêm 2 kẻ địch) |
 | Khảo nghiệm cấp 10: Mogu'shan Vaults (Qin-xi) | Jan-xi | Thắng thì thành Jan-xi, Will of the Emperor (Devastating Combo thêm nhát xoay thứ 4 quanh mình), nhận Core of the Emperor's Will (+50 STR, +2000 máu, +20 giáp, +40% tốc đánh, hút máu 20%, +60 tốc chạy, chiêu +25%) |
+| Khảo nghiệm cấp 10: Night Watch (2 đợt lính gác → Althea Ebonlocke) | Mor'Ladim | Thắng thì Sarah đặt chiếc nhẫn, thành Morgan Ladimore, the Forgiven Knight (Unresting hồi 60 s, đứng dậy nổ 200 + 1×STR trong 400), nhận Sarah's Ring (+50 STR, +1500 máu, +15 giáp, +40% tốc đánh, hút máu 20%, +60 tốc chạy, chiêu +25%, đứng dậy với 75% máu) |
+| Khảo nghiệm cấp 10: Heart of Felwood (Tichondrius) | Deathrose | Thắng thì thành Deathrose, Heart of Felwood (tối đa 15 cánh hoa), nhận Heart of Felwood (+40 STR, +40 INT, +1200 máu, +12 giáp, +30% tốc đánh, hút máu 15%, +50 tốc chạy, chiêu +25%, cánh hoa nổ gấp đôi) |
+| Cộng dồn cánh hoa (Cursed Bloom) | Deathrose | Mỗi 3 s giao chiến +1 cánh, tối đa 10 (15 sau thử thách), ngoài giao chiến rụng 1 cánh/s: Thorn −3% sát thương nhận mỗi cánh, Bloom +4% sát thương phép mỗi cánh; đổi thế thì mọi cánh nổ 40 + 0,4×chỉ số chính của thế vừa rời, trong 400 |
 | Cộng dồn Light (Stolen Light) | Gathios | Mỗi chiêu +1 Light, tối đa 5, mất hết 20 s sau Light cuối: +5% sát thương và +5% hút máu đòn đánh mỗi Light |
 | Cộng dồn hồn (Soul Hoarder) | Drakuru | +1 dmg và +2% sát thương phép mỗi hồn, tối đa 20 (Overlord 30); R xả hết hồn |
 | Cộng dồn theo quân đồng minh chết gần (Demonic Pact) | Keleseth | Tối đa 15/22/30 cộng dồn: +3 dmg và +1% kháng phép mỗi cộng dồn (tới +90 dmg, +30%); mất dần sau 45 s không có lính chết |
@@ -123,14 +127,14 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 | Nội tại Betrayer (chí mạng) | Quân và hero đồng minh trong 1200 quanh Keleseth | x2 tỷ lệ chí mạng, +30% sát thương chí mạng (x4, +60% khi đánh night elf); chỉ có tác dụng với unit đã có chí mạng |
 | Quân đi cùng | Xal'atath Voidflame (Void Summoner: 2–3 Voidwalker +8×INT máu, đốt), Keleseth (Skull of Gul'dan: tới 8 lính của mình thành Imp 650 / Felguard 1300 / Infernal 2400 HP trong 60 s), Lich King (Fury of Frostmourne: kẻ địch chết trong 10 s thành tối đa 12 Ghoul trong 40 s), Drakuru (Scourge of Zul'Drak: 4 Scourge Troll + 1 mỗi 4 hồn, 40 s), Zovaal (Golem of Hate 1800 HP) | Tăng theo số lượng quân |
 
-**Hero phát triển rất mạnh về cuối game**: Xavius sa đọa (chỉ số x1,3 + Eternal Night) và Kyrestia thăng hoa; Varian khi food cao (Soul of Mankind); Mor'Ladim kéo dài; Zovaal Unbound.
+**Hero phát triển rất mạnh về cuối game**: Xavius sa đọa (chỉ số x1,3 + Eternal Night) và Kyrestia thăng hoa; Varian khi food cao (Soul of Mankind); Mor'Ladim kéo dài (Unresting, tới +30 STR); Zovaal Unbound.
 **Hero ít đường phát triển**: Archmage, Far Seer, Lich, Keeper, Winter Mage — chỉ có +20 Int, skill 3 cấp (và R 1 cấp) theo quy tắc cứng "Q/W/E tối đa 3 cấp, R 1 cấp".
 
 ## Skill: quy mô sát thương thuần ở cấp 1 (từ tooltip)
 - **Burst một mục tiêu**: Xal'atath Harbinger's Consumption (3 s: 8% máu tối đa hero / 12% lính + 0,6×INT mỗi giây, hút về), Varian Twin Blades (10×50 = 500 + stun), Zovaal Sentence (100 lan + giết kẻ <10%).
-- **Diện rộng**: Keleseth Fel Flame (120, +15% mỗi lính đồng minh quanh hắn, tối đa +75%), Magni Avatar of the Mountain (400 + 2×STR trong 700, choáng 1,5 s), Drakuru Scourge of Zul'Drak (400 + 2×STR + 20 mỗi hồn trong 700), Anya Rain (8×50), Gathios Shattering Leap (800 + 4×STR trong 350, choáng 2 s, để lại Consecration), Jan-xi Titan Gas (12 s × (100 + 0,5×STR) trong 800), Winter Mage Freezing Field (12×70), Moonblade Storm (110/s trong 5 s), Azshara Eruption of the Well (130/215/290 + 1×AGI mỗi mục tiêu, trần 700/1300/1950 + 5×AGI, đóng băng) và Sacrificial Divinity (5 đợt × 150 + 1×AGI sát thương thuần / hồi máu).
+- **Diện rộng**: Keleseth Fel Flame (120, +15% mỗi lính đồng minh quanh hắn, tối đa +75%), Magni Avatar of the Mountain (400 + 2×STR trong 700, choáng 1,5 s), Drakuru Scourge of Zul'Drak (400 + 2×STR + 20 mỗi hồn trong 700), Anya Rain (8×50), Gathios Shattering Leap (800 + 4×STR trong 350, choáng 2 s, để lại Consecration), Jan-xi Titan Gas (12 s × (100 + 0,5×STR) trong 800), Mor'Ladim No Rest for the Wicked (12 s không chết, đánh lan 50%, khi hết nổ 800 + 4×STR trong 450), Deathrose Rose Ascendant (400 + 2×STR trong 400, rồi 15 s +1000 máu, +15 giáp, đánh lan 50%) và Petal Storm (10 s, mỗi 0,5 s 3 kẻ địch trong 700 nhận 80 + 0,4×INT), Winter Mage Freezing Field (12×70), Moonblade Storm (110/s trong 5 s), Azshara Eruption of the Well (130/215/290 + 1×AGI mỗi mục tiêu, trần 700/1300/1950 + 5×AGI, đóng băng) và Sacrificial Divinity (5 đợt × 150 + 1×AGI sát thương thuần / hồi máu).
 - **Ultimate (R) chưa cấp dần theo level** — mọi R chỉ 1 cấp, nên R yếu/mạnh khác nhau rất rõ: Zovaal Golem rất cao; Varian Twin Blades cao; Gods Blessing (Kyrestia) thiên hồi máu.
-- Chưa có số liệu cân bằng thật cho từng cấp của Q/W/E nếu tooltip chỉ ghi cấp 1 (Yrel, Zovaal Sealed... dùng tooltip "Skill [Q] - [Level 1]" mặc định, số thực nằm trong ability data). Tyrande, Ragnok và Ysera (làm lại 12-08), Lich King, Elune, Magni, Drakuru, Gathios và Jan-xi (làm lại 12-09) có tooltip ghi đủ từng cấp.
+- Chưa có số liệu cân bằng thật cho từng cấp của Q/W/E nếu tooltip chỉ ghi cấp 1 (Yrel, Zovaal Sealed... dùng tooltip "Skill [Q] - [Level 1]" mặc định, số thực nằm trong ability data). Tyrande, Ragnok và Ysera (làm lại 12-08), Lich King, Elune, Magni, Drakuru, Gathios, Jan-xi, Mor'Ladim và Deathrose (làm lại 12-09) có tooltip ghi đủ từng cấp.
 
 ## Đề xuất cân bằng (để bạn quyết, không tự sửa)
 1. **Zovaal Unbound**: giảm Str gốc/tăng (46 +5,6 → ~36 +4) hoặc chỉ mở dạng Unbound muộn. Đây là outlier lớn nhất (HP hiệu dụng 8839 vs median 3691).

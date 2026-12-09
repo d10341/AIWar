@@ -29,7 +29,9 @@ def has_layer(path):
     j = m.read('war3map.j').decode('utf-8', 'replace')
     m.f.close()
     assert 'function VW_Init' not in j, path + ' is already patched - give the MapGen sandbox or its cm_layer base'
-    return 'function MO_RegisterNew' in j    # Mor'Ladim's kit comes with the cm_layer hero edits
+    # 2026-12-09: the cm_layer has no script edits for the sandbox any more (its Jan-xi and Mor'Ladim reworks moved
+    # into MapGen), only object records, and those are placed by id - applying them again changes nothing
+    return False
 
 
 def build(src, dst):

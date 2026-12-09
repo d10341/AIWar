@@ -2,6 +2,64 @@
 
 ## 2026-12-09
 
+### Đợt nâng cấp tướng 5: Mor'Ladim và Deathrose thành tướng solo, có khảo nghiệm cấp 10
+Theo đề xuất đã duyệt ngày 12-08, cùng khung solo với Gathios / Jan-xi: không aura, không buff quân. Chỉ chính tướng gây được sát thương lên boss (người chơi máy: mọi lính của người đó). Boss rút đi nếu tướng chết hoặc ở xa hơn 2500 quá 15 s, rồi quay lại sau 120 s. Thắng thì có danh hiệu, nội tại mạnh hơn và một món đồ ngang Font of Power. Code mới ở `MapGen/morladim.py` (thay phần Mor'Ladim trong `heroes8.py`) và `MapGen/deathrose.py` (viết lại).
+
+#### Mor'Ladim (`H0MO`)
+- **Bỏ bộ chiêu cũ** của lớp AI Commander: Soul Rend hồi 80/160/240 máu, Iron Plating (aura giáp), Bloodbound Aura (aura hút máu + hồi máu khi dưới nửa máu), Undying (hồi sinh, 180 s), +2 STR mỗi lần chết, hồi sinh nửa giá. `cm_layer` không còn sửa Mor'Ladim.
+- **Thân hình:** STR 27 / AGI 14 / INT 16, tăng +3,0 / +1,5 / +1,7 mỗi cấp, giáp 4, +4 sát thương gốc. Tên đơn vị "Knight of Duskwood" (trước là "The Immortal Knight").
+- **Nội tại Unresting** (`A0O5`): đòn đáng lẽ giết hắn chỉ làm hắn gục 3 s (không bị chạm tới), rồi hắn đứng dậy với 50% máu và +2 STR vĩnh viễn (tối đa +30). Hồi 120 s.
+- **Nội tại Grave Hunger** (`A0O6`): hút 15% sát thương đòn đánh thành máu.
+- **Q Soul Rend** (một kẻ địch, tầm 600): 250/400/550 + 1,5×STR, hồi cho hắn 50% số sát thương gây ra. Hồi 9 s, 90/100/110 mana.
+- **W Curse of Duskwood:** 150/250/350 + 1×STR cho kẻ địch trong 500 và nguyền 6 s: kẻ bị nguyền gây ít hơn 30% sát thương. Hồi 14 s, 100/110/120 mana.
+- **E Bone Armor** (bị động): +4/6/8 giáp (`A0O8`); cứ 15 s xương khép thành lá chắn đỡ 150/250/350 + 1×STR sát thương.
+- **R No Rest for the Wicked:** 12 s không thể chết, đòn đánh lan 50% trong 250 và hút thêm 25%. Khi hết nổ 800 + 4×STR trong 450. Hồi 90 s, 150 mana.
+- **Khảo nghiệm cấp 10 – Night Watch:** báo trước 10 s.
+  - Đợt 1: 4 Night Watch Guard (`n1O2`, 1100 máu). Đợt 2: 3 Guard + 2 Night Watch Marksman (`n1O3`, 700 máu, bắn 550). Mỗi đợt đến sau 20 s, hoặc 6 s sau khi đợt trước chết hết.
+  - Sau đó **Althea Ebonlocke** (`n1O1`, model Captain ×1,45, 9000 máu, giáp 6, đánh 80–100).
+  - Holy Water mỗi 9 s: đánh dấu chỗ hắn, 1,2 s sau gây 250 trong 250; trúng hắn thì 8 s Unresting không có tác dụng.
+  - Shield Slam mỗi 8 s: 180 cho kẻ địch trong 300, choáng 1,5 s. Cứ 20 s gọi thêm 2 Guard. Lính sống 90 s.
+  - Còn 50% máu: Althea báo thù, đánh nhanh ×1,3, mạnh ×1,2, Holy Water mỗi 6 s.
+  - Thắng: Sarah Ladimore (`n1O4`) hiện ra đặt chiếc nhẫn, hắn thành **Morgan Ladimore, the Forgiven Knight**: tô sáng, Unresting hồi 60 s (`A0O7`), mỗi lần đứng dậy nổ ánh sáng 200 + 1×STR trong 400.
+  - Phần thưởng **Sarah's Ring** (`I1O1`): +50 STR, +1500 máu, +15 giáp, +40% tốc đánh, hút máu 20%, +60 tốc chạy, chiêu +25%, đứng dậy với 75% máu.
+- **AI:** Q `deathcoil` nhắm kẻ địch (600). W `howlofterror` và R `avatar` dùng khi địch trong 500. E bị động.
+
+#### Deathrose (`H0DR` Thorn / `H0DS` Bloom)
+- **Giữ cách đổi thế** đã chạy từ 11-20 (D, không giới hạn thời gian, hồi 5 s; chiêu Bloom theo cấp chiêu Thorn cùng nút). **Bỏ bộ chiêu cũ** dùng số của game (Entangling Roots, Critical Strike, Thorns Aura, Avatar / Shadow Strike, Acid Bomb, Trueshot Aura, Starfall). Không còn aura cho quân.
+- **Thân hình:** STR 25 / AGI 16 / INT 25, tăng +2,8 / +1,6 / +2,8 mỗi cấp, giáp 4, +3 sát thương gốc. Trước đây 18/18/18 +2,0, giáp 1.
+- **Nội tại Cursed Bloom** (`A0R9`): khi đang giao chiến, cứ 3 s mọc 1 cánh hoa, tối đa 10; ngoài giao chiến rụng 1 cánh mỗi giây.
+  - Thorn: mỗi cánh giảm 3% sát thương nhận. Bloom: mỗi cánh +4% sát thương phép.
+  - Mỗi lần đổi thế, mọi cánh nổ: 40 + 0,4× chỉ số chính của thế vừa rời, mỗi cánh, cho kẻ địch trong 400.
+- **Thế Thorn (cận chiến, chiêu học):**
+  - **Q Thorn Grasp** (nhắm điểm, tầm 700): 250/400/550 + 1,5×STR cho kẻ địch trong 250, trói 1,5/2/2,5 s. Hồi 10 s, 90/100/110 mana.
+  - **W Death's Thorn** (bị động): cứ đòn thứ 3 gây chảy máu 90/150/210 + 0,8×STR trong 3 s; bà hồi 50% số đó.
+  - **E Bramble Hide** (bị động, chỉ cho bản thân): +4/6/8 giáp; kẻ đánh cận chiến nhận lại 30/40/50% sát thương gây cho bà.
+  - **R Rose Ascendant:** gai nổ 400 + 2×STR trong 400, rồi 15 s +1000 máu, +15 giáp, to hơn, đòn đánh lan 50% trong 250. Không đổi thế được khi đang dùng. Hồi 100 s, 150 mana.
+- **Thế Bloom (đánh xa 600):**
+  - **Q Venom Barb** (một kẻ địch, tầm 650): 250/400/550 + 1,5×INT khi gai trúng, rồi độc 60/100/140 + 0,4×INT trong 4 s. Hồi 8 s, 85/95/105 mana.
+  - **W Spore Bomb** (nhắm điểm, tầm 800): 250/400/550 + 1,5×INT trong 250; kẻ trúng nhận thêm 20% sát thương từ bà trong 8 s. Hồi 12 s, 100/110/120 mana.
+  - **E Pollen Veil** (bị động, chỉ cho bản thân): +15/20/25% tốc đánh, đòn đánh lan 40% trong 200.
+  - **R Petal Storm:** 10 s, mỗi 0,5 s tối đa 3 kẻ địch trong 700 nhận 80 + 0,4×INT. Hồi 100 s, 175 mana.
+- **Khảo nghiệm cấp 10 – Heart of Felwood:** báo trước 10 s, rồi **Tichondrius** (`n1F1`, model Tichondrius ×1,6, 10000 máu, giáp 6, đánh 80–100) hiện trước mặt bà.
+  - Carrion Swarm mỗi 8 s: đánh dấu một đường dài 800, rộng 200 về phía bà, 0,6 s sau gây 220. Sleep mỗi 15 s.
+  - Còn 75% máu: 2 Corrupted Treant (`n1F2`, 1400 máu) và 2 Felwood Satyr (`n1F3`, 900 máu) thức dậy, rồi cứ 25 s thêm 1 + 1. Lính sống 60 s.
+  - Còn 50%: lửa fel mở dưới chân bà mỗi 7 s (đánh dấu 1,5 s, cháy 6 s, 45 mỗi 0,5 s trong 250).
+  - Còn 25%: 2 Infernal rơi xuống hai bên bà (200 trong 250 khi chạm đất).
+  - Thắng: nghi lễ 3 s, rồi thành **Deathrose, Heart of Felwood**: tối đa 15 cánh hoa (`A0RK`), lửa xanh ở hai tay.
+  - Phần thưởng **Heart of Felwood** (`I1F1`): +40 STR, +40 INT, +1200 máu, +12 giáp, +30% tốc đánh, hút máu 15%, +50 tốc chạy, chiêu +25%, cánh hoa nổ gấp đôi.
+  - Lore Deathrose (bông hồng mọc từ đất nhiễm fel của Felwood) và mọi lời thoại là của riêng map.
+- AI không thuê Deathrose nên không có dòng AI.
+
+#### Chung
+- `cm_layer` (map): bỏ 3 đoạn sửa script của Mor'Ladim, 5 biến `mo*`, khối gọi `MO_RegisterNew` khi thuê, nhánh hồi sinh nửa giá trong `CH_ReviveCost`, và các bản ghi `H0MO`, `A0O1`–`A0O4`. Còn 18 đoạn sửa. Sandbox: bỏ cả 4 đoạn, chỉ còn bản ghi object.
+- `build_sandbox.py`: lớp cm_layer giờ luôn được áp (không còn dấu hiệu script để nhận ra, và áp lại bản ghi object không đổi gì).
+- `_aiw_src/patch_map.py`: thêm `patch_morladim`, thay dòng AI 90–93.
+- `ss_data.py`: thêm `A0O`, `A0R` vào danh sách bỏ qua (hai tướng tự tính chiêu theo chỉ số trong JASS).
+- `objects.py` thêm hai món đồ thưởng.
+- Sandbox: trang "Hero trials 4" thêm 4 nút: the Night Watch comes now, be Morgan Ladimore now, Tichondrius comes now, be the Heart of Felwood now. Nút dẫn sang trang đổi thành "More trials (Gathios to Deathrose)...".
+- HERO_COMPARE: cập nhật dòng `H0MO`, `H0DR`, `H0DS`; Deathrose (Thorn) vào hạng 10 (tích 564). Thêm hai khảo nghiệm và cánh hoa vào bảng phát triển.
+- Kiểm tra offline: sandbox và 12 map dựng lại; jasscheck 0 lỗi, pjass 13/13, mọi tooltip có chiêu tăng theo chỉ số có đúng một dòng Grows with; mọi model hiệu ứng và icon dùng tới đều có trong game. **Chưa test trong game.**
+
 ### Đợt nâng cấp tướng 4: Gathios và Jan-xi thành tướng solo, có khảo nghiệm cấp 10
 Theo đề xuất đã duyệt ngày 12-08. Hai tướng dựng theo khung solo của Ragnok / Ysera: không aura, không buff quân. Chỉ chính tướng gây được sát thương lên boss (người chơi máy: mọi lính của người đó). Thua nếu tướng chết hoặc ở xa boss hơn 2500 quá 15 s; boss quay lại sau 120 s. Thắng thì có danh hiệu, bộ chiêu mạnh hơn và một món đồ ngang Font of Power. Code mới ở `MapGen/gathios.py` và `MapGen/janxi.py`; `heroes7.py` và `heroes6.py` chỉ còn giữ model và nút ở Hall of Legends II của hai tướng.
 

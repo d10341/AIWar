@@ -500,6 +500,10 @@ def w3t_bytes(have_model=False, override=None):
     import janxi
     custom += gathios.w3t_entries()           # the Sunwell's trial (Light of M'uru)
     custom += janxi.w3t_entries()             # the Vaults' trial (Core of the Emperor's Will)
+    import morladim
+    import deathrose
+    custom += morladim.w3t_entries()          # the Night Watch's trial (Sarah's Ring)
+    custom += deathrose.w3t_entries()         # the Heart of Felwood's trial (Heart of Felwood)
     if override:
         custom = [(b, i, [m for m in mods if m[0] not in override.get(i, {})] +
                    [(f, t, v) for f, (t, v) in override.get(i, {}).items()]) for (b, i, mods) in custom]

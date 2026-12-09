@@ -306,10 +306,14 @@ def menu_code():
     btn(trials4, "Gathios: become the Light of M'uru now", 'set GA_TestP = pl' + chr(10) + 'call ExecuteFunc("GA_TestAscend")')
     btn(trials4, 'Jan-xi: Qin-xi comes now', 'set JN_TestP = pl' + chr(10) + 'call ExecuteFunc("JN_TestTrial")')
     btn(trials4, 'Jan-xi: be the Will of the Emperor now', 'set JN_TestP = pl' + chr(10) + 'call ExecuteFunc("JN_TestAscend")')
+    btn(trials4, "Mor'Ladim: the Night Watch comes now", 'set ML_TestP = pl' + chr(10) + 'call ExecuteFunc("ML_TestTrial")')
+    btn(trials4, "Mor'Ladim: be Morgan Ladimore now", 'set ML_TestP = pl' + chr(10) + 'call ExecuteFunc("ML_TestAscend")')
+    btn(trials4, 'Deathrose: Tichondrius comes now', 'set DR_TestP = pl' + chr(10) + 'call ExecuteFunc("DR_TestTrial")')
+    btn(trials4, 'Deathrose: be the Heart of Felwood now', 'set DR_TestP = pl' + chr(10) + 'call ExecuteFunc("DR_TestAscend")')
     btn(trials4, 'Back', 'call Menu_Show(p, %d)' % trials)
     btn(trials, "More trials (Xal'atath to Ysera)...", 'call Menu_Show(p, %d)' % trials2)
     btn(trials, 'More trials (Lich King to Drakuru)...', 'call Menu_Show(p, %d)' % trials3)
-    btn(trials, 'More trials (Gathios, Jan-xi)...', 'call Menu_Show(p, %d)' % trials4)
+    btn(trials, 'More trials (Gathios to Deathrose)...', 'call Menu_Show(p, %d)' % trials4)
     btn(trials, 'Back', 'call Menu_Show(p, %d)' % sel)
     btn(sel, 'Back', 'call Menu_Show(p, %d)' % main)
     for r, rname in enumerate(('Human', 'Orc', 'Undead', 'Night Elf')):
@@ -1031,7 +1035,7 @@ def main():
     allow_missing = '--allow-missing' in sys.argv[1:]
     args = [a for a in args if a != '--allow-missing']
     final = args[0] if args else OUT_DEFAULT
-    # MapGen's own sandbox goes to _build\clean\ first; the layer (Jan-xi, Mor'Ladim rework) then writes final
+    # MapGen's own sandbox goes to _build\clean\ first; the layer (object records) then writes final
     out = final if clean_only else os.path.join(os.path.dirname(HERE), '_build', 'clean', os.path.basename(final))
     n_items = check_shops()
     lk = lichking.load()

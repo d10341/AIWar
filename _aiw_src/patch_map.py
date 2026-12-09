@@ -69,6 +69,7 @@ def patch_script(j):
     j = patch_elune(j)
     j = patch_magni_drakuru(j)
     j = patch_gathios_janxi(j)
+    j = patch_morladim(j)
     j = patch_ch_taken(j)
     import lv_data
     j = lv_data.soul_binder_script(j)          # Alexstrasza's Soul Binder at hero level 20 (sb_code.j)
@@ -179,6 +180,18 @@ def patch_gathios_janxi(j):
                                          ('A0W2', 'stomp', 1, 350.0, 3, 1),
                                          ('A0W3', 'roar', 1, 450.0, 3, 1),
                                          ('A0W4', 'avatar', 1, 700.0, 1, 6)]))
+
+def patch_morladim(j):
+    """Mor'Ladim (row 18 = rows 90-93, A0O1-A0O4) was rebuilt as a solo hero with a trial (MapGen morladim.py,
+    2026-12-09): Q Soul Rend = an enemy unit (Channel, deathcoil, kind 2), W Curse of Duskwood and R No Rest for the
+    Wicked = no-target when enemies are close (Channel howlofterror / avatar, kind 1), E Bone Armor = passive.  His old
+    rows (Soul Rend on Death Coil, two auras, Reincarnation) came from the cm_layer, which no longer carries his kit."""
+    old = _ch_rows(90, [('A0O1', 'deathcoil', 2, 700.0, 3, 1), ('A0O2', None, 0, 0.0, 3, 1),
+                        ('A0O3', None, 0, 0.0, 3, 1), ('A0O4', None, 0, 0.0, 1, 6)])
+    return sub1(j, old, _ch_rows(90, [('A0O1', 'deathcoil', 2, 600.0, 3, 1),
+                                      ('A0O2', 'howlofterror', 1, 500.0, 3, 1),
+                                      ('A0O3', None, 0, 0.0, 3, 1),
+                                      ('A0O4', 'avatar', 1, 500.0, 1, 6)]))
 
 def patch_ch_taken(j):
     """CH_Taken (no two AI heroes of a team alike) compared unit type ids, so a hero in its morphed form (Lich King
