@@ -1,5 +1,6 @@
 """Drakuru and the Night Elf Blademistress: two more custom heroes for the Hall of Legends.
-(Zarah'Shar lived here until 2026-12-05; he is the undead leader of zarahshar.py now.)
+(Zarah'Shar lived here until 2026-12-05; he is the undead leader of zarahshar.py now.  Drakuru was reworked as the
+troll racial hero on 2026-12-09: his kit and trial are in drakuru.py, this module only wires him in.)
 
 Models (the user's own downloads, read as data only):
   Drakuru - Troll overlord        Pierziz (concept BaiyuGalan); TrollSoul.mdx from the same download
@@ -7,16 +8,15 @@ Models (the user's own downloads, read as data only):
 
 Spells: standard Warcraft III hero abilities where one fits (their numbers are Blizzard's, already balanced) plus
 spells from the packs the user gave earlier, rewritten for 1.24 with local variables:
-  Drakuru (strength, melee)        Q Soul Swarm (Carrion Swarm firing troll souls)  W Horn of Zul'Drak (war horn)
-                                   E Soul Hunger (vampiric aura)                    R Drakkari Uprising (animate dead)
+  Drakuru                          see drakuru.py
   Blademistress (agility, melee)   Q Slash Strike (DD Universal Pack)                W Fan of Moonblades (fan of knives)
                                    E Lunar Reflexes (evasion)                       R Moonblade Storm (bladestorm)
 """
 import os
 
+import drakuru
 from mpq import MPQ
 
-DRAKURU_DIR = os.environ.get('MAPGEN_DRAKURU', r'E:\War3\Model\Drakuru - Troll overlord')
 BLADE_DIR = os.environ.get('MAPGEN_BLADEMISTRESS', r'E:\War3\Model\Night Elf Blademistress')
 DD_PACK = os.environ.get('MAPGEN_DDPACK', r'E:\War3\Model\DD Universal Pack v5.1c\DD Universal Pack v5.1c.w3x')
 B1 = chr(92)
@@ -25,18 +25,16 @@ P = 'ReplaceableTextures' + B1 + 'CommandButtons' + B1
 PD = 'ReplaceableTextures' + B1 + 'CommandButtonsDisabled' + B1
 PP = 'ReplaceableTextures' + B1 + 'PassiveButtons' + B1
 
-DRAKURU, BLADE = 'H0DK', 'H0BM'
+DRAKURU, BLADE = drakuru.HERO, 'H0BM'
 HEROES = [(DRAKURU, 'Drakuru'), (BLADE, 'Blademistress')]
 DUMMY = 'h0N0'
 
 OWN_FILES = {
-    'war3mapImported\\Drakuru.mdx': (DRAKURU_DIR, os.path.join('Drakuru No Troll Souls', 'Drakuru.mdx')),
-    'Textures\\Drakuru.blp': (DRAKURU_DIR, os.path.join('Drakuru No Troll Souls', 'Drakuru.blp')),
-    'war3mapImported\\TrollSoul.mdx': (DRAKURU_DIR, 'TrollSoul.mdx'),
     'war3mapImported\\Blademistress.mdx': (BLADE_DIR, 'BlademistressNE2.mdx'),
     'NEBlademistressClassic.blp': (BLADE_DIR, 'NEBlademistressClassic.blp'),
     'NEBlademistressClassicGlo.blp': (BLADE_DIR, 'NEBlademistressClassicGlo.blp'),
 }
+OWN_FILES.update(drakuru.OWN_FILES)
 PACK_FILES = ['war3mapImported\\instantdummy.mdx', P + 'BTN_CR_Amultsrtike.tga', PD + 'DISBTN_CR_Amultsrtike.tga',
               B1.join(('Spells', 'ShadowCrossing', 'DarkPillar.mdx'))]
 
@@ -52,25 +50,6 @@ BM_EDGE_N, BM_EDGE_R = 4, 250.0
 BM_KILLS, BM_HERO_AGI, BM_AGI_CAP = 5, 3, 60
 
 SPELLS = {
-    DRAKURU: [
-        ('A0T1', 'AUcs', 0, 'Q', 'Soul Swarm', P + 'BTNCarrionSwarm.blp', 3, None, None,
-         'Drakuru releases the enslaved souls of fallen trolls in a wave.',
-         'Releases a wave of enslaved troll souls that deals %d damage to each enemy in a line (%d at most in total).'
-         '|n|n|cffffcc00Cooldown:|r 10 seconds.', [(75, 300), (125, 600), (200, 1000)],
-         {'amat': ['war3mapImported\\TrollSoul.mdl'] * 3}),
-        ('A0T2', 'Aroa', 1, 'W', "Horn of Zul'Drak", P + 'BTNBattleRoar.blp', 3, [100, 100, 100], [35, 35, 35],
-         'Drakuru blows the war horn of Zul\'Drak, driving nearby allies into a frenzy.',
-         'Drakuru blows the war horn of Zul\'Drak: allies within 700 deal %d%% more damage for 20 seconds.'
-         '|n|n|cffffcc00Cooldown:|r 35 seconds.', [15, 25, 35],
-         {'Roa1': [0.15, 0.25, 0.35], 'adur': [20.0] * 3, 'ahdu': [20.0] * 3, 'aare': [700.0] * 3}),
-        ('A0T3', 'AUav', 2, 'E', 'Soul Hunger', (PP + 'PASBTNVampiricAura.blp', P + 'BTNVampiricAura.blp'), 3, None, None,
-         'Melee allies near Drakuru tear the life out of their victims.',
-         'Nearby friendly melee units regain %d%% of the damage they deal as hit points.', [15, 30, 45], {}),
-        ('A0T4', 'AUan', 3, 'R', 'Drakkari Uprising', P + 'BTNAnimateDead.blp', 1, None, None,
-         'Drakuru raises the fallen as his Drakkari slaves.',
-         'Raises 6 nearby corpses to fight for Drakuru for 40 seconds. The raised are invulnerable.'
-         '|n|n|cffffcc00Cooldown:|r 180 seconds.', [None], {}),
-    ],
     BLADE: [
         # 2026-12-06 (user: 'a self-reliant duelist who gets better and faster the longer she fights, innate Weapon
         # Master, as strong as the heroes reworked the day before'): numbers raised, Mastery stacks from Q / W / R
@@ -113,12 +92,6 @@ NEW_ABILITIES = [
 ]
 # (base, class name, proper name, model, icon, scale, stats, extra, blurb)
 HERO_DATA = {
-    DRAKURU: ('Otch', 'Troll Overlord', 'Drakuru', 'war3mapImported\\Drakuru.mdl', P + 'BTNIceTrollShaman.blp', 1.0,
-              [('ustr', 0, 25), ('uagi', 0, 12), ('uint', 0, 15), ('ustp', 2, 3.0), ('uagp', 2, 1.3), ('uinp', 2, 1.5),
-               ('upra', 3, 'STR'), ('ua1b', 0, 0), ('udef', 0, 1)],
-              [('ubpx', 0, 0), ('ubpy', 0, 1), ('urac', 3, 'orc'), ('usnd', 3, 'HeroShadowHunter')],
-              'Drakuru, overlord of the Drakkari trolls. A melee hero who drives his allies into battle and raises the '
-              'fallen as slaves.'),
     BLADE: ('Ewar', 'Blademistress', 'Anayel Lunarblade', 'war3mapImported\\Blademistress.mdl', P + 'BTNHeroWarden.blp',
             1.0, [('ustr', 0, 22), ('uagi', 0, 26), ('uint', 0, 14), ('ustp', 2, 2.4), ('uagp', 2, 3.0), ('uinp', 2, 1.6),
                   ('upra', 3, 'AGI'), ('ua1b', 0, 8), ('udef', 0, 0)],
@@ -176,6 +149,7 @@ def w3a_entries(h3=None):
                     if lv == 1 or int(meta[fid].get('repeat') or 0) > 0:
                         ms.append(F(fid, vals[lv - 1], lv))
             out.append((base, nid, ms))
+    out += drakuru.w3a_entries()
     for nid, base, name, levels, fields in NEW_ABILITIES:
         ms = [F('anam', name), F('alev', levels), F('aher', 0)]
         for fid, vals in fields.items():
@@ -200,7 +174,7 @@ def units(h3=None):
             ('umdl', 3, model), ('usca', 1, scale), ('uico', 3, icon), ('ussi', 3, icon),
             ('uhab', 3, ','.join(s[0] for s in sp)), ('uabi', 3, 'AInv,A0B5' if hid == BLADE else 'AInv'), ('ufoo', 0, 5),
         ] + stats + extra))
-    return out
+    return out + drakuru.units()
 
 
 def files(h3):
@@ -593,7 +567,6 @@ function H3_Init takes nothing returns nothing
     call TimerStart(CreateTimer(), 0.04, true, function BM_Tags)
     loop
         exitwhen i > 11
-        call SetPlayerTechMaxAllowed(Player(i), '@DRAKURU@', 1)
         call SetPlayerTechMaxAllowed(Player(i), '@BLADE@', 1)
         set i = i + 1
     endloop
@@ -613,10 +586,10 @@ def jass():
 
 def inject(script, h3):
     assert script.count('\nendglobals\n') == 1 and script.count('    call InitBlizzard()\n') == 1
-    script = script.replace('\nendglobals\n', '\n' + GLOBALS + 'endglobals\n', 1)
+    script = script.replace('\nendglobals\n', '\n' + GLOBALS + drakuru.GLOBALS + 'endglobals\n', 1)
     k = script.index('\nfunction main takes nothing returns nothing')
-    script = script[:k] + '\n' + jass() + script[k:]
-    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call H3_Init()\n', 1)
+    script = script[:k] + '\n' + jass() + drakuru.jass() + script[k:]
+    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call H3_Init()\n    call DK_Init()\n', 1)
 
 
 # ---------------------------------------------------------------- the Hall of Legends (sells every custom hero)

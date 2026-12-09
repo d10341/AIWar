@@ -29,9 +29,9 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | Ucrl | cryptlord | STR | 290 | 128 | 1.90 | 675 | 1395 | 2695 | 666 | 4.2 | 11.0 | 28-34 | 108-114 | 21 | 47 | 101 |
 | H0LK | Lich King (làm lại 12-09: STR 27 +3,2, Agi 14 +1,5, Int 20 +2,2, giáp 5, dmg +4; tướng chủng tộc Undead; H0LJ Lord of the Scourge sau thử thách Illidan, cùng chỉ số) | STR | 300 | 100 | 2.33 | 775 | 1495 | 2795 | 927 | 9.2 | 17.8 | 33-43 | 113-123 | 21 | 44 | 94 |
 | H0KY | Archon | INT | 290 | 100 | 2.00 | 600 | 1117 | 1692 | 1356 | 6.2 | 14.8 | 23-33 | 92-102 | 18 | 40 | 90 |
-| H0MG | King of Ironforge | STR | 290 | 100 | 2.22 | 700 | 1353 | 2578 | 696 | 4.6 | 13.2 | 26-36 | 101-111 | 17 | 39 | 86 |
+| H0MG | King of Ironforge (làm lại 12-09: STR 27 +3,2, Agi 14 +1,5, Int 16 +1,8, giáp 5, dmg +4; tướng chủng tộc Human (người lùn); H0MH the Diamond King sau thử thách Dagran, cùng chỉ số) | STR | 290 | 100 | 2.22 | 775 | 1495 | 2795 | 753 | 9.2 | 17.8 | 33-43 | 113-123 | 22 | 46 | 98 |
 | H0XA | Harbinger of the Void (làm lại 12-05: STR 20 +2,5, INT 24 +3,2, giáp 3) | INT | 270 | 600 | 2.13 | 600 | 1163 | 1788 | 1572 | 7.2 | 15.2 | 26-32 | 107-113 | 17 | 42 | 93 |
-| H0DK | Troll Overlord | STR | 290 | 128 | 2.05 | 725 | 1400 | 2650 | 652 | 4.6 | 12.0 | 27-37 | 104-114 | 19 | 42 | 92 |
+| H0DK | Troll Overlord (làm lại 12-09: STR 27 +3,2, Agi 14 +1,5, Int 18 +2,0, giáp 4, dmg +4; tướng chủng tộc Orc (troll); H0DL Overlord Drakuru sau thử thách Rhunok, cùng chỉ số) | STR | 300 | 128 | 2.05 | 775 | 1495 | 2795 | 840 | 8.2 | 16.8 | 33-43 | 113-123 | 24 | 50 | 106 |
 | H0BM | Blademistress | AGI | 320 | 100 | 2.05 | 650 | 1190 | 1790 | 666 | 7.8 | 30.9 | 36-56 | 113-133 | 34 | 73 | 184 |
 | H0ZS | Zarah'Shar, Warlord of the Scourge (Undead, từ 12-05; H0ZT the Undying sau thử thách Denathrius, cùng chỉ số) | STR | 290 | 128 | 2.00 | 800 | 1565 | 2915 | 696 | 8.6 | 15.4 | 32-42 | 116-126 | 23 | 49 | 103 |
 | H0DR | Deathrose (Thorn) | STR | 300 | 100 | 2.05 | 550 | 1000 | 2000 | 840 | 6.4 | 17.8 | 20-40 | 78-98 | 20 | 40 | 91 |
@@ -69,11 +69,11 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | 3 | **Varian** (giáp 9) | 6837 | 114 | **779** |
 | 4 | General Nazgrim (chưa tính Rage, đánh lan) | 5998 | 128 | 768 |
 | 5 | Count of Death Denathrius (chưa tính Remornia, cộng dồn undead) | 5612 | 117 | 657 |
-| 6 | Zarah'Shar (chưa tính giảm sát thương, độc, Ghoul) | 5609 | 103 | 578 |
-| 7 | Lich King (làm lại 12-09; chưa tính làm chậm, đánh lan mỗi 4 đòn, Frostmourne +2 dmg mỗi hero chết) | 5772 | 94 | 541 |
-| 8 | Ragnok Bloodreaver (làm lại 12-08; chưa tính hút máu 15%, Unholy Armor) | 5554 | 96 | 532 |
-| 9 | Nightmare Lord Xavius | 3616 | 141 | 511 |
-| 10 | Blademistress | 3786 | 126 | 478 |
+| 6 | Drakuru (làm lại 12-09; chưa tính Blood of the Loa +10…30 + 0,3×STR mỗi đòn, hút máu, hồn +1 dmg) | 5604 | 106 | 597 |
+| 7 | Zarah'Shar (chưa tính giảm sát thương, độc, Ghoul) | 5609 | 103 | 578 |
+| 8 | Magni Bronzebeard (làm lại 12-09; chưa tính Stoneform, Avatar +1000 máu) | 5772 | 98 | 568 |
+| 9 | Lich King (làm lại 12-09; chưa tính làm chậm, đánh lan mỗi 4 đòn, Frostmourne +2 dmg mỗi hero chết) | 5772 | 94 | 541 |
+| 10 | Ragnok Bloodreaver (làm lại 12-08; chưa tính hút máu 15%, Unholy Armor) | 5554 | 96 | 532 |
 | … | median cả bảng | 3691 | 91 | 358 |
 | thấp | Queen Azshara ~225, Keeper 194, Far Seer 183, Archmage 181, **Alexstrasza 165**, **Zovaal Sealed 95** | 2100–2500 | 66–90 | 95–215 |
 
@@ -112,19 +112,22 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 | Khảo nghiệm cấp 10: Emerald Nightmare | Ysera | Thắng thì thành Ysera the Awakened (Drowsy lan sang kẻ địch gần nhất, Dream Shelter hồi 60 s), nhận Emerald Dreamheart (+50 INT, +1500 máu, +12 giáp, +60 tốc chạy, +4 mana/s, chiêu +25%, hút máu phép 20%) |
 | Khảo nghiệm cấp 10: Frozen Throne (Illidan) | Lich King | Rơi Shard of Domination I–VI / Helm of Domination (STR hoặc cả 3 chỉ số theo food; quân undead +10…50% sát thương lên kẻ địch bị làm chậm, Helm thêm hút máu 15%); thắng thì thành Lord of the Scourge (to hơn, Frostmourne tới +60 dmg, quân undead +30% lên kẻ bị chậm và đóng băng mỗi 5 đòn) |
 | Khảo nghiệm cấp 10: Mount Hyjal (Archimonde) | Elune | Rơi Moonstone I–VI / Tear of Elune (INT hoặc cả 3 chỉ số theo food; quân night elf +5…25% sát thương ban đêm, +0,5…4 máu/s ban ngày, Tear thêm hút máu 15%); thắng thì thành Mother Moon (quân night elf giữ nửa bonus đêm cả ban ngày: +10% sát thương, +2 giáp) |
+| Khảo nghiệm cấp 10: Blackrock Depths (Dagran Thaurissan) | Magni | Rơi Bronzebeard Seal I–VI / Ironfoe (STR hoặc cả 3 chỉ số theo food; lính người lùn +10…50% sát thương, Ironfoe thêm 10% đòn đánh trúng ba lần); thắng thì thành the Diamond King (Stoneform giảm 90%, hồi 30 s; lính người lùn +5 giáp, +25% sát thương) |
+| Khảo nghiệm cấp 10: Altar of Rhunok (loa gấu) | Drakuru | Rơi Vial of Loa Blood I–VI / Heart of Rhunok (STR hoặc cả 3 chỉ số theo food; lính troll +10…50% sát thương, Heart thêm hút máu 15%); thắng thì thành Overlord Drakuru (tối đa 30 hồn, lính troll dưới nửa máu hồi 3%/s) |
+| Cộng dồn hồn (Soul Hoarder) | Drakuru | +1 dmg và +2% sát thương phép mỗi hồn, tối đa 20 (Overlord 30); R xả hết hồn |
 | Cộng dồn theo quân đồng minh chết gần (Demonic Pact) | Keleseth | Tối đa 15/22/30 cộng dồn: +3 dmg và +1% kháng phép mỗi cộng dồn (tới +90 dmg, +30%); mất dần sau 45 s không có lính chết |
 | Dạng biến hình | Zovaal (Sealed→Unbound), Deathrose (Thorn/Bloom, Rose Ascendant), Xal'atath (3 dạng: Void / Voidflame bật tắt bằng D sau thử thách, Forsaken vĩnh viễn nếu thua), Jan-xi (Colossus), Varian (Fury), Blademistress (Moonblade Storm) | Tạm thời (15–60 s) hoặc đổi vĩnh viễn |
 | Nội tại Betrayer (chí mạng) | Quân và hero đồng minh trong 1200 quanh Keleseth | x2 tỷ lệ chí mạng, +30% sát thương chí mạng (x4, +60% khi đánh night elf); chỉ có tác dụng với unit đã có chí mạng |
-| Quân đi cùng | Xal'atath Voidflame (Void Summoner: 2–3 Voidwalker +8×INT máu, đốt), Keleseth (Skull of Gul'dan: tới 8 lính của mình thành Imp 650 / Felguard 1300 / Infernal 2400 HP trong 60 s), Lich King (Fury of Frostmourne: kẻ địch chết trong 10 s thành tối đa 12 Ghoul trong 40 s), Drakuru (6 xác), Zovaal (Golem of Hate 1800 HP) | Tăng theo số lượng quân |
+| Quân đi cùng | Xal'atath Voidflame (Void Summoner: 2–3 Voidwalker +8×INT máu, đốt), Keleseth (Skull of Gul'dan: tới 8 lính của mình thành Imp 650 / Felguard 1300 / Infernal 2400 HP trong 60 s), Lich King (Fury of Frostmourne: kẻ địch chết trong 10 s thành tối đa 12 Ghoul trong 40 s), Drakuru (Scourge of Zul'Drak: 4 Scourge Troll + 1 mỗi 4 hồn, 40 s), Zovaal (Golem of Hate 1800 HP) | Tăng theo số lượng quân |
 
 **Hero phát triển rất mạnh về cuối game**: Xavius sa đọa (chỉ số x1,3 + Eternal Night) và Kyrestia thăng hoa; Varian khi food cao (Soul of Mankind); Mor'Ladim kéo dài; Zovaal Unbound.
 **Hero ít đường phát triển**: Archmage, Far Seer, Lich, Keeper, Winter Mage — chỉ có +20 Int, skill 3 cấp (và R 1 cấp) theo quy tắc cứng "Q/W/E tối đa 3 cấp, R 1 cấp".
 
 ## Skill: quy mô sát thương thuần ở cấp 1 (từ tooltip)
 - **Burst một mục tiêu**: Xal'atath Harbinger's Consumption (3 s: 8% máu tối đa hero / 12% lính + 0,6×INT mỗi giây, hút về), Varian Twin Blades (10×50 = 500 + stun), Zovaal Sentence (100 lan + giết kẻ <10%).
-- **Diện rộng**: Keleseth Fel Flame (120, +15% mỗi lính đồng minh quanh hắn, tối đa +75%), Magni Electrolix Zap (300 mỗi mục tiêu, tối đa 2400 chia), Anya Rain (8×50), Gathios Shattering Leap (300 + stun 2 s), Winter Mage Freezing Field (12×70), Moonblade Storm (110/s trong 5 s), Azshara Eruption of the Well (130/215/290 + 1×AGI mỗi mục tiêu, trần 700/1300/1950 + 5×AGI, đóng băng) và Sacrificial Divinity (5 đợt × 150 + 1×AGI sát thương thuần / hồi máu).
-- **Ultimate (R) chưa cấp dần theo level** — mọi R chỉ 1 cấp, nên R yếu/mạnh khác nhau rất rõ: Electrolix Zap và Zovaal Golem rất cao; Varian Twin Blades cao; Gods Blessing (Kyrestia) thiên hồi máu.
-- Chưa có số liệu cân bằng thật cho từng cấp của Q/W/E nếu tooltip chỉ ghi cấp 1 (Yrel, Zovaal Sealed... dùng tooltip "Skill [Q] - [Level 1]" mặc định, số thực nằm trong ability data). Tyrande, Ragnok và Ysera (làm lại 12-08), Lich King và Elune (làm lại 12-09) có tooltip ghi đủ từng cấp.
+- **Diện rộng**: Keleseth Fel Flame (120, +15% mỗi lính đồng minh quanh hắn, tối đa +75%), Magni Avatar of the Mountain (400 + 2×STR trong 700, choáng 1,5 s), Drakuru Scourge of Zul'Drak (400 + 2×STR + 20 mỗi hồn trong 700), Anya Rain (8×50), Gathios Shattering Leap (300 + stun 2 s), Winter Mage Freezing Field (12×70), Moonblade Storm (110/s trong 5 s), Azshara Eruption of the Well (130/215/290 + 1×AGI mỗi mục tiêu, trần 700/1300/1950 + 5×AGI, đóng băng) và Sacrificial Divinity (5 đợt × 150 + 1×AGI sát thương thuần / hồi máu).
+- **Ultimate (R) chưa cấp dần theo level** — mọi R chỉ 1 cấp, nên R yếu/mạnh khác nhau rất rõ: Zovaal Golem rất cao; Varian Twin Blades cao; Gods Blessing (Kyrestia) thiên hồi máu.
+- Chưa có số liệu cân bằng thật cho từng cấp của Q/W/E nếu tooltip chỉ ghi cấp 1 (Yrel, Zovaal Sealed... dùng tooltip "Skill [Q] - [Level 1]" mặc định, số thực nằm trong ability data). Tyrande, Ragnok và Ysera (làm lại 12-08), Lich King, Elune, Magni và Drakuru (làm lại 12-09) có tooltip ghi đủ từng cấp.
 
 ## Đề xuất cân bằng (để bạn quyết, không tự sửa)
 1. **Zovaal Unbound**: giảm Str gốc/tăng (46 +5,6 → ~36 +4) hoặc chỉ mở dạng Unbound muộn. Đây là outlier lớn nhất (HP hiệu dụng 8839 vs median 3691).

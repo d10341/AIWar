@@ -67,6 +67,7 @@ def patch_script(j):
     j = patch_xalatath(j)
     j = patch_lichking(j)
     j = patch_elune(j)
+    j = patch_magni_drakuru(j)
     j = patch_ch_taken(j)
     import lv_data
     j = lv_data.soul_binder_script(j)          # Alexstrasza's Soul Binder at hero level 20 (sb_code.j)
@@ -132,6 +133,30 @@ def patch_elune(j):
                                    ('A0E3', 'innerfire', 4, 700.0, 3, 1),
                                    ('A0E4', 'starfall', 6, 800.0, 1, 6)]))
     return _ch_alias(j, 'H0EM', 'H0EL')
+
+def patch_magni_drakuru(j):
+    """Magni (row 2 = rows 10-13, A0M1-A0M4) and Drakuru (row 3 = rows 15-18, A0T1-A0T4) were reworked as racial heroes
+    (MapGen magni.py / drakuru.py, 2026-12-09).  Magni: Q Storm Hammer = a real Storm Bolt on an enemy unit (thunderbolt,
+    kind 2), W Earthshatter = no-target when enemies are close (Channel, thunderclap, kind 1), E Ironforge Rally = buff
+    with enemies in sight (Channel, roar, kind 6), R Avatar of the Mountain = no-target when enemies are close (Channel,
+    avatar, kind 1).  Drakuru: Q Soul Swarm = Carrion Swarm at the enemy (kind 3, range 900), W Drakuru's Elixir = buff
+    with enemies in sight (Channel, battleroar, kind 6), E Blood of the Loa = passive, R Scourge of Zul'Drak = no-target
+    when enemies are close (Channel, stomp, kind 1).  CH_Idx maps the Diamond King (H0MH) and Overlord Drakuru (H0DL)
+    back to their rows."""
+    old_mg = _ch_rows(10, [('A0M1', 'carrionswarm', 3, 800.0, 3, 1), ('A0M2', 'thunderclap', 1, 700.0, 3, 1),
+                           ('A0M3', None, 0, 0.0, 3, 1), ('A0M4', 'blizzard', 3, 700.0, 1, 6)])
+    j = sub1(j, old_mg, _ch_rows(10, [('A0M1', 'thunderbolt', 2, 700.0, 3, 1),
+                                      ('A0M2', 'thunderclap', 1, 400.0, 3, 1),
+                                      ('A0M3', 'roar', 6, 900.0, 3, 1),
+                                      ('A0M4', 'avatar', 1, 600.0, 1, 6)]))
+    old_dk = _ch_rows(15, [('A0T1', 'carrionswarm', 3, 700.0, 3, 1), ('A0T2', 'roar', 6, 700.0, 3, 1),
+                           ('A0T3', None, 0, 0.0, 3, 1), ('A0T4', 'animatedead', 1, 700.0, 1, 6)])
+    j = sub1(j, old_dk, _ch_rows(15, [('A0T1', 'carrionswarm', 3, 900.0, 3, 1),
+                                      ('A0T2', 'battleroar', 6, 800.0, 3, 1),
+                                      ('A0T3', None, 0, 0.0, 3, 1),
+                                      ('A0T4', 'stomp', 1, 700.0, 1, 6)]))
+    j = _ch_alias(j, 'H0MH', 'H0MG')
+    return _ch_alias(j, 'H0DL', 'H0DK')
 
 def patch_ch_taken(j):
     """CH_Taken (no two AI heroes of a team alike) compared unit type ids, so a hero in its morphed form (Lich King

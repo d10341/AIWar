@@ -2,6 +2,68 @@
 
 ## 2026-12-09
 
+### Đợt nâng cấp tướng 3: Magni và Drakuru thành tướng chủng tộc, có khảo nghiệm cấp 10
+Theo đề xuất đã duyệt ngày 12-08. Người chơi đã đồng ý một chủng tộc có thể có hai tướng chủng tộc: Magni đứng cạnh Varian (Human), Drakuru cạnh Nazgrim (Orc). Mỗi người chỉ buff nhánh quân của mình nên không trùng. Hai tướng dựng theo khung của Lich King / Nazgrim: 7 bậc khảo nghiệm theo food như Thrall, quân được đánh boss, rơi đồ theo bậc, thắng thì biến hình vĩnh viễn. Code mới ở `MapGen/magni.py` và `MapGen/drakuru.py`; `ddheroes.py` chỉ còn chuyển tiếp sang `magni.py` (không đọc gói DD Universal Pack cho Magni nữa), `heroes3.py` nối Drakuru vào và chỉ còn giữ Anayel.
+
+#### Magni Bronzebeard (`H0MG`, sau khảo nghiệm `H0MH`)
+- **Bỏ bộ 4 chiêu của DD Universal Pack** (Instinct Flash, Nature Blessing, Algid Aura, Electrolix Zap).
+- **Thân hình:** STR 27 / AGI 14 / INT 16, tăng +3,2 / +1,5 / +1,8 mỗi cấp, giáp 5, +4 sát thương gốc, cận chiến. Trước đây 24/12/16, giáp 1.
+- **Nội tại Stoneform** (`A0M5`): khi một đòn sắp làm máu xuống dưới 30%, ông hóa đá 3 s: nhận ít hơn 80% sát thương và hồi 20% máu tối đa. Hồi 60 s.
+- **Nội tại Bronzebeard Clan** (`A0M6`): khi ông còn sống, lính người lùn của chính người chơi trên cả map (Rifleman, Mortar Team, Flying Machine, Gryphon Rider, Siege Engine) được +3 giáp (`A0MC`) và +20% sát thương. Varian buff mọi lính quanh mình; Magni chỉ buff người lùn.
+- **Q Storm Hammer** (một kẻ địch, tầm 700): ném búa (Storm Bolt thật, đạn là búa của model Magni). 150/250/350 + 1×STR, choáng 1/1,5/2 s; kẻ địch trong 250 quanh mục tiêu nhận 50%. Hồi 9 s, 90/100/110 mana.
+- **W Earthshatter:** đập đất, 150/250/350 + 1×STR cho kẻ địch trong 400, đẩy lùi 250 và làm chậm 50% trong 3 s (`A0MB`). Hồi 12 s, 100/110/120 mana.
+- **E Ironforge Rally:** Magni và lính người lùn trong 900 được +4/6/8 giáp (`A0MD`, Inner Fire) và +20/30/40% tốc đánh (`A0ME`, Bloodlust) trong 8 s. Hồi 25 s, 75/85/95 mana.
+- **R Avatar of the Mountain:**
+  - Dậm đất: 400 + 2×STR cho kẻ địch trong 700, choáng 1,5 s (hero 1 s).
+  - Trong 15 s: +1000 máu tối đa, nhận ít hơn 30% sát thương, đòn đánh lan 50% trong 250, to ra ×1,4.
+  - Lính người lùn trong 1200 gây thêm 50% sát thương trong 15 s.
+  - Hồi 120 s, 200 mana.
+- **Khảo nghiệm cấp 10 – Blackrock Depths:** Hoàng đế Dagran Thaurissan (`n1M1`, model Mountain King tô đen-đỏ) hiện 450 trước mặt ông, 7 bậc theo food như Thrall (2000–10000 máu, giáp 3–38).
+  - Hand of Thaurissan mỗi 8 s: đánh dấu chỗ Magni, 1,5 s sau gây 100…600 trong 250 và choáng 1 s.
+  - Avatar of Flame từ bậc III, mỗi 12 s: vòng lửa 450 quanh Dagran, 1,2 s sau gây 120…450.
+  - Còn 50% máu: nổi giận, đánh nhanh ×1,3, mạnh ×1,25.
+  - Quân đi kèm: 2 Dark Iron Rifleman (`n1M2`) và 1 Dark Iron Guard (`n1M3`) từ bậc II; 2 Molten Spawn (`n1M4`) từ bậc V, thêm 2 khi Dagran còn nửa máu; bậc VII thì lúc đó Ragnaros (`n1M5`, model Firelord, 5000 máu) trồi lên.
+  - Magni chết thì Dagran rút; ông sống lại thì Dagran quay lại.
+  - Rơi đồ theo bậc:
+    - Bronzebeard Seal I–VI (`I1M1`–`I1M6`): +0,05…0,30 STR mỗi food; lính người lùn +10…35% sát thương.
+    - Bậc VII: **Ironfoe** (`I1M7`): +0,5 cả 3 chỉ số mỗi food; lính người lùn +50%; người cầm có 10% mỗi đòn đánh trúng ba lần cùng lúc.
+  - Thắng: nghi lễ 3 s, rồi biến thành **Magni, the Diamond King** (`H0MH`, cùng model tô màu kim cương). Stoneform thành Diamond Skin: giảm 90%, hồi 30 s. Lính người lùn được +5 giáp và +25% sát thương.
+- **AI:** Q `thunderbolt` nhắm kẻ địch, W `thunderclap` khi địch gần (400), E `roar` khi thấy địch, R `avatar` khi địch gần. Dạng Diamond King dùng chung hàng AI.
+
+#### Drakuru (`H0DK`, sau khảo nghiệm `H0DL`)
+- **Bỏ bộ chiêu cũ** (Soul Swarm 75–200, Horn of Zul'Drak, Soul Hunger, Drakkari Uprising).
+- **Thân hình:** STR 27 / AGI 14 / INT 18, tăng +3,2 / +1,5 / +2,0 mỗi cấp, giáp 4, +4 sát thương gốc, tốc chạy 300, cận chiến. Trước đây 25/12/15, giáp 1.
+- **Nội tại Soul Hoarder** (`A0T5`): kẻ địch chết trong 900 quanh hắn, hoặc lính troll của chính người chơi chết ở bất kỳ đâu, cho hắn 1 hồn (tối đa 20). Mỗi hồn: +1 sát thương gốc và +2% sát thương phép. Mỗi lần được hồn, số hồn hiện lên đầu hắn (chỉ chủ thấy).
+- **Nội tại Drakkari Voodoo** (`A0T6`): khi hắn còn sống, lính troll của chính người chơi (Headhunter, Berserker, Witch Doctor, Batrider) được +20% tốc đánh (`A0TD`) và +40 tốc chạy (`A0TE`). Khi máu dưới 50% thì hồi 2% máu tối đa mỗi giây. Nazgrim cho Rage mọi lính orc; Drakuru chỉ buff troll.
+- **Q Soul Swarm** (nhắm điểm): sóng hồn troll dài 900 (Carrion Swarm, đạn là hồn troll). 150/250/350 + 1×STR, làm chậm 30% trong 3 s (`A0TA`). Mỗi kẻ địch trúng cho 1 hồn. Hồi 9 s, 90/100/110 mana.
+- **W Drakuru's Elixir:** hắn và lính troll trong 800 hồi 150/250/350 + 1×STR máu và được +25/35/45% tốc đánh trong 10 s (`A0TC`). Hồi 18 s, 100/110/120 mana.
+- **E Blood of the Loa** (bị động): đòn đánh +10/20/30 + 0,3×STR sát thương, hút 10/15/20% thành máu. Cứ 5 đòn thì hóa ếch mục tiêu 1,5 s (`A0TB`).
+- **R Scourge of Zul'Drak:**
+  - Xả hết hồn: 400 + 2×STR + 20 mỗi hồn cho kẻ địch trong 700 (cộng cả % phép của hồn).
+  - Dựng 4 lính Drakkari Scourge Troll (`n1D3`), thêm 1 cho mỗi 4 hồn, tồn tại 40 s.
+  - Lính troll trong 1200 được +40% tốc đánh trong 12 s.
+  - Số hồn về 0. Hồi 120 s, 200 mana.
+- **Khảo nghiệm cấp 10 – Altar of Rhunok:** Rhunok, loa gấu cuối cùng (`n1D1`, model Polar Bear ×2,3), hiện trước mặt hắn, 7 bậc theo food.
+  - Maul mỗi 6 s khi ở gần: đánh dấu chỗ Drakuru, 0,8 s sau gây 120…650 trong 200 và choáng 1 s.
+  - Frozen Roar mỗi 10 s: 80…480 cho kẻ địch trong 500 quanh Rhunok, làm chậm 40% đi và 20% đánh trong 3 s.
+  - Ice Charge từ bậc III, mỗi 14 s: đánh dấu chỗ Drakuru, 1,2 s sau Rhunok nhảy tới, gây 150…550 trong 250 và choáng.
+  - Còn 50% máu: nổi giận, đánh nhanh ×1,3, mạnh ×1,25.
+  - Quân đi kèm: 2 Ice Troll và 1 Ice Troll High Priest từ bậc II; 2 Spirit Bear (`n1D2`) từ bậc V, thêm 2 khi Rhunok còn nửa máu (bậc VII thêm 3).
+  - Rơi đồ theo bậc:
+    - Vial of Loa Blood I–VI (`I1D1`–`I1D6`): +0,05…0,30 STR mỗi food; lính troll +10…35% sát thương.
+    - Bậc VII: **Heart of Rhunok** (`I1D7`): +0,5 cả 3 chỉ số mỗi food; lính troll +50% sát thương và hút máu 15%.
+  - Thắng: nghi lễ 3 s, rồi biến thành **Overlord Drakuru** (`H0DL`), đổi sang model `Drakuru_TrollSouls` có hồn troll bay quanh (cùng bộ tải). Giữ tối đa 30 hồn; lính troll dưới nửa máu hồi 3% mỗi giây.
+- **AI:** Q `carrionswarm` nhắm kẻ địch (tầm 900), W `battleroar` khi thấy địch, E bị động, R `stomp` khi địch gần. Dạng Overlord dùng chung hàng AI.
+
+#### Chung
+- `_aiw_src/patch_map.py`: thêm `patch_magni_drakuru` (thay dòng AI 10–13 của Magni và 15–18 của Drakuru), `CH_Idx` ánh xạ `H0MH` → `H0MG` và `H0DL` → `H0DK`.
+- `objects.py` thêm đồ rơi của hai khảo nghiệm. `heroes3.py` lấy model, chiêu và unit của Drakuru từ `drakuru.py`.
+- Sandbox: trang "Hero trials 3" thêm 4 nút: Dagran comes now, become the Diamond King now, Rhunok comes now, become the Overlord now. Nút sang trang này đổi tên thành "More trials (Lich King to Drakuru)...".
+- `sizes.py`: `H0MH` lớp người lùn, `H0DL` lớp large như dạng gốc. Vì `sizes.py` tự đặt scale cho mọi hero, Diamond King không to hơn Magni thường. Khi Avatar hết, Magni trở về đúng scale `sizes.py` đặt (đọc bằng `BlzGetUnitRealField`).
+- Lời thoại của Dagran, Rhunok, Magni và Drakuru đều tự viết.
+- HERO_COMPARE: cập nhật dòng `H0MG` và `H0DK`, bảng xếp hạng (Drakuru hạng 6, tích 597; Magni hạng 8, tích 568), thêm hai khảo nghiệm và cộng dồn hồn vào bảng phát triển.
+- Build lại sandbox + 12 map: OK, jasscheck 0 lỗi, pjass 13/13. **Chưa thử trong game.**
+
 ### Đợt nâng cấp tướng 2: Lich King và Elune thành tướng chủng tộc, có khảo nghiệm cấp 10
 Người chơi đồng ý: một chủng tộc có thể có hai tướng chủng tộc, và chiêu R của Elune được đổi giờ trong ngày của cả map. Hai tướng dựng theo khung của Nazgrim: 7 bậc khảo nghiệm theo food như Thrall, rơi đồ theo bậc, thắng thì biến hình vĩnh viễn. Code ở `MapGen/lichking.py` (viết lại toàn bộ) và `MapGen/elune.py` (mới). `heroes4.py` chỉ còn giữ model và nút Hall của Elune, và nối module vào.
 
