@@ -66,6 +66,8 @@ def patch_script(j):
     j = patch_zarahshar(j)
     j = patch_xalatath(j)
     j = patch_lichking(j)
+    j = patch_elune(j)
+    j = patch_ch_taken(j)
     import lv_data
     j = lv_data.soul_binder_script(j)          # Alexstrasza's Soul Binder at hero level 20 (sb_code.j)
     return j.replace('\n', nl)
@@ -91,15 +93,60 @@ def patch_guldan(j):
     return gd_data.inject(j)
 
 def patch_lichking(j):
-    """House rule Q/W/E x3 + R x1 (2026-11-30): MapGen dropped Contages Insanctus (A0L0) from the Lich King's learn list.
-    Take it out of the AI table too, or CH_Learn keeps choosing the level-0 skill it can never learn and wastes the
-    points. Distortion Wave (A0L1, Channel base: 3 levels from level 1) was listed as a 1-level ultimate: fix that."""
-    j = sub1(j, "    set chAb[4] = 'A0L0'\n    set chLvMax[4] = 3\n    set chLvReq[4] = 1\n", '')
-    j = sub1(j, "    set chAb[3] = 'A0L1'\n    set chOrd[3] = \"channel\"\n    set chKind[3] = 3\n    set chRng[3] = 550.0\n"
-                "    set chLvMax[3] = 1\n    set chLvReq[3] = 6\n",
-             "    set chAb[3] = 'A0L1'\n    set chOrd[3] = \"channel\"\n    set chKind[3] = 3\n    set chRng[3] = 550.0\n"
-             "    set chLvMax[3] = 3\n    set chLvReq[3] = 1\n")
+    """The Lich King was reworked (MapGen lichking.py, 2026-12-09): Maker's spell pack is gone, the kit is Q Howling
+    Blast = point area (Channel, blizzard, kind 3), W Remorseless Winter = no-target when enemies are close (Channel,
+    thunderclap, kind 1), E Harvest Soul = enemy unit, heroes first (Channel, frostnova, kind 2), R Fury of Frostmourne
+    = no-target when enemies are close (Channel, stomp, kind 1).  The old rows 0-4 (the pack's five spells) become
+    rows 0-3; row 4 is left empty (CH_Learn / CH_Cast skip a row without an ability).  CH_Idx maps the Lich King after
+    the trial (H0LJ) back to row 0."""
+    old = ("    set chAb[0] = 'A0L8'\n    set chOrd[0] = \"cloudoffog\"\n    set chKind[0] = 2\n    set chRng[0] = 700.0\n"
+           "    set chLvMax[0] = 3\n    set chLvReq[0] = 1\n"
+           "    set chAb[1] = 'A0L6'\n    set chOrd[1] = \"chemicalrage\"\n    set chKind[1] = 1\n    set chRng[1] = 600.0\n"
+           "    set chLvMax[1] = 1\n    set chLvReq[1] = 6\n"
+           "    set chAb[2] = 'A0L3'\n    set chOrd[2] = \"clusterrockets\"\n    set chKind[2] = 1\n    set chRng[2] = 600.0\n"
+           "    set chLvMax[2] = 3\n    set chLvReq[2] = 1\n"
+           "    set chAb[3] = 'A0L1'\n    set chOrd[3] = \"channel\"\n    set chKind[3] = 3\n    set chRng[3] = 550.0\n"
+           "    set chLvMax[3] = 1\n    set chLvReq[3] = 6\n"
+           "    set chAb[4] = 'A0L0'\n    set chLvMax[4] = 3\n    set chLvReq[4] = 1\n")
+    j = sub1(j, old, _ch_rows(0, [('A0L1', 'blizzard', 3, 900.0, 3, 1),
+                                  ('A0L2', 'thunderclap', 1, 600.0, 3, 1),
+                                  ('A0L3', 'frostnova', 2, 600.0, 3, 1),
+                                  ('A0L4', 'stomp', 1, 700.0, 1, 6)]))
+    return _ch_alias(j, 'H0LJ', 'H0LK')
+
+def patch_elune(j):
+    """Elune was reworked as the night elf racial hero (MapGen elune.py, 2026-12-09), same row 7 (rows 35-38) and
+    ability ids A0E1-A0E4: Q Lunar Strike = point area (Channel, flamestrike, kind 3), W Tears of Elune = group heal
+    when enemies are near (Channel, tranquility, kind 6), E Moonlight Ward = ally that is hurt (Channel, innerfire,
+    kind 4), R Eternal Night = no-target when enemies are near (Channel, starfall, kind 6).  CH_Idx maps Elune, Mother
+    Moon (H0EM, after the trial) back to row 7."""
+    old = ("    set chAb[35] = 'A0E1'\n    set chOrd[35] = \"chainlightning\"\n    set chKind[35] = 2\n    set chRng[35] = 700.0\n"
+           "    set chLvMax[35] = 3\n    set chLvReq[35] = 1\n"
+           "    set chAb[36] = 'A0E2'\n    set chOrd[36] = \"holybolt\"\n    set chKind[36] = 4\n    set chRng[36] = 700.0\n"
+           "    set chLvMax[36] = 3\n    set chLvReq[36] = 1\n"
+           "    set chAb[37] = 'A0E3'\n    set chLvMax[37] = 3\n    set chLvReq[37] = 1\n"
+           "    set chAb[38] = 'A0E4'\n    set chOrd[38] = \"starfall\"\n    set chKind[38] = 1\n    set chRng[38] = 700.0\n"
+           "    set chLvMax[38] = 1\n    set chLvReq[38] = 6\n")
+    j = sub1(j, old, _ch_rows(35, [('A0E1', 'flamestrike', 3, 900.0, 3, 1),
+                                   ('A0E2', 'tranquility', 6, 800.0, 3, 1),
+                                   ('A0E3', 'innerfire', 4, 700.0, 3, 1),
+                                   ('A0E4', 'starfall', 6, 800.0, 1, 6)]))
+    return _ch_alias(j, 'H0EM', 'H0EL')
+
+def patch_ch_taken(j):
+    """CH_Taken (no two AI heroes of a team alike) compared unit type ids, so a hero in its morphed form (Lich King
+    H0LJ, Mother Moon H0EM, Deathlord, Highborne, the Undying, Voidflame / Forsaken) did not count and a team mate could
+    hire the same hero again.  Compare table rows instead (CH_Idx maps every form to its hero's row; it is defined
+    above CH_Taken).  Goes after every patch that extends CH_Idx."""
+    for slot in ('p * 2', 'p * 2 + 1'):
+        j = sub1(j, '        if chU[%s] != null and GetUnitTypeId(chU[%s]) == id then\n' % (slot, slot),
+                 '        if chU[%s] != null and CH_Idx(GetUnitTypeId(chU[%s])) == CH_Idx(id) then\n' % (slot, slot))
     return j
+
+def _ch_alias(j, form, hero):
+    """CH_Idx: a morphed form uses its hero's table row"""
+    head = 'function CH_Idx takes integer id returns integer\n    local integer i = 0\n'
+    return sub1(j, head, head + "    if id == '%s' then\n        set id = '%s'\n    endif\n" % (form, hero))
 
 def patch_azshara(j):
     """Queen Azshara replaced Lady Malande in the same slot (H0MA, A0D1-A0D4; MapGen azshara.py, 2026-12-04). The AI

@@ -1,5 +1,73 @@
 ﻿# Changelog
 
+## 2026-12-09
+
+### Đợt nâng cấp tướng 2: Lich King và Elune thành tướng chủng tộc, có khảo nghiệm cấp 10
+Người chơi đồng ý: một chủng tộc có thể có hai tướng chủng tộc, và chiêu R của Elune được đổi giờ trong ngày của cả map. Hai tướng dựng theo khung của Nazgrim: 7 bậc khảo nghiệm theo food như Thrall, rơi đồ theo bậc, thắng thì biến hình vĩnh viễn. Code ở `MapGen/lichking.py` (viết lại toàn bộ) và `MapGen/elune.py` (mới). `heroes4.py` chỉ còn giữ model và nút Hall của Elune, và nối module vào.
+
+#### Lich King (`H0LK`, sau khảo nghiệm `H0LJ`)
+- **Bỏ bộ "Lich King Spellpack v1.03" của Maker** (trigger GUI chép từ map mẫu) và việc đóng băng mặt đất (`prepare_terrain` giờ không làm gì). Mọi thứ viết lại bằng JASS trong `lichking.py`; gốc unit đổi sang `Uear`.
+- **Thân hình:** STR 27 / AGI 14 / INT 20, tăng +3,2 / +1,5 / +2,2 mỗi cấp, giáp 5, +4 sát thương gốc, tốc chạy 300, cận chiến.
+- **Nội tại Frostmourne Hungers** (`A0L5`):
+  - Đòn đánh làm chậm 2 s: −25% tốc chạy, −15% tốc đánh (dummy Slow `A0LA`, buff Chilled `B0L1`).
+  - Cứ 4 đòn thì đòn thứ 4 lan 50% sát thương cho kẻ địch trong 250.
+  - Mỗi hero địch chết trong 900 quanh hắn: +2 sát thương gốc vĩnh viễn (tối đa +40; dạng Lich King +60).
+- **Nội tại Will of the Lich King** (`A0L6`): khi hắn còn sống, lính undead của chính người chơi (không tính hero) đánh cũng làm chậm và gây thêm 15% lên kẻ địch đang bị làm chậm. Dạng Lich King: thêm 30%, và cứ 5 đòn của mỗi lính thì đóng băng mục tiêu 0,5 s.
+- **Q Howling Blast** (nhắm điểm, tầm 900): 150/250/350 + 1×STR cho kẻ địch trong 300, làm chậm 3 s (−40% tốc chạy). Hồi 9 s, 90/100/110 mana.
+- **W Remorseless Winter:** bão tuyết quanh hắn 6 s. Mỗi 0,5 s gây 15/22/30 + 0,1×STR cho kẻ địch trong 600 và làm chậm 50%. Trong bão hắn nhận ít hơn 20% sát thương. Hồi 18/16/14 s, 100 mana.
+- **E Harvest Soul** (một kẻ địch, tầm 600): 150/250/350 + 1×STR và trói chân 1,5/2/2,5 s. Nếu nó chết trong 3 s thì hắn hồi 15% máu tối đa và +1 STR vĩnh viễn (tối đa +20). Hồi 12 s, 90/100/110 mana.
+- **R Fury of Frostmourne:**
+  - 400 + 2×STR cho kẻ địch trong 800, đóng băng 1,5 s (hero 1 s).
+  - Lính địch chết trong 10 s sau đó đứng dậy làm Ghoul của hắn 40 s (tối đa 12, `n1L5`).
+  - Quân undead trong 1200 được +30% tốc đánh 10 s (dummy Bloodlust `A0LC`).
+  - Hồi 120 s, 200 mana.
+- **Khảo nghiệm cấp 10 – Frozen Throne:** Illidan (`n1L1`, model Illidan ác) hiện 450 trước mặt hắn. 7 bậc theo food như Thrall (2000–10000 máu, giáp 3–38).
+  - Flame Crash mỗi 8 s: đánh dấu chỗ Lich King, 1,5 s sau gây 100…600 trong 250 và choáng.
+  - Eye Blast từ bậc III, mỗi 12 s: 8 điểm nối thành hàng từ Illidan qua hắn, mỗi điểm 120…450 trong 150.
+  - Còn 50% máu: hóa quỷ (dạng alternate của model), đánh nhanh ×1,3, mạnh ×1,25. Từ bậc V gọi thêm 3 elf máu.
+  - Quân đi kèm: naga từ bậc III; 2 Flame of Azzinoth (`n1L2`) từ bậc V; bậc VII thêm Lady Vashj (`n1L3`) và Kael'thas (`n1L4`), mỗi người 4000 máu.
+  - Quân của người chơi đánh được Illidan. Lich King chết thì Illidan rút; hắn sống lại thì Illidan quay lại.
+  - Rơi đồ theo bậc:
+    - Shard of Domination I–VI (`I1L1`–`I1L6`): +0,05…0,30 STR mỗi food; quân undead +10…35% sát thương lên kẻ bị làm chậm.
+    - Bậc VII: Helm of Domination (`I1L7`): +0,5 cả 3 chỉ số mỗi food; quân +50% và hút máu 15%.
+  - Thắng: nghi lễ 3 s, rồi biến thành **The Lich King, Lord of the Scourge** (`H0LJ`). Dùng model bản "Official", to hơn ×1,2. Frostmourne tối đa +60, Will of the Lich King mạnh lên.
+- **AI:** Q `blizzard` nhắm điểm, W `thunderclap` khi địch gần, E `frostnova` nhắm hero, R `stomp` khi địch gần.
+
+#### Elune (`H0EL`, sau khảo nghiệm `H0EM`)
+- **Thân hình:** INT 27 / STR 18 / AGI 16, tăng +3,2 / +2,0 / +1,6 mỗi cấp, giáp 1, +2 sát thương gốc, đánh xa 600. Giữ id `A0E1`–`A0E4`, đổi sang Channel.
+- **Nội tại Phases of the Moon** (`A0E5`): ban ngày phép hồi máu +30%; ban đêm phép gây sát thương +30% và hồi thêm 2 mana/s.
+- **Nội tại Elune's Grace** (`A0E6`): khi nàng còn sống, lính night elf của chính người chơi (không tính hero) ban đêm được +20% sát thương và +3 giáp (`A0EB`), ban ngày hồi 1,5 máu/s.
+- **Q Lunar Strike** (nhắm điểm, tầm 900): 150/250/350 + 1,2×INT cho kẻ địch trong 250 và câm lặng 2 s (dummy Silence `A0EA`). Ban đêm còn hồi cho đồng minh trong vùng bằng nửa sát thương. Hồi 8 s, 90/100/110 mana.
+- **W Tears of Elune:** hồi 150/250/350 + 1×INT cho mọi đồng minh trong 800 và xóa buff xấu. Hồi 14 s, 100/115/130 mana.
+- **E Moonlight Ward** (đồng minh, tầm 700): khiên 200/350/500 + 2×INT trong 8 s. Khiên vỡ thì nổ 100/150/200 + 1×INT cho kẻ địch trong 300. Hồi 12 s, 80/90/100 mana.
+- **R Eternal Night:**
+  - Trời chuyển ngay sang nửa đêm (cả map).
+  - Lính night elf của nàng trong 1500 hồi 30% máu và được +30% sát thương 15 s.
+  - 12 tia trăng rơi xuống kẻ địch trong 700, mỗi tia 100 + 0,5×INT trong 200.
+  - Hồi 120 s, 200 mana.
+- **Khảo nghiệm cấp 10 – Mount Hyjal:** Archimonde (`n1E1`, model Archimonde của game) hiện trước mặt nàng, 7 bậc theo food.
+  - Finger of Death mỗi 10 s: đánh dấu chỗ Elune, 1,5 s sau gây 150…800 trong 150 (né được).
+  - Doomfire từ bậc III, mỗi 9 s: vùng lửa 200 tại chỗ nàng đứng trong 6 s, 40…150 mỗi giây.
+  - Air Burst từ bậc IV, mỗi 12 s: vòng 400 quanh Archimonde, 1,2 s sau gây 180…480 và choáng.
+  - Còn 50% máu: nổi giận, đánh nhanh ×1,3, mạnh ×1,25. Từ bậc V có hai Infernal rơi xuống cạnh nàng (cả lúc mở đầu).
+  - Quân đi kèm: 2 Felguard + 1 Felhound từ bậc III; bậc VII thêm Azgalor (`n1E2`) và Kaz'rogal (`n1E3`), mỗi tên 4000 máu.
+  - Rơi đồ theo bậc:
+    - Moonstone I–VI (`I1E1`–`I1E6`): +0,05…0,30 INT mỗi food; quân night elf +5…18% sát thương ban đêm, +0,5…3 máu/s ban ngày.
+    - Bậc VII: Tear of Elune (`I1E7`): +0,5 cả 3 chỉ số mỗi food; quân +25% ban đêm, +4 máu/s, hút máu 15%.
+  - Thắng: nghi lễ 3 s (trời chuyển nửa đêm), rồi biến thành **Elune, Mother Moon** (`H0EM`, model "Fixed Shadow Elune"). Quân night elf giữ nửa bonus đêm cả ban ngày (+10% sát thương, +2 giáp).
+- **AI:** Q `flamestrike` nhắm điểm, W `tranquility` khi địch gần, E `innerfire` cho đồng minh máu thấp, R `starfall` khi địch gần.
+
+#### Chung
+- `_aiw_src/patch_map.py`:
+  - `patch_lichking` viết lại: 5 dòng cũ của spellpack thành 4 dòng mới. Thêm `patch_elune`.
+  - `CH_Idx` ánh xạ `H0LJ` → `H0LK` và `H0EM` → `H0EL`.
+  - Thêm `patch_ch_taken`: AI kiểm tra "đội đã có tướng này chưa" theo dòng bảng thay vì id unit. Nhờ vậy tướng đã biến hình (cả Deathlord, Highborne, Undying, Voidflame/Forsaken trước đây) vẫn được tính, đồng đội AI không thuê trùng.
+- Sandbox: thêm trang khảo nghiệm 3 với 4 nút: Illidan comes now, take the Throne now, Archimonde comes now, become Mother Moon now.
+- `sizes.py`: `H0LJ` vào lớp large (Lich King to ra khi lên ngôi), `H0EM` vào lớp tall.
+- Lời thoại của Illidan, Archimonde, Arthas và Elune đều tự viết.
+- HERO_COMPARE: cập nhật dòng `H0LK` và `H0EL`, bảng xếp hạng (Lich King hạng 7, tích 541; Elune từ 213 lên 287), thêm hai khảo nghiệm vào bảng phát triển.
+- Build lại sandbox + 12 map: OK, jasscheck 0 lỗi, pjass 13/13 (lần build đầu pjass bắt được một tham số JASS tên `force`, trùng tên kiểu, đã đổi thành `hard`). **Chưa thử trong game.**
+
 ## 2026-12-08
 
 ### Đợt nâng cấp tướng 1: Ragnok và Ysera thành tướng solo, có khảo nghiệm cấp 10

@@ -488,6 +488,10 @@ def w3t_bytes(have_model=False, override=None):
     import ysera
     custom += ragnok.w3t_entries()             # the Tomb Warden's trial (Jeweled Scepter of Sargeras)
     custom += ysera.w3t_entries()              # the Emerald Nightmare's trial (Emerald Dreamheart)
+    import lichking
+    import elune
+    custom += lichking.w3t_entries()          # Illidan's loot (Shards of Domination, Helm of Domination)
+    custom += elune.w3t_entries()             # Archimonde's loot (Moonstones, Tear of Elune)
     if override:
         custom = [(b, i, [m for m in mods if m[0] not in override.get(i, {})] +
                    [(f, t, v) for f, (t, v) in override.get(i, {}).items()]) for (b, i, mods) in custom]
