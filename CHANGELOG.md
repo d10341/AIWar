@@ -2,6 +2,38 @@
 
 ## 2026-12-09
 
+### Đợt nâng cấp tướng 6b: khảo nghiệm cấp 10 cho Yrel và Alexstrasza
+Cặp 6b của đợt 6 là hai trận **có quân**: bộ chiêu của hai tướng này dựa vào đồng minh và linh hồn triệu hồi, nên tướng và mọi đơn vị của chính người chơi đó đều gây được sát thương lên boss; người khác thì không. Boss 15000 máu và gọi nhiều quân hơn trận đấu tay đôi. Luật chung giữ như 6a: báo trước 10 s; boss rút đi nếu tướng chết hoặc ở cách boss hơn 2500 quá 15 s, rồi quay lại sau 120 s; thắng thì nghi lễ 3 s, đổi danh hiệu và nhận món đồ thưởng. Bộ chiêu hiện tại giữ nguyên.
+
+#### Yrel (`H0YR`) – Karabor: Ner'zhul
+- File mới `MapGen/nerzhul.py` (tiền tố `NR_`, vì `NZ_` đã là của Nazgrim), nối vào qua `heroes6.py`.
+- **Boss Ner'zhul** (`n1N1`, model Orc Warlock ×2,2, tô tím): 15000 máu, giáp 5, đánh xa 110–140 mỗi 2 s (tầm 600), chạy 280.
+- **Malevolence** mỗi 9 s nếu Yrel trong 750: 1 s vận (3 vòng đánh dấu), rồi hình nón 60° về phía cô: 240 sát thương và Cripple (−40% tốc chạy, −25% tốc đánh, −20% sát thương trong 4 s, tướng 2 s).
+- **Ritual of Bones** mỗi 16 s (mỗi 8 s khi boss còn dưới 25% máu): một bức tường xương rộng 1400 mọc lên ở chỗ Ner'zhul trong 1,5 s, rồi tiến 1600 về phía Yrel. Tường có một khe rộng 280 ở chỗ ngẫu nhiên. Mọi đơn vị mặt đất bị tường quét qua chịu 220 sát thương và choáng 1,5 s (tướng 1 s).
+- **Shadowmoon Cultist** từ 75% máu, mỗi 20 s: 4 cultist (`n1N2`, 600 máu, đánh phép tầm 500) đến quanh boss, sống 60 s.
+- **Omen of Death** từ 50%, mỗi 12 s: đánh dấu dưới chân Yrel, sau 2,5 s nổ 450 trong 300.
+- **Thắng:** thành **Lightbound Exarch** (vầng Devotion Aura dưới chân). Astral Sanctuary kéo dài 6 s (trước 4 s) và hồi 30% máu tối đa cho mỗi đồng minh được che. Valor nạp 5 đòn (trước 3) và sát thương thêm ×1,5.
+- **Phần thưởng Hammer of the Exarch** (`I1N1`): +50 STR, +1500 máu, +15 giáp. Khi Yrel cầm: chiêu của cô hồi máu và gây sát thương +25%; Bulwark Bond giữ được 2 đồng minh (nối người mới thì người nối trước vẫn giữ; dây đầu đứt thì dây thứ hai thay chỗ).
+
+#### Alexstrasza (`H0AL`) – Grim Batol: Deathwing
+- File mới `MapGen/deathwing.py` (tiền tố `DW_`), nối vào qua `heroes12.py`.
+- **Boss Deathwing** (`n1K1`, model Black Dragon ×2,6, tô đỏ sẫm, đi bộ): 15000 máu, giáp 6, cận chiến 130–160 mỗi 2 s, chạy 300.
+- **Cataclysm** mỗi 10 s: 5 vùng lửa (một dưới chân cô, 4 vùng ngẫu nhiên trong 550 quanh cô), sau 1,5 s mỗi vùng nổ 220 trong 200.
+- **Black Whelp** mỗi 20 s: 3 con rồng con (`n1K2`, 450 máu, bay) đến quanh boss, sống 60 s.
+- **Elementium Meteor** từ 50% máu, mỗi 15 s: một đường đánh dấu 1,5 s từ Deathwing về phía cô, rồi thiên thạch lăn 1600 theo đường đó. Mọi đơn vị mặt đất trong 170 quanh thiên thạch chịu 400 sát thương và choáng 1 s (tướng 0,5 s).
+- Còn 25%, một lần: 2 **Black Drake** (`n1K3`, 1400 máu, bay) đến.
+- **Thắng:** thành **Queen of Dragons** (lửa đỏ quanh chân). Soul Bond giữ 4 linh hồn Fire / Water / Life / Death / Shadow thay vì 3. Soul Binder cấp 10 giữ nguyên.
+- **Phần thưởng Ruby Heart of the Dragonqueen** (`I1K1`): +50 INT, +1500 máu, +15 giáp. Khi cô cầm: mọi linh hồn của cô (kể cả Al'Akir, Araz và linh hồn của Soul Binder) được +25% máu tối đa và gây +25% sát thương. Linh hồn hiện ra lúc cô đang cầm được tăng trong vòng 1 s.
+
+#### Chung
+- `heroes6.py`: nạp `nerzhul.py`. Bulwark Bond viết lại để giữ được dây thứ hai (`YR_Drop`, `YR_Hold`, `YR_Partner2`); Starlight Mending, Blinding Lance và Astral Sanctuary cũng bung ra từ người được nối thứ hai. `YR_Won` đọc cờ thắng (khóa 16 của `H6_HT` trên Yrel), `YR_HealX` tăng phần hồi máu khi cầm Hammer.
+- `heroes12.py`: nạp `deathwing.py`. Soul Bond đọc `AX_Queen[người chơi]` để lấy trần 4; lời mô tả Soul Bond ghi thêm "(4 for the Queen of Dragons)".
+- Hai boss dùng dummy `h0H0` của `heroes6.py` để gây choáng và Cripple.
+- `objects.py` thêm hai món đồ thưởng.
+- Sandbox: trang "Hero trials 5" thêm 4 nút (Ner'zhul comes now, be the Lightbound Exarch now, Deathwing comes now, be Queen of Dragons now). Nút vào trang 5 ở trang 4 đổi thành "More trials (4 more heroes)...".
+- HERO_COMPARE: ghi thử thách ở dòng `H0YR`, `H0AL`; thêm hai khảo nghiệm vào bảng phát triển.
+- Kiểm tra offline: sandbox và 12 map dựng lại; jasscheck 0 lỗi, pjass 13/13; mọi map có đủ hàm, id ability / unit / item mới và thứ tự khởi tạo đúng (khảo nghiệm 6a vẫn nguyên); mọi model hiệu ứng và icon dùng tới đều có trong game. **Chưa test trong game.**
+
 ### Đợt nâng cấp tướng 6a: khảo nghiệm cấp 10 cho Winter Mage và Anayel
 Đợt 6 (tùy chọn) thêm khảo nghiệm cho các tướng đã làm lại nhưng chưa có. Theo đề xuất đã duyệt hôm nay: chia 3 cặp, cặp 6a là hai trận **đấu tay đôi**. Chỉ chính tướng gây được sát thương lên boss (người chơi máy: mọi lính của người đó). Boss rút đi nếu tướng chết hoặc ở cách boss hơn 2500 quá 15 s, rồi quay lại sau 120 s. Bộ chiêu hiện tại của hai tướng giữ nguyên; chỉ thêm khảo nghiệm, dạng sau khi thắng và món đồ thưởng. Zovaal bỏ khỏi đợt 6 vì đã có khảo nghiệm Bóng của hắn.
 

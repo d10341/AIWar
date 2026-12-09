@@ -30,6 +30,9 @@ A Tome of Retraining used by her returns every soul point.
 import os
 import struct
 
+import deathwing
+import heroes6
+
 MODEL_DIR = os.environ.get('MAPGEN_ALEXSTRASZA', r'E:\War3\Model\10.0 Alexstrasza')
 SOUL_DIR = os.environ.get('MAPGEN_SOULS', r'E:\War3\Model\Golem')
 B1 = chr(92)
@@ -37,6 +40,7 @@ BS = B1 * 2
 P = 'ReplaceableTextures' + B1 + 'CommandButtons' + B1
 PD = 'ReplaceableTextures' + B1 + 'CommandButtonsDisabled' + B1
 HERO = 'H0AL'
+assert (deathwing.HERO, deathwing.DUMMY) == (HERO, heroes6.DUMMY)
 HEROES = [(HERO, 'Alexstrasza')]
 NS = 'war3mapImported' + B1 + 'Alexstrasza' + B1
 MODEL = NS + 'Alexstrasza.mdx'
@@ -236,7 +240,8 @@ CODEX = 'A3C0'
 LIGHT_K = 6                                   # the Light soul's rank is kept by JASS (it has no ability)
 MAX_POINTS = 10
 INT_TYPES = ('channelType', 'channelFlags', 'bool', 'int')       # enum fields are written as integers
-BOND = ('|cffffcc00Soul Bond:|r at most 3 souls of Fire, Water, Life, Death and Shadow walk at her side; calling '
+BOND = ('|cffffcc00Soul Bond:|r at most 3 souls (4 for the Queen of Dragons) of Fire, Water, Life, Death and '
+        'Shadow walk at her side; calling '
         'another releases the oldest.')
 
 
@@ -669,7 +674,7 @@ def w3a_entries(h12=None):
         for fid, v in fields.items():
             ms.append(F(fid, v, 1) if leveled(fid) else F(fid, v))
         out.append((base, nid, ms))
-    return out
+    return out + deathwing.w3a_entries()
 
 
 def units(h12=None):
@@ -713,7 +718,8 @@ def units(h12=None):
                     'Codex|r (O) with a soul point per level; every elemental soul has 3 ranks - spend the points as '
                     'you like. At most 3 souls of Fire, Water, Life, Death and Shadow at once.|n|nSouls: Fire '
                     "(Ragnaros), Water (Neptulon), Life (Naaru), Death (Lady Deathwhisper), Shadow (Wrath of Azshara), "
-                    "Light (Al'Akir, bound to her) and the Void (Forgeweaver Araz, ultimate)."),
+                    "Light (Al'Akir, bound to her) and the Void (Forgeweaver Araz, ultimate).|nLevel 10: the "
+                    'trial of Deathwing.'),
         ('umdl', 3, MODEL[:-4] + '.mdl'), ('usca', 1, 0.45), ('uico', 3, icon), ('ussi', 3, icon),
         ('ua1m', 3, B1.join(('Abilities', 'Weapons', 'RedDragonBreath', 'RedDragonMissile.mdl'))), ('ua1z', 0, 900),
         ('uhab', 3, ''), ('uabi', 3, 'AInv,' + CODEX), ('ufoo', 0, 5), ('urac', 3, 'human'),
@@ -721,7 +727,7 @@ def units(h12=None):
         ('ustr', 0, 17), ('uagi', 0, 14), ('uint', 0, 21), ('ustp', 2, 2.0), ('uagp', 2, 1.3), ('uinp', 2, 2.8),
         ('upra', 3, 'INT'), ('ua1b', 0, 0), ('udef', 0, 0)]
     out.append(('Hjai', HERO, hero))
-    return out
+    return out + deathwing.units()
 
 
 def files(h12):
@@ -762,12 +768,17 @@ function AX_Wake takes unit s returns nothing
     local integer id = GetUnitTypeId(s)
 @WAKE@endfunction
 
-// at most @CAP@ timed souls per player: the oldest is released when another one comes
+// at most @CAP@ timed souls per player (@CAP2@ for the Queen of Dragons, deathwing.py): the oldest is released when
+// another one comes
 function AX_Bind takes unit s returns nothing
     local integer b = GetPlayerId(GetOwningPlayer(s)) * 4
     local integer i = 0
     local integer n = 0
     local unit o
+    local integer cap = @CAP@
+    if AX_Queen[GetPlayerId(GetOwningPlayer(s))] then
+        set cap = @CAP2@
+    endif
     loop
         exitwhen i > 3
         set o = AX_Soul[b + i]
@@ -778,7 +789,7 @@ function AX_Bind takes unit s returns nothing
         endif
         set i = i + 1
     endloop
-    if n >= @CAP@ then
+    if n >= cap then
         set o = AX_Soul[b]
         call DestroyEffect(AddSpecialEffect("@FX_RELEASE@", GetUnitX(o), GetUnitY(o)))
         call KillUnit(o)
@@ -1169,6 +1180,7 @@ GLOBALS = '''    // ---- Alexstrasza (heroes12.py)
     unit array AX_Soul
     unit AX_PullC = null
     group AX_Heroes = null
+    boolean array AX_Queen
 '''
 
 
@@ -1190,7 +1202,7 @@ def jass():
                        for k, s_ in enumerate(SOUL_ORDER, 1) if s_[3])
     names = ''.join('    if k == %d then\n        return "%s"\n    endif\n' % (k, s_[1]) for k, s_ in enumerate(SOUL_ORDER, 1))
     s = (JASS.replace('@ISSOUL@', issoul).replace('@FXSEL@', fxsel).replace('@WAKE@', wake)
-         .replace('@CAP@', str(SOUL_CAP)).replace('@RESPAWN@', '%.1f' % RESPAWN)
+         .replace('@CAP@', str(SOUL_CAP)).replace('@CAP2@', str(deathwing.CAP2)).replace('@RESPAWN@', '%.1f' % RESPAWN)
          .replace('@VOID@', ids('void')[0]).replace('@L1@', l1).replace('@L2@', l2).replace('@L3@', l3)
          .replace('@N1@', n1).replace('@N2@', n2).replace('@N3@', n3)
          .replace('@SOULABIL@', soulabil).replace('@NAMES@', names).replace('@C0@', c0).replace('@CODEX@', CODEX)
@@ -1205,7 +1217,8 @@ def jass():
 
 def inject(script, h12):
     assert script.count('\nendglobals\n') == 1 and script.count('    call InitBlizzard()\n') == 1
-    script = script.replace('\nendglobals\n', '\n' + GLOBALS + 'endglobals\n', 1)
+    script = script.replace('\nendglobals\n', '\n' + GLOBALS + deathwing.GLOBALS + 'endglobals\n', 1)
     k = script.index('\nfunction main takes nothing returns nothing')
-    script = script[:k] + '\n' + jass() + script[k:]
-    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call AX_Init()\n', 1)
+    souls = [u for s_ in SOULS for u in s_['ids']]
+    script = script[:k] + '\n' + jass() + deathwing.jass(souls) + script[k:]
+    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call AX_Init()\n    call DW_Init()\n', 1)

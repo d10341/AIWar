@@ -42,7 +42,7 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | H0YS | Aspect of Dreams (làm lại 12-08: INT 27 +3,0, Str 19 +2,0, Agi 16 +1,5, giáp 3, dmg +4; tướng solo) | INT | 270 | 600 | 2.13 | 575 | 1025 | 1525 | 1560 | 7.8 | 16.4 | 33-39 | 110-116 | 22 | 47 | 100 |
 | H0KL | Darkfallen Prince | INT | 300 | 600 | 1.64 | 650 | 1235 | 1885 | 1716 | 8.4 | 18.7 | 34-40 | 122-128 | 31 | 71 | 156 |
 | H0XV | Nightmare Lord | AGI | 290 | 100 | 1.80 | 525 | 930 | 1380 | 825 | 7.3 | 27.0 | 23-33 | 88-98 | 22 | 51 | 141 |
-| H0YR | High Exarch | STR | 290 | 100 | 2.00 | 675 | 1260 | 2410 | 840 | 6.2 | 14.8 | 25-35 | 94-104 | 19 | 41 | 92 |
+| H0YR | High Exarch (thử thách Ner'zhul từ 12-09) | STR | 290 | 100 | 2.00 | 675 | 1260 | 2410 | 840 | 6.2 | 14.8 | 25-35 | 94-104 | 19 | 41 | 92 |
 | H0DN | Count of Death (STR 27 +3,2, giáp 4 từ 12-05) | STR | 290 | 100 | 1.80 | 775 | 1495 | 2795 | 725 | 8.2 | 16.8 | 29-39 | 109-119 | 24 | 53 | 117 |
 | H0ZV | The Sealed Jailer | STR | 290 | 100 | 2.05 | 375 | 735 | 1635 | 334 | 1.8 | 5.2 | 15-19 | 65-69 | 9 | 19 | 44 |
 | H0JX | Mogu Titan (làm lại 12-09: giữ nguyên thân hình; tướng solo, thử thách Mogu'shan Vaults) | STR | 290 | 128 | 2.05 | 1300 | 2200 | 3700 | 609 | 8.0 | 14.8 | 38-48 | 134-144 | 25 | 55 | 112 |
@@ -53,7 +53,7 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | H0MO | Knight of Duskwood (làm lại 12-09: STR 27 +3,0, Agi 14 +1,5, Int 16 +1,7, giáp 4, dmg +4; tướng solo, thử thách Night Watch) | STR | 320 | 100 | 2.33 | 775 | 1450 | 2700 | 725 | 8.2 | 16.8 | 32-42 | 109-119 | 20 | 43 | 91 |
 | H0TY | High Priestess of Elune | AGI | 320 | 600 | 2.33 | 600 | 1095 | 1645 | 840 | 9.8 | 32.9 | 34-44 | 111-121 | 25 | 58 | 152 |
 | H0WM | Winter Mage (thử thách Sindragosa từ 12-09) | INT | 270 | 600 | 2.13 | 550 | 1045 | 1595 | 1716 | 4.5 | 13.0 | 28-34 | 116-122 | 19 | 47 | 105 |
-| H0AL | Life-Binder | INT | 270 | 600 | 2.13 | 525 | 975 | 1475 | 1113 | 4.2 | 11.6 | 23-29 | 76-82 | 16 | 36 | 66 |
+| H0AL | Life-Binder (thử thách Deathwing từ 12-09) | INT | 270 | 600 | 2.13 | 525 | 975 | 1475 | 1113 | 4.2 | 11.6 | 23-29 | 76-82 | 16 | 36 | 66 |
 | H0ZU | The Jailer Unbound | INT | 290 | 600 | 1.90 | 1325 | 2585 | 3985 | 1470 | 8.3 | 20.3 | 30-48 | 99-117 | 29 | 59 | 126 |
 | H0XB | Voidflame Harbinger (thắng thử thách cấp 10, cùng chỉ số H0XA) | INT | 270 | 600 | 2.13 | 600 | 1163 | 1788 | 1572 | 7.2 | 15.2 | 26-32 | 107-113 | 17 | 42 | 93 |
 | H0XC | Forsaken Harbinger (thua thử thách cấp 10: +8 STR, +4 giáp, support; L1 chỉ để so) | INT | 270 | 600 | 2.13 | 800 | 1363 | 1988 | 1572 | 11.2 | 19.2 | 26-32 | 107-113 | 17 | 42 | 93 |
@@ -121,6 +121,8 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 | Khảo nghiệm cấp 10: Heart of Felwood (Tichondrius) | Deathrose | Thắng thì thành Deathrose, Heart of Felwood (tối đa 15 cánh hoa), nhận Heart of Felwood (+40 STR, +40 INT, +1200 máu, +12 giáp, +30% tốc đánh, hút máu 15%, +50 tốc chạy, chiêu +25%, cánh hoa nổ gấp đôi) |
 | Khảo nghiệm cấp 10: Icecrown (Sindragosa, đấu tay đôi) | Winter Mage | Thắng thì thành Archmage of Eternal Winter (Eternal Winter −45% tốc chạy, −30% tốc đánh trong 700; kẻ địch đứng trong đó 3 s bị đóng băng 1 s, tướng 0,5 s), nhận Frozen Heart of Sindragosa (+50 INT, +1500 máu, +15 giáp, +4 mana/s, chiêu +25%, Freezing Field trói 2,5 s) |
 | Khảo nghiệm cấp 10: The Watchers (Maiev Shadowsong, đấu tay đôi) | Blademistress (Anayel) | Thắng thì thành Anayel, Blade of Elune (Mastery tối đa 30 thay vì 20, Moonblade Storm 12 s), nhận Umbra Crescent (+50 AGI, +1500 máu, +15 giáp, +30% tốc đánh, hút máu 15%, +60 tốc chạy, Slash Strike +25% và chém vọng thêm 2 kẻ địch gần nhất) |
+| Khảo nghiệm cấp 10: Karabor (Ner'zhul, có quân) | Yrel | Thắng thì thành Lightbound Exarch (Astral Sanctuary 6 s thay vì 4 s và hồi 30% máu tối đa cho mỗi đồng minh được che; Valor nạp 5 đòn thay vì 3, sát thương ×1,5), nhận Hammer of the Exarch (+50 STR, +1500 máu, +15 giáp; khi Yrel cầm: chiêu hồi máu và gây sát thương +25%, Bulwark Bond giữ được 2 đồng minh) |
+| Khảo nghiệm cấp 10: Grim Batol (Deathwing, có quân) | Alexstrasza | Thắng thì thành Queen of Dragons (Soul Bond giữ 4 linh hồn thay vì 3), nhận Ruby Heart of the Dragonqueen (+50 INT, +1500 máu, +15 giáp; khi cô cầm: mọi linh hồn của cô +25% máu và +25% sát thương) |
 | Cộng dồn cánh hoa (Cursed Bloom) | Deathrose | Mỗi 3 s giao chiến +1 cánh, tối đa 10 (15 sau thử thách), ngoài giao chiến rụng 1 cánh/s: Thorn −3% sát thương nhận mỗi cánh, Bloom +4% sát thương phép mỗi cánh; đổi thế thì mọi cánh nổ 40 + 0,4×chỉ số chính của thế vừa rời, trong 400 |
 | Cộng dồn Light (Stolen Light) | Gathios | Mỗi chiêu +1 Light, tối đa 5, mất hết 20 s sau Light cuối: +5% sát thương và +5% hút máu đòn đánh mỗi Light |
 | Cộng dồn hồn (Soul Hoarder) | Drakuru | +1 dmg và +2% sát thương phép mỗi hồn, tối đa 20 (Overlord 30); R xả hết hồn |

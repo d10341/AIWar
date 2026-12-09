@@ -24,6 +24,7 @@ import struct
 
 from mpq import MPQ
 import janxi
+import nerzhul
 
 M = os.environ.get('MAPGEN_MODELS', r'E:\War3\Model')
 DD_PACK = os.environ.get('MAPGEN_DDPACK', os.path.join(M, 'DD Universal Pack v5.1c', 'DD Universal Pack v5.1c.w3x'))
@@ -36,6 +37,7 @@ PP = 'ReplaceableTextures' + B1 + 'PassiveButtons' + B1
 XAVIUS, YREL, DENATHRIUS, ZOVAAL, JANXI = 'H0XV', 'H0YR', 'H0DN', 'H0ZV', 'H0JX'
 HEROES = [(XAVIUS, 'Xavius'), (YREL, 'Yrel'), (DENATHRIUS, 'Denathrius'), (ZOVAAL, 'Zovaal'), (JANXI, 'Jan-xi')]
 DUMMY = 'h0H0'
+assert (nerzhul.HERO, nerzhul.DUMMY) == (YREL, DUMMY)
 
 _Y = os.path.join(M, 'Yrel High Exarch - Draenei')
 _YI = os.path.join(_Y, 'assets', 'High Exarch Yrel - Draenei (Unit  Hero)', 'High Exarch Yrel - Warcraft III Classic')
@@ -168,7 +170,8 @@ HERO_DATA = {
            [('ustr', 0, 23), ('uagi', 0, 14), ('uint', 0, 18), ('ustp', 2, 3.0), ('uagp', 2, 1.5), ('uinp', 2, 2.0),
             ('upra', 3, 'STR'), ('ua1b', 0, 6), ('udef', 0, 3)], [('urac', 3, 'human'), ('usnd', 3, 'Jaina')],
            'Yrel, High Exarch of the draenei, a knight of the stars. A melee support who heals with starlight, binds '
-           'herself to an ally, blinds her foes and makes her friends untouchable. Innate: Valor.',
+           'herself to an ally, blinds her foes and makes her friends untouchable. Innate: Valor.|nLevel 10: the trial of '
+           "Ner'zhul.",
            (2, 0)),
     DENATHRIUS: ('Udre', 'Sire of Revendreth', 'Denathrius', 'war3mapImported\\Denathrius.mdl', P + 'BTNSireDenathrius.blp',
                  0.65, [('ustr', 0, 27), ('uagi', 0, 14), ('uint', 0, 16), ('ustp', 2, 3.2), ('uagp', 2, 1.5),
@@ -259,7 +262,7 @@ def w3a_entries(h6=None):
                     if leveled(fid):
                         ms.append(F(fid, v, lv))
             out.append((base, nid, ms))
-    out += janxi.w3a_entries()
+    out += janxi.w3a_entries() + nerzhul.w3a_entries()
     for nid, base, name, levels, fields in NEW_ABILITIES:
         ms = [F('anam', name), F('alev', levels)]
         if 'aher' not in fields:
@@ -290,7 +293,7 @@ def units(h6=None):
             ('ubpx', 0, bx), ('ubpy', 0, by),
         ] + stats + extra))
     out.append(('Otch', JANXI, janxi.hero_mods(janxi.MODEL, P + 'BTNArmorGolem.blp')))
-    return out + janxi.units()
+    return out + janxi.units() + nerzhul.units()
 
 
 def files(h6):
@@ -317,6 +320,10 @@ FX = {
     '@BUBBLE@': _fx('Abilities', 'Spells', 'Human', 'ManaShield', 'ManaShieldCaster.mdl'),
     '@DIVINE@': _fx('Abilities', 'Spells', 'Human', 'DivineShield', 'DivineShieldTarget.mdl'),
     '@CALL@': _fx('Abilities', 'Spells', 'Human', 'Resurrect', 'ResurrectCaster.mdl'),
+    '@YTROPHY@': nerzhul.TROPHY, '@YWON@': str(nerzhul.WON_KEY), '@YSPELL@': '%.2f' % (1.0 + nerzhul.TR_SPELL),
+    '@SANCT_T@': '%.1f' % nerzhul.SANCT_T, '@SANCT_T2@': '%.1f' % nerzhul.SANCT_T2,
+    '@SANCT_HEAL@': '%.2f' % nerzhul.SANCT_HEAL, '@VALOR_N@': str(nerzhul.VALOR_N),
+    '@VALOR_N2@': str(nerzhul.VALOR_N2), '@VALOR_X2@': '%.2f' % nerzhul.VALOR_X2,
 }
 
 JASS = r'''//===========================================================================
@@ -421,8 +428,9 @@ function YR_Partner takes unit c returns unit
     return p
 endfunction
 
-function YR_Unlink takes unit c returns nothing
-    local unit p = LoadUnitHandle(H6_HT, GetHandleId(c), 10)
+// drops the bond kept at key (10; 14 = the second bond of the Hammer of the Exarch)
+function YR_Drop takes unit c, integer key returns nothing
+    local unit p = LoadUnitHandle(H6_HT, GetHandleId(c), key)
     local integer n
     if p != null then
         set n = LoadInteger(H6_HT, GetHandleId(p), 20) - 1
@@ -436,8 +444,44 @@ function YR_Unlink takes unit c returns nothing
             endif
         endif
     endif
-    call RemoveSavedHandle(H6_HT, GetHandleId(c), 10)
+    call RemoveSavedHandle(H6_HT, GetHandleId(c), key)
     set p = null
+endfunction
+
+function YR_Unlink takes unit c returns nothing
+    call YR_Drop(c, 10)
+endfunction
+
+// the second bond (Hammer of the Exarch, nerzhul.py)
+function YR_Partner2 takes unit c returns unit
+    local unit p = LoadUnitHandle(H6_HT, GetHandleId(c), 14)
+    if p != null and (GetWidgetLife(p) <= 0.405 or IsUnitHidden(p)) then
+        set p = null
+    endif
+    return p
+endfunction
+
+// binds u to Yrel at key (10 or 14): the bond count and the armor
+function YR_Hold takes unit c, unit u, integer key, integer lv returns nothing
+    call SaveUnitHandle(H6_HT, GetHandleId(c), key, u)
+    call SaveInteger(H6_HT, GetHandleId(u), 20, LoadInteger(H6_HT, GetHandleId(u), 20) + 1)
+    if GetUnitAbilityLevel(u, 'A0J7') < lv then
+        call UnitAddAbility(u, 'A0J7')
+        call SetUnitAbilityLevel(u, 'A0J7', lv)
+    endif
+endfunction
+
+// the Lightbound Exarch: she won the trial of Ner'zhul (nerzhul.py sets H6_HT key @YWON@)
+function YR_Won takes unit c returns boolean
+    return LoadInteger(H6_HT, GetHandleId(c), @YWON@) == 1
+endfunction
+
+// the Hammer of the Exarch: her heals grow (her spell damage grows in NR_OnDamaging)
+function YR_HealX takes unit c returns real
+    if UnitHasItemOfTypeBJ(c, '@YTROPHY@') then
+        return @YSPELL@
+    endif
+    return 1.0
 endfunction
 
 function YR_HealAt takes unit c, real x, real y, real amt, group done returns nothing
@@ -452,7 +496,7 @@ function YR_HealAt takes unit c, real x, real y, real amt, group done returns no
         call GroupRemoveUnit(g, u)
         if not IsUnitInGroup(u, done) and GetWidgetLife(u) > 0.405 and IsUnitAlly(u, p) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MECHANICAL) and GetUnitAbilityLevel(u, 'Aloc') == 0 then
             call GroupAddUnit(done, u)
-            call SetWidgetLife(u, GetWidgetLife(u) + amt)
+            call SetWidgetLife(u, GetWidgetLife(u) + amt * YR_HealX(c))
             call DestroyEffect(AddSpecialEffectTarget("@HEAL@", u, "origin"))
         elseif not IsUnitInGroup(u, done) and H6_Ok(u, p) then
             call GroupAddUnit(done, u)
@@ -476,6 +520,10 @@ function YR_Star takes nothing returns nothing
     if p != null then
         call YR_HealAt(c, GetUnitX(p), GetUnitY(p), amt, done)
     endif
+    set p = YR_Partner2(c)
+    if p != null then
+        call YR_HealAt(c, GetUnitX(p), GetUnitY(p), amt, done)
+    endif
     call DestroyGroup(done)
     call TriggerSleepAction(0.6)
     call SetUnitAnimation(c, "stand")
@@ -487,58 +535,103 @@ endfunction
 function YR_Bond takes nothing returns nothing
     local unit c = GetTriggerUnit()
     local unit t = GetSpellTargetUnit()
+    local unit sh = t
+    local unit q = null
     local integer lv = GetUnitAbilityLevel(c, 'A0J2')
     local integer h = GetHandleId(c)
     local integer tok = LoadInteger(H6_HT, h, 11) + 1
     local integer stok = LoadInteger(H6_HT, GetHandleId(t), 21) + 1
     local lightning l
+    local lightning l2 = null
     local effect e
     local integer i = 0
     local real dx
     local real dy
-    call YR_Unlink(c)
+    // the Hammer of the Exarch: the ally bound before stays bound as well
+    if UnitHasItemOfTypeBJ(c, '@YTROPHY@') then
+        set q = YR_Partner(c)
+        if q == null or q == t then
+            set q = YR_Partner2(c)
+        endif
+        if q == t then
+            set q = null
+        endif
+    endif
+    call YR_Drop(c, 10)
+    call YR_Drop(c, 14)
     call SaveInteger(H6_HT, h, 11, tok)
-    call SaveUnitHandle(H6_HT, h, 10, t)
-    call SaveInteger(H6_HT, GetHandleId(t), 20, LoadInteger(H6_HT, GetHandleId(t), 20) + 1)
-    if GetUnitAbilityLevel(t, 'A0J7') < lv then
-        call UnitAddAbility(t, 'A0J7')
-        call SetUnitAbilityLevel(t, 'A0J7', lv)
+    call YR_Hold(c, t, 10, lv)
+    if q != null then
+        call YR_Hold(c, q, 14, lv)
+        set l2 = AddLightningEx("HWSB", true, GetUnitX(c), GetUnitY(c), 60.0, GetUnitX(q), GetUnitY(q), 60.0)
     endif
     // the holy shield: +armor for 5 seconds (a newer shield on the same unit takes over)
-    call SaveInteger(H6_HT, GetHandleId(t), 21, stok)
-    call UnitAddAbility(t, 'A0J8')
-    call SetUnitAbilityLevel(t, 'A0J8', lv)
-    set e = AddSpecialEffectTarget("@BUBBLE@", t, "origin")
+    call SaveInteger(H6_HT, GetHandleId(sh), 21, stok)
+    call UnitAddAbility(sh, 'A0J8')
+    call SetUnitAbilityLevel(sh, 'A0J8', lv)
+    set e = AddSpecialEffectTarget("@BUBBLE@", sh, "origin")
     set l = AddLightningEx("HWSB", true, GetUnitX(c), GetUnitY(c), 60.0, GetUnitX(t), GetUnitY(t), 60.0)
     loop
-        exitwhen LoadInteger(H6_HT, h, 11) != tok or GetWidgetLife(c) <= 0.405 or GetWidgetLife(t) <= 0.405
+        exitwhen LoadInteger(H6_HT, h, 11) != tok or GetWidgetLife(c) <= 0.405
+        // the second bond breaks on its own
+        if q != null then
+            set dx = GetUnitX(q) - GetUnitX(c)
+            set dy = GetUnitY(q) - GetUnitY(c)
+            if GetWidgetLife(q) <= 0.405 or dx * dx + dy * dy > 1600.0 * 1600.0 then
+                call YR_Drop(c, 14)
+                call DestroyLightning(l2)
+                set l2 = null
+                set q = null
+            endif
+        endif
         set dx = GetUnitX(t) - GetUnitX(c)
         set dy = GetUnitY(t) - GetUnitY(c)
-        exitwhen dx * dx + dy * dy > 1600.0 * 1600.0
+        if GetWidgetLife(t) <= 0.405 or dx * dx + dy * dy > 1600.0 * 1600.0 then
+            exitwhen q == null
+            // the first bond breaks: the second one takes its place
+            call RemoveSavedHandle(H6_HT, h, 14)
+            call YR_Drop(c, 10)
+            call SaveUnitHandle(H6_HT, h, 10, q)
+            call DestroyLightning(l)
+            set l = l2
+            set l2 = null
+            set t = q
+            set q = null
+        endif
         call MoveLightningEx(l, true, GetUnitX(c), GetUnitY(c), 60.0, GetUnitX(t), GetUnitY(t), 60.0)
+        if q != null then
+            call MoveLightningEx(l2, true, GetUnitX(c), GetUnitY(c), 60.0, GetUnitX(q), GetUnitY(q), 60.0)
+        endif
         if i == 25 and e != null then
             call DestroyEffect(e)
             set e = null
-            if LoadInteger(H6_HT, GetHandleId(t), 21) == stok then
-                call UnitRemoveAbility(t, 'A0J8')
+            if LoadInteger(H6_HT, GetHandleId(sh), 21) == stok then
+                call UnitRemoveAbility(sh, 'A0J8')
             endif
         endif
         call TriggerSleepAction(0.2)
         set i = i + 1
     endloop
     call DestroyLightning(l)
+    if l2 != null then
+        call DestroyLightning(l2)
+    endif
     if e != null then
         call DestroyEffect(e)
-        if LoadInteger(H6_HT, GetHandleId(t), 21) == stok then
-            call UnitRemoveAbility(t, 'A0J8')
+        if LoadInteger(H6_HT, GetHandleId(sh), 21) == stok then
+            call UnitRemoveAbility(sh, 'A0J8')
         endif
     endif
     if LoadInteger(H6_HT, h, 11) == tok then
-        call YR_Unlink(c)
+        call YR_Drop(c, 10)
+        call YR_Drop(c, 14)
     endif
     set c = null
     set t = null
+    set sh = null
+    set q = null
     set l = null
+    set l2 = null
     set e = null
 endfunction
 
@@ -580,6 +673,7 @@ endfunction
 function YR_Lance takes nothing returns nothing
     local unit c = GetTriggerUnit()
     local unit p = YR_Partner(c)
+    local unit p2 = YR_Partner2(c)
     local integer lv = GetUnitAbilityLevel(c, 'A0J3')
     local real tx = GetSpellTargetX()
     local real ty = GetSpellTargetY()
@@ -587,6 +681,8 @@ function YR_Lance takes nothing returns nothing
     local real cy = GetUnitY(c)
     local real px = 0.0
     local real py = 0.0
+    local real qx = 0.0
+    local real qy = 0.0
     local group done = CreateGroup()
     call DestroyEffect(AddSpecialEffectTarget("@HOLY@", c, "weapon"))
     if p != null then
@@ -594,14 +690,23 @@ function YR_Lance takes nothing returns nothing
         set py = GetUnitY(p)
         call DestroyEffect(AddSpecialEffectTarget("@HOLY@", p, "origin"))
     endif
+    if p2 != null then
+        set qx = GetUnitX(p2)
+        set qy = GetUnitY(p2)
+        call DestroyEffect(AddSpecialEffectTarget("@HOLY@", p2, "origin"))
+    endif
     call TriggerSleepAction(1.0)
     call YR_Beam(c, cx, cy, Atan2(ty - cy, tx - cx), lv, done)
     if p != null and (tx - px) * (tx - px) + (ty - py) * (ty - py) > 100.0 then
         call YR_Beam(c, px, py, Atan2(ty - py, tx - px), lv, done)
     endif
+    if p2 != null and (tx - qx) * (tx - qx) + (ty - qy) * (ty - qy) > 100.0 then
+        call YR_Beam(c, qx, qy, Atan2(ty - qy, tx - qx), lv, done)
+    endif
     call DestroyGroup(done)
     set c = null
     set p = null
+    set p2 = null
     set done = null
 endfunction
 
@@ -618,6 +723,10 @@ function YR_Shelter takes unit c, real x, real y, group done returns nothing
             call GroupAddUnit(done, u)
             call UnitAddAbility(u, 'Avul')
             call SaveEffectHandle(H6_HT, GetHandleId(u), 30, AddSpecialEffectTarget("@DIVINE@", u, "origin"))
+            if YR_Won(c) then
+                call SetWidgetLife(u, GetWidgetLife(u) + GetUnitState(u, UNIT_STATE_MAX_LIFE) * @SANCT_HEAL@ * YR_HealX(c))
+                call DestroyEffect(AddSpecialEffectTarget("@HEAL@", u, "origin"))
+            endif
         endif
     endloop
     call DestroyGroup(g)
@@ -627,6 +736,7 @@ endfunction
 function YR_Sanctuary takes nothing returns nothing
     local unit c = GetTriggerUnit()
     local unit p
+    local unit p2
     local group done = CreateGroup()
     local unit u
     call DestroyEffect(AddSpecialEffect("@CALL@", GetUnitX(c), GetUnitY(c)))
@@ -641,7 +751,15 @@ function YR_Sanctuary takes nothing returns nothing
     if p != null then
         call YR_Shelter(c, GetUnitX(p), GetUnitY(p), done)
     endif
-    call TriggerSleepAction(4.0)
+    set p2 = YR_Partner2(c)
+    if p2 != null then
+        call YR_Shelter(c, GetUnitX(p2), GetUnitY(p2), done)
+    endif
+    if YR_Won(c) then
+        call TriggerSleepAction(@SANCT_T2@)
+    else
+        call TriggerSleepAction(@SANCT_T@)
+    endif
     loop
         set u = FirstOfGroup(done)
         exitwhen u == null
@@ -653,6 +771,7 @@ function YR_Sanctuary takes nothing returns nothing
     call DestroyGroup(done)
     set c = null
     set p = null
+    set p2 = null
     set done = null
 endfunction
 
@@ -665,7 +784,11 @@ function YR_OnCast takes nothing returns nothing
     if id == 'A0J1' or id == 'A0J2' or id == 'A0J3' or id == 'A0J4' then
         set tok = LoadInteger(H6_HT, h, 13) + 1
         call SaveInteger(H6_HT, h, 13, tok)
-        call SaveInteger(H6_HT, h, 12, 3)
+        if YR_Won(c) then
+            call SaveInteger(H6_HT, h, 12, @VALOR_N2@)
+        else
+            call SaveInteger(H6_HT, h, 12, @VALOR_N@)
+        endif
         call UnitAddAbility(c, 'A0J6')
         call TriggerSleepAction(5.0)
         if LoadInteger(H6_HT, h, 13) == tok then
@@ -689,6 +812,9 @@ function YR_OnAttack takes nothing returns nothing
         call TriggerSleepAction(0.3)
         if GetWidgetLife(v) > 0.405 and GetWidgetLife(c) > 0.405 and IsUnitEnemy(v, GetOwningPlayer(c)) then
             set dmg = 40.0 + 8.0 * GetHeroLevel(c) + SS_Bonus(c, 0.25)
+            if YR_Won(c) then
+                set dmg = dmg * @VALOR_X2@
+            endif
             call DestroyEffect(AddSpecialEffectTarget("@HOLY@", v, "origin"))
             call H6_Spell(c, v, dmg * 0.5)
             call H6_Area(c, GetUnitX(v), GetUnitY(v), 250.0, dmg * 0.5, 0)
@@ -876,11 +1002,11 @@ def jass(h6):
 
 def inject(script, h6):
     assert script.count('\nendglobals\n') == 1 and script.count('    call InitBlizzard()\n') == 1
-    script = script.replace('\nendglobals\n', '\n' + GLOBALS + janxi.GLOBALS + 'endglobals\n', 1)
+    script = script.replace('\nendglobals\n', '\n' + GLOBALS + janxi.GLOBALS + nerzhul.GLOBALS + 'endglobals\n', 1)
     k = script.index('\nfunction main takes nothing returns nothing')
     seqs = seq_names(h6['war3mapImported\\Jan-xi.mdx'])
-    script = script[:k] + '\n' + jass(h6) + janxi.jass(janxi.anims(seqs)) + script[k:]
-    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call H6_Init()\n    call JN_Init()\n', 1)
+    script = script[:k] + '\n' + jass(h6) + janxi.jass(janxi.anims(seqs)) + nerzhul.jass() + script[k:]
+    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call H6_Init()\n    call JN_Init()\n    call NR_Init()\n', 1)
 
 
 # ---------------------------------------------------------------- Hall of Legends II
