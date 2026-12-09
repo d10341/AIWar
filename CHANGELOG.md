@@ -2,6 +2,36 @@
 
 ## 2026-12-09
 
+### Đợt nâng cấp tướng 6a: khảo nghiệm cấp 10 cho Winter Mage và Anayel
+Đợt 6 (tùy chọn) thêm khảo nghiệm cho các tướng đã làm lại nhưng chưa có. Theo đề xuất đã duyệt hôm nay: chia 3 cặp, cặp 6a là hai trận **đấu tay đôi**. Chỉ chính tướng gây được sát thương lên boss (người chơi máy: mọi lính của người đó). Boss rút đi nếu tướng chết hoặc ở cách boss hơn 2500 quá 15 s, rồi quay lại sau 120 s. Bộ chiêu hiện tại của hai tướng giữ nguyên; chỉ thêm khảo nghiệm, dạng sau khi thắng và món đồ thưởng. Zovaal bỏ khỏi đợt 6 vì đã có khảo nghiệm Bóng của hắn.
+
+#### Winter Mage (`H0WM`) – Icecrown: Sindragosa
+- File mới `MapGen/sindragosa.py` (tiền tố `SG_`), nối vào qua `heroes11.py`.
+- **Boss Sindragosa** (`n1G1`, model Frost Wyrm ×1,5, tô xanh nhạt): 10000 máu, giáp 3, đánh 90–110 mỗi 2 s, chạy 270. Đến sau 10 s báo trước.
+- **Frost Breath** mỗi 8 s nếu cô trong 700: 1 s vận (3 vòng đánh dấu), rồi hình nón 60° dài 700: 250 sát thương và làm chậm.
+- **Ice Tomb** từ 75% máu, mỗi 15 s: cô bị đóng băng 2 s (đứng yên, không nhận sát thương). Phá khối băng (`n1G2`, 400 máu) thì thoát sớm.
+- **Bay lên** khi còn 50%, một lần: 15 s Sindragosa không bị chạm tới, cứ 2 s thả một quả bom băng lên chỗ cô (báo trước 1,5 s, 300 trong 250, làm chậm).
+- **Blistering Cold** từ 25%, mỗi 20 s: Sindragosa đứng lại, báo trước 3 s, rồi 600 sát thương trong 600 quanh nó.
+- **Thắng:** thành **Archmage of Eternal Winter** (tô xanh, vầng Brilliance). Eternal Winter đổi sang `A1WB`: −45% tốc chạy, −30% tốc đánh trong 700; kẻ địch đứng trong vùng 3 s bị đóng băng 1 s (tướng 0,5 s, `A1WC`).
+- **Phần thưởng Frozen Heart of Sindragosa** (`I1G1`): +50 INT, +1500 máu, +15 giáp. Khi Winter Mage cầm: +4 mana/s, chiêu +25%, Freezing Field trói 2,5 s (trước 1,5 s).
+
+#### Anayel (`H0BM`) – The Watchers: Maiev Shadowsong
+- File mới `MapGen/maiev.py` (tiền tố `MV_`), nối vào qua `heroes3.py`.
+- **Boss Maiev Shadowsong** (`n1V1`, model Maiev ×1,3): 10000 máu, giáp 6, đánh 75–95 mỗi 1,5 s, chạy 320. Maiev không chết: đòn đáng lẽ giết bà làm bà chịu thua.
+- **Fan of Knives** mỗi 7 s: 180 cho kẻ địch trong 400 quanh bà.
+- **Shadow Strike** từ 75% máu, mỗi 12 s: Maiev chớp ra sau lưng Anayel, 150 sát thương và độc 25/s trong 8 s.
+- Còn 50%: 3 **Watcher** (`n1V2`, 900 máu) đến. Còn 25%: **Spirit of Vengeance** (`n1V3`, 1600 máu, đánh xa) hiện ra, Maiev đánh nhanh ×1,3, mạnh ×1,2 và cứ 10 s nhảy qua Anayel (200 trong 250 chỗ đáp, choáng 1 s). Lính sống 90 s, ai cũng giết được.
+- **Thắng:** thành **Anayel, Blade of Elune** (tô bạc, ánh trăng trên hai tay). Weapon Master đổi sang `A0B7`: Mastery tối đa 30 (trước 20; Lunar Edge vẫn từ 20), Moonblade Storm kéo dài 12 s (trước 8 s).
+- **Phần thưởng Umbra Crescent** (`I1V1`): +50 AGI, +1500 máu, +15 giáp, +30% tốc đánh, hút máu 15%, +60 tốc chạy. Khi Anayel cầm: Slash Strike +25% và hai nhát chém vọng sang 2 kẻ địch gần mục tiêu nhất (trong 500).
+
+#### Chung
+- `heroes11.py`: nạp `sindragosa.py`, thêm `A1WB`; Freezing Field đọc thời gian trói theo món đồ thưởng.
+- `heroes3.py`: nạp `maiev.py`, thêm `A0B7`; trần Mastery thành hàm `BM_Max`; Slash Strike thêm phần món đồ thưởng (`BM_Echo`).
+- `objects.py` thêm hai món đồ thưởng.
+- Sandbox: trang mới "Hero trials 5" với 4 nút (Sindragosa comes now, be the Archmage now, Maiev comes now, be the Blade of Elune now). Trang "Hero trials" đã đủ 10 nút nên lối vào trang 5 nằm ở trang 4.
+- HERO_COMPARE: ghi thử thách ở dòng `H0WM`, `H0BM`; thêm hai khảo nghiệm vào bảng phát triển; Winter Mage ra khỏi nhóm "ít đường phát triển".
+- Kiểm tra offline: sandbox và 12 map dựng lại; jasscheck 0 lỗi, pjass 13/13; mọi map có đủ hàm, id ability / unit / item mới và thứ tự khởi tạo đúng; mọi model hiệu ứng và icon dùng tới đều có trong game. **Chưa test trong game.**
+
 ### Đợt nâng cấp tướng 5: Mor'Ladim và Deathrose thành tướng solo, có khảo nghiệm cấp 10
 Theo đề xuất đã duyệt ngày 12-08, cùng khung solo với Gathios / Jan-xi: không aura, không buff quân. Chỉ chính tướng gây được sát thương lên boss (người chơi máy: mọi lính của người đó). Boss rút đi nếu tướng chết hoặc ở xa hơn 2500 quá 15 s, rồi quay lại sau 120 s. Thắng thì có danh hiệu, nội tại mạnh hơn và một món đồ ngang Font of Power. Code mới ở `MapGen/morladim.py` (thay phần Mor'Ladim trong `heroes8.py`) và `MapGen/deathrose.py` (viết lại).
 

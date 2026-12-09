@@ -32,7 +32,7 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | H0MG | King of Ironforge (làm lại 12-09: STR 27 +3,2, Agi 14 +1,5, Int 16 +1,8, giáp 5, dmg +4; tướng chủng tộc Human (người lùn); H0MH the Diamond King sau thử thách Dagran, cùng chỉ số) | STR | 290 | 100 | 2.22 | 775 | 1495 | 2795 | 753 | 9.2 | 17.8 | 33-43 | 113-123 | 22 | 46 | 98 |
 | H0XA | Harbinger of the Void (làm lại 12-05: STR 20 +2,5, INT 24 +3,2, giáp 3) | INT | 270 | 600 | 2.13 | 600 | 1163 | 1788 | 1572 | 7.2 | 15.2 | 26-32 | 107-113 | 17 | 42 | 93 |
 | H0DK | Troll Overlord (làm lại 12-09: STR 27 +3,2, Agi 14 +1,5, Int 18 +2,0, giáp 4, dmg +4; tướng chủng tộc Orc (troll); H0DL Overlord Drakuru sau thử thách Rhunok, cùng chỉ số) | STR | 300 | 128 | 2.05 | 775 | 1495 | 2795 | 840 | 8.2 | 16.8 | 33-43 | 113-123 | 24 | 50 | 106 |
-| H0BM | Blademistress | AGI | 320 | 100 | 2.05 | 650 | 1190 | 1790 | 666 | 7.8 | 30.9 | 36-56 | 113-133 | 34 | 73 | 184 |
+| H0BM | Blademistress (thử thách Maiev Shadowsong từ 12-09) | AGI | 320 | 100 | 2.05 | 650 | 1190 | 1790 | 666 | 7.8 | 30.9 | 36-56 | 113-133 | 34 | 73 | 184 |
 | H0ZS | Zarah'Shar, Warlord of the Scourge (Undead, từ 12-05; H0ZT the Undying sau thử thách Denathrius, cùng chỉ số) | STR | 290 | 128 | 2.00 | 800 | 1565 | 2915 | 696 | 8.6 | 15.4 | 32-42 | 116-126 | 23 | 49 | 103 |
 | H0DR | Deathrose (Thorn) (làm lại 12-09: STR 25 +2,8, Agi 16 +1,6, Int 25 +2,8, giáp 4, dmg +3; tướng solo, thử thách Heart of Felwood) | STR | 300 | 100 | 2.05 | 725 | 1355 | 2555 | 1173 | 8.8 | 17.9 | 30-50 | 103-123 | 26 | 51 | 106 |
 | H0DS | Deathrose (Bloom) (cùng chỉ số với Thorn, đánh xa) | INT | 300 | 600 | 2.05 | 725 | 1355 | 2055 | 1473 | 8.8 | 17.9 | 30-50 | 103-123 | 26 | 51 | 106 |
@@ -52,7 +52,7 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | H0NZ | General Nazgrim (Orc; H0NY Deathlord sau thử thách Thrall, cùng chỉ số) | STR | 300 | 100 | 1.80 | 775 | 1495 | 2795 | 653 | 8.8 | 19.1 | 30-40 | 110-120 | 26 | 58 | 128 |
 | H0MO | Knight of Duskwood (làm lại 12-09: STR 27 +3,0, Agi 14 +1,5, Int 16 +1,7, giáp 4, dmg +4; tướng solo, thử thách Night Watch) | STR | 320 | 100 | 2.33 | 775 | 1450 | 2700 | 725 | 8.2 | 16.8 | 32-42 | 109-119 | 20 | 43 | 91 |
 | H0TY | High Priestess of Elune | AGI | 320 | 600 | 2.33 | 600 | 1095 | 1645 | 840 | 9.8 | 32.9 | 34-44 | 111-121 | 25 | 58 | 152 |
-| H0WM | Winter Mage | INT | 270 | 600 | 2.13 | 550 | 1045 | 1595 | 1716 | 4.5 | 13.0 | 28-34 | 116-122 | 19 | 47 | 105 |
+| H0WM | Winter Mage (thử thách Sindragosa từ 12-09) | INT | 270 | 600 | 2.13 | 550 | 1045 | 1595 | 1716 | 4.5 | 13.0 | 28-34 | 116-122 | 19 | 47 | 105 |
 | H0AL | Life-Binder | INT | 270 | 600 | 2.13 | 525 | 975 | 1475 | 1113 | 4.2 | 11.6 | 23-29 | 76-82 | 16 | 36 | 66 |
 | H0ZU | The Jailer Unbound | INT | 290 | 600 | 1.90 | 1325 | 2585 | 3985 | 1470 | 8.3 | 20.3 | 30-48 | 99-117 | 29 | 59 | 126 |
 | H0XB | Voidflame Harbinger (thắng thử thách cấp 10, cùng chỉ số H0XA) | INT | 270 | 600 | 2.13 | 600 | 1163 | 1788 | 1572 | 7.2 | 15.2 | 26-32 | 107-113 | 17 | 42 | 93 |
@@ -119,6 +119,8 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 | Khảo nghiệm cấp 10: Mogu'shan Vaults (Qin-xi) | Jan-xi | Thắng thì thành Jan-xi, Will of the Emperor (Devastating Combo thêm nhát xoay thứ 4 quanh mình), nhận Core of the Emperor's Will (+50 STR, +2000 máu, +20 giáp, +40% tốc đánh, hút máu 20%, +60 tốc chạy, chiêu +25%) |
 | Khảo nghiệm cấp 10: Night Watch (2 đợt lính gác → Althea Ebonlocke) | Mor'Ladim | Thắng thì Sarah đặt chiếc nhẫn, thành Morgan Ladimore, the Forgiven Knight (Unresting hồi 60 s, đứng dậy nổ 200 + 1×STR trong 400), nhận Sarah's Ring (+50 STR, +1500 máu, +15 giáp, +40% tốc đánh, hút máu 20%, +60 tốc chạy, chiêu +25%, đứng dậy với 75% máu) |
 | Khảo nghiệm cấp 10: Heart of Felwood (Tichondrius) | Deathrose | Thắng thì thành Deathrose, Heart of Felwood (tối đa 15 cánh hoa), nhận Heart of Felwood (+40 STR, +40 INT, +1200 máu, +12 giáp, +30% tốc đánh, hút máu 15%, +50 tốc chạy, chiêu +25%, cánh hoa nổ gấp đôi) |
+| Khảo nghiệm cấp 10: Icecrown (Sindragosa, đấu tay đôi) | Winter Mage | Thắng thì thành Archmage of Eternal Winter (Eternal Winter −45% tốc chạy, −30% tốc đánh trong 700; kẻ địch đứng trong đó 3 s bị đóng băng 1 s, tướng 0,5 s), nhận Frozen Heart of Sindragosa (+50 INT, +1500 máu, +15 giáp, +4 mana/s, chiêu +25%, Freezing Field trói 2,5 s) |
+| Khảo nghiệm cấp 10: The Watchers (Maiev Shadowsong, đấu tay đôi) | Blademistress (Anayel) | Thắng thì thành Anayel, Blade of Elune (Mastery tối đa 30 thay vì 20, Moonblade Storm 12 s), nhận Umbra Crescent (+50 AGI, +1500 máu, +15 giáp, +30% tốc đánh, hút máu 15%, +60 tốc chạy, Slash Strike +25% và chém vọng thêm 2 kẻ địch gần nhất) |
 | Cộng dồn cánh hoa (Cursed Bloom) | Deathrose | Mỗi 3 s giao chiến +1 cánh, tối đa 10 (15 sau thử thách), ngoài giao chiến rụng 1 cánh/s: Thorn −3% sát thương nhận mỗi cánh, Bloom +4% sát thương phép mỗi cánh; đổi thế thì mọi cánh nổ 40 + 0,4×chỉ số chính của thế vừa rời, trong 400 |
 | Cộng dồn Light (Stolen Light) | Gathios | Mỗi chiêu +1 Light, tối đa 5, mất hết 20 s sau Light cuối: +5% sát thương và +5% hút máu đòn đánh mỗi Light |
 | Cộng dồn hồn (Soul Hoarder) | Drakuru | +1 dmg và +2% sát thương phép mỗi hồn, tối đa 20 (Overlord 30); R xả hết hồn |
@@ -128,7 +130,7 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 | Quân đi cùng | Xal'atath Voidflame (Void Summoner: 2–3 Voidwalker +8×INT máu, đốt), Keleseth (Skull of Gul'dan: tới 8 lính của mình thành Imp 650 / Felguard 1300 / Infernal 2400 HP trong 60 s), Lich King (Fury of Frostmourne: kẻ địch chết trong 10 s thành tối đa 12 Ghoul trong 40 s), Drakuru (Scourge of Zul'Drak: 4 Scourge Troll + 1 mỗi 4 hồn, 40 s), Zovaal (Golem of Hate 1800 HP) | Tăng theo số lượng quân |
 
 **Hero phát triển rất mạnh về cuối game**: Xavius sa đọa (chỉ số x1,3 + Eternal Night) và Kyrestia thăng hoa; Varian khi food cao (Soul of Mankind); Mor'Ladim kéo dài (Unresting, tới +30 STR); Zovaal Unbound.
-**Hero ít đường phát triển**: Archmage, Far Seer, Lich, Keeper, Winter Mage — chỉ có +20 Int, skill 3 cấp (và R 1 cấp) theo quy tắc cứng "Q/W/E tối đa 3 cấp, R 1 cấp".
+**Hero ít đường phát triển**: Archmage, Far Seer, Lich, Keeper — chỉ có +20 Int, skill 3 cấp (và R 1 cấp) theo quy tắc cứng "Q/W/E tối đa 3 cấp, R 1 cấp".
 
 ## Skill: quy mô sát thương thuần ở cấp 1 (từ tooltip)
 - **Burst một mục tiêu**: Xal'atath Harbinger's Consumption (3 s: 8% máu tối đa hero / 12% lính + 0,6×INT mỗi giây, hút về), Varian Twin Blades (10×50 = 500 + stun), Zovaal Sentence (100 lan + giết kẻ <10%).

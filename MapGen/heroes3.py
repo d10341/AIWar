@@ -15,6 +15,7 @@ spells from the packs the user gave earlier, rewritten for 1.24 with local varia
 import os
 
 import drakuru
+import maiev
 from mpq import MPQ
 
 BLADE_DIR = os.environ.get('MAPGEN_BLADEMISTRESS', r'E:\War3\Model\Night Elf Blademistress')
@@ -28,6 +29,7 @@ PP = 'ReplaceableTextures' + B1 + 'PassiveButtons' + B1
 DRAKURU, BLADE = drakuru.HERO, 'H0BM'
 HEROES = [(DRAKURU, 'Drakuru'), (BLADE, 'Blademistress')]
 DUMMY = 'h0N0'
+assert (maiev.HERO, maiev.DUMMY) == (BLADE, DUMMY)
 
 OWN_FILES = {
     'war3mapImported\\Blademistress.mdx': (BLADE_DIR, 'BlademistressNE2.mdx'),
@@ -87,6 +89,16 @@ NEW_ABILITIES = [
                  'every %d enemies she kills and +%d for each hero, up to +%d agility.'
                  % (BM_MAX, BM_KEEP, BM_AS * 100, BM_DMG, BM_LS * 100, BM_EDGE_N, BM_EDGE_R, BM_KILLS, BM_HERO_AGI,
                     BM_AGI_CAP)]}),
+    # 2026-12-09 (batch 6a): Weapon Master of the Blade of Elune, after the Maiev trial (maiev.py swaps it in)
+    (maiev.WEAPON2, 'ACev', 'Weapon Master (Blade of Elune)', 1, {
+        'Eev1': [0.0], 'aart': [PP + 'PASBTNCriticalStrike.blp'], 'abpx': [3], 'abpy': [1],
+        'atp1': ['Weapon Master (Blade of Elune)'],
+        'aub1': ['Every hit on an enemy gives Anayel 1 Mastery (at most %d, all lost after %d seconds without a hit). Each '
+                 'Mastery: +%d%% attack speed, +%d damage and %d%% life steal. From %d Mastery every %dth hit also '
+                 'cuts every enemy within %d for the same damage (Lunar Edge). Moonblade Storm lasts %d seconds.|nShe '
+                 'keeps learning: +1 agility for every %d enemies she kills and +%d for each hero, up to +%d agility.'
+                 % (maiev.MASTERY2, BM_KEEP, BM_AS * 100, BM_DMG, BM_LS * 100, BM_MAX, BM_EDGE_N, BM_EDGE_R,
+                    maiev.STORM_T2, BM_KILLS, BM_HERO_AGI, BM_AGI_CAP)]}),
     ('A0B6', 'AOcr', 'Lunar Reflexes (critical)', 3, {'Ocr1': [BE_CRIT * 1.0] * 3, 'Ocr2': BE_MULT, 'Ocr3': [0.0] * 3,
                                                       'Ocr4': [0.0] * 3}),
 ]
@@ -97,7 +109,7 @@ HERO_DATA = {
                   ('upra', 3, 'AGI'), ('ua1b', 0, 8), ('udef', 0, 0)],
             [('ubpx', 0, 1), ('ubpy', 0, 1), ('urac', 3, 'nightelf')],
             'Anayel Lunarblade, Blademistress of the Temple of Elune. A self-reliant duelist with twin moon blades: '
-            'the longer she fights, the faster and deadlier she gets.'),
+            'the longer she fights, the faster and deadlier she gets.|nLevel 10: the trial of Maiev Shadowsong.'),
 }
 
 
@@ -149,7 +161,7 @@ def w3a_entries(h3=None):
                     if lv == 1 or int(meta[fid].get('repeat') or 0) > 0:
                         ms.append(F(fid, vals[lv - 1], lv))
             out.append((base, nid, ms))
-    out += drakuru.w3a_entries()
+    out += drakuru.w3a_entries() + maiev.w3a_entries()
     for nid, base, name, levels, fields in NEW_ABILITIES:
         ms = [F('anam', name), F('alev', levels), F('aher', 0)]
         for fid, vals in fields.items():
@@ -174,7 +186,7 @@ def units(h3=None):
             ('umdl', 3, model), ('usca', 1, scale), ('uico', 3, icon), ('ussi', 3, icon),
             ('uhab', 3, ','.join(s[0] for s in sp)), ('uabi', 3, 'AInv,A0B5' if hid == BLADE else 'AInv'), ('ufoo', 0, 5),
         ] + stats + extra))
-    return out + drakuru.units()
+    return out + drakuru.units() + maiev.units()
 
 
 def files(h3):
@@ -199,6 +211,8 @@ FX = {
     '@BM_MAX@': str(BM_MAX), '@BM_KEEP@': '%.1f' % BM_KEEP, '@BM_AS@': '%.3f' % BM_AS, '@BM_DMG@': str(BM_DMG),
     '@BM_LS@': '%.3f' % BM_LS, '@BM_EDGE_N@': str(BM_EDGE_N), '@BM_EDGE_R@': '%.1f' % BM_EDGE_R,
     '@BM_KILLS@': str(BM_KILLS), '@BM_HERO_AGI@': str(BM_HERO_AGI), '@BM_AGI_CAP@': str(BM_AGI_CAP),
+    '@BM_WON@': maiev.WEAPON2, '@BM_MAX2@': str(maiev.MASTERY2), '@BTROPHY@': maiev.TROPHY,
+    '@BTR_Q@': '%.2f' % (1.0 + maiev.TR_Q), '@BTR_BOUNCE@': str(maiev.TR_BOUNCE), '@BTR_BR@': '%.1f' % maiev.TR_BR,
 }
 assert BQ_PATH[2] - BQ_PATH[1] == BQ_PATH[1] - BQ_PATH[0] and BQ_HIT[2] - BQ_HIT[1] == BQ_HIT[1] - BQ_HIT[0]
 
@@ -239,9 +253,17 @@ function BM_Apply takes unit u returns nothing
     call BlzSetUnitAttackCooldown(u, LoadReal(H3_HT, k, 13) / (1.0 + @BM_AS@ * n), 0)
 endfunction
 
+// the Mastery cap: @BM_MAX2@ for the Blade of Elune (Weapon Master @BM_WON@, maiev.py)
+function BM_Max takes unit u returns integer
+    if GetUnitAbilityLevel(u, '@BM_WON@') > 0 then
+        return @BM_MAX2@
+    endif
+    return @BM_MAX@
+endfunction
+
 function BM_Add takes unit u, integer d returns nothing
     local integer k = GetHandleId(u)
-    local integer n = IMinBJ(@BM_MAX@, LoadInteger(H3_HT, k, 10) + d)
+    local integer n = IMinBJ(BM_Max(u), LoadInteger(H3_HT, k, 10) + d)
     if not IsUnitInGroup(u, BM_G) then
         call GroupAddUnit(BM_G, u)
     endif
@@ -266,7 +288,7 @@ function BM_TickEach takes nothing returns nothing
             call BM_Apply(u)
         endif
     elseif GetUnitAbilityLevel(u, 'BOww') > 0 then
-        call BM_Add(u, @BM_MAX@)
+        call BM_Add(u, BM_Max(u))
         set d = 0.5 * I2R(GetHeroAgi(u, true))
         set g = CreateGroup()
         call GroupEnumUnitsInRange(g, GetUnitX(u), GetUnitY(u), @BR_R@, null)
@@ -314,10 +336,10 @@ function BM_TagEach takes nothing returns nothing
         call SaveTextTagHandle(H3_HT, k, 17, tt)
     endif
     if n > 0 and GetWidgetLife(u) > 0.405 and not IsUnitHidden(u) then
-        if n >= @BM_MAX@ then
+        if n >= BM_Max(u) then
             set col = "|cffffd700"
         endif
-        call SetTextTagText(tt, col + "Mastery " + I2S(n) + "/@BM_MAX@|r" + agi, 0.023)
+        call SetTextTagText(tt, col + "Mastery " + I2S(n) + "/" + I2S(BM_Max(u)) + "|r" + agi, 0.023)
         call SetTextTagPosUnit(tt, u, 230.0)
         call SetTextTagVisibility(tt, true)
     else
@@ -455,6 +477,48 @@ function BM_Fan takes nothing returns nothing
 endfunction
 
 //---------------------------------------------------------------- Blademistress: Slash Strike
+// the Umbra Crescent: the two cuts echo on the @BTR_BOUNCE@ enemies nearest to the target (within @BTR_BR@)
+function BM_Echo takes unit c, unit v, real d returns nothing
+    local group g = CreateGroup()
+    local group done = CreateGroup()
+    local unit u
+    local unit best
+    local real bd
+    local real dd
+    local integer i = 0
+    call GroupAddUnit(done, v)
+    loop
+        exitwhen i >= @BTR_BOUNCE@
+        set best = null
+        set bd = 999999999.0
+        call GroupEnumUnitsInRange(g, GetUnitX(v), GetUnitY(v), @BTR_BR@, null)
+        loop
+            set u = FirstOfGroup(g)
+            exitwhen u == null
+            call GroupRemoveUnit(g, u)
+            if H3_Ok(u, GetOwningPlayer(c)) and not IsUnitInGroup(u, done) and IsUnitVisible(u, GetOwningPlayer(c)) then
+                set dd = (GetUnitX(u) - GetUnitX(v)) * (GetUnitX(u) - GetUnitX(v)) + (GetUnitY(u) - GetUnitY(v)) * (GetUnitY(u) - GetUnitY(v))
+                if dd < bd then
+                    set bd = dd
+                    set best = u
+                endif
+            endif
+        endloop
+        exitwhen best == null
+        call GroupAddUnit(done, best)
+        call DestroyEffect(AddSpecialEffectTarget("@MIRROR@", best, "origin"))
+        call DestroyEffect(AddSpecialEffectTarget("@BLOOD@", best, "chest"))
+        call UnitDamageTarget(c, best, d, true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
+        call UnitDamageTarget(c, best, d, true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
+        set i = i + 1
+    endloop
+    call DestroyGroup(g)
+    call DestroyGroup(done)
+    set g = null
+    set done = null
+    set best = null
+endfunction
+
 function BM_SlashTick takes nothing returns nothing
     local timer t = GetExpiredTimer()
     local integer k = GetHandleId(t)
@@ -479,6 +543,9 @@ function BM_SlashTick takes nothing returns nothing
             call UnitDamageTarget(c, v, LoadReal(H3_HT, k, 5), true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
             call UnitDamageTarget(c, v, LoadReal(H3_HT, k, 5), true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
             call IssueTargetOrder(c, "attack", v)
+            if UnitHasItemOfTypeBJ(c, '@BTROPHY@') then
+                call BM_Echo(c, v, LoadReal(H3_HT, k, 5))
+            endif
         endif
         call SetUnitPathing(c, true)
         call SetUnitTimeScale(c, 1.0)
@@ -525,6 +592,10 @@ function BM_Slash takes nothing returns nothing
     call SaveGroupHandle(H3_HT, k, 2, CreateGroup())
     call SaveReal(H3_HT, k, 3, @BQ_P0@ + @BQ_P1@ * lv)
     call SaveReal(H3_HT, k, 5, @BQ_H0@ + @BQ_H1@ * lv)
+    if UnitHasItemOfTypeBJ(c, '@BTROPHY@') then
+        call SaveReal(H3_HT, k, 3, LoadReal(H3_HT, k, 3) * @BTR_Q@)
+        call SaveReal(H3_HT, k, 5, LoadReal(H3_HT, k, 5) * @BTR_Q@)
+    endif
     call BM_Add(c, @BQ_STACK@)
     call SaveInteger(H3_HT, k, 4, 0)
     call DestroyEffect(AddSpecialEffect("@BLINK@", GetUnitX(c), GetUnitY(c)))
@@ -586,10 +657,10 @@ def jass():
 
 def inject(script, h3):
     assert script.count('\nendglobals\n') == 1 and script.count('    call InitBlizzard()\n') == 1
-    script = script.replace('\nendglobals\n', '\n' + GLOBALS + drakuru.GLOBALS + 'endglobals\n', 1)
+    script = script.replace('\nendglobals\n', '\n' + GLOBALS + drakuru.GLOBALS + maiev.GLOBALS + 'endglobals\n', 1)
     k = script.index('\nfunction main takes nothing returns nothing')
-    script = script[:k] + '\n' + jass() + drakuru.jass() + script[k:]
-    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call H3_Init()\n    call DK_Init()\n', 1)
+    script = script[:k] + '\n' + jass() + drakuru.jass() + maiev.jass() + script[k:]
+    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call H3_Init()\n    call DK_Init()\n    call MV_Init()\n', 1)
 
 
 # ---------------------------------------------------------------- the Hall of Legends (sells every custom hero)

@@ -27,12 +27,15 @@ too' - as strong as the heroes reworked the day before):
 """
 import os
 
+import sindragosa
+
 MODEL_DIR = os.environ.get('MAPGEN_WINTERMAGE', r'E:\War3\Model\Winter Mage')
 B1 = chr(92)
 BS = B1 * 2
 P = 'ReplaceableTextures' + B1 + 'CommandButtons' + B1
 HERO, DUMMY = 'H0WM', 'h1W0'
 HEROES = [(HERO, 'Winter Mage')]
+assert (sindragosa.HERO, sindragosa.DUMMY) == (HERO, DUMMY)
 MODEL = 'war3mapImported\\WinterMage.mdx'
 MISSILE = 'war3mapImported\\WinterMissile.mdx'
 OWN_FILES = {MODEL: os.path.join(MODEL_DIR, 'WinterMage2.0.mdx'), MISSILE: os.path.join(MODEL_DIR, 'WinterMissile.mdx')}
@@ -83,6 +86,11 @@ NEW_ABILITIES = [
                 'slower, and her mana regenerates %d%% faster.' % (AURA_R, AURA_MOVE * 100, AURA_ATK * 100,
                                                                   MANA_REGEN * 100)}),
     ('A1W8', 'AIrm', 'Eternal Winter (mana)', {'Imrp': MANA_REGEN}),
+    # 2026-12-09 (batch 6a): the Archmage of Eternal Winter's aura after the Sindragosa trial (sindragosa.py swaps it in)
+    (sindragosa.AURA2, 'AOae', 'Eternal Winter (Archmage)', {
+        'Oae1': -sindragosa.AURA2_MOVE, 'Oae2': -sindragosa.AURA2_ATK, 'aare': AURA_R,
+        'atar': 'air,ground,enemy,vuln,invu,neutral', 'aart': P + 'BTNBreathOfFrost.blp', 'abpx': 3, 'abpy': 1,
+        'atp1': 'Eternal Winter (Archmage)', 'aub1': sindragosa.aura2_tip(AURA_R, MANA_REGEN)}),
     ('A1WA', 'Aslo', 'Winter Storm (slow)', dict(_NV, Slo1=0.5, Slo2=0.25, adur=W_SLOW, ahdu=W_SLOW, aran=1200.0)),
 ]
 STATS = [('ustr', 0, 18), ('uagi', 0, 15), ('uint', 0, 26), ('ustp', 2, 2.2), ('uagp', 2, 1.5), ('uinp', 2, 3.6),
@@ -143,7 +151,7 @@ def w3a_entries(h11=None):
             else:
                 ms += [F(fid, v[lv - 1] if isinstance(v, list) else v, lv) for lv in range(1, n + 1)]
         out.append((base, nid, ms))
-    return out
+    return out + sindragosa.w3a_entries()
 
 
 def units(h11=None):
@@ -157,12 +165,13 @@ def units(h11=None):
         ('Hjai', HERO, [
             ('unam', 3, 'Winter Mage'), ('upro', 3, 'Winter Mage'), ('utip', 3, 'Hire the |cffffcc00Winter Mage|r'),
             ('utub', 3, 'A sorceress of endless winter. A ranged caster who freezes, slows and buries her enemies in '
-                        'snow.|n|nInnate: Eternal Winter.|nSpells: Glacial Nova, Winter Storm, Ice Armor and Freezing Field (ultimate).'),
+                        'snow.|n|nInnate: Eternal Winter.|nSpells: Glacial Nova, Winter Storm, Ice Armor and Freezing Field (ultimate).'
+                        '|nLevel 10: the trial of Sindragosa.'),
             ('umdl', 3, MODEL[:-4] + '.mdl'), ('ua1m', 3, MISSILE[:-4] + '.mdl'), ('usca', 1, 1.0),
             ('uico', 3, icon), ('ussi', 3, icon),
             ('uhab', 3, ','.join(s[0] for s in SPELLS)), ('uabi', 3, 'AInv,A1W7,A1W8'), ('ufoo', 0, 5), ('urac', 3, 'human'),
             ('ubpx', 0, 3), ('ubpy', 0, 2),
-        ] + STATS)]
+        ] + STATS)] + sindragosa.units()
 
 
 def files(h11):
@@ -231,6 +240,10 @@ function WM_Field takes nothing returns nothing
     local unit d
     local integer i = 0
     local integer n
+    local real rt = @R_ROOT@
+    if UnitHasItemOfTypeBJ(c, '@TROPHY@') then
+        set rt = @R_ROOT2@
+    endif
     loop
         exitwhen i >= @R_N@ or GetWidgetLife(c) <= 0.405
         call GroupEnumUnitsInRange(g, GetUnitX(c), GetUnitY(c), @R_RANGE@, null)
@@ -257,7 +270,7 @@ function WM_Field takes nothing returns nothing
                 exitwhen u == null
                 call GroupRemoveUnit(g, u)
                 if WM_Foe(u, p) then
-                    call WM_Root(u, @R_ROOT@)
+                    call WM_Root(u, rt)
                 endif
             endloop
         else
@@ -420,6 +433,7 @@ def jass():
     rep = {'@DUMMY@': DUMMY, '@HERO@': HERO, '@R_STEP@': '%.2f' % R_STEP, '@R_RANGE@': '%.1f' % R_RANGE,
            '@R_N@': str(R_N), '@R_K@': '%.4f' % (2.0 / R_N), '@R_AREA@': '%.1f' % R_AREA, '@W_WAVES@': str(W_WAVES),
            '@W_R@': '%.1f' % W_R, '@E_EVERY@': '%.1f' % E_EVERY, '@R_ROOT@': '%.2f' % R_ROOT, '@W_SLOW@': '%d' % W_SLOW,
+           '@TROPHY@': sindragosa.TROPHY, '@R_ROOT2@': '%.2f' % sindragosa.R_ROOT2,
            '@ROOT_FX@': BS.join(('Abilities', 'Spells', 'Orc', 'Ensnare', 'ensnareTarget.mdl')),
            '@SHARD@': BS.join(('Abilities', 'Spells', 'Human', 'Blizzard', 'BlizzardTarget.mdl')),
            '@SNOW@': BS.join(('Abilities', 'Spells', 'Undead', 'FrostNova', 'FrostNovaTarget.mdl'))}
@@ -432,7 +446,7 @@ def jass():
 
 def inject(script, h11):
     assert script.count('    call InitBlizzard()\n') == 1 and script.count('\nendglobals\n') == 1
-    script = script.replace('\nendglobals\n', '\n' + GLOBALS + 'endglobals\n', 1)
+    script = script.replace('\nendglobals\n', '\n' + GLOBALS + sindragosa.GLOBALS + 'endglobals\n', 1)
     k = script.index('\nfunction main takes nothing returns nothing')
-    script = script[:k] + '\n' + jass() + script[k:]
-    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call WM_Init()\n', 1)
+    script = script[:k] + '\n' + jass() + sindragosa.jass(AURA_R) + script[k:]
+    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call WM_Init()\n    call SG_Init()\n', 1)

@@ -504,6 +504,10 @@ def w3t_bytes(have_model=False, override=None):
     import deathrose
     custom += morladim.w3t_entries()          # the Night Watch's trial (Sarah's Ring)
     custom += deathrose.w3t_entries()         # the Heart of Felwood's trial (Heart of Felwood)
+    import sindragosa
+    import maiev
+    custom += sindragosa.w3t_entries()        # the Winter Mage's trial (Frozen Heart of Sindragosa)
+    custom += maiev.w3t_entries()             # Anayel's trial (Umbra Crescent)
     if override:
         custom = [(b, i, [m for m in mods if m[0] not in override.get(i, {})] +
                    [(f, t, v) for f, (t, v) in override.get(i, {}).items()]) for (b, i, mods) in custom]
