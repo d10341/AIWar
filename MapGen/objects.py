@@ -496,6 +496,10 @@ def w3t_bytes(have_model=False, override=None):
     import drakuru
     custom += magni.w3t_entries()             # Dagran Thaurissan's loot (Bronzebeard Seals, Ironfoe)
     custom += drakuru.w3t_entries()           # Rhunok's loot (Vials of Loa Blood, Heart of Rhunok)
+    import gathios
+    import janxi
+    custom += gathios.w3t_entries()           # the Sunwell's trial (Light of M'uru)
+    custom += janxi.w3t_entries()             # the Vaults' trial (Core of the Emperor's Will)
     if override:
         custom = [(b, i, [m for m in mods if m[0] not in override.get(i, {})] +
                    [(f, t, v) for f, (t, v) in override.get(i, {}).items()]) for (b, i, mods) in custom]

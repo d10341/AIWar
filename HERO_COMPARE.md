@@ -45,9 +45,9 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | H0YR | High Exarch | STR | 290 | 100 | 2.00 | 675 | 1260 | 2410 | 840 | 6.2 | 14.8 | 25-35 | 94-104 | 19 | 41 | 92 |
 | H0DN | Count of Death (STR 27 +3,2, giáp 4 từ 12-05) | STR | 290 | 100 | 1.80 | 775 | 1495 | 2795 | 725 | 8.2 | 16.8 | 29-39 | 109-119 | 24 | 53 | 117 |
 | H0ZV | The Sealed Jailer | STR | 290 | 100 | 2.05 | 375 | 735 | 1635 | 334 | 1.8 | 5.2 | 15-19 | 65-69 | 9 | 19 | 44 |
-| H0JX | Mogu Titan | STR | 290 | 128 | 2.05 | 1300 | 2200 | 3700 | 609 | 8.0 | 14.8 | 38-48 | 134-144 | 25 | 55 | 112 |
+| H0JX | Mogu Titan (làm lại 12-09: giữ nguyên thân hình; tướng solo, thử thách Mogu'shan Vaults) | STR | 290 | 128 | 2.05 | 1300 | 2200 | 3700 | 609 | 8.0 | 14.8 | 38-48 | 134-144 | 25 | 55 | 112 |
 | H0AY | Dark Ranger | AGI | 320 | 600 | 2.42 | 600 | 1095 | 1645 | 725 | 7.8 | 30.9 | 34-44 | 111-121 | 24 | 56 | 147 |
-| H0GA | Illidari Council | STR | 290 | 100 | 2.00 | 700 | 1330 | 2530 | 753 | 5.9 | 13.9 | 26-36 | 99-109 | 20 | 42 | 93 |
+| H0GA | Illidari Council (làm lại 12-09: STR 27 +3,0, Agi 15 +1,6, Int 18 +2,0, giáp 5, dmg +4; tướng solo, thử thách Sunwell) | STR | 290 | 100 | 2.00 | 775 | 1450 | 2700 | 840 | 9.5 | 18.6 | 33-43 | 110-120 | 25 | 52 | 110 |
 | H0MA | Queen Azshara (Night Elf; H0MB Highborne sau thử thách, cùng chỉ số) | AGI (từ 12-05; số bên phải là lúc còn INT) | 320 | 600 | 2.13 | 550 | 1000 | 1500 | 1600 | 4.5 | 13.1 | 26-32 | 108-114 | 18 | 43 | 97 |
 | H0NZ | General Nazgrim (Orc; H0NY Deathlord sau thử thách Thrall, cùng chỉ số) | STR | 300 | 100 | 1.80 | 775 | 1495 | 2795 | 653 | 8.8 | 19.1 | 30-40 | 110-120 | 26 | 58 | 128 |
 | H0MO | The Immortal Knight | STR | 320 | 100 | 2.33 | 775 | 1450 | 2700 | 725 | 7.6 | 15.6 | 29-39 | 106-116 | 18 | 39 | 84 |
@@ -65,15 +65,15 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | Hạng | Tướng | HP hiệu dụng | DPS thường | Tích |
 |---|---|---|---|---|
 | 1 | **The Jailer Unbound (Zovaal)** | 8839 | 126 | **1115** |
-| 2 | **Mogu Titan Jan-xi** | 6986 | 112 | **784** |
+| 2 | **Mogu Titan Jan-xi** (làm lại 12-09; chưa tính Titan Construct −20% sát thương đòn đánh, Magnetic Armor, Titan Gas +50% sát thương) | 6986 | 112 | **784** |
 | 3 | **Varian** (giáp 9) | 6837 | 114 | **779** |
 | 4 | General Nazgrim (chưa tính Rage, đánh lan) | 5998 | 128 | 768 |
 | 5 | Count of Death Denathrius (chưa tính Remornia, cộng dồn undead) | 5612 | 117 | 657 |
-| 6 | Drakuru (làm lại 12-09; chưa tính Blood of the Loa +10…30 + 0,3×STR mỗi đòn, hút máu, hồn +1 dmg) | 5604 | 106 | 597 |
-| 7 | Zarah'Shar (chưa tính giảm sát thương, độc, Ghoul) | 5609 | 103 | 578 |
-| 8 | Magni Bronzebeard (làm lại 12-09; chưa tính Stoneform, Avatar +1000 máu) | 5772 | 98 | 568 |
-| 9 | Lich King (làm lại 12-09; chưa tính làm chậm, đánh lan mỗi 4 đòn, Frostmourne +2 dmg mỗi hero chết) | 5772 | 94 | 541 |
-| 10 | Ragnok Bloodreaver (làm lại 12-08; chưa tính hút máu 15%, Unholy Armor) | 5554 | 96 | 532 |
+| 6 | Gathios the Shatterer (làm lại 12-09; chưa tính Seal of Command, Stolen Light +5…25% sát thương và hút máu, Blessing of Protection) | 5713 | 110 | 628 |
+| 7 | Drakuru (làm lại 12-09; chưa tính Blood of the Loa +10…30 + 0,3×STR mỗi đòn, hút máu, hồn +1 dmg) | 5604 | 106 | 597 |
+| 8 | Zarah'Shar (chưa tính giảm sát thương, độc, Ghoul) | 5609 | 103 | 578 |
+| 9 | Magni Bronzebeard (làm lại 12-09; chưa tính Stoneform, Avatar +1000 máu) | 5772 | 98 | 568 |
+| 10 | Lich King (làm lại 12-09; chưa tính làm chậm, đánh lan mỗi 4 đòn, Frostmourne +2 dmg mỗi hero chết) | 5772 | 94 | 541 |
 | … | median cả bảng | 3691 | 91 | 358 |
 | thấp | Queen Azshara ~225, Keeper 194, Far Seer 183, Archmage 181, **Alexstrasza 165**, **Zovaal Sealed 95** | 2100–2500 | 66–90 | 95–215 |
 
@@ -83,7 +83,7 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 
 **Hero thân hình quá cao (cần xem lại)**
 - **Zovaal Unbound**: Str 46 (+5,6/cấp) — gấp đôi bất kỳ hero nào; HP 3985 ở L20, DPS thường 126. Là dạng sau của Sealed Jailer (Sealed chỉ 95 — yếu hơn nhiều so với mọi hero). Nếu dạng Unbound mở sớm thì mất cân bằng.
-- **Jan-xi**: Str 36 (+4/cấp) và HP gốc ghi đè 400 → HP 3700 ở L20 (median STR ~2600); giáp 14,8 + 3 (Titan Hide) + 5 (Stone Stance) + 15 (Colossus) + phản 15% sát thương. Thân hình cao nhất trong các hero không dạng Unbound.
+- **Jan-xi**: Str 36 (+4/cấp) và HP gốc ghi đè 400 → HP 3700 ở L20 (median STR ~2600); giáp 14,8. Từ 12-09 bộ chiêu cũ (Titan Hide, Stone Stance, Colossus, phản sát thương) bỏ hẳn; thay bằng Titan Construct (−20% sát thương đòn đánh, mỗi đòn thứ 4 là Titan Strike), Magnetic Armor (−20/30/40% sát thương từ kẻ bị hút) và Titan Gas (+50% sát thương, +30% tốc đánh trong 12 s). Thân hình cao nhất trong các hero không dạng Unbound.
 - **Xavius**: Agi 21 (+2,4) → giáp 27 ở L20 (cao nhì, sau Tyrande 32,9), DPS thường 141 (cao nhất bảng), thêm chí mạng, x1,5 tốc đánh ban đêm, x2 trong Eternal Night; HP lại chỉ 1380 (thấp nhất trong nhóm chiến đấu cận chiến).
 - **Denathrius** (buff 12-05): DPS 117 thô, Remornia đánh lan 35% và hút máu 15%, cộng dồn +3…+30 damage theo số undead, aura +6/10/14 dmg, +20/30/40% tốc đánh và hút máu 10/15/20% cho quân undead.
 - **Zarah'Shar** (12-05): thân hình tank — giảm 1% sát thương mỗi undead quanh (tối đa 15%, dạng Undying 25%), E giảm thêm 8/12/16%, quân undead +15% máu và −10% sát thương nhận, mọi đòn đánh gây độc, kẻ địch chết thành Ghoul.
@@ -114,9 +114,12 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 | Khảo nghiệm cấp 10: Mount Hyjal (Archimonde) | Elune | Rơi Moonstone I–VI / Tear of Elune (INT hoặc cả 3 chỉ số theo food; quân night elf +5…25% sát thương ban đêm, +0,5…4 máu/s ban ngày, Tear thêm hút máu 15%); thắng thì thành Mother Moon (quân night elf giữ nửa bonus đêm cả ban ngày: +10% sát thương, +2 giáp) |
 | Khảo nghiệm cấp 10: Blackrock Depths (Dagran Thaurissan) | Magni | Rơi Bronzebeard Seal I–VI / Ironfoe (STR hoặc cả 3 chỉ số theo food; lính người lùn +10…50% sát thương, Ironfoe thêm 10% đòn đánh trúng ba lần); thắng thì thành the Diamond King (Stoneform giảm 90%, hồi 30 s; lính người lùn +5 giáp, +25% sát thương) |
 | Khảo nghiệm cấp 10: Altar of Rhunok (loa gấu) | Drakuru | Rơi Vial of Loa Blood I–VI / Heart of Rhunok (STR hoặc cả 3 chỉ số theo food; lính troll +10…50% sát thương, Heart thêm hút máu 15%); thắng thì thành Overlord Drakuru (tối đa 30 hồn, lính troll dưới nửa máu hồi 3%/s) |
+| Khảo nghiệm cấp 10: Sunwell (M'uru → Entropius) | Gathios | Thắng thì thành Gathios, Light of M'uru (Seal of Command mỗi đòn thứ 2), nhận Light of M'uru (+50 STR, +1500 máu, +15 giáp, +40% tốc đánh, hút máu 20%, +60 tốc chạy, chiêu +25%, Hammer of Justice nảy thêm 2 kẻ địch) |
+| Khảo nghiệm cấp 10: Mogu'shan Vaults (Qin-xi) | Jan-xi | Thắng thì thành Jan-xi, Will of the Emperor (Devastating Combo thêm nhát xoay thứ 4 quanh mình), nhận Core of the Emperor's Will (+50 STR, +2000 máu, +20 giáp, +40% tốc đánh, hút máu 20%, +60 tốc chạy, chiêu +25%) |
+| Cộng dồn Light (Stolen Light) | Gathios | Mỗi chiêu +1 Light, tối đa 5, mất hết 20 s sau Light cuối: +5% sát thương và +5% hút máu đòn đánh mỗi Light |
 | Cộng dồn hồn (Soul Hoarder) | Drakuru | +1 dmg và +2% sát thương phép mỗi hồn, tối đa 20 (Overlord 30); R xả hết hồn |
 | Cộng dồn theo quân đồng minh chết gần (Demonic Pact) | Keleseth | Tối đa 15/22/30 cộng dồn: +3 dmg và +1% kháng phép mỗi cộng dồn (tới +90 dmg, +30%); mất dần sau 45 s không có lính chết |
-| Dạng biến hình | Zovaal (Sealed→Unbound), Deathrose (Thorn/Bloom, Rose Ascendant), Xal'atath (3 dạng: Void / Voidflame bật tắt bằng D sau thử thách, Forsaken vĩnh viễn nếu thua), Jan-xi (Colossus), Varian (Fury), Blademistress (Moonblade Storm) | Tạm thời (15–60 s) hoặc đổi vĩnh viễn |
+| Dạng biến hình | Zovaal (Sealed→Unbound), Deathrose (Thorn/Bloom, Rose Ascendant), Xal'atath (3 dạng: Void / Voidflame bật tắt bằng D sau thử thách, Forsaken vĩnh viễn nếu thua), Varian (Fury), Blademistress (Moonblade Storm) | Tạm thời (15–60 s) hoặc đổi vĩnh viễn |
 | Nội tại Betrayer (chí mạng) | Quân và hero đồng minh trong 1200 quanh Keleseth | x2 tỷ lệ chí mạng, +30% sát thương chí mạng (x4, +60% khi đánh night elf); chỉ có tác dụng với unit đã có chí mạng |
 | Quân đi cùng | Xal'atath Voidflame (Void Summoner: 2–3 Voidwalker +8×INT máu, đốt), Keleseth (Skull of Gul'dan: tới 8 lính của mình thành Imp 650 / Felguard 1300 / Infernal 2400 HP trong 60 s), Lich King (Fury of Frostmourne: kẻ địch chết trong 10 s thành tối đa 12 Ghoul trong 40 s), Drakuru (Scourge of Zul'Drak: 4 Scourge Troll + 1 mỗi 4 hồn, 40 s), Zovaal (Golem of Hate 1800 HP) | Tăng theo số lượng quân |
 
@@ -125,13 +128,13 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 
 ## Skill: quy mô sát thương thuần ở cấp 1 (từ tooltip)
 - **Burst một mục tiêu**: Xal'atath Harbinger's Consumption (3 s: 8% máu tối đa hero / 12% lính + 0,6×INT mỗi giây, hút về), Varian Twin Blades (10×50 = 500 + stun), Zovaal Sentence (100 lan + giết kẻ <10%).
-- **Diện rộng**: Keleseth Fel Flame (120, +15% mỗi lính đồng minh quanh hắn, tối đa +75%), Magni Avatar of the Mountain (400 + 2×STR trong 700, choáng 1,5 s), Drakuru Scourge of Zul'Drak (400 + 2×STR + 20 mỗi hồn trong 700), Anya Rain (8×50), Gathios Shattering Leap (300 + stun 2 s), Winter Mage Freezing Field (12×70), Moonblade Storm (110/s trong 5 s), Azshara Eruption of the Well (130/215/290 + 1×AGI mỗi mục tiêu, trần 700/1300/1950 + 5×AGI, đóng băng) và Sacrificial Divinity (5 đợt × 150 + 1×AGI sát thương thuần / hồi máu).
+- **Diện rộng**: Keleseth Fel Flame (120, +15% mỗi lính đồng minh quanh hắn, tối đa +75%), Magni Avatar of the Mountain (400 + 2×STR trong 700, choáng 1,5 s), Drakuru Scourge of Zul'Drak (400 + 2×STR + 20 mỗi hồn trong 700), Anya Rain (8×50), Gathios Shattering Leap (800 + 4×STR trong 350, choáng 2 s, để lại Consecration), Jan-xi Titan Gas (12 s × (100 + 0,5×STR) trong 800), Winter Mage Freezing Field (12×70), Moonblade Storm (110/s trong 5 s), Azshara Eruption of the Well (130/215/290 + 1×AGI mỗi mục tiêu, trần 700/1300/1950 + 5×AGI, đóng băng) và Sacrificial Divinity (5 đợt × 150 + 1×AGI sát thương thuần / hồi máu).
 - **Ultimate (R) chưa cấp dần theo level** — mọi R chỉ 1 cấp, nên R yếu/mạnh khác nhau rất rõ: Zovaal Golem rất cao; Varian Twin Blades cao; Gods Blessing (Kyrestia) thiên hồi máu.
-- Chưa có số liệu cân bằng thật cho từng cấp của Q/W/E nếu tooltip chỉ ghi cấp 1 (Yrel, Zovaal Sealed... dùng tooltip "Skill [Q] - [Level 1]" mặc định, số thực nằm trong ability data). Tyrande, Ragnok và Ysera (làm lại 12-08), Lich King, Elune, Magni và Drakuru (làm lại 12-09) có tooltip ghi đủ từng cấp.
+- Chưa có số liệu cân bằng thật cho từng cấp của Q/W/E nếu tooltip chỉ ghi cấp 1 (Yrel, Zovaal Sealed... dùng tooltip "Skill [Q] - [Level 1]" mặc định, số thực nằm trong ability data). Tyrande, Ragnok và Ysera (làm lại 12-08), Lich King, Elune, Magni, Drakuru, Gathios và Jan-xi (làm lại 12-09) có tooltip ghi đủ từng cấp.
 
 ## Đề xuất cân bằng (để bạn quyết, không tự sửa)
 1. **Zovaal Unbound**: giảm Str gốc/tăng (46 +5,6 → ~36 +4) hoặc chỉ mở dạng Unbound muộn. Đây là outlier lớn nhất (HP hiệu dụng 8839 vs median 3691).
-2. **Jan-xi**: bỏ override HP 400 hoặc giảm Str +4 → +3; hiện HP L20 3700 và EHP gần gấp đôi median.
+2. **Jan-xi**: bỏ override HP 400 hoặc giảm Str +4 → +3; hiện HP L20 3700 và EHP gần gấp đôi median (đợt 4 ngày 12-09 giữ nguyên thân hình theo đề xuất đã duyệt, chỉ đổi bộ chiêu).
 3. **Xavius**: DPS thô 141 (cao nhất) + chí mạng + tăng tốc ban đêm + giáp 27 → cân nhắc giảm Agi/cấp 2,4 → ~2,0 hoặc hạ HP gốc thêm (đã thấp) để không bị "glass cannon không thể giết".
 4. **Alexstrasza / hero INT gốc**: cân nhắc cho Alexstrasza một phần điểm thuộc tính cấp 11–20 (ví dụ +1/cấp) hoặc tăng Int/cấp; hiện tích thân hình gần thấp nhất (165) dù là hero mới.
 5. **Tyrande/Blademistress**: Agi/cấp +3,0 / +2,3 gần gấp rưỡi – gấp đôi hero gốc (+1,5–1,75). Nếu muốn hero gốc ngang tầm thì nâng hero gốc, hoặc hạ hai hero này.

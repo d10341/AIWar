@@ -16,13 +16,14 @@ gave (rewritten for 1.24 with local variables):
                            R Hand of Destruction (Fatal Strike)
   Zovaal     (STR, melee)  Q Decimator (impale)  W Torment (war stomp)  E Carapace of Domination  R Relentless
                            Domination (charm)
-  Jan-xi     (STR, melee)  Q Titan Strike (Dragon Claw)  W Stomp (thunder clap)  E Mogu Might (bash)
-                           R Devastating Arc (uses the model's Devastating Front / Left / Right animations)
+  Jan-xi     (STR, melee)  reworked 2026-12-09 in janxi.py (innate Titan Construct, the trial of the Vaults at
+                           level 10); this module keeps his model and Hall button
 """
 import os
 import struct
 
 from mpq import MPQ
+import janxi
 
 M = os.environ.get('MAPGEN_MODELS', r'E:\War3\Model')
 DD_PACK = os.environ.get('MAPGEN_DDPACK', os.path.join(M, 'DD Universal Pack v5.1c', 'DD Universal Pack v5.1c.w3x'))
@@ -129,17 +130,7 @@ SPELLS = {
         ('A0Q3', 'AUts', 2, 'E', 'Carapace of Domination', None, 3, None, None, None, {}),
         ('A0Q4', 'ANch', 3, 'R', 'Relentless Domination', None, 1, None, None, None, {}),
     ],
-    JANXI: [
-        ('A0W1', 'AUfn', 0, 'Q', 'Titan Strike', P + 'BTNStampede.blp', 3, [75] * 3, [7] * 3,
-         ['Smashes an enemy for %d damage; %d%% chance to also slam the ground, stunning nearby enemies for 1.5 seconds.'
-          '|n|n|cffffcc00Cooldown:|r 7 seconds.' % a for a in ((80, 20), (150, 30), (220, 40))],
-         dict(ZN, aran=150.0, atar=UNIT_TARGET)),
-        ('A0W2', 'AHtc', 1, 'W', 'Stomp', None, 3, None, None, None, {}),
-        ('A0W3', 'AHbh', 2, 'E', 'Mogu Might', None, 3, None, None, None, {}),
-        ('A0W4', 'AOws', 3, 'R', 'Devastating Arc', P + 'BTNGolemThunderclap.blp', 1, [150], [100],
-         ['Jan-xi sweeps his great blade three times - front, left, right - each arc dealing 200 damage to the enemies '
-          'in front of it within 500.|n|n|cffffcc00Cooldown:|r 100 seconds.'], dict(ZW)),
-    ],
+    # Jan-xi: janxi.spells() (2026-12-09)
 }
 NEW_ABILITIES = [   # (id, base, name, levels, {field: [per level] or value})
     ('A0H5', 'AUcs', 'Nightmare Blades (dummy)', 3, {'Ucs1': [75.0, 125.0, 175.0], 'Ucs2': [1000.0] * 3, 'Ucs3': [800.0] * 3,
@@ -165,8 +156,6 @@ NEW_ABILITIES = [   # (id, base, name, levels, {field: [per level] or value})
     ('A0N7', 'ANca', 'Ravage (cleave)', 1, {'nca1': [0.4], 'aher': 0, 'abpx': 1, 'abpy': 1}),
     ('A0N8', 'AHtb', 'Stun (dummy)', 1, {'Htb1': [0.0], 'adur': [2.0], 'ahdu': [2.0], 'amcs': [0], 'acdn': [0.0],
                                           'aran': [2000.0], 'amat': '', 'amsp': 5000}),
-    ('A0W5', 'AOws', 'Titan Strike (slam dummy)', 1, {'Wrs1': [0.0], 'adur': [1.5], 'ahdu': [1.5], 'aare': [200.0],
-                                                      'amcs': [0], 'acdn': [0.0]}),
 ]
 # (base, class, proper, model, icon, scale, stats, extra, blurb, hall button)
 HERO_DATA = {
@@ -195,15 +184,9 @@ HERO_DATA = {
              'Zovaal, the Jailer of the Maw, bound by a seal: half his might. At level 10 his shadow breaks free - '
              'destroy it, take the Seal of the Jailer and he returns to his true form with 3.5 times his power and new '
              'death spells.', (0, 1)),
-    JANXI: ('Otch', 'Mogu Titan', 'Jan-xi', 'war3mapImported\\Jan-xi.mdl', P + 'BTNArmorGolem.blp', 1.2,
-            [('ustr', 0, 26), ('uagi', 0, 10), ('uint', 0, 14), ('ustp', 2, 3.2), ('uagp', 2, 1.2), ('uinp', 2, 1.4),
-             ('upra', 3, 'STR'), ('ua1b', 0, 0), ('udef', 0, 3)], [('urac', 3, 'other')],
-            'Jan-xi, a colossal mogu titan of the emperor. A melee hero who stomps, stuns and cleaves in great arcs.',
-            (1, 1)),
 }
 INNATE = {YREL: ('A0J9',)}       # unit abilities a hero is born with
-ANIM_NEEDS = {'war3mapImported\\Jan-xi.mdx': ('Gaint Strike', 'Devastating Front', 'Devastating Left', 'Devastating Right'),
-              'war3mapImported\\Denathrius.mdx': ('Attack Spell Slam',),
+ANIM_NEEDS = {'war3mapImported\\Denathrius.mdx': ('Attack Spell Slam',),
               'war3mapImported\\HighExarchYrel.mdx': ('Attack Walk Stand Spin',)}
 
 
@@ -276,6 +259,7 @@ def w3a_entries(h6=None):
                     if leveled(fid):
                         ms.append(F(fid, v, lv))
             out.append((base, nid, ms))
+    out += janxi.w3a_entries()
     for nid, base, name, levels, fields in NEW_ABILITIES:
         ms = [F('anam', name), F('alev', levels)]
         if 'aher' not in fields:
@@ -305,7 +289,8 @@ def units(h6=None):
             ('uhab', 3, ','.join(s[0] for s in sp)), ('uabi', 3, ','.join(('AInv',) + INNATE.get(hid, ()))), ('ufoo', 0, 5),
             ('ubpx', 0, bx), ('ubpy', 0, by),
         ] + stats + extra))
-    return out
+    out.append(('Otch', JANXI, janxi.hero_mods(janxi.MODEL, P + 'BTNArmorGolem.blp')))
+    return out + janxi.units()
 
 
 def files(h6):
@@ -335,7 +320,7 @@ FX = {
 }
 
 JASS = r'''//===========================================================================
-//  Hall of Legends II heroes: Xavius, Yrel, Denathrius, Jan-xi (pack spells rewritten for 1.24)
+//  Hall of Legends II heroes: Xavius, Yrel, Denathrius (pack spells rewritten for 1.24); Jan-xi: janxi.py
 //===========================================================================
 function H6_Ok takes unit u, player p returns boolean
     return GetWidgetLife(u) > 0.405 and IsUnitEnemy(u, p) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MAGIC_IMMUNE) and GetUnitAbilityLevel(u, 'Aloc') == 0
@@ -831,79 +816,6 @@ function DN_Hand takes nothing returns nothing
     set c = null
 endfunction
 
-//---------------------------------------------------------------- Jan-xi
-function JX_Strike takes nothing returns nothing
-    local unit c = GetTriggerUnit()
-    local unit v = GetSpellTargetUnit()
-    local integer lv = GetUnitAbilityLevel(c, 'A0W1')
-    if @A_STRIKE@ >= 0 then
-        call SetUnitAnimationByIndex(c, @A_STRIKE@)
-    endif
-    call DestroyEffect(AddSpecialEffectTarget("@SMASH@", v, "origin"))
-    call UnitDamageTarget(c, v, 10.0 + 70.0 * lv, true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
-    if GetRandomInt(1, 100) <= 10 + 10 * lv then
-        call TriggerSleepAction(0.25)
-        call DestroyEffect(AddSpecialEffect("@STOMP@", GetUnitX(v), GetUnitY(v)))
-        call IssueImmediateOrder(H6_Dummy(GetOwningPlayer(c), GetUnitX(v), GetUnitY(v), 0.0, 'A0W5', 1), "stomp")
-    endif
-    set c = null
-    set v = null
-endfunction
-
-function JX_ArcHit takes unit c, real dir returns nothing
-    local group g = CreateGroup()
-    local unit u
-    local real a
-    local player p = GetOwningPlayer(c)
-    local integer k = 1
-    loop
-        exitwhen k > 4
-        call DestroyEffect(AddSpecialEffect("@DUST@", GetUnitX(c) + 120.0 * k * Cos(dir), GetUnitY(c) + 120.0 * k * Sin(dir)))
-        set k = k + 1
-    endloop
-    call GroupEnumUnitsInRange(g, GetUnitX(c), GetUnitY(c), 500.0, null)
-    loop
-        set u = FirstOfGroup(g)
-        exitwhen u == null
-        call GroupRemoveUnit(g, u)
-        set a = Atan2(GetUnitY(u) - GetUnitY(c), GetUnitX(u) - GetUnitX(c)) - dir
-        if H6_Ok(u, p) and Cos(a) >= 0.5 then
-            call DestroyEffect(AddSpecialEffectTarget("@SMASH@", u, "origin"))
-            call UnitDamageTarget(c, u, 200.0, true, false, ATTACK_TYPE_HERO, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
-        endif
-    endloop
-    call DestroyGroup(g)
-    set g = null
-endfunction
-
-function JX_Arc takes nothing returns nothing
-    local unit c = GetTriggerUnit()
-    local real f = GetUnitFacing(c) * bj_DEGTORAD
-    if @A_FRONT@ >= 0 then
-        call SetUnitAnimationByIndex(c, @A_FRONT@)
-    endif
-    call TriggerSleepAction(0.4)
-    call JX_ArcHit(c, f)
-    call TriggerSleepAction(0.5)
-    if GetWidgetLife(c) > 0.405 then
-        if @A_LEFT@ >= 0 then
-            call SetUnitAnimationByIndex(c, @A_LEFT@)
-        endif
-        call TriggerSleepAction(0.4)
-        call JX_ArcHit(c, f + 1.5708)
-        call TriggerSleepAction(0.5)
-    endif
-    if GetWidgetLife(c) > 0.405 then
-        if @A_RIGHT@ >= 0 then
-            call SetUnitAnimationByIndex(c, @A_RIGHT@)
-        endif
-        call TriggerSleepAction(0.4)
-        call JX_ArcHit(c, f - 1.5708)
-    endif
-    call SetUnitAnimation(c, "stand")
-    set c = null
-endfunction
-
 //---------------------------------------------------------------- dispatch
 function H6_OnSpell takes nothing returns nothing
     local integer id = GetSpellAbilityId()
@@ -927,10 +839,6 @@ function H6_OnSpell takes nothing returns nothing
         call DN_Ravage()
     elseif id == 'A0N4' then
         call DN_Hand()
-    elseif id == 'A0W1' then
-        call JX_Strike()
-    elseif id == 'A0W4' then
-        call JX_Arc()
     endif
 endfunction
 
@@ -961,8 +869,6 @@ def jass(h6):
     for k, v in FX.items():
         s = s.replace(k, v)
     s = s.replace('@A_SPIN@', str(anim['Attack Walk Stand Spin'])).replace('@A_SLAM@', str(anim['Attack Spell Slam']))
-    s = s.replace('@A_STRIKE@', str(anim['Gaint Strike'])).replace('@A_FRONT@', str(anim['Devastating Front']))
-    s = s.replace('@A_LEFT@', str(anim['Devastating Left'])).replace('@A_RIGHT@', str(anim['Devastating Right']))
     s = s.replace('@LIMITS@', ''.join("        call SetPlayerTechMaxAllowed(Player(i), '%s', 1)\n" % h for h, _ in HEROES))
     assert '@' not in s, s[s.index('@') - 40:s.index('@') + 40]
     return s
@@ -970,10 +876,11 @@ def jass(h6):
 
 def inject(script, h6):
     assert script.count('\nendglobals\n') == 1 and script.count('    call InitBlizzard()\n') == 1
-    script = script.replace('\nendglobals\n', '\n' + GLOBALS + 'endglobals\n', 1)
+    script = script.replace('\nendglobals\n', '\n' + GLOBALS + janxi.GLOBALS + 'endglobals\n', 1)
     k = script.index('\nfunction main takes nothing returns nothing')
-    script = script[:k] + '\n' + jass(h6) + script[k:]
-    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call H6_Init()\n', 1)
+    seqs = seq_names(h6['war3mapImported\\Jan-xi.mdx'])
+    script = script[:k] + '\n' + jass(h6) + janxi.jass(janxi.anims(seqs)) + script[k:]
+    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call H6_Init()\n    call JN_Init()\n', 1)
 
 
 # ---------------------------------------------------------------- Hall of Legends II

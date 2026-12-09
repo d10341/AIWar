@@ -11,7 +11,8 @@ invisible in the sandbox; Malande is now Azshara's trial boss).
 Spells - Blizzard abilities with their own numbers where they fit, the rest written for 1.24 (local variables, the
 "Multi Shot" idea from the Forbidden Spell Pack).  One hero never has two abilities on the same base (shared orders).
   Anya     (AGI, ranged)  reworked 2026-12-06 in anya.py (innate Nightstalker, the Great Hunt at level 10)
-  Gathios  (STR, melee)   Q Hammer of Justice  W Consecration  E Retribution Aura  R Shattering Leap
+  Gathios  (STR, melee)   reworked 2026-12-09 in gathios.py (innates Seal of Command + Stolen Light, the trial of
+                          the Sunwell at level 10); this module keeps his model and Hall button
   Azshara  (INT, ranged)  Q Eruption of the Well  W Tides of Zin-Azshari  E Royal Contempt  R Sacrificial Divinity
 """
 import os
@@ -20,6 +21,7 @@ import nazgrim
 import zarahshar
 import xalatath
 import anya
+import gathios
 
 M = os.environ.get('MAPGEN_MODELS', r'E:\War3\Model')
 DD_PACK = os.environ.get('MAPGEN_DDPACK', os.path.join(M, 'DD Universal Pack v5.1c', 'DD Universal Pack v5.1c.w3x'))
@@ -43,6 +45,7 @@ for _k in range(1, 12):                       # the models want their textures a
 for _k in range(1, 11):
     OWN_FILES['Gathios%d.blp' % _k] = os.path.join(_G, 'Gathios%d.blp' % _k)
 OWN_FILES['hair00_04_hd.blp'] = os.path.join(_G, 'hair00_04_hd.blp')
+OWN_FILES.update(gathios.OWN_FILES)              # M'uru (his trial boss)
 PACK_FILES = ['war3mapImported\\instantdummy.mdx']
 
 ZN = {'Ufn1': 0.0, 'Ufn2': 0.0, 'aare': 1.0, 'adur': 0.01, 'ahdu': 0.01}      # Frost Nova with no effect: unit target
@@ -55,30 +58,14 @@ BLACK_ARROW = B1.join(('Abilities', 'Spells', 'Other', 'BlackArrow', 'BlackArrow
 #  mana, cooldown, tips or None, fields)
 SPELLS = {
     ANYA: anya.spells(ZC),           # 2026-12-06 rework: anya.py
-    GATHIOS: [
-        ('A0C1', 'AHtb', 0, 'Q', 'Hammer of Justice', P + 'BTNHammer.blp', 3, None, None, None, {}),
-        ('A0C2', 'AHtc', 1, 'W', 'Consecration', P + 'BTNHolyBolt.blp', 3, [90] * 3, [14] * 3,
-         ['Consecrates the ground under Gathios for 8 seconds: enemies within 300 of that spot take %d damage per '
-          'second.|n|n|cffffcc00Cooldown:|r 14 seconds.' % d for d in (15, 25, 35)], dict(ZT)),
-        ('A0C3', 'AEah', 2, 'E', 'Retribution Aura', None, 3, None, None, None, {}),
-        ('A0C4', 'AUcs', 3, 'R', 'Shattering Leap', P + 'BTNSeaGiantWarStomp.blp', 1, [150], [90],
-         ['Gathios leaps to the target point and shatters the ground: 300 damage and a 2 second stun to enemies within '
-          '300.|n|n|cffffcc00Cooldown:|r 90 seconds.'], dict(ZC, aran=700.0)),
-    ],
+    # Gathios: gathios.spells() (2026-12-09)
 }
 NEW_ABILITIES = [   # (id, base, name, levels, {field: [per level] or value})
-    ('A0C5', 'AHtb', 'Shattering Leap (stun)', 1, {'Htb1': [0.0], 'adur': [2.0], 'ahdu': [2.0], 'amcs': [0],
-                                                   'acdn': [0.0], 'aran': [2000.0], 'amat': '', 'amsp': 5000}),
 ] + anya.NEW_ABILITIES
 # (base, class, proper, model, icon, scale, stats, extra, blurb, hall button)
 HERO_DATA = {
     ANYA: ('Nbrn', 'Dark Ranger', 'Anya', 'war3mapImported\\DarkRangerAnya.mdl', P + 'BTNBansheeRanger.blp', 0.7,
            anya.STATS, [('urac', 3, 'undead')], anya.BLURB, (2, 1)),
-    GATHIOS: ('Hpal', 'Illidari Council', 'Gathios the Shatterer', 'war3mapImported\\Gathios.mdl', P + 'BTNHeroPaladin.blp',
-              0.7, [('ustr', 0, 24), ('uagi', 0, 13), ('uint', 0, 16), ('ustp', 2, 2.8), ('uagp', 2, 1.4),
-                    ('uinp', 2, 1.8), ('upra', 3, 'STR'), ('ua1b', 0, 0), ('udef', 0, 2)], [('urac', 3, 'human')],
-              'Gathios the Shatterer, blood elf paladin of the Illidari Council. A melee hero who stuns, consecrates '
-              'and leaps into battle.', (3, 1)),
 }
 ANIM_NEEDS = {'war3mapImported\\Gathios.mdx': ('Attack Slam 2', 'Spell Slam 2'),
               'war3mapImported\\DarkRangerAnya.mdx': ('Spell throw 1',)}
@@ -190,6 +177,7 @@ def w3a_entries(h7=None):
     out += nazgrim.w3a_entries()
     out += zarahshar.w3a_entries()
     out += xalatath.w3a_entries()
+    out += gathios.w3a_entries()
     for nid, base, name, levels, fields in NEW_ABILITIES:
         ms = [F('anam', name), F('alev', levels), F('aher', 0)]
         for fid, vals in fields.items():
@@ -211,6 +199,7 @@ def units(h7=None):
         ('ushu', 3, ''), ('uaen', 0, 0), ('udea', 0, 0), ('uhom', 0, 1), ('umvt', 3, 'fly'), ('ucol', 2, 0.0),
         ('ufoo', 0, 0), ('umpm', 0, 50000), ('umpi', 0, 50000), ('ucpt', 2, 0.0), ('ucbs', 2, 0.0), ('umvr', 2, 3.0),
         ('usnd', 3, ''), ('upgr', 3, ''), ('utar', 3, ''), ('ulev', 0, 10)])]
+    out.append(('Hpal', GATHIOS, gathios.hero_mods('war3mapImported\\Gathios.mdl', P + 'BTNHeroPaladin.blp')))
     for hid, (base, cls, proper, model, icon, scale, stats, extra, blurb, (bx, by)) in HERO_DATA.items():
         sp = SPELLS[hid]
         names = ', '.join(s[4] for s in sp[:3]) + ' and ' + sp[3][4] + ' (ultimate)'
@@ -221,7 +210,7 @@ def units(h7=None):
             ('uhab', 3, ','.join(s[0] for s in sp)), ('uabi', 3, 'AInv,' + anya.INNATE if hid == ANYA else 'AInv'),
             ('ufoo', 0, 5), ('ubpx', 0, bx), ('ubpy', 0, by),
         ] + stats + extra))
-    return out + anya.units() + azshara.units() + nazgrim.units() + zarahshar.units() + xalatath.units()
+    return out + anya.units() + gathios.units() + azshara.units() + nazgrim.units() + zarahshar.units() + xalatath.units()
 
 
 def files(h7):
@@ -245,173 +234,28 @@ FX = {
 }
 
 JASS = r'''//===========================================================================
-//  Hall of Legends II heroes: Anya, Gathios (Queen Azshara: azshara.py, injected after this)
+//  Hall of Legends II heroes: their hire limits (Anya: anya.py, Gathios: gathios.py, Azshara: azshara.py ...)
 //===========================================================================
-function H7_Ok takes unit u, player p returns boolean
-    return GetWidgetLife(u) > 0.405 and IsUnitEnemy(u, p) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MAGIC_IMMUNE) and GetUnitAbilityLevel(u, 'Aloc') == 0
-endfunction
-
-function H7_Ally takes unit u, player p returns boolean
-    return GetWidgetLife(u) > 0.405 and IsUnitAlly(u, p) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MECHANICAL) and GetUnitAbilityLevel(u, 'Aloc') == 0
-endfunction
-
-function H7_Dummy takes player p, real x, real y, real face, integer abil returns unit
-    local unit d = CreateUnit(p, '@DUMMY@', x, y, face)
-    call UnitApplyTimedLife(d, 'BTLF', 3.0)
-    call UnitAddAbility(d, abil)
-    set bj_lastCreatedUnit = d
-    set d = null
-    return bj_lastCreatedUnit
-endfunction
-
-// damage (and an optional stun) to the enemies in a circle; heal > 0 also heals the friendly units there
-function H7_Area takes unit c, real x, real y, real r, real dmg, boolean stun, real heal returns nothing
-    local group g = CreateGroup()
-    local unit u
-    local player p = GetOwningPlayer(c)
-    call GroupEnumUnitsInRange(g, x, y, r, null)
-    loop
-        set u = FirstOfGroup(g)
-        exitwhen u == null
-        call GroupRemoveUnit(g, u)
-        if dmg > 0.0 and H7_Ok(u, p) then
-            call UnitDamageTarget(c, u, dmg, false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
-            if stun and GetWidgetLife(u) > 0.405 then
-                call IssueTargetOrder(H7_Dummy(p, GetUnitX(u), GetUnitY(u), 0.0, 'A0C5'), "thunderbolt", u)
-            endif
-        elseif heal > 0.0 and H7_Ally(u, p) then
-            call SetWidgetLife(u, GetWidgetLife(u) + heal)
-            call DestroyEffect(AddSpecialEffectTarget("@HEAL@", u, "origin"))
-        endif
-    endloop
-    call DestroyGroup(g)
-    set g = null
-endfunction
-
-//---------------------------------------------------------------- Gathios
-function GT_Consecrate takes nothing returns nothing
-    local unit c = GetTriggerUnit()
-    local real dps = 5.0 + 10.0 * GetUnitAbilityLevel(c, 'A0C2')
-    local real x = GetUnitX(c)
-    local real y = GetUnitY(c)
-    local integer i = 0
-    local integer k
-    local real a
-    loop
-        exitwhen i >= 16
-        set k = 0
-        loop
-            exitwhen k >= 3
-            set a = GetRandomReal(0.0, 6.2832)
-            call DestroyEffect(AddSpecialEffect("@HOLY@", x + GetRandomReal(0.0, 280.0) * Cos(a), y + GetRandomReal(0.0, 280.0) * Sin(a)))
-            set k = k + 1
-        endloop
-        call H7_Area(c, x, y, 300.0, dps * 0.5 + SS_Bonus(c, 0.0625), false, 0.0)
-        call TriggerSleepAction(0.5)
-        set i = i + 1
-    endloop
-    set c = null
-endfunction
-
-function GT_LeapTick takes nothing returns nothing
-    local timer t = GetExpiredTimer()
-    local integer k = GetHandleId(t)
-    local unit c = LoadUnitHandle(H7_HT, k, 0)
-    local integer n = LoadInteger(H7_HT, k, 1) + 1
-    local real sx = LoadReal(H7_HT, k, 2)
-    local real sy = LoadReal(H7_HT, k, 3)
-    local real tx = LoadReal(H7_HT, k, 4)
-    local real ty = LoadReal(H7_HT, k, 5)
-    local real f = n / 20.0
-    if GetWidgetLife(c) > 0.405 then
-        call SetUnitX(c, sx + (tx - sx) * f)
-        call SetUnitY(c, sy + (ty - sy) * f)
-        call SetUnitFlyHeight(c, 1000.0 * f * (1.0 - f), 0.0)
-    endif
-    if n >= 20 or GetWidgetLife(c) <= 0.405 then
-        call SetUnitFlyHeight(c, 0.0, 0.0)
-        call SetUnitPathing(c, true)
-        call PauseUnit(c, false)
-        call SetUnitPosition(c, GetUnitX(c), GetUnitY(c))
-        if GetWidgetLife(c) > 0.405 then
-            if @A_LAND@ >= 0 then
-                call SetUnitAnimationByIndex(c, @A_LAND@)
-            endif
-            call DestroyEffect(AddSpecialEffect("@CLAP@", GetUnitX(c), GetUnitY(c)))
-            call DestroyEffect(AddSpecialEffect("@STOMP@", GetUnitX(c), GetUnitY(c)))
-            call DestroyEffect(AddSpecialEffect("@DUST@", GetUnitX(c), GetUnitY(c)))
-            call TerrainDeformCrater(GetUnitX(c), GetUnitY(c), 300.0, 50.0, 500, false)
-            call H7_Area(c, GetUnitX(c), GetUnitY(c), 300.0, 300.0 + SS_Bonus(c, 2.0), true, 0.0)
-        endif
-        call FlushChildHashtable(H7_HT, k)
-        call PauseTimer(t)
-        call DestroyTimer(t)
-    else
-        call SaveInteger(H7_HT, k, 1, n)
-    endif
-    set t = null
-    set c = null
-endfunction
-
-function GT_Leap takes nothing returns nothing
-    local unit c = GetTriggerUnit()
-    local timer t = CreateTimer()
-    local integer k = GetHandleId(t)
-    call SaveUnitHandle(H7_HT, k, 0, c)
-    call SaveInteger(H7_HT, k, 1, 0)
-    call SaveReal(H7_HT, k, 2, GetUnitX(c))
-    call SaveReal(H7_HT, k, 3, GetUnitY(c))
-    call SaveReal(H7_HT, k, 4, GetSpellTargetX())
-    call SaveReal(H7_HT, k, 5, GetSpellTargetY())
-    call UnitAddAbility(c, 'Amrf')
-    call UnitRemoveAbility(c, 'Amrf')
-    call SetUnitPathing(c, false)
-    call PauseUnit(c, true)
-    if @A_LEAP@ >= 0 then
-        call SetUnitAnimationByIndex(c, @A_LEAP@)
-    endif
-    call TimerStart(t, 0.03, true, function GT_LeapTick)
-    set t = null
-    set c = null
-endfunction
-
-//---------------------------------------------------------------- dispatch
-function H7_OnSpell takes nothing returns nothing
-    local integer id = GetSpellAbilityId()
-    if id == 'A0C2' then
-        call GT_Consecrate()
-    elseif id == 'A0C4' then
-        call GT_Leap()
-    endif
-endfunction
-
 function H7_Init takes nothing returns nothing
-    local trigger t = CreateTrigger()
     local integer i = 0
     set H7_HT = InitHashtable()
-    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)
-    call TriggerAddAction(t, function H7_OnSpell)
     loop
         exitwhen i > 11
 @LIMITS@        set i = i + 1
     endloop
-    set t = null
 endfunction
 
 '''
 
-GLOBALS = '''    // ---- Hall of Legends II heroes (Anya, Gathios)
+GLOBALS = '''    // ---- Hall of Legends II heroes (their hire limits)
     hashtable H7_HT = null
 '''
 
 
 def jass(h7):
-    anim = h7['__anim__']
     s = JASS
     for k, v in FX.items():
         s = s.replace(k, v)
-    s = s.replace('@A_THROW@', str(anim['Spell throw 1'])).replace('@A_LEAP@', str(anim['Attack Slam 2']))
-    s = s.replace('@A_LAND@', str(anim['Spell Slam 2']))
     s = s.replace('@LIMITS@', ''.join("        call SetPlayerTechMaxAllowed(Player(i), '%s', 1)\n" % h for h, _ in HEROES))
     assert '@' not in s, s[s.index('@') - 40:s.index('@') + 40]
     return s
@@ -419,7 +263,7 @@ def jass(h7):
 
 def inject(script, h7):
     assert script.count('\nendglobals\n') == 1 and script.count('    call InitBlizzard()\n') == 1
-    script = script.replace('\nendglobals\n', '\n' + GLOBALS + anya.GLOBALS + azshara.GLOBALS + nazgrim.GLOBALS + zarahshar.GLOBALS + xalatath.GLOBALS + 'endglobals\n', 1)
+    script = script.replace('\nendglobals\n', '\n' + GLOBALS + anya.GLOBALS + gathios.GLOBALS + azshara.GLOBALS + nazgrim.GLOBALS + zarahshar.GLOBALS + xalatath.GLOBALS + 'endglobals\n', 1)
     k = script.index('\nfunction main takes nothing returns nothing')
-    script = script[:k] + '\n' + jass(h7) + anya.jass(h7['__anim__']['Spell throw 1']) + azshara.jass() + nazgrim.jass() + zarahshar.jass() + xalatath.jass() + script[k:]
-    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call H7_Init()\n    call AY_Init()\n    call AZ_Init()\n    call NZ_Init()\n    call ZR_Init()\n    call XL_Init()\n', 1)
+    script = script[:k] + '\n' + jass(h7) + anya.jass(h7['__anim__']['Spell throw 1']) + gathios.jass(h7['__anim__']) + azshara.jass() + nazgrim.jass() + zarahshar.jass() + xalatath.jass() + script[k:]
+    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call H7_Init()\n    call AY_Init()\n    call GA_Init()\n    call AZ_Init()\n    call NZ_Init()\n    call ZR_Init()\n    call XL_Init()\n', 1)

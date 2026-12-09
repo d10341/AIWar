@@ -29,7 +29,7 @@ def has_layer(path):
     j = m.read('war3map.j').decode('utf-8', 'replace')
     m.f.close()
     assert 'function VW_Init' not in j, path + ' is already patched - give the MapGen sandbox or its cm_layer base'
-    return 'function JX_Init' in j           # Jan-xi's rework comes with the cm_layer hero edits
+    return 'function MO_RegisterNew' in j    # Mor'Ladim's kit comes with the cm_layer hero edits
 
 
 def build(src, dst):

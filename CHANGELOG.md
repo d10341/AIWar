@@ -2,6 +2,61 @@
 
 ## 2026-12-09
 
+### Đợt nâng cấp tướng 4: Gathios và Jan-xi thành tướng solo, có khảo nghiệm cấp 10
+Theo đề xuất đã duyệt ngày 12-08. Hai tướng dựng theo khung solo của Ragnok / Ysera: không aura, không buff quân. Chỉ chính tướng gây được sát thương lên boss (người chơi máy: mọi lính của người đó). Thua nếu tướng chết hoặc ở xa boss hơn 2500 quá 15 s; boss quay lại sau 120 s. Thắng thì có danh hiệu, bộ chiêu mạnh hơn và một món đồ ngang Font of Power. Code mới ở `MapGen/gathios.py` và `MapGen/janxi.py`; `heroes7.py` và `heroes6.py` chỉ còn giữ model và nút ở Hall of Legends II của hai tướng.
+
+#### Gathios the Shatterer (`H0GA`)
+- **Bỏ bộ chiêu cũ** (Storm Bolt với số của game, Consecration thường, Retribution Aura cho cả quân, cú nhảy dựng trên Carrion Swarm).
+- **Thân hình:** STR 27 / AGI 15 / INT 18, tăng +3,0 / +1,6 / +2,0 mỗi cấp, giáp 5, +4 sát thương gốc. Trước đây 24/13/16, giáp 2.
+- **Nội tại Seal of Command** (`A0C6`): cứ đòn đánh thứ 3 nổ Ánh Sáng: 60 + 0,8×STR cho mục tiêu và mọi kẻ địch trong 200.
+- **Nội tại Stolen Light** (`A0C7`): mỗi lần dùng Q, W hoặc R được 1 Light, tối đa 5. Tất cả mất sau 20 s không thêm Light. Mỗi Light: +5% sát thương (đòn đánh và chiêu) và hút 5% sát thương đòn đánh thành máu.
+- **Q Hammer of Justice** (Storm Bolt thật, một kẻ địch, tầm 650): khi búa trúng gây 250/400/550 + 1,5×STR, choáng 1,5/2/2,5 s. Hồi 9 s, 90/100/110 mana.
+- **W Consecration:** đất thánh 8 s dưới chân, mỗi 0,5 s gây 20/30/40 + 0,2×STR cho kẻ địch trong 300 (tổng 320/480/640 + 3,2×STR). Khi đứng trên Consecration của mình ông có +5 giáp (`A0C9`). Hồi 14 s, 100/110/120 mana.
+- **E Blessing of Protection** (bị động): nhận ít hơn 15/25/35% sát thương phép. Khi một đòn đánh sắp làm máu xuống dưới 30%, đòn đánh không làm ông mất máu trong 3 s (hồi 40 s).
+- **R Shattering Leap** (nhắm điểm, tầm 800): nhảy tới, giữ anim Attack Slam 2 / Spell Slam 2 như cũ. Gây 800 + 4×STR cho kẻ địch trong 350, choáng 2 s, để lại một Consecration theo cấp W (ít nhất cấp 1). Hồi 75 s, 150 mana.
+- **Khảo nghiệm cấp 10 – Sunwell:** M'uru (`n1C1`, model Naaru trắng mới nhập, 10000 máu, giáp 6, đánh xa 600) hiện 500 trước mặt ông và đứng yên.
+  - Negative Energy mỗi 6 s: tia nhảy từ Gathios sang tối đa 4 kẻ địch, mỗi lần 150.
+  - Darkness mỗi 12 s: đánh dấu chỗ Gathios, 1,5 s sau thành vùng tối 6 s, 40 mỗi 0,5 s trong 250.
+  - Từ giây thứ 10, cứ 25 s gọi 2 Voidwalker, sống 60 s.
+  - Còn 50% máu: M'uru sụp thành **Entropius**. Nó tô tím, to ×1,25, đánh mạnh và nhanh ×1,3, bắt đầu di chuyển, và gọi Greater Voidwalker.
+  - Black Hole của Entropius mỗi 10 s: đánh dấu chỗ Gathios, 1,5 s sau mở hố 6 s, hút mọi kẻ địch trong 500 về tâm (180/s), 50 mỗi 0,5 s trong 200.
+  - Thắng: nghi lễ 3 s, rồi thành **Gathios, Light of M'uru**: Seal of Command mỗi đòn thứ 2.
+  - Phần thưởng **Light of M'uru** (`I1C1`): +50 STR, +1500 máu, +15 giáp, +40% tốc đánh, hút máu 20%, +60 tốc chạy, chiêu +25%. Hammer of Justice nảy thêm sang 2 kẻ địch trong 500 (cùng sát thương, choáng 1 s).
+- **AI:** Q `thunderbolt` nhắm kẻ địch (650), W `thunderclap` khi địch gần (300), E bị động, R `shockwave` nhắm điểm (800).
+
+#### Jan-xi (`H0JX`)
+- **Bỏ cả hai bộ chiêu cũ:** bộ của MapGen (Titan Strike, Stomp, Mogu Might, Devastating Arc) và bộ "bulwark" của lớp AI Commander (Titan Hide, Mogu Retribution, Stone Stance, Colossus). `cm_layer` không còn sửa Jan-xi.
+- **Thân hình giữ nguyên:** STR 36 +4,0, AGI 10 +1,2, INT 14 +1,4, giáp 5, máu gốc 400.
+- **Nội tại Titan Construct** (`A0W6`): đòn đánh vào ông giảm 20%. Cứ đòn thứ 4 là Titan Strike (anim Gaint Strike): 50 + 1×STR cho kẻ địch trong 250 quanh mục tiêu, giáp −5 trong 6 s (`A0W7`).
+- **Q Devastating Combo** (một kẻ địch, tầm 250, giữ chiêu 2,9 s): ba nhát chém trước → trái → phải bằng anim Devastating Front / Left / Right, chạy nhanh ×1,5. Mỗi nhát gây 120/190/260 + 0,6×STR cho kẻ địch trong hình quạt 120°, bán kính 400, giáp −5 trong 6 s. Di chuyển thì ngắt combo. Hồi 10 s, 90/100/110 mana.
+- **W Stomp:** 160/260/360 + 1×STR cho kẻ địch trong 350, choáng 1,25/1,5/1,75 s. Hồi 10 s, 80/90/100 mana.
+- **E Magnetic Armor:** kẻ địch trong 500 bị từ hóa 6/7/8 s. Đứa nào đi xa hơn 400 thì bị kéo về (500/s). Ông nhận ít hơn 20/30/40% sát thương từ chúng. Hồi 16/14/12 s, 75 mana.
+- **R Titan Gas:** khí cháy 12 s quanh ông, mỗi giây 100 + 0,5×STR cho kẻ địch trong 800. Trong lúc đó ông gây thêm 50% sát thương và đánh nhanh hơn 30% (`A0W8`). Hồi 90 s, 175 mana.
+- **Khảo nghiệm cấp 10 – Mogu'shan Vaults:** Qin-xi (`n1W1`, chính model Jan-xi tô xanh, ×1,4, 10000 máu, giáp 8, đánh 100–120).
+  - Combo mỗi 10 s: Qin-xi đứng lại và đánh dấu 3 cung (đỏ phía trước, cam bên trái, vàng bên phải). Ba cung chém lần lượt ở 1,2 / 2,0 / 2,8 s, mỗi cung 280 trong 450. Chỉ phía sau nó là an toàn.
+  - Từ giây thứ 8, cứ 20 s (nửa sau 15 s) một golem thức dậy, lần lượt:
+    - Golem of Rage (`n1W2`): nhanh và mạnh.
+    - Golem of Strength (`n1W3`): 2500 máu.
+    - Golem of Courage (`n1W4`): khi nó còn đứng, Qin-xi nhận ít hơn 50% sát thương.
+    - Golem sống 60 s.
+  - Còn 50% máu: Titan Gas phủ cả khu (40 mỗi giây trong 1200), Qin-xi đánh nhanh ×1,3.
+  - Thắng: nghi lễ 3 s, rồi thành **Jan-xi, Will of the Emperor**: Devastating Combo thêm nhát xoay thứ 4 quanh mình.
+  - Phần thưởng **Core of the Emperor's Will** (`I1W1`): +50 STR, +2000 máu, +20 giáp, +40% tốc đánh, hút máu 20%, +60 tốc chạy, chiêu +25%.
+  - Mối kình địch giữa hai cỗ máy là cách kể riêng của map.
+- **AI:** Q `shadowstrike` nhắm kẻ địch (250). W `stomp` (350), E `roar` (450) và R `avatar` (700) dùng khi địch ở gần.
+
+#### Chung
+- `cm_layer` (map và sandbox): bỏ 9 đoạn sửa script của Jan-xi, các biến `jx*`, dòng gọi `JX_RegisterNew` khi thuê, và các bản ghi `H0JX`, `A0W1`–`A0W4`, `A0WA`–`A0WC`.
+- `build_sandbox.py` nhận ra lớp cm_layer bằng `MO_RegisterNew` (của Mor'Ladim) thay cho `JX_Init`. `patch_denathrius` gắn `DN2_Init` ngay sau dòng tạo hashtable của `H6_Init`.
+- `_aiw_src/patch_map.py`: thêm `patch_gathios_janxi`, thay dòng AI 80–83 của Gathios và 70–73 của Jan-xi.
+- `ss_data.py`: thêm `A0T`, `A0C`, `A0W` vào danh sách bỏ qua, vì chiêu của ba tướng này tự tính theo STR trong JASS. Việc này cũng sửa lỗi Soul Swarm của Drakuru có hai dòng "Grows with Strength" trong tooltip.
+- `objects.py` thêm hai món đồ thưởng.
+- Sandbox: trang mới "Hero trials 4" có 4 nút: M'uru comes now, become the Light of M'uru now, Qin-xi comes now, be the Will of the Emperor now. Trang khảo nghiệm đầu có thêm nút "More trials (Gathios, Jan-xi)...".
+- Model M'uru: Naaru (White) của Zenonoth, Blizzard Entertainment, trong `E:\War3\Model\Golem\Naaru COLOR VARIATIONS`. Nhập kèm 6 texture ở gốc map. Model chỉ có anim Stand nên M'uru đánh mà không có động tác, và biến mất khi chết.
+- Lời thoại của M'uru, Qin-xi, Gathios và Jan-xi đều tự viết.
+- HERO_COMPARE: cập nhật dòng `H0GA` (hạng 6, tích 628) và `H0JX`. Thêm hai khảo nghiệm và cộng dồn Light vào bảng phát triển.
+- Build lại sandbox + 12 map: OK, jasscheck 0 lỗi, pjass 13/13; cả 12 map có `GA_Init` / `JN_Init` / `DN2_Init`, đủ file model và dòng AI mới, không còn mã Jan-xi cũ. **Chưa thử trong game.**
+
 ### Đợt nâng cấp tướng 3: Magni và Drakuru thành tướng chủng tộc, có khảo nghiệm cấp 10
 Theo đề xuất đã duyệt ngày 12-08. Người chơi đã đồng ý một chủng tộc có thể có hai tướng chủng tộc: Magni đứng cạnh Varian (Human), Drakuru cạnh Nazgrim (Orc). Mỗi người chỉ buff nhánh quân của mình nên không trùng. Hai tướng dựng theo khung của Lich King / Nazgrim: 7 bậc khảo nghiệm theo food như Thrall, quân được đánh boss, rơi đồ theo bậc, thắng thì biến hình vĩnh viễn. Code mới ở `MapGen/magni.py` và `MapGen/drakuru.py`; `ddheroes.py` chỉ còn chuyển tiếp sang `magni.py` (không đọc gói DD Universal Pack cho Magni nữa), `heroes3.py` nối Drakuru vào và chỉ còn giữ Anayel.
 

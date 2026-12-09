@@ -68,6 +68,7 @@ def patch_script(j):
     j = patch_lichking(j)
     j = patch_elune(j)
     j = patch_magni_drakuru(j)
+    j = patch_gathios_janxi(j)
     j = patch_ch_taken(j)
     import lv_data
     j = lv_data.soul_binder_script(j)          # Alexstrasza's Soul Binder at hero level 20 (sb_code.j)
@@ -157,6 +158,27 @@ def patch_magni_drakuru(j):
                                       ('A0T4', 'stomp', 1, 700.0, 1, 6)]))
     j = _ch_alias(j, 'H0MH', 'H0MG')
     return _ch_alias(j, 'H0DL', 'H0DK')
+
+def patch_gathios_janxi(j):
+    """Gathios (row 16 = rows 80-83, A0C1-A0C4) and Jan-xi (row 14 = rows 70-73, A0W1-A0W4) were reworked as solo
+    heroes with trials (MapGen gathios.py / janxi.py, 2026-12-09).  Gathios: Q Hammer of Justice = a real Storm Bolt on
+    an enemy unit (thunderbolt, kind 2), W Consecration = no-target when enemies are close (Channel, thunderclap,
+    kind 1), E Blessing of Protection = passive, R Shattering Leap = a point (Channel, shockwave, kind 3).  Jan-xi:
+    Q Devastating Combo = an enemy unit at melee range (Channel, shadowstrike, kind 2), W Stomp, E Magnetic Armor and
+    R Titan Gas = no-target when enemies are close (Channel stomp / roar / avatar, kind 1).  Their old rows came from
+    the cm_layer (Jan-xi's bulwark kit, which cm_layer no longer carries)."""
+    old_ga = _ch_rows(80, [('A0C1', 'thunderbolt', 2, 700.0, 3, 1), ('A0C2', 'thunderclap', 1, 700.0, 3, 1),
+                           ('A0C3', None, 0, 0.0, 3, 1), ('A0C4', 'carrionswarm', 3, 700.0, 1, 6)])
+    j = sub1(j, old_ga, _ch_rows(80, [('A0C1', 'thunderbolt', 2, 650.0, 3, 1),
+                                      ('A0C2', 'thunderclap', 1, 300.0, 3, 1),
+                                      ('A0C3', None, 0, 0.0, 3, 1),
+                                      ('A0C4', 'shockwave', 3, 800.0, 1, 6)]))
+    old_jx = _ch_rows(70, [('A0W1', None, 0, 0.0, 3, 1), ('A0W2', None, 0, 0.0, 3, 1),
+                           ('A0W3', 'avatar', 1, 700.0, 3, 1), ('A0W4', 'stoneform', 1, 700.0, 1, 6)])
+    return sub1(j, old_jx, _ch_rows(70, [('A0W1', 'shadowstrike', 2, 250.0, 3, 1),
+                                         ('A0W2', 'stomp', 1, 350.0, 3, 1),
+                                         ('A0W3', 'roar', 1, 450.0, 3, 1),
+                                         ('A0W4', 'avatar', 1, 700.0, 1, 6)]))
 
 def patch_ch_taken(j):
     """CH_Taken (no two AI heroes of a team alike) compared unit type ids, so a hero in its morphed form (Lich King
@@ -318,8 +340,9 @@ def patch_denathrius(j, ai=True):
     j = sub1(j, '\nfunction H6_OnSpell takes nothing returns nothing\n', '\n' + code + '\nfunction H6_OnSpell takes nothing returns nothing\n')
     j = sub1(j, "    elseif id == 'A0N1' then\n        call DN_Hunter()\n    elseif id == 'A0N2' then\n        call DN_Pain()\n    elseif id == 'A0N3' then\n        call DN_Ravage()\n    elseif id == 'A0N4' then\n        call DN_Hand()\n",
              "    elseif id == 'A0N4' then\n        call DN2_Reap()\n")
-    j = sub1(j, '    call JX_Init()\n    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)\n    call TriggerAddAction(t, function H6_OnSpell)\n',
-             '    call JX_Init()\n    call DN2_Init()\n    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)\n    call TriggerAddAction(t, function H6_OnSpell)\n')
+    # 2026-12-09: Jan-xi left the cm_layer (janxi.py), so DN2_Init follows the hashtable line
+    j = sub1(j, '    set H6_HT = InitHashtable()\n    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)\n',
+             '    set H6_HT = InitHashtable()\n    call DN2_Init()\n    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_SPELL_EFFECT)\n')
     if not ai:
         return j
     # AI table: Q, W, E are passives now (no order, kind 0); R is a target spell
