@@ -65,6 +65,10 @@ SK_COST, SK_CD = 150, 33.0            # cooldown was 100 (2026-12-05 user: a thi
 # new: no soldier to take -> he sacrifices SK_BLOOD of his own maximum life (never below 1) for an Infernal and two
 # Felguards
 SK_BLOOD = 0.30
+# Keleseth's level-10 trial (MapGen kiljaeden.py, 2026-12-09, hero upgrade batch 6c): the Fel Prince (KJ_Won[player])
+# takes KJ_SK_MORE more soldiers with the Skull and its demons live KJ_SK_DUR2 s; the Sigil of Kil'jaeden (KJ_TROPHY)
+# carried: Fel Flame x (1 + KJ_FF).  kiljaeden.py has the same numbers (SK_MORE, SK_DUR2, TR_FF, TROPHY).
+KJ_SK_MORE, KJ_SK_DUR2, KJ_FF, KJ_TROPHY = 4, 90.0, 0.25, 'I1J1'
 SK_TIER = (2, 4)              # unit level <= 2: Imp, <= 4: Felguard, higher: Infernal
 FAST = 0.04                   # period of the fireball timer in gd_code.j
 # Betrayer (innate): allied units and heroes within BT_R get x BT_X critical strike chance and + BT_ADD critical
@@ -115,9 +119,9 @@ def fs_text(lv):
 def ff_text(lv):
     return ('Hurls a ball of green fel fire at the target area: %s damage to every enemy within %d. Keleseth draws on '
             'the troops around him: every allied soldier within %d of him adds %s damage, up to %d soldiers (%s). '
-            'Alone he burns weaker.|n|n%s %d seconds.'
+            'Alone he burns weaker. With the Sigil of Kil\'jaeden: %s damage.|n|n%s %d seconds.'
             % (G % FF_DMG[lv - 1], FF_AOE, FF_ALLY_R, G % ('+' + pct(FF_BONUS)), FF_MAXN,
-               G % ('+' + pct(FF_BONUS * FF_MAXN)), Y % 'Cooldown:', FF_CD))
+               G % ('+' + pct(FF_BONUS * FF_MAXN)), G % ('+' + pct(KJ_FF)), Y % 'Cooldown:', FF_CD))
 
 
 def dp_text(lv):
@@ -137,8 +141,10 @@ def sk_text():
                Y % 'Level %d-%d:' % (SK_TIER[0] + 1, SK_TIER[1]), demon_stats(1),
                Y % 'Level %d and higher:' % (SK_TIER[1] + 1), demon_stats(2), Y % 'Cooldown:', SK_CD))
             .replace('|n|n' + Y % 'Cooldown:', '|nNo soldier near him: he sacrifices %s of his own maximum life '
-                     'instead (he cannot die from it) and an Infernal and two Felguards rise from his blood.|n|n'
-                     % (G % pct(SK_BLOOD)) + Y % 'Cooldown:'))
+                     'instead (he cannot die from it) and an Infernal and two Felguards rise from his blood.|n'
+                     'The Fel Prince (Kil\'jaeden\'s trial at level 10) takes up to %s soldiers and his demons '
+                     'live %s seconds.|n|n'
+                     % (G % pct(SK_BLOOD), G % (SK_N + KJ_SK_MORE), G % ('%d' % KJ_SK_DUR2)) + Y % 'Cooldown:'))
 
 
 def demon_stats(i):
@@ -271,6 +277,8 @@ def jass(name='gd_code.j'):
         'SK_N': '%d' % SK_N, 'SK_R': '%.1f' % SK_R, 'SK_DUR': '%.1f' % SK_DUR, 'SK_BLOOD': '%.3f' % SK_BLOOD,
         'FS_BLAST': '%.3f' % FS_BLAST, 'FS_BLAST_R': '%.1f' % FS_BLAST_R,
         'T1': '%d' % SK_TIER[0], 'T2': '%d' % SK_TIER[1], 'BT_R': '%.1f' % BT_R, 'BT_AB': BT_AB,
+        'KJ_SK_MORE': '%d' % KJ_SK_MORE, 'KJ_SK_DUR2': '%.1f' % KJ_SK_DUR2, 'KJ_FF': '%.3f' % KJ_FF,
+        'KJ_TROPHY': KJ_TROPHY,
     }
     rep.update({k: esc(v) for k, v in ART.items()})
     for k, v in rep.items():

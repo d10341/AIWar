@@ -15,6 +15,7 @@ Spells (Keleseth is a San'layn blood prince - a caster):
 import os
 
 from mpq import MPQ
+import kiljaeden
 
 MODEL_DIR = os.environ.get('MAPGEN_KELESETH', r'E:\War3\Model\Prince Keleseth Icecrown Citadel Boss - Darkfallen')
 DD_PACK = os.environ.get('MAPGEN_DDPACK', r'E:\War3\Model\DD Universal Pack v5.1c\DD Universal Pack v5.1c.w3x')
@@ -25,6 +26,7 @@ PD = 'ReplaceableTextures' + B1 + 'CommandButtonsDisabled' + B1
 
 HERO, NUCLEUS, DUMMY = 'H0KL', 'n0KN', 'h0KD'
 HEROES = [(HERO, 'Keleseth')]
+assert kiljaeden.HERO == HERO
 TAVERN = []                          # tavern extras (none: Keleseth moved to the Hall of Legends II)
 _BOSS = os.path.join(MODEL_DIR, 'Prince Keleseth Icecrown Citadel Boss Darkfallen')
 _ICON = os.path.join(MODEL_DIR, 'Prince Keleseth Warcraft III Classic Darkfallen')
@@ -130,7 +132,7 @@ def w3a_entries(h5=None):
         for fid, vals in fields.items():
             ms += [F(fid, v, lv) for lv, v in enumerate(vals, 1)]
         out.append((base, nid, ms))
-    return out
+    return out + kiljaeden.w3a_entries()
 
 
 def w3h_entries(h5=None):
@@ -157,7 +159,7 @@ def units(h5=None):
             ('ua1m', 3, B1.join(('Abilities', 'Weapons', 'ZigguratMissile', 'ZigguratMissile.mdl'))),
             ('ubpx', 0, 0), ('ubpy', 0, 0),
         ] + STATS),
-    ]
+    ] + kiljaeden.units()
 
 
 def files(h5):
@@ -281,5 +283,8 @@ def jass():
 def inject(script, h5):
     assert script.count('    call InitBlizzard()\n') == 1
     k = script.index('\nfunction main takes nothing returns nothing')
-    script = script[:k] + '\n' + jass() + script[k:]
-    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call KL_Init()\n', 1)
+    assert script.count('\nendglobals\n') == 1
+    script = script.replace('\nendglobals\n', '\n' + kiljaeden.GLOBALS + 'endglobals\n', 1)
+    k = script.index('\nfunction main takes nothing returns nothing')
+    script = script[:k] + '\n' + jass() + kiljaeden.jass() + script[k:]
+    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call KL_Init()\n    call KJ_Init()\n', 1)

@@ -4,3 +4,4 @@
     group   dnBuf = null
     integer dnTick = 0
     boolean dnBusy = false
+    group   dnBurn = null

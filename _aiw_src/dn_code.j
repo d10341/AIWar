@@ -11,6 +11,9 @@
 //  2026-12-05: Remornia (A0NE icon; his attacks cleave and steal life), E life steal for the undead in the aura,
 //  Q every @RAISE_EVERY@ s within @RAISE_R@, R takes more and the reaped rise as skeletons (dn_data.py has the numbers)
 //  W also gives +@W_AS@% attack speed per undead (A0ND, level = count), the same at every level and not tied to STR.
+//  2026-12-09, the Shade of Kael'thas trial (MapGen kaelthas.py): Lord of Revendreth (KT_Won[player]) - W keeps
+//  @KT_KEEP@ per further undead instead of 0.9, Reap twice per cooldown (KT_HT key 20 on him); the Ember of the Sun King
+//  (@KT_TROPHY@) carried - his skeletons burn (dnBurn, their fire at KT_HT key 30).
 //===========================================================================
 function DN2_IsUndead takes unit u returns boolean
     return IsUnitType(u, UNIT_TYPE_UNDEAD) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and GetWidgetLife(u) > 0.405 and GetUnitAbilityLevel(u, 'Aloc') == 0
@@ -41,6 +44,10 @@ function DN2_Skel takes unit c, real x, real y returns nothing
     call BlzSetUnitBaseDamage(s, BlzGetUnitBaseDamage(s, 0) + R2I(SS_Bonus(c, @Q_DMG@)), 0)
     call BlzSetUnitMaxHP(s, BlzGetUnitMaxHP(s) + R2I(SS_Bonus(c, @Q_HP@)))
     call SetWidgetLife(s, I2R(BlzGetUnitMaxHP(s)))
+    if UnitHasItemOfTypeBJ(c, '@KT_TROPHY@') then
+        call SaveEffectHandle(KT_HT, GetHandleId(s), 30, AddSpecialEffectTarget("Abilities\\Spells\\Other\\ImmolationRed\\ImmolationRedTarget.mdl", s, "origin"))
+        call GroupAddUnit(dnBurn, s)
+    endif
     call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Undead\\RaiseSkeletonWarrior\\RaiseSkeleton.mdl", x, y))
     set s = null
 endfunction
@@ -149,6 +156,37 @@ function DN2_SetSpeed takes unit c, integer n returns nothing
     endif
 endfunction
 
+// the Ember of the Sun King: every second each burning skeleton hurts the enemies around it
+function DN2_BurnEach takes nothing returns nothing
+    local unit s = GetEnumUnit()
+    local group g
+    local unit u
+    local player p
+    if GetWidgetLife(s) <= 0.405 then
+        call DestroyEffect(LoadEffectHandle(KT_HT, GetHandleId(s), 30))
+        call RemoveSavedHandle(KT_HT, GetHandleId(s), 30)
+        call GroupRemoveUnit(dnBurn, s)
+        set s = null
+        return
+    endif
+    set p = GetOwningPlayer(s)
+    set g = CreateGroup()
+    call GroupEnumUnitsInRange(g, GetUnitX(s), GetUnitY(s), @KT_BURN_R@, null)
+    loop
+        set u = FirstOfGroup(g)
+        exitwhen u == null
+        call GroupRemoveUnit(g, u)
+        if GetWidgetLife(u) > 0.405 and IsUnitEnemy(u, p) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MAGIC_IMMUNE) and GetUnitAbilityLevel(u, 'Aloc') == 0 then
+            call UnitDamageTarget(s, u, @KT_BURN_DMG@, false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_FIRE, WEAPON_TYPE_WHOKNOWS)
+        endif
+    endloop
+    call DestroyGroup(g)
+    set g = null
+    set s = null
+    set u = null
+    set p = null
+endfunction
+
 function DN2_Tick takes nothing returns nothing
     local integer i = 0
     local integer lq
@@ -159,6 +197,7 @@ function DN2_Tick takes nothing returns nothing
     local integer edmg = 0
     local real bonus
     local real term
+    local real keep
     local group g
     local unit c
     local unit u
@@ -221,11 +260,15 @@ function DN2_Tick takes nothing returns nothing
                     // first undead gives (2 + level) + @W_STR@ x STR, each further one 10% less than the one before
                     set bonus = 0.0
                     set term = 2.0 + lw + SS_Bonus(c, @W_STR@)
+                    set keep = 0.9
+                    if KT_Won[i] then
+                        set keep = @KT_KEEP@
+                    endif
                     set k = 0
                     loop
                         exitwhen k >= cnt
                         set bonus = bonus + term
-                        set term = term * 0.9
+                        set term = term * keep
                         set k = k + 1
                     endloop
                     call DN2_SetDamage(c, R2I(bonus + 0.5))
@@ -235,6 +278,9 @@ function DN2_Tick takes nothing returns nothing
         endif
         set i = i + 1
     endloop
+    if ModuloInteger(dnTick, 2) == 0 then
+        call ForGroup(dnBurn, function DN2_BurnEach)
+    endif
     call DN2_Strip()
     set c = null
     set u = null
@@ -282,6 +328,15 @@ function DN2_Reap takes nothing returns nothing
         call DN2_Skel(c, x, y)
     endif
     call TriggerSleepAction(0.5)
+    // Lord of Revendreth: every cooldown gives two Reaps (KT_HT key 20 = the second one is used up next)
+    if KT_Won[GetPlayerId(GetOwningPlayer(c))] then
+        if LoadInteger(KT_HT, GetHandleId(c), 20) == 0 then
+            call SaveInteger(KT_HT, GetHandleId(c), 20, 1)
+            call BlzEndUnitAbilityCooldown(c, 'A0N4')
+        else
+            call SaveInteger(KT_HT, GetHandleId(c), 20, 0)
+        endif
+    endif
     call DestroyLightning(l)
     set c = null
     set t = null
@@ -346,6 +401,7 @@ endfunction
 function DN2_Init takes nothing returns nothing
     local trigger t = CreateTrigger()
     set dnBuf = CreateGroup()
+    set dnBurn = CreateGroup()
     call TimerStart(CreateTimer(), 0.5, true, function DN2_Tick)
     call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_DAMAGING)
     call TriggerAddAction(t, function DN2_OnDamage)

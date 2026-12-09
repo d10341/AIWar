@@ -35,7 +35,7 @@ CAP = (30, 40, 50)           # limit of the series
 # strength scaling (2026-12-03, user: skills must grow with the main attribute; SS_Bonus = k x STR)
 Q_DMG, Q_HP = 0.5, 6.0      # every skeleton: + damage, + life
 W_STR = 0.08                # added to the first undead's bonus, so the limit grows by 10 x this = 0.5 x STR
-W_MAX = 200                 # levels of A0NC (= the most bonus damage)
+W_MAX = 400                 # levels of A0NC (= the most bonus damage); 200 before the Lord of Revendreth (2026-12-09)
 E_STR = 0.20                # aura: + damage
 E_MAX = 100                 # levels of A0NB (= the most aura damage)
 W_AS = 5                    # W: + attack speed % per undead (user 2026-12-03: flat, not from STR)
@@ -43,6 +43,11 @@ W_AS_MAX = 80               # levels of A0ND: 80 undead = +400%
 S = '|cff99ccff%s|r'         # light blue: the strength part
 REM_CLEAVE, REM_R, REM_STEAL = 0.35, 250, 0.15   # Remornia (innate)
 REAP_EQ, REAP_HI, REAP_STR, REAP_CD = 0.60, 0.25, 3.0, 90
+# Denathrius's level-10 trial (MapGen kaelthas.py, 2026-12-09, hero upgrade batch 6c): Lord of Revendreth
+# (KT_Won[player]): every further undead gives KT_DECAY2 less instead of 10% (the limit doubles) and Reap can be cast
+# twice per cooldown; the Ember of the Sun King (KT_TROPHY) carried: every skeleton he raises burns, KT_BURN_DMG per
+# second within KT_BURN_R.  kaelthas.py has the same numbers (W_DECAY2, BURN_DMG, BURN_R, TROPHY).
+KT_DECAY2, KT_TROPHY, KT_BURN_DMG, KT_BURN_R = 0.05, 'I1U1', 20, 200
 
 
 def jass(code):
@@ -51,6 +56,8 @@ def jass(code):
     for k, v in (('@Q_DMG@', Q_DMG), ('@Q_HP@', Q_HP), ('@W_STR@', W_STR), ('@E_STR@', E_STR)):
         code = code.replace(k, repr(float(v)))
     code = code.replace('@W_AS_MAX@', str(W_AS_MAX)).replace('@W_AS@', str(W_AS))
+    code = code.replace('@KT_KEEP@', repr(round(1.0 - KT_DECAY2, 4))).replace('@KT_TROPHY@', KT_TROPHY)
+    code = code.replace('@KT_BURN_DMG@', repr(float(KT_BURN_DMG))).replace('@KT_BURN_R@', repr(float(KT_BURN_R)))
     code = code.replace('@W_MAX@', str(W_MAX)).replace('@E_MAX@', str(E_MAX)).replace('@E_BASE@', '2 + 4 * le')
     for k, v in (('@RAISE_EVERY@', RAISE_EVERY), ('@SKEL_LIFE@', SKEL_LIFE), ('@RAISE_R@', RAISE_R),
                  ('@REM_CLEAVE@', REM_CLEAVE), ('@REM_R@', REM_R), ('@REM_STEAL@', REM_STEAL),
@@ -97,12 +104,13 @@ def build_w():
         t.append('Passive. Every undead unit you own within 900 range (raised, trained at a barracks or summoned) '
                  'gives Denathrius bonus damage: the first gives %s %s, and every further one gives 10%% less than the one before, '
                  'so the bonus grows towards a limit of %s %s. Without the strength part: 1 unit: %s, 5 units: %s, 10 units: %s. '
-                 'Every one of them also makes him attack %s faster.'
+                 'Every one of them also makes him attack %s faster.|n|nLord of Revendreth (Kael\'thas\'s trial at '
+                 'level 10): every further undead gives only %s less, so the limit doubles.'
                  % (G % ('+%d' % FIRST[lv - 1]), S % ('+%g x STR' % W_STR), G % ('+%d' % CAP[lv - 1]),
                     S % ('+%g x STR' % (10 * W_STR)), G % ('+%d' % FIRST[lv - 1]),
                     G % ('+%d' % round(sum(FIRST[lv - 1] * 0.9 ** k for k in range(5))),),
                     G % ('+%d' % round(sum(FIRST[lv - 1] * 0.9 ** k for k in range(10))),),
-                    G % ('+%d%%' % W_AS)))
+                    G % ('+%d%%' % W_AS), G % ('%d%%' % round(KT_DECAY2 * 100))))
     return passive('A0N2', 'Legion of the Dead', ICON % 'DeathPact',
                    'The more undead stand beside him, the harder Denathrius hits.', t, 1, 'W')
 
@@ -124,6 +132,7 @@ def build_r():
             '|n%s he takes %s of its current life %s and adds it to his own.'
             '|n%s he takes %s of its current life %s and adds it to his own.'
             '|n|nA unit that Reap kills rises as a Skeleton Warrior for him.'
+            '|n|nLord of Revendreth (Kael\'thas\'s trial at level 10): Reap can be cast twice per cooldown.'
             % (Y % 'Lower level (hero or unit):', Y % 'Equal level:', R % ('%d%%' % round(REAP_EQ * 100)),
                S % ('+ %g x STR' % REAP_STR), Y % 'Higher level:', R % ('%d%%' % round(REAP_HI * 100)),
                S % ('+ %g x STR' % REAP_STR)))

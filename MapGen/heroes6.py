@@ -25,6 +25,7 @@ import struct
 from mpq import MPQ
 import janxi
 import nerzhul
+import kaelthas
 
 M = os.environ.get('MAPGEN_MODELS', r'E:\War3\Model')
 DD_PACK = os.environ.get('MAPGEN_DDPACK', os.path.join(M, 'DD Universal Pack v5.1c', 'DD Universal Pack v5.1c.w3x'))
@@ -38,6 +39,7 @@ XAVIUS, YREL, DENATHRIUS, ZOVAAL, JANXI = 'H0XV', 'H0YR', 'H0DN', 'H0ZV', 'H0JX'
 HEROES = [(XAVIUS, 'Xavius'), (YREL, 'Yrel'), (DENATHRIUS, 'Denathrius'), (ZOVAAL, 'Zovaal'), (JANXI, 'Jan-xi')]
 DUMMY = 'h0H0'
 assert (nerzhul.HERO, nerzhul.DUMMY) == (YREL, DUMMY)
+assert kaelthas.HERO == DENATHRIUS
 
 _Y = os.path.join(M, 'Yrel High Exarch - Draenei')
 _YI = os.path.join(_Y, 'assets', 'High Exarch Yrel - Draenei (Unit  Hero)', 'High Exarch Yrel - Warcraft III Classic')
@@ -262,7 +264,7 @@ def w3a_entries(h6=None):
                     if leveled(fid):
                         ms.append(F(fid, v, lv))
             out.append((base, nid, ms))
-    out += janxi.w3a_entries() + nerzhul.w3a_entries()
+    out += janxi.w3a_entries() + nerzhul.w3a_entries() + kaelthas.w3a_entries()
     for nid, base, name, levels, fields in NEW_ABILITIES:
         ms = [F('anam', name), F('alev', levels)]
         if 'aher' not in fields:
@@ -293,7 +295,7 @@ def units(h6=None):
             ('ubpx', 0, bx), ('ubpy', 0, by),
         ] + stats + extra))
     out.append(('Otch', JANXI, janxi.hero_mods(janxi.MODEL, P + 'BTNArmorGolem.blp')))
-    return out + janxi.units() + nerzhul.units()
+    return out + janxi.units() + nerzhul.units() + kaelthas.units()
 
 
 def files(h6):
@@ -1002,11 +1004,11 @@ def jass(h6):
 
 def inject(script, h6):
     assert script.count('\nendglobals\n') == 1 and script.count('    call InitBlizzard()\n') == 1
-    script = script.replace('\nendglobals\n', '\n' + GLOBALS + janxi.GLOBALS + nerzhul.GLOBALS + 'endglobals\n', 1)
+    script = script.replace('\nendglobals\n', '\n' + GLOBALS + janxi.GLOBALS + nerzhul.GLOBALS + kaelthas.GLOBALS + 'endglobals\n', 1)
     k = script.index('\nfunction main takes nothing returns nothing')
     seqs = seq_names(h6['war3mapImported\\Jan-xi.mdx'])
-    script = script[:k] + '\n' + jass(h6) + janxi.jass(janxi.anims(seqs)) + nerzhul.jass() + script[k:]
-    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call H6_Init()\n    call JN_Init()\n    call NR_Init()\n', 1)
+    script = script[:k] + '\n' + jass(h6) + janxi.jass(janxi.anims(seqs)) + nerzhul.jass() + kaelthas.jass() + script[k:]
+    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call H6_Init()\n    call JN_Init()\n    call NR_Init()\n    call KT_Init()\n', 1)
 
 
 # ---------------------------------------------------------------- Hall of Legends II

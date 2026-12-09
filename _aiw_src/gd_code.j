@@ -9,6 +9,8 @@
 //  R Skull of Gul'dan (A0P4, Channel)      your nearest soldiers become demons by their level
 //  Betrayer (@BT_AB@, innate)                allied units / heroes near him: x2 critical strike chance, +30% critical
 //                                          damage, doubled against night elves (GD_BetrayK in gd_early.j)
+//  Kil'jaeden's trial (MapGen kiljaeden.py): the Fel Prince (KJ_Won[player]) takes @KJ_SK_MORE@ more soldiers with the
+//  Skull and its demons live @KJ_SK_DUR2@ s (GD_SkDur); the Sigil of Kil'jaeden (@KJ_TROPHY@) carried: Fel Flame +@KJ_FF@
 //  Computer players use Q and R through GD_AI; W stays in the AI Commander table (CH_Data, "flamestrike").
 //
 //  GD_HT, key = hero handle: 0 Fel stacks, 1 time of the last allied death near him, 2 life of the Fel Sacrifice
@@ -176,6 +178,9 @@ function GD_Flame takes unit c, real tx, real ty returns nothing
     set GD_Fn = GD_Fn + 1
     set GD_Fc[i] = c
     set GD_Fd[i] = (GD_FFDmg[lv] + SS_Bonus(c, 1.0)) * (1.0 + @FF_BONUS@ * n)
+    if UnitHasItemOfTypeBJ(c, '@KJ_TROPHY@') then
+        set GD_Fd[i] = GD_Fd[i] * (1.0 + @KJ_FF@)
+    endif
     set GD_Fx[i] = x
     set GD_Fy[i] = y
     set GD_Ftx[i] = tx
@@ -268,6 +273,10 @@ function GD_Gather takes unit c returns integer
     local integer b
     local real r
     local unit u
+    local integer cap = @SK_N@
+    if KJ_Won[GetPlayerId(p)] then
+        set cap = cap + @KJ_SK_MORE@
+    endif
     call GroupEnumUnitsInRange(GD_Enum, x, y, @SK_R@, null)
     loop
         set u = FirstOfGroup(GD_Enum)
@@ -281,7 +290,7 @@ function GD_Gather takes unit c returns integer
     endloop
     // partial selection sort: the nearest first
     loop
-        exitwhen i >= m or i >= @SK_N@
+        exitwhen i >= m or i >= cap
         set b = i
         set j = i + 1
         loop
@@ -301,6 +310,14 @@ function GD_Gather takes unit c returns integer
     endloop
     set u = null
     return i
+endfunction
+
+// how long the Skull's demons live: longer for the Fel Prince (Kil'jaeden's trial, MapGen kiljaeden.py)
+function GD_SkDur takes unit c returns real
+    if KJ_Won[GetPlayerId(GetOwningPlayer(c))] then
+        return @KJ_SK_DUR2@
+    endif
+    return @SK_DUR@
 endfunction
 
 // Skull of Gul'dan with no soldier near him: he pays @SK_BLOOD@ of his maximum life (never below 1) and an Infernal and
@@ -325,7 +342,7 @@ function GD_Blood takes unit c returns nothing
             set d = CreateUnit(p, '@FELG@', x + 200.0 * Cos(a + (k - 1) * 1.2), y + 200.0 * Sin(a + (k - 1) * 1.2), GetUnitFacing(c))
             call DestroyEffect(AddSpecialEffect("@SK_RISE@", GetUnitX(d), GetUnitY(d)))
         endif
-        call UnitApplyTimedLife(d, 'BTLF', @SK_DUR@)
+        call UnitApplyTimedLife(d, 'BTLF', GD_SkDur(c))
         set k = k + 1
     endloop
     set d = null
@@ -367,7 +384,7 @@ function GD_Skull takes unit c returns nothing
         call SetUnitExploded(u, true)
         call KillUnit(u)
         set d = CreateUnit(o, t, x, y, f)
-        call UnitApplyTimedLife(d, 'BTLF', @SK_DUR@)
+        call UnitApplyTimedLife(d, 'BTLF', GD_SkDur(c))
         if t == '@INF@' then
             call DestroyEffect(AddSpecialEffect("@SK_INF@", x, y))
         else

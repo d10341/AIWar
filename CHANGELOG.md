@@ -2,6 +2,37 @@
 
 ## 2026-12-09
 
+### Đợt nâng cấp tướng 6c: khảo nghiệm cấp 10 cho Keleseth và Denathrius
+Cặp cuối của đợt 6, cũng là trận **có quân** như 6b: tướng và mọi đơn vị của chính người chơi đó đánh được boss (15000 máu), người khác thì không. Luật chung giữ như 6a/6b: báo trước 10 s; boss rút đi nếu tướng chết hoặc ở cách boss hơn 2500 quá 15 s, rồi quay lại sau 120 s; thắng thì nghi lễ 3 s, đổi danh hiệu và nhận món đồ thưởng. Bộ chiêu của hai tướng này nằm ở lớp AIW (`_aiw_src`), nên boss viết trong MapGen như các đợt trước, còn phần thưởng khi thắng sửa trong `gd_code.j` / `dn_code.j`. Lớp AIW đọc cờ thắng `KJ_Won[người chơi]` / `KT_Won[người chơi]` và món đồ thưởng.
+
+#### Keleseth (`H0KL`, bộ chiêu Gul'dan) – Kil'jaeden đòi lại Skull of Gul'dan
+- File mới `MapGen/kiljaeden.py` (tiền tố `KJ_`), nối vào qua `heroes5.py`.
+- **Boss Kil'jaeden** (`n1J1`, model Kil'jaeden của game ×1,5): 15000 máu, giáp 6, đánh xa 120–150 mỗi 2 s (tầm 550), chạy 290.
+- **Shadow Spike** mỗi 8 s: 4 vùng đánh dấu, một dưới chân Keleseth, ba dưới chân lính của chính hắn trong 900 (không đủ lính thì rơi quanh hắn). Sau 1,5 s mỗi vùng gây 260 trong 200.
+- **Felguard** mỗi 20 s: một cổng quỷ mở cạnh Kil'jaeden, 3 felguard (`n1J2`, 1000 máu) bước ra, sống 60 s.
+- **Sinister Reflection** khi còn 50% máu, một lần: bản sao bóng tối của Keleseth (`n1J3`, 3000 máu, đánh phép tầm 600, sống 90 s). Khi bản sao còn sống, Kil'jaeden chỉ nhận một nửa sát thương.
+- **Mưa lửa fel** từ 25%, mỗi 2 s: 2 quả lửa (một vào Keleseth), báo trước 1,2 s, 220 trong 180.
+- **Thắng:** thành **Fel Prince** (lửa Doom trên đầu). Skull of Gul'dan lấy tối đa 16 lính (trước 12), quỷ sống 90 s (trước 60 s).
+- **Phần thưởng Sigil of Kil'jaeden** (`I1J1`): +50 INT, +1500 máu, +15 giáp. Khi Keleseth cầm: Fel Flame +25% sát thương.
+
+#### Denathrius (`H0DN`) – Castle Nathria: Shade of Kael'thas
+- File mới `MapGen/kaelthas.py` (tiền tố `KT_`), nối vào qua `heroes6.py`.
+- **Boss Shade of Kael'thas** (`n1T1`, model Kael ×1,5, tô đỏ lửa): 15000 máu, giáp 5, đánh xa 115–145 mỗi 2 s (tầm 600), chạy 300.
+- **Flame Strike** mỗi 9 s (mỗi 5 s sau khi trứng nở hoặc vỡ): một vùng dưới chân Denathrius và một dưới chân một lính của hắn, sau 1,5 s gây 300 sát thương lửa trong 250.
+- **Al'ar** mỗi 25 s: một con phượng hoàng (`n1T2`, 1200 máu, bay), sống 45 s.
+- **Venthyr Rebel** từ 50% máu, mỗi 20 s: 4 quân nổi loạn (`n1T3`, 800 máu), sống 60 s.
+- **Tro và trứng** khi còn 25%, một lần: Kael hóa tro (không đánh được) và để lại một **Phoenix Egg** (`n1T4`, 2500 máu; chỉ quân của Denathrius đánh được). Phá trứng trong 15 s thì Kael hiện lại và đứng choáng 4 s; nếu trứng nở, Kael tái sinh, hồi 20% máu tối đa và nổ 400 sát thương trong 600.
+- **Thắng:** thành **Lord of Revendreth** (vầng Vampiric Aura). Legion of the Dead: mỗi undead thêm chỉ giảm 5% thay vì 10%, nên trần cộng dồn gấp đôi. Reap dùng được 2 lần mỗi lượt hồi chiêu.
+- **Phần thưởng Ember of the Sun King** (`I1U1`): +50 STR, +1500 máu, +15 giáp. Khi Denathrius cầm: mọi xương binh hắn dựng lên (Grave Call, Reap) bốc cháy, gây 20 sát thương lửa mỗi giây cho kẻ địch trong 200.
+
+#### Chung
+- `heroes5.py`: nạp `kiljaeden.py` (globals, code, `KJ_Init` sau `KL_Init`). `heroes6.py`: nạp `kaelthas.py` (`KT_Init` sau `NR_Init`). `objects.py` thêm hai món đồ thưởng.
+- `_aiw_src/gd_data.py` / `gd_code.j`: Skull of Gul'dan lấy trần lính và thời gian sống của quỷ theo `KJ_Won` (`GD_SkDur`); Fel Flame ×1,25 khi cầm Sigil. Tooltip Fel Flame và Skull ghi thêm phần này.
+- `_aiw_src/dn_data.py` / `dn_code.j` / `dn_globals.j`: Legion of the Dead đọc `KT_Won`; trần sát thương của `A0NC` tăng từ 200 lên 400 cấp để phần gấp đôi có tác dụng; Reap hồi chiêu ngay một lần sau mỗi lần dùng thứ nhất (`BlzEndUnitAbilityCooldown`); xương binh cháy (`dnBurn`, `DN2_BurnEach`). Tooltip Legion of the Dead và Reap ghi thêm phần này.
+- Sandbox: trang mới "Hero trials 6" với 4 nút (Kil'jaeden comes now, be the Fel Prince now, Kael'thas comes now, be Lord of Revendreth now). Lối vào ở trang 5: "More trials (2 more heroes)...".
+- HERO_COMPARE: ghi thử thách ở dòng `H0KL`, `H0DN`; thêm hai khảo nghiệm vào bảng phát triển.
+- Kiểm tra offline: sandbox và 12 map dựng lại; jasscheck 0 lỗi, pjass 13/13; mọi map có đủ hàm, id ability / unit / item mới và thứ tự khởi tạo đúng; số liệu giữa MapGen và lớp AIW khớp nhau; khảo nghiệm 6a và 6b vẫn nguyên; mọi model, hiệu ứng và icon dùng tới đều có trong game. **Chưa test trong game.**
+
 ### Đợt nâng cấp tướng 6b: khảo nghiệm cấp 10 cho Yrel và Alexstrasza
 Cặp 6b của đợt 6 là hai trận **có quân**: bộ chiêu của hai tướng này dựa vào đồng minh và linh hồn triệu hồi, nên tướng và mọi đơn vị của chính người chơi đó đều gây được sát thương lên boss; người khác thì không. Boss 15000 máu và gọi nhiều quân hơn trận đấu tay đôi. Luật chung giữ như 6a: báo trước 10 s; boss rút đi nếu tướng chết hoặc ở cách boss hơn 2500 quá 15 s, rồi quay lại sau 120 s; thắng thì nghi lễ 3 s, đổi danh hiệu và nhận món đồ thưởng. Bộ chiêu hiện tại giữ nguyên.
 
