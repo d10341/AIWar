@@ -97,7 +97,8 @@ def _racial(recs):
 
 def _soul_binder(recs):
     """A4B0 Soul Binder: a no-target Channel (copied from the codex button A3C1) in the free slot (3,1) of the Soul
-    Codex; every level of the codex lists it and shows 8 buttons. sb_code.j hides it until hero level SB_LEVEL."""
+    Codex; every level of the codex lists it and shows all its buttons (9 with MapGen's Dragon Form A3F0, which
+    dragonform.py hides until she is the Queen of Dragons). sb_code.j hides it until hero level SB_LEVEL."""
     used = {m[4] for i in range(1, 8) for m in recs['A3C%d' % i]['mods'] if m[0] == 'ahky'}
     orders = {m[4] for i in range(1, 8) for m in recs['A3C%d' % i]['mods'] if m[0] == 'Ncl6'}
     assert 'B' not in used and SB_ORDER not in orders, (used, orders)
@@ -117,14 +118,16 @@ def _soul_binder(recs):
         f('atp1', 'Soul Binder [|cffffcc00B|r]'), f('aub1', tip),
         f('amcs', SB_MANA), f('acdn', float(SB_CD)),
         f('Ncl1', 0.0), f('Ncl2', 0), f('Ncl3', 1), f('Ncl4', 0.0), f('Ncl5', 0), f('Ncl6', SB_ORDER)])
-    n = 0
+    n, most = 0, 8
     for m in recs['A3C0']['mods']:
         if m[0] == 'spb1':
             assert SB_ID not in m[4]
             m[4] = m[4] + ',' + SB_ID
+            most = max(most, m[4].count(',') + 1)
             n += 1
-        elif m[0] in ('spb3', 'spb4'):
-            m[4] = max(m[4], 8)
+    for m in recs['A3C0']['mods']:
+        if m[0] in ('spb3', 'spb4'):
+            m[4] = max(m[4], most)
     assert n >= TOP, n
 
 

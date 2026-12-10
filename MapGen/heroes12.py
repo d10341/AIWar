@@ -1,8 +1,12 @@
 """Alexstrasza the Life-Binder: an elemental soul summoner (Hall of Light).
 
-Model: "10.0 Alexstrasza" by Lazyman; the souls are models by Zenonoth (Blizzard Entertainment) - Al'Akir, Wrath of
-Azshara, Lady Deathwhisper, Naaru (White), Neptulon, Ragnaros and Forgeweaver Araz.  All are the user's own downloads,
-read as data only.  Six soul models are MDX 1000 (Reforged format): mdxdown.downgrade() rewrites them as version 800
+Model (2026-12-11): the Visage of "Alexstrasza [The Life-Binder] - Red Dragon" by Dartz (Blizzard Entertainment),
+the user's pick as the most beautiful model of that pack (before: "10.0 Alexstrasza" by Lazyman).  It is a melee
+model (staff swings): its melee attacks become 'Cinematic ...' (never played, slim.py drops them) and three of its
+throwing spells ('Spell 2', 'Spell 3', 'Spell Throw') become 'Attack 1-3', so she hurls her fire bolt at range.  The
+pack's Dragon model is her Dragon Form (dragonform.py, the Queen of Dragons only).  The souls are models by Zenonoth
+(Blizzard Entertainment) - Al'Akir, Wrath of Azshara, Lady Deathwhisper, Naaru (White), Neptulon, Ragnaros and
+Forgeweaver Araz.  All are the user's own downloads, read as data only.  Six soul models are MDX 1000 (Reforged format): mdxdown.downgrade() rewrites them as version 800
 when the map is built (the files on disk are not touched) and lists their sequences in time order (the downloads list
 Attack after sequences that start later, and the souls fought without moving in the 1.31 game).  An earlier
 conversion of a model from the same author (Salhadaar, its sequences out of order too) stood frozen in game, so every
@@ -28,14 +32,17 @@ Soul Bond: at most 3 souls of Fire, Water, Life, Death and Shadow at once (writt
 releases the oldest).  Al'Akir, Araz and the raised skeletons / ghouls are not counted.
 Every soul's autocast skills are switched on when it appears; the manual ones are for the player to trigger.
 A Tome of Retraining used by her returns every soul point.
+Queen of Dragons (won the trial of Deathwing, deathwing.py): Dragon Form in the codex (G), 120 s as the Dragonqueen
+(dragonform.py); her soul buttons and the codex wait, greyed and hidden, until she takes her own form again.
 """
 import os
 import struct
 
 import deathwing
+import dragonform
 import heroes6
 
-MODEL_DIR = os.environ.get('MAPGEN_ALEXSTRASZA', r'E:\War3\Model\10.0 Alexstrasza')
+MODEL_DIR = os.environ.get('MAPGEN_ALEXSTRASZA', os.path.join(dragonform.PACK, 'Alexstrasza The Life-Binder - Visage'))
 SOUL_DIR = os.environ.get('MAPGEN_SOULS', r'E:\War3\Model\Golem')
 B1 = chr(92)
 BS = B1 * 2
@@ -46,7 +53,13 @@ assert (deathwing.HERO, deathwing.DUMMY) == (HERO, heroes6.DUMMY)
 HEROES = [(HERO, 'Alexstrasza')]
 NS = 'war3mapImported' + B1 + 'Alexstrasza' + B1
 MODEL = NS + 'Alexstrasza.mdx'
-HERO_MDX = 'Alexstrasza Beauty Useful.mdx'
+HERO_MDX = 'AlexstraszaVisage.mdx'
+assert dragonform.NS == NS and dragonform.HERO == HERO
+# (sequence in the download, name in the map), in this order: the melee staff swings go, three throws are her attack
+HERO_RENAMES = ([('Attack %d' % i, 'Cinematic Attack %d' % i) for i in range(1, 7)]
+                + [('Attack Slam %d' % i, 'Cinematic Attack Slam %d' % i) for i in range(1, 4)]
+                + [('Attack Walk Stand Spin', 'Cinematic Attack Walk Stand Spin'),
+                   ('Spell 2', 'Attack 1'), ('Spell 3', 'Attack 2'), ('Spell Throw', 'Attack 3')])
 SOUL_CAP = 3
 RESPAWN = 30.0
 GROW = (1.0, 1.08, 1.16)                       # model scale of the soul ranks I / II / III
@@ -593,10 +606,14 @@ def load():
             data, _ = shrink_pre2(data, sizes.CLASSES['tall'][0] / z)
         except ValueError:
             pass
+    for old, new in HERO_RENAMES:
+        data = rename_sequence(data, old, new)
+    data = mdxdown.sort_sequences(data)
     out = {MODEL: data}
     for a, p in tex.items():
         with open(p, 'rb') as fh:
-            out[a] = fh.read()
+            out[a] = blp_mips(fh.read())
+    out.update(dragonform.load())
     for key in MODELS:
         out.update(_soul_files(key))
     return out
@@ -659,7 +676,7 @@ def w3a_entries(h12=None):
                    F('Ncl6', order, lv)]
         out.append(('ANcl', cid, ms))
     # the codex itself: a spell book on the learn button; its level shows the soul points (level - 1)
-    book = ','.join(s[9] for s in SOUL_ORDER)
+    book = ','.join([s[9] for s in SOUL_ORDER] + [dragonform.BTN])
     ms = [F('anam', 'Soul Codex'), F('ahky', 'O'), F('abpx', 3), F('abpy', 1), F('aher', 0),
           F('alev', MAX_POINTS + 1), F('aart', P + 'BTNSpellBookBLS.blp')]
     for lv in range(1, MAX_POINTS + 2):
@@ -669,7 +686,8 @@ def w3a_entries(h12=None):
                          'soul or raise it to its next rank: rank II needs hero level 3, rank III level 5, and the Soul '
                          'of the Void level 10. Every elemental soul has 3 ranks - spend the points as you like.|n|n'
                          + BOND, lv),
-               F('spb1', book, lv), F('spb2', 0, lv), F('spb3', len(SOUL_ORDER), lv), F('spb4', len(SOUL_ORDER), lv),
+               F('spb1', book, lv), F('spb2', 0, lv), F('spb3', book.count(',') + 1, lv),
+               F('spb4', book.count(',') + 1, lv),
                F('spb5', 'spellbook', lv)]
     out.append(('Aspb', CODEX, ms))
     for nid, base, name, hot, (x, y), tip, fields in SA:
@@ -680,7 +698,7 @@ def w3a_entries(h12=None):
         for fid, v in fields.items():
             ms.append(F(fid, v, 1) if leveled(fid) else F(fid, v))
         out.append((base, nid, ms))
-    return out + deathwing.w3a_entries()
+    return out + deathwing.w3a_entries() + dragonform.w3a_entries()
 
 
 def units(h12=None):
@@ -716,7 +734,9 @@ def units(h12=None):
     out.append(('ugho', GHOUL, [('unam', 3, 'Risen Ghoul'), ('utip', 3, 'Risen Ghoul'), ('ufoo', 0, 0),
                                 ('uabi', 3, 'Acan'), ('uhrt', 3, 'always'),
                                 ('ides', 3, 'A ghoul raised by Lady Deathwhisper.')]))
-    icon = P + 'BTNRedDragon.blp'
+    icon = dragonform.icon(h12, 'Visage')
+    stats = [('ustr', 0, 17), ('uagi', 0, 14), ('uint', 0, 21), ('ustp', 2, 2.0), ('uagp', 2, 1.3), ('uinp', 2, 2.8),
+             ('upra', 3, 'INT')]
     hero = [
         ('unam', 3, 'Life-Binder'), ('upro', 3, 'Alexstrasza'), ('utip', 3, 'Hire |cffffcc00Alexstrasza|r'),
         ('utub', 3, 'Alexstrasza the Life-Binder calls the souls of the elements to fight beside her: a ranged '
@@ -725,15 +745,18 @@ def units(h12=None):
                     'you like. At most 3 souls of Fire, Water, Life, Death and Shadow at once.|n|nSouls: Fire '
                     "(Ragnaros), Water (Neptulon), Life (Naaru), Death (Lady Deathwhisper), Shadow (Wrath of Azshara), "
                     "Light (Al'Akir, bound to her) and the Void (Forgeweaver Araz, ultimate).|nLevel 10: the "
-                    'trial of Deathwing.'),
+                    'trial of Deathwing - the Queen of Dragons can take her true shape (Dragon Form, 120 seconds).'),
         ('umdl', 3, MODEL[:-4] + '.mdl'), ('usca', 1, 0.45), ('uico', 3, icon), ('ussi', 3, icon),
         ('ua1m', 3, B1.join(('Abilities', 'Weapons', 'RedDragonBreath', 'RedDragonMissile.mdl'))), ('ua1z', 0, 900),
         ('uhab', 3, ''), ('uabi', 3, 'AInv,' + CODEX), ('ufoo', 0, 5), ('urac', 3, 'human'),
         ('ubpx', 0, 0), ('ubpy', 0, 0),
-        ('ustr', 0, 17), ('uagi', 0, 14), ('uint', 0, 21), ('ustp', 2, 2.0), ('uagp', 2, 1.3), ('uinp', 2, 2.8),
-        ('upra', 3, 'INT'), ('ua1b', 0, 0), ('udef', 0, 0)]
+        ('ua1b', 0, 0), ('udef', 0, 0),
+        # the throws of the Visage model let go of the bolt at ~0.2 s, from the right hand
+        ('udp1', 2, 0.2), ('ubs1', 2, 0.45), ('ulpx', 2, 30.0), ('ulpz', 2, 85.0),
+        # her walk covers 370 a second at scale 1 (0.9 in game)
+        ('uwal', 1, 333.0), ('urun', 1, 333.0)] + stats
     out.append(('Hjai', HERO, hero))
-    return out + deathwing.units()
+    return out + deathwing.units() + dragonform.units(h12, stats)
 
 
 def files(h12):
@@ -762,6 +785,12 @@ WAKE = {'bloodluston': ('n3R2', 'n3R3'), 'slowon': SOUL_BY_KEY['water']['ids'], 
 JASS = r'''//===========================================================================
 //  Alexstrasza: soul summons, Soul Bond, the bound Al'Akir, Anvil of the Void (heroes12.py)
 //===========================================================================
+// her own form or one of her dragon forms (dragonform.py)
+function AX_IsAlex takes unit u returns boolean
+    local integer id = GetUnitTypeId(u)
+    return id == '@HERO@' or id == '@DRAGON@' or id == '@FLYER@'
+endfunction
+
 function AX_IsSoul takes integer id returns boolean
     return @ISSOUL@
 endfunction
@@ -935,7 +964,9 @@ function AX_Learn takes unit h, integer k returns nothing
     local player p = GetOwningPlayer(h)
     local integer r = AX_Rank(h, k)
     local integer need = AX_NeedLevel(k, r + 1)
-    if r >= AX_MaxRank(k) then
+    if GetUnitTypeId(h) != '@HERO@' then
+        call DisplayTextToPlayer(p, 0, 0, "Alexstrasza awakens souls in her own form only.")
+    elseif r >= AX_MaxRank(k) then
         call DisplayTextToPlayer(p, 0, 0, AX_Name(k) + " is already fully awakened.")
     elseif AX_Points(h) <= 0 then
         call DisplayTextToPlayer(p, 0, 0, "No soul points left - Alexstrasza earns one with every level.")
@@ -1005,7 +1036,7 @@ endfunction
 
 function AX_OnLevel takes nothing returns nothing
     local unit h = GetTriggerUnit()
-    if GetUnitTypeId(h) == '@HERO@' then
+    if AX_IsAlex(h) then
         call AX_Register(h)
         call AX_Hint(h)
     endif
@@ -1028,7 +1059,7 @@ endfunction
 
 function AX_OnItem takes nothing returns nothing
     local unit h = GetTriggerUnit()
-    if GetItemTypeId(GetManipulatedItem()) == 'tret' and GetUnitTypeId(h) == '@HERO@' then
+    if GetItemTypeId(GetManipulatedItem()) == 'tret' and AX_IsAlex(h) then
         call AX_Reset(h)
         call DisplayTextToPlayer(GetOwningPlayer(h), 0, 0, "Alexstrasza's souls return to the codex - every soul point is free again.")
     endif
@@ -1048,7 +1079,7 @@ function AX_OnDeath takes nothing returns nothing
                 call AX_LightMake(h)
             endif
         endif
-    elseif id == '@HERO@' then
+    elseif id == '@HERO@' or id == '@DRAGON@' or id == '@FLYER@' then
         set c = LoadUnitHandle(AX_HT, GetHandleId(u), 0)
         if c != null and GetWidgetLife(c) > 0.405 then
             call DestroyEffect(AddSpecialEffect("@FX_LIGHT@", GetUnitX(c), GetUnitY(c)))
@@ -1066,7 +1097,7 @@ endfunction
 
 function AX_OnRevive takes nothing returns nothing
     local unit h = GetTriggerUnit()
-    if GetUnitTypeId(h) == '@HERO@' then
+    if AX_IsAlex(h) then
         call AX_LightMake(h)
     endif
     set h = null
@@ -1213,7 +1244,8 @@ def jass():
          .replace('@N1@', n1).replace('@N2@', n2).replace('@N3@', n3)
          .replace('@SOULABIL@', soulabil).replace('@NAMES@', names).replace('@C0@', c0).replace('@CODEX@', CODEX)
          .replace('@LIGHTK@', str(keys.index('light') + 1)).replace('@VOIDK@', str(keys.index('void') + 1))
-         .replace('@MAXP@', str(MAX_POINTS)).replace('@ANVIL@', ANVIL).replace('@HERO@', HERO))
+         .replace('@MAXP@', str(MAX_POINTS)).replace('@ANVIL@', ANVIL).replace('@HERO@', HERO)
+         .replace('@DRAGON@', dragonform.DRAGON).replace('@FLYER@', dragonform.FLYER))
     assert keys.index('light') + 1 == LIGHT_K
     for k in ('light', 'void', 'release', 'pull', 'life', 'learn'):
         s = s.replace('@FX_%s@' % k.upper(), FX[k].replace(B1, BS))
@@ -1223,8 +1255,9 @@ def jass():
 
 def inject(script, h12):
     assert script.count('\nendglobals\n') == 1 and script.count('    call InitBlizzard()\n') == 1
-    script = script.replace('\nendglobals\n', '\n' + GLOBALS + deathwing.GLOBALS + 'endglobals\n', 1)
+    script = script.replace('\nendglobals\n', '\n' + GLOBALS + deathwing.GLOBALS + dragonform.GLOBALS + 'endglobals\n', 1)
     k = script.index('\nfunction main takes nothing returns nothing')
     souls = [u for s_ in SOULS for u in s_['ids']]
-    script = script[:k] + '\n' + jass() + deathwing.jass(souls) + script[k:]
-    return script.replace('    call InitBlizzard()\n', '    call InitBlizzard()\n    call AX_Init()\n    call DW_Init()\n', 1)
+    script = script[:k] + '\n' + jass() + deathwing.jass(souls) + dragonform.jass(CODEX) + script[k:]
+    return script.replace('    call InitBlizzard()\n',
+                          '    call InitBlizzard()\n    call AX_Init()\n    call DW_Init()\n    call DF_Init()\n', 1)

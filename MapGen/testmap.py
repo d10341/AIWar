@@ -328,6 +328,8 @@ def menu_code():
     btn(trials6, 'Keleseth: be the Fel Prince now', 'set KJ_TestP = pl' + chr(10) + 'call ExecuteFunc("KJ_TestAscend")')
     btn(trials6, "Denathrius: Kael'thas comes now", 'set KT_TestP = pl' + chr(10) + 'call ExecuteFunc("KT_TestTrial")')
     btn(trials6, 'Denathrius: be Lord of Revendreth now', 'set KT_TestP = pl' + chr(10) + 'call ExecuteFunc("KT_TestAscend")')
+    btn(trials6, 'Alexstrasza: Dragon Form now (Queen)', 'set DF_TestP = pl' + chr(10) + 'call ExecuteFunc("DF_TestNow")')
+    btn(trials6, 'Alexstrasza: end the Dragon Form now', 'set DF_TestP = pl' + chr(10) + 'call ExecuteFunc("DF_TestEnd")')
     btn(trials6, 'Back', 'call Menu_Show(p, %d)' % trials5)
     btn(trials, "More trials (Xal'atath to Ysera)...", 'call Menu_Show(p, %d)' % trials2)
     btn(trials, 'More trials (Lich King to Drakuru)...', 'call Menu_Show(p, %d)' % trials3)

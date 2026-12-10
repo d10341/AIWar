@@ -1,5 +1,39 @@
 ﻿# Changelog
 
+## 2026-12-11
+
+### Sửa sau lần thử đầu: Dragon Form của Alexstrasza
+Bạn thử trong game và báo 3 lỗi; đã sửa trong `MapGen/dragonform.py`:
+- **Chiêu rồng hiện chậm:** lệnh hóa rồng giờ ra ngay sau khi bấm nút (timer 0 s), chưa ăn thì 0,3 s thử lại một lần (trước là 1 s). Khi lệnh ăn thì nút linh hồn ẩn và Q/W/E/R hiện luôn, không chờ hóa xong; một timer 0,02 s bắt khoảnh khắc cô thành rồng. Hóa không thành (chết, hoặc sau 10 s) thì mọi nút được trả lại.
+- **Rồng đi trên đất mà dùng động tác bay:** phép hóa thân (kiểu Robo-Goblin) gắn nhãn hoạt ảnh "alternate" cho dạng mới, mà trên model này "alternate" là rồng đang bay. Rồng mặt đất giờ được gỡ nhãn ngay khi hóa và gỡ thêm lần nữa sau 0,8 s (`AddUnitAnimationProperties`). Cất cánh / hạ cánh vẫn do engine lo như trước.
+- **Soul Codex trống khi về dạng elf:** codex được giữ qua lần hóa thân (permanent) nhưng các nút bên trong thì không. Nay codex không còn permanent: về dạng elf thì codex được dựng mới (`DF_Codex`), mọi nút về đúng cấp và điểm (`DF_Sync`). Mỗi 0,1 s, nếu dạng elf thiếu codex hoặc codex trống thì tự dựng lại.
+- Codex mới làm mất hồi chiêu của nút Dragon Form: nút giờ hiện **mờ** (không còn bị ẩn) cho tới hết 240 s; AI cũng chờ hết 240 s.
+- Kiểm tra offline: sandbox và 12 map dựng lại; jasscheck 0 lỗi, pjass 13/13, kiểm tra Dragon Form đạt ở cả 13 map. Chưa thử lại trong game.
+
+### Alexstrasza: model mới, cách đánh mới và Dragon Form cho Queen of Dragons
+- **Model:** dạng Visage trong gói "Alexstrasza [The Life-Binder] - Red Dragon" của Dartz (Blizzard Entertainment), thay cho "10.0 Alexstrasza" của Lazyman. Icon mới `BTNAlexstraszaVisage` (và bản DISBTN). Cỡ trong game vẫn theo lớp 'tall' (đầu ở 125, scale 0,9).
+- **Cách đánh:** model chỉ có đòn gậy cận chiến (Attack 1–6, Attack Slam 1–3, Attack Walk Stand Spin); các đoạn đó đổi tên thành Cinematic nên không bao giờ chạy và `slim.py` bỏ chúng. Ba đoạn ném phép (Spell 2, Spell 3, Spell Throw) thành Attack 1–3: cô vẫn ném tia lửa ở tầm 600 nhưng nay đúng động tác ném. Điểm nhả đạn 0,2 s, đạn bay ra từ tay phải; tốc hoạt ảnh đi bộ khớp với model mới.
+- **Dragon Form** (file mới `MapGen/dragonform.py`, tiền tố `DF_`), chỉ cho Queen of Dragons (thắng khảo nghiệm Deathwing ở cấp 10). Nút nằm trong Soul Codex (O rồi G): 150 mana, hồi 240 s, kéo dài **120 s**. Model rồng cùng gói.
+  - **Rồng trên mặt đất** (`H0AD`): +1500 máu, +6 giáp, chạy 300. Đánh xa 450 bằng hơi lửa có lan (75 / 150 / 200), 35–53 + INT mỗi 1,5 s. Bốn chiêu riêng:
+    - **Q Flame Breath** (`A3F3`): hình nón dài 700. Địch nhận 180 + 1,5×INT sát thương phép, đồng minh (cả linh hồn) hồi 100 + 1×INT. 70 mana, hồi 8 s.
+    - **W Wing Buffet** (`A3F4`): rồng chồm lên đập cánh. Khi cánh hạ xuống (0,9 s sau điểm thi triển), địch trong 400 nhận 150 + 1×INT, bị choáng 1 s (tướng 0,5 s), lính mặt đất bị hất lùi 300. 90 mana, hồi 14 s.
+    - **E Lifebinder's Grace** (`A3F5`): cô và đồng minh trong 700 hồi 250 + 2×INT. 110 mana, hồi 18 s.
+    - **R Dragonfire Rain** (`A3F6`): 6 quả cầu lửa trong 3 s vào vùng 300 quanh điểm chọn, mỗi quả 100 + 0,6×INT trong bán kính 200. 150 mana, hồi 25 s.
+  - **Bay** (`H0AF`, Take Flight / Land, phím F): bay qua mọi địa hình, cận chiến không với tới, chạy 380, vẫn phun lửa. Không có chiêu: 4 chiêu bị ẩn nhưng vẫn đếm hồi.
+  - **Hết giờ:** còn 10 s thì có báo. Hết giờ thì cô hạ cánh nếu đang bay (chỗ không đáp được thì dời tới chỗ đất đi được gần nhất) rồi trở lại dạng elf.
+  - **Trong dạng rồng:** nút linh hồn và Soul Codex bị ẩn (không mất cấp, hồi chiêu vẫn chạy); không thuê được Alexstrasza thứ hai. Chết trong dạng rồng thì khi hồi sinh cô trở lại dạng elf.
+  - **AI máy:** hóa rồng khi quanh cô có nhiều địch (tướng tính 3), dùng 4 chiêu mặt đất, không bay.
+- **Cách đổi dạng:** `A3F1` (kiểu Robo-Goblin, nút ẩn) cho H0AL ↔ H0AD, `A3F2` (Raven Form của Medivh) cho H0AD ↔ H0AF; cả hai được giữ qua mọi dạng (`UnitMakeAbilityPermanent`). Soul Codex là chiêu gắn sẵn trên loại unit của dạng elf nên cũng được đặt permanent trước khi đổi dạng. Offline không biết chắc engine có giữ được chiêu loại này không, nên có ba chốt:
+  - nút chỉ được mở lại nếu đúng là bản đã bị ẩn (`BlzGetUnitAbility`, giữ bằng `SaveAbilityHandle`);
+  - cấp các nút trong codex được trả lại theo rank (`DF_Sync`);
+  - nếu codex bị dựng lại và mất hồi chiêu Dragon Form thì nút tự ẩn cho tới hết 240 s.
+- `MapGen/heroes12.py`: model, icon và đổi tên đoạn; `AX_IsAlex` (chết, hồi sinh, lên cấp và sách tẩy điểm áp dụng cho cả dạng rồng; học linh hồn chỉ ở dạng elf); Soul Codex thêm nút Dragon Form `A3F0` (ẩn với mọi người chơi cho tới khi là Queen).
+- `_aiw_src`: `lv_code.j` (điểm thuộc tính cấp 11–20 không áp cho H0AD/H0AF), `sb_code.j` (Soul Binder vẫn chia sát thương ở dạng rồng; AI chỉ dùng Soul Binder ở dạng elf), `lv_data.py` (Soul Codex hiện đủ 9 nút).
+- `HERO_COMPARE.md`: thêm dòng Dragon Form.
+- Sandbox, trang "Hero trials 6": 2 nút mới "Alexstrasza: Dragon Form now (Queen)" và "Alexstrasza: end the Dragon Form now". Cần làm Queen trước bằng nút "be Queen of Dragons now" ở trang 5.
+- Kiểm tra offline: sandbox và 12 map dựng lại; jasscheck 0 lỗi, pjass 13/13. Kiểm tra riêng cho đợt này đạt ở cả 13 map: đủ id mới, file model, texture và icon; model elf còn Attack 1–3 và không còn đòn gậy; model rồng còn Attack 1, Attack Alternate, Spell Slam 1, Morph và Morph Alternate; Soul Codex 9 nút ở cả 23 cấp; không trùng lệnh giữa các chiêu của cô; hai dạng rồng cùng chỉ số thuộc tính với dạng elf. Mọi model vẫn xếp đoạn hoạt ảnh theo thời gian; khảo nghiệm 6a/6b/6c nguyên vẹn. Map nặng thêm khoảng 0,8 MB (Great River 29,5 → 30,2 MB).
+- **Chưa thử trong game:** model và động tác ném mới; hai bước đổi dạng (đất, bay, hạ cánh, trở lại); bốn chiêu rồng; Soul Codex và nút linh hồn sau khi trở lại dạng elf.
+
 ## 2026-12-09
 
 ### Sửa: linh hồn của Alexstrasza đánh mà không cử động

@@ -102,7 +102,8 @@ function SB_OnDamage takes nothing returns nothing
     local real d
     local real share
     local unit s
-    if GetUnitTypeId(h) != 'H0AL' or not LoadBoolean(SB_HT, GetHandleId(h), 0) then
+    // her Dragon Form (H0AD on the ground, H0AF in the air; MapGen dragonform.py) shares the hits the same way
+    if (GetUnitTypeId(h) != 'H0AL' and GetUnitTypeId(h) != 'H0AD' and GetUnitTypeId(h) != 'H0AF') or not LoadBoolean(SB_HT, GetHandleId(h), 0) then
         set h = null
         return
     endif
@@ -175,7 +176,7 @@ function SB_TickOne takes nothing returns nothing
         endif
         set k = k + 1
     endloop
-    if GetPlayerController(p) != MAP_CONTROL_USER and GetWidgetLife(h) > 0.405 and SB_Missing(h) then
+    if GetPlayerController(p) != MAP_CONTROL_USER and GetWidgetLife(h) > 0.405 and GetUnitTypeId(h) == 'H0AL' and SB_Missing(h) then
         if BlzGetUnitAbilityCooldownRemaining(h, 'A4B0') <= 0.0 then
             call IssueImmediateOrder(h, "spiritlink")
         endif
