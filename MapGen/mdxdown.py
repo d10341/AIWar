@@ -7,6 +7,7 @@ Supported: models whose materials are plain SD layers (no HD shader set).  Chang
         times - itself plus static child "clone" bones (added at the end of BONE; the ids of the other nodes, their
         parents and PIVT move up to match).  Without this a vertex with 2% on a second bone moved 50% with it.
   BPOS, FAFX, CORN chunks are dropped (CORN only when it would not shift node ids - else the model is refused)
+  SEQS  listed in time order, the per-sequence extents of every geoset moved to match (sort_sequences)
 Everything else is copied byte for byte.
 """
 import math
@@ -275,9 +276,48 @@ def _bones_with_clones(body, nb, clones):
     return out
 
 
+def _reorder_extents(body, order):
+    """GEOS of a version-800 model with the sequence extents of every geoset put in the new sequence order (a geoset
+    whose extent count is not the sequence count is copied as it is)"""
+    out = b''
+    for g in _parse_geosets(body, 800):
+        ext = g['ext']
+        if struct.unpack_from('<I', ext, 28)[0] == len(order):
+            ext = ext[:32] + b''.join(ext[32 + 28 * i:60 + 28 * i] for i in order)
+        out += _build_geoset(dict(g, ext=ext), None)
+    return out
+
+
+def sort_sequences(data):
+    """a version-800 model with its sequences listed in time order (by interval start; the extents every geoset keeps
+    per sequence move with them).  Reforged files need not be in order: the soul models of heroes12.py listed Attack
+    after Stand Channel, which starts later, and the user saw the souls fight without moving in the 1.31 game, while
+    every model that animates in the maps lists its sequences in time order.  Unchanged bytes when already sorted."""
+    if data[:4] != b'MDLX':
+        raise Unsupported('not an MDX file')
+    chunks = list(_chunks(data))
+    body_of = dict(chunks)
+    if struct.unpack('<I', body_of.get(b'VERS', bytes(4)))[0] != 800:
+        raise Unsupported('sort_sequences needs a version-800 model')
+    seqs = body_of.get(b'SEQS', b'')
+    recs = [seqs[i:i + 132] for i in range(0, len(seqs), 132)]
+    order = sorted(range(len(recs)), key=lambda i: (struct.unpack_from('<II', recs[i], 80), i))
+    if order == list(range(len(recs))):
+        return data
+    out = b'MDLX'
+    for tag, body in chunks:
+        if tag == b'SEQS':
+            body = b''.join(recs[i] for i in order)
+        elif tag == b'GEOS':
+            body = _reorder_extents(body, order)
+        out += _chunk(tag, body)
+    return out
+
+
 def downgrade(data, slots=8):
-    """returns version-800 bytes (unchanged if the model already is 800).  The SKIN weights are kept to 1/slots with
-    clone bones (see _weighted); slots=0 averages the main bones of each vertex equally instead."""
+    """returns version-800 bytes (unchanged if the model already is 800), sequences in time order (sort_sequences).
+    The SKIN weights are kept to 1/slots with clone bones (see _weighted); slots=0 averages the main bones of each
+    vertex equally instead."""
     if data[:4] != b'MDLX':
         raise Unsupported('not an MDX file')
     chunks = list(_chunks(data))
@@ -323,4 +363,4 @@ def downgrade(data, slots=8):
             out += _chunk(tag, b''.join(piv[:nb] + [piv[p] for p in clones] + piv[nb:]))
         else:
             out += _chunk(tag, body)
-    return out
+    return sort_sequences(out)

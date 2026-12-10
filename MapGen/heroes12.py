@@ -3,8 +3,10 @@
 Model: "10.0 Alexstrasza" by Lazyman; the souls are models by Zenonoth (Blizzard Entertainment) - Al'Akir, Wrath of
 Azshara, Lady Deathwhisper, Naaru (White), Neptulon, Ragnaros and Forgeweaver Araz.  All are the user's own downloads,
 read as data only.  Six soul models are MDX 1000 (Reforged format): mdxdown.downgrade() rewrites them as version 800
-when the map is built (the files on disk are not touched).  An earlier conversion of a model from the same author
-(Salhadaar) stood frozen in game, so every soul keeps a built-in fallback model: set USE_OWN[soul] = False to use it.
+when the map is built (the files on disk are not touched) and lists their sequences in time order (the downloads list
+Attack after sequences that start later, and the souls fought without moving in the 1.31 game).  An earlier
+conversion of a model from the same author (Salhadaar, its sequences out of order too) stood frozen in game, so every
+soul keeps a built-in fallback model: set USE_OWN[soul] = False to use it.
 Every texture is imported under war3mapImported\\Souls\\<soul>\\ (the models are patched to match), so the generic
 texture names of the downloads (ember.blp, glow.blp...) never clash.
 
@@ -507,23 +509,24 @@ def shrink_pre2(data, f):
     return bytes(b), n
 
 
-def add_sequence(data, src, new):
-    """a copy of sequence src named new (same interval), e.g. an attack for a model that has none"""
+def rename_sequence(data, old, new):
+    """sequence old under the name new, e.g. a slam that becomes the attack of a model that has none.  Renamed, not
+    copied: a copy would share the interval of its source (the classic game may not play both, see
+    mdxdown.sort_sequences) and would have no extents in the geosets (one per sequence)."""
     out = bytearray(data[:4])
     done = False
     for tag, body, size in _chunks(data):
-        chunk = data[body:body + size]
-        if tag == b'SEQS':
+        chunk = bytearray(data[body:body + size])
+        if tag == b'SEQS' and not done:
             for i in range(size // 132):
-                rec = chunk[i * 132:(i + 1) * 132]
-                if rec[:80].split(bytes(1))[0].decode('latin1') == src:
+                if chunk[i * 132:i * 132 + 80].split(bytes(1))[0].decode('latin1') == old:
                     nm = new.encode('latin1')
-                    chunk += nm + bytes(80 - len(nm)) + rec[80:]
+                    chunk[i * 132:i * 132 + 80] = nm + bytes(80 - len(nm))
                     done = True
                     break
         out += tag + struct.pack('<I', len(chunk)) + chunk
     if not done:
-        raise ValueError('no sequence %r' % src)
+        raise ValueError('no sequence %r' % old)
     return bytes(out)
 
 
@@ -551,7 +554,10 @@ def _soul_files(key):
         except ValueError:
             pass
     if key == 'void':
-        data = add_sequence(data, 'Spell Slam 1', 'Attack 1')      # the model has only a spin attack
+        # the model has only a spin attack: its slam becomes the attack (Anvil of the Void, a War Stomp, then plays
+        # one of its other spell animations)
+        data = rename_sequence(data, 'Spell Slam 1', 'Attack 1')
+    data = mdxdown.sort_sequences(data)
     out = {soul_model(key): data}
     for a, p in tex.items():
         with open(p, 'rb') as fh:

@@ -2,6 +2,14 @@
 
 ## 2026-12-09
 
+### Sửa: linh hồn của Alexstrasza đánh mà không cử động
+- **Nguyên nhân:** 6 model linh hồn (Ragnaros, Neptulon, Lady Deathwhisper, Wrath of Azshara, Al'Akir, Forgeweaver Araz) là file Reforged (MDX 1000), được chuyển về MDX 800 khi dựng map. Danh sách đoạn hoạt ảnh của chúng không xếp theo thời gian: các đoạn Attack nằm sau Stand Channel, mà Stand Channel lại bắt đầu muộn hơn. Trong map, mọi model đang cử động bình thường đều xếp theo thời gian; chỉ 6 model này thì không, và ở cả 6 model các đoạn Attack đều bị xếp sau. Những đoạn bị xếp sau khác (Stand Ready, Spell Throw, Walk của Deathwhisper và Araz, Death / Birth của Ragnaros...) cũng nằm trong diện này.
+- `MapGen/mdxdown.py`: hàm mới `sort_sequences()` xếp các đoạn theo thời điểm bắt đầu và chuyển vùng bao (extent) của từng geoset theo đúng đoạn của nó. `downgrade()` gọi hàm này cho mọi model được chuyển đổi. Model vốn đã là MDX 800 (như model Alexstrasza) không đổi.
+- `MapGen/heroes12.py`: đòn đánh của Forgeweaver Araz trước đây là **bản sao** của đoạn Spell Slam, chung một khoảng thời gian và không có vùng bao. Nay đoạn Spell Slam được đổi tên thành Attack (`rename_sequence`). Anvil of the Void sẽ dùng một đoạn phép khác của model.
+- Naaru (Soul of Life) không đổi: model của nó vốn chỉ có 2 đoạn đứng yên, không có động tác đánh.
+- Model Salhadaar cũ (đã bỏ, `heroes9.py`) từng "đứng im" trong game cũng có danh sách đoạn lộn thứ tự như vậy.
+- Kiểm tra offline: sandbox và 12 map dựng lại; jasscheck 0 lỗi, pjass 13/13; trong map chỉ 6 model linh hồn đổi; mọi model trong 13 map đều xếp đoạn hoạt ảnh theo thời gian; mỗi đoạn giữ đúng khoảng thời gian và vùng bao của nó; mô phỏng khung xương cho thấy đoạn Attack vẫn còn nguyên chuyển động; khảo nghiệm 6a, 6b, 6c vẫn nguyên. **Chưa test trong game.**
+
 ### Đợt nâng cấp tướng 6c: khảo nghiệm cấp 10 cho Keleseth và Denathrius
 Cặp cuối của đợt 6, cũng là trận **có quân** như 6b: tướng và mọi đơn vị của chính người chơi đó đánh được boss (15000 máu), người khác thì không. Luật chung giữ như 6a/6b: báo trước 10 s; boss rút đi nếu tướng chết hoặc ở cách boss hơn 2500 quá 15 s, rồi quay lại sau 120 s; thắng thì nghi lễ 3 s, đổi danh hiệu và nhận món đồ thưởng. Bộ chiêu của hai tướng này nằm ở lớp AIW (`_aiw_src`), nên boss viết trong MapGen như các đợt trước, còn phần thưởng khi thắng sửa trong `gd_code.j` / `dn_code.j`. Lớp AIW đọc cờ thắng `KJ_Won[người chơi]` / `KT_Won[người chơi]` và món đồ thưởng.
 
