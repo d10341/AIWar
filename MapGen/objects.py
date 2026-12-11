@@ -511,7 +511,7 @@ def w3t_bytes(have_model=False, override=None):
     import nerzhul
     import deathwing
     custom += nerzhul.w3t_entries()           # Yrel's trial (Hammer of the Exarch)
-    custom += deathwing.w3t_entries()         # Alexstrasza's trial (Ruby Heart of the Dragonqueen)
+    custom += deathwing.w3t_entries()         # the Aspects' trials (Ruby Heart of the Dragonqueen, Demon Soul)
     import kiljaeden
     import kaelthas
     custom += kiljaeden.w3t_entries()         # Keleseth's trial (Sigil of Kil'jaeden)

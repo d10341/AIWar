@@ -4,7 +4,7 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 
 ## Cách tính (đọc trước khi so)
 - Chỉ số tại cấp L = gốc + tăng/cấp × (L−1). HP = 100 + 25×Str (HP gốc ghi đè nếu có, ví dụ Jan-xi). Mana = 15×Int. Giáp = giáp gốc + 0,3×Agi. Sát thương = gốc + xúc xắc + chỉ số chính. Tốc đánh = CD / (1 + 0,02×Agi).
-- Cột có dấu `*` (L20) **đã cộng 10 điểm thuộc tính cấp 11–20 (+2 chỉ số chính mỗi cấp = +20)**; Alexstrasza không có hệ này.
+- Cột có dấu `*` (L20) **đã cộng 10 điểm thuộc tính cấp 11–20 (+2 chỉ số chính mỗi cấp = +20)**; Alexstrasza và Deathwing không có hệ này.
 - **DPS = chỉ đánh thường, không tính skill, đồ, aura, nội tại, khảo nghiệm.** Dùng để so thân hình thô, không phải sức mạnh thực.
 - Hero có hai dạng (Deathrose Thorn/Bloom, Xal'atath, Zovaal Sealed/Unbound) đều liệt kê.
 
@@ -54,11 +54,12 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | H0TY | High Priestess of Elune | AGI | 320 | 600 | 2.33 | 600 | 1095 | 1645 | 840 | 9.8 | 32.9 | 34-44 | 111-121 | 25 | 58 | 152 |
 | H0WM | Winter Mage (thử thách Sindragosa từ 12-09) | INT | 270 | 600 | 2.13 | 550 | 1045 | 1595 | 1716 | 4.5 | 13.0 | 28-34 | 116-122 | 19 | 47 | 105 |
 | H0AL | Life-Binder (thử thách Deathwing từ 12-09) | INT | 270 | 600 | 2.13 | 525 | 975 | 1475 | 1113 | 4.2 | 11.6 | 23-29 | 76-82 | 16 | 36 | 66 |
+| H0DW | Destroyer (Deathwing, khảo nghiệm Alexstrasza; mới 12-11) | STR | 290 | 128 | 2.00 | 625 | 1233 | 1908 | 897 | 5.9 | 12.7 | 25-35 | 76-86 | 19 | 40 | 70 |
 | H0ZU | The Jailer Unbound | INT | 290 | 600 | 1.90 | 1325 | 2585 | 3985 | 1470 | 8.3 | 20.3 | 30-48 | 99-117 | 29 | 59 | 126 |
 | H0XB | Voidflame Harbinger (thắng thử thách cấp 10, cùng chỉ số H0XA) | INT | 270 | 600 | 2.13 | 600 | 1163 | 1788 | 1572 | 7.2 | 15.2 | 26-32 | 107-113 | 17 | 42 | 93 |
 | H0XC | Forsaken Harbinger (thua thử thách cấp 10: +8 STR, +4 giáp, support; L1 chỉ để so) | INT | 270 | 600 | 2.13 | 800 | 1363 | 1988 | 1572 | 11.2 | 19.2 | 26-32 | 107-113 | 17 | 42 | 93 |
 
-\* = đã cộng 10 điểm thuộc tính cấp 11–20 (Alexstrasza không có). Tên hero gốc là tên đơn vị của game (paladin = Hpal, ...). Tên hiển thị trong map đã đổi theo `MapGen\factions.py`.
+\* = đã cộng 10 điểm thuộc tính cấp 11–20 (Alexstrasza và Deathwing không có). Tên hero gốc là tên đơn vị của game (paladin = Hpal, ...). Tên hiển thị trong map đã đổi theo `MapGen\factions.py`.
 
 ## Xếp hạng thân hình thô ở cấp 20 (HP hiệu dụng = HP × (1 + 0,06 × giáp); "tích" = HP hiệu dụng × DPS đánh thường / 1000)
 
@@ -76,7 +77,7 @@ Số liệu trích trực tiếp từ `war3map.w3u` của map (bản AIW hiện 
 | 10 | Deathrose (Thorn) (làm lại 12-09; chưa tính cánh hoa −3…30% sát thương nhận, Bramble Hide phản đòn, Death's Thorn hút máu, Rose Ascendant +1000 máu +15 giáp; Bloom: 4264 × 106 = 454) | 5302 | 106 | 564 |
 | 11 | Lich King (làm lại 12-09; chưa tính làm chậm, đánh lan mỗi 4 đòn, Frostmourne +2 dmg mỗi hero chết) | 5772 | 94 | 541 |
 | … | median cả bảng | 3691 | 91 | 358 |
-| thấp | Queen Azshara ~225, Keeper 194, Far Seer 183, Archmage 181, **Alexstrasza 165**, **Zovaal Sealed 95** | 2100–2500 | 66–90 | 95–215 |
+| thấp | **Deathwing 235** (EHP 3362, DPS 70), Queen Azshara ~225, Keeper 194, Far Seer 183, Archmage 181, **Alexstrasza 165**, **Zovaal Sealed 95** | 2100–3400 | 66–90 | 95–235 |
 
 Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấp 2,2 lần**; ở đầu kia các hero INT đánh xa có thân hình chỉ ~50–60% median (bù bằng skill).
 
@@ -91,6 +92,7 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 
 **Hero yếu thân hình (cần skill/đồ bù)**
 - **Alexstrasza**: không nhận điểm thuộc tính cấp 11–20 (chỉ có soul point, riêng cấp 20 cho 3 điểm) nên thấp hơn cùng nhóm INT khoảng 20 sát thương ở L20. Bù bằng Soul of the Void 3 rank (cấp 6/8/10).
+- **Deathwing** (mới 12-11): bản đối xứng của Alexstrasza, cũng không nhận điểm thuộc tính cấp 11–20 (sin point, cấp 20 cho 3 điểm). Là hero STR cận chiến nhưng Str 21 (+2,7) và không có +20 nên ở L20 chỉ HP 1908, DPS 70, thấp hơn hero STR thường (~2400 HP, ~90 DPS). Bù bằng 7 tội (Sin of Pride 3 rank cấp 6/8/10) và Black Dragon sau khảo nghiệm.
 - **Zovaal Sealed**: chỉ bằng ~½ hero thường (HP 1635, Dmg 65-69, giáp 5). Hợp lý nếu chỉ là dạng đầu ngắn.
 - **Archmage, Far Seer, Keeper, Lich, Blood Mage, Ysera, Elune** (nhóm INT đánh xa): HP L20 1300–1550, 2100–2500 HP hiệu dụng. Đây là thiết kế gốc của game, nhưng hero INT mới (Elune/Winter Mage/Harbinger) lại có Int gốc 21–22 và +3/cấp (Ysera làm lại 12-08: Int 27 +3,0; Elune làm lại 12-09: Int 27 +3,2, Elune tích 287), tức mạnh hơn hero INT gốc ~10% về Int/mana.
 
@@ -102,10 +104,11 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 
 | Nguồn | Hero nhận | Mức tăng |
 |---|---|---|
-| Điểm thuộc tính cấp 11–20 (+2 chỉ số chính/cấp) | Tất cả trừ Alexstrasza | +20 chỉ số chính |
+| Điểm thuộc tính cấp 11–20 (+2 chỉ số chính/cấp) | Tất cả trừ Alexstrasza và Deathwing | +20 chỉ số chính |
 | Khảo nghiệm cấp 10: Emperor of Mankind | Varian | Rơi Heart/Soul of Mankind; bonus giáp theo food (100 food = +10 giáp với Heart I; Soul = 0,5×food cho Str/Agi/Int) |
 | Khảo nghiệm cấp 10: Xavius ↔ Kyrestia | Kyrestia / Xavius | Hạ được: chỉ số chính **x1,3**; Kyrestia Divine Guardian (+5 giáp, +2 dmg, 1000 bán kính, đốt 20%/s cho quân), Xavius Eternal Night (x2 tốc đánh/chạy ban đêm, chí mạng x5, Corrupted x2 dmg quân) |
 | Soul of the Void 3 rank (cấp 6/8/10) | Alexstrasza | Summon 3000 → 4500 → 6000 HP, giáp 8 → 10 → 12 |
+| Sin of Pride 3 rank (cấp 6/8/10) | Deathwing | Summon 3000 → 4500 → 6000 HP, giáp 8 → 10 → 12, sát thương chaos, miễn phép, aura +20% sát thương trong 900 |
 | Unresting (+2 STR mỗi lần đứng dậy) | Mor'Ladim | Đòn đáng lẽ giết hắn chỉ làm hắn gục: 3 s sau đứng dậy với 50% máu, hồi 120 s; +2 STR vĩnh viễn mỗi lần, tối đa +30; hút máu 15% |
 | Cộng dồn theo số undead | Denathrius | +3…+30 dmg (+0,08×STR mỗi con đầu); aura +6/10/14 dmg, +20/30/40% tốc đánh, hút máu |
 | Khảo nghiệm cấp 10: Sire Denathrius | Zarah'Shar | Rơi Sinstone of Revendreth I–VI / Remornia (STR hoặc cả 3 chỉ số theo food; quân undead +5…30% máu, độc, thêm Ghoul); thắng thì thành the Undying (lừa chết mỗi 120 s, quân +25% máu, −15% sát thương nhận, độc 40%, tối đa 10 Ghoul) |
@@ -122,8 +125,10 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 | Khảo nghiệm cấp 10: Icecrown (Sindragosa, đấu tay đôi) | Winter Mage | Thắng thì thành Archmage of Eternal Winter (Eternal Winter −45% tốc chạy, −30% tốc đánh trong 700; kẻ địch đứng trong đó 3 s bị đóng băng 1 s, tướng 0,5 s), nhận Frozen Heart of Sindragosa (+50 INT, +1500 máu, +15 giáp, +4 mana/s, chiêu +25%, Freezing Field trói 2,5 s) |
 | Khảo nghiệm cấp 10: The Watchers (Maiev Shadowsong, đấu tay đôi) | Blademistress (Anayel) | Thắng thì thành Anayel, Blade of Elune (Mastery tối đa 30 thay vì 20, Moonblade Storm 12 s), nhận Umbra Crescent (+50 AGI, +1500 máu, +15 giáp, +30% tốc đánh, hút máu 15%, +60 tốc chạy, Slash Strike +25% và chém vọng thêm 2 kẻ địch gần nhất) |
 | Khảo nghiệm cấp 10: Karabor (Ner'zhul, có quân) | Yrel | Thắng thì thành Lightbound Exarch (Astral Sanctuary 6 s thay vì 4 s và hồi 30% máu tối đa cho mỗi đồng minh được che; Valor nạp 5 đòn thay vì 3, sát thương ×1,5), nhận Hammer of the Exarch (+50 STR, +1500 máu, +15 giáp; khi Yrel cầm: chiêu hồi máu và gây sát thương +25%, Bulwark Bond giữ được 2 đồng minh) |
-| Khảo nghiệm cấp 10: Grim Batol (Deathwing, có quân) | Alexstrasza | Thắng thì thành Queen of Dragons (Soul Bond giữ 4 linh hồn thay vì 3), nhận Ruby Heart of the Dragonqueen (+50 INT, +1500 máu, +15 giáp; khi cô cầm: mọi linh hồn của cô +25% máu và +25% sát thương) |
+| Khảo nghiệm cấp 10: Deathwing (từ 12-11 là chính tướng Deathwing cấp 10 với đủ 7 tội ở rank cao nhất, AI, Sin Binder từ 50% máu, Black Dragon; +3000 máu, +6 giáp, +30 sát thương; có quân) | Alexstrasza | Thắng thì thành Queen of Dragons (Soul Bond giữ 4 linh hồn thay vì 3), nhận Ruby Heart of the Dragonqueen (+50 INT, +1500 máu, +15 giáp; khi cô cầm: mọi linh hồn của cô +25% máu và +25% sát thương) |
 | Dragon Form (Queen of Dragons, 120 s, hồi 240 s) | Alexstrasza | Rồng mặt đất: +1500 máu, +6 giáp, đánh xa 450 có lan, 4 chiêu riêng (Flame Breath 180 + 1,5×INT hình nón 700 và hồi đồng minh; Wing Buffet 150 + 1×INT trong 400, choáng, hất lùi; Lifebinder's Grace hồi 250 + 2×INT trong 700; Dragonfire Rain 6 × (100 + 0,6×INT)). Bay: qua mọi địa hình, chạy 380, không chiêu |
+| Khảo nghiệm cấp 10: Alexstrasza (chính tướng Alexstrasza cấp 10 với đủ 7 linh hồn ở rank cao nhất, AI, Soul Binder từ 50% máu, Dragon Form; +3000 máu, +6 giáp, +30 sát thương; có quân) | Deathwing | Thắng thì thành Aspect of Death (Sin Bond giữ 4 tội thay vì 3, mở Black Dragon), nhận Demon Soul (+50 STR, +1500 máu, +15 giáp; khi hắn cầm: mọi tội của hắn +25% máu và +25% sát thương) |
+| Black Dragon (Aspect of Death, 120 s, hồi 240 s) | Deathwing | Rồng mặt đất: +1800 máu, +8 giáp, vuốt cận chiến tầm 200 (47–65 + STR, 1,8 s) đánh lan 40%, 4 chiêu riêng (Shadowflame Breath 200 + 1,6×STR hình nón 700; Earth Shatter 160 + 1,2×STR trong 450, choáng, hất lùi; Blood of the Old Gods 120 + 1,2×STR mọi địch trong 600 và hồi 50% sát thương gây ra; Cataclysm 8 × (120 + 0,8×STR)). Bay: qua mọi địa hình, chạy 380, phun lửa tầm 450, không có chiêu |
 | Khảo nghiệm cấp 10: Kil'jaeden đòi lại Skull of Gul'dan (có quân) | Keleseth (bộ chiêu Gul'dan) | Thắng thì thành Fel Prince (Skull of Gul'dan lấy tối đa 16 lính thay vì 12, quỷ sống 90 s thay vì 60 s), nhận Sigil of Kil'jaeden (+50 INT, +1500 máu, +15 giáp; khi Keleseth cầm: Fel Flame +25%) |
 | Khảo nghiệm cấp 10: Castle Nathria (Shade of Kael'thas, có quân) | Denathrius | Thắng thì thành Lord of Revendreth (Legion of the Dead: mỗi undead thêm chỉ giảm 5% thay vì 10%, trần gấp đôi; Reap dùng được 2 lần mỗi lượt hồi chiêu), nhận Ember of the Sun King (+50 STR, +1500 máu, +15 giáp; khi hắn cầm: xương binh hắn dựng lên bốc cháy, 20 sát thương mỗi giây cho kẻ địch trong 200) |
 | Cộng dồn cánh hoa (Cursed Bloom) | Deathrose | Mỗi 3 s giao chiến +1 cánh, tối đa 10 (15 sau thử thách), ngoài giao chiến rụng 1 cánh/s: Thorn −3% sát thương nhận mỗi cánh, Bloom +4% sát thương phép mỗi cánh; đổi thế thì mọi cánh nổ 40 + 0,4×chỉ số chính của thế vừa rời, trong 400 |

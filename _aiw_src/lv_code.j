@@ -134,8 +134,9 @@ function LV_OnLevel takes nothing returns nothing
     local integer lv = GetHeroLevel(h)
     local integer done = LoadInteger(LV_HT, key, 0)
     local integer n
-    // Alexstrasza (and her Dragon Form H0AD / H0AF, MapGen dragonform.py) spends her points in the Soul Codex
-    if GetUnitTypeId(h) != 'H0AL' and GetUnitTypeId(h) != 'H0AD' and GetUnitTypeId(h) != 'H0AF' then
+    // Alexstrasza and Deathwing (and their dragon forms H0AD / H0AF, H0DX / H0DY: MapGen dragonform.py,
+    // blackdragon.py) spend their points in the Soul / Sin Codex
+    if GetUnitTypeId(h) != 'H0AL' and GetUnitTypeId(h) != 'H0AD' and GetUnitTypeId(h) != 'H0AF' and GetUnitTypeId(h) != 'H0DW' and GetUnitTypeId(h) != 'H0DX' and GetUnitTypeId(h) != 'H0DY' then
         if done < 10 then
             set done = 10
         endif

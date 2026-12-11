@@ -2,6 +2,46 @@
 
 ## 2026-12-11
 
+### Deathwing: tướng mới theo bảy đại tội, hai Aspect là khảo nghiệm của nhau
+**Deathwing the Destroyer** (`H0DW`, file mới `MapGen/heroes13.py`, tiền tố `NX_`, thuê ở Hall of the Dead) là đối lập của Alexstrasza. Hắn hoạt động y như cô: không có kỹ năng tướng, mỗi cấp 1 điểm (cấp 20 cho 3), học trong **Sin Codex** (O). Thay cho linh hồn là **bảy đại tội**.
+- **Model:** dạng Visage trong gói "Deathwing [The Destroyer] - Black Dragon" của Dartz (Blizzard Entertainment), cùng icon Classic của gói (`BTNDeathwingVisage`, `BTNDeathwingDragon`). Cỡ theo lớp 'tall' (scale 0,86). Đánh cận chiến bằng chùy; đoạn xoay "Attack Walk Stand Spin" đổi thành Cinematic.
+- **Chỉ số:** STR 21 (+2,7), AGI 13 (+1,2), INT 18 (+2,2), chính STR; 25–35 sát thương ở cấp 1, 2,0 s, tầm 128; giáp 2; chạy 290. Như Alexstrasza, hắn không nhận điểm thuộc tính cấp 11–20.
+- **Bảy tội**, mỗi tội 3 rank (cấp 1/3/5; Pride cấp 6/8/10). Model là các file bạn tải trong `E:\War3\Model\DeathWing`; texture nằm ở `war3mapImported\Sins\<tội>\`.
+  - **Q Wrath** (Lord Overheat): cận chiến, đánh lan 25/35/45%. Rank II thêm Battle Fury (đồng minh trong 500 +25% sát thương, 20 s); rank III thêm Molten Eruption (120 sát thương, choáng 2 s trong 250).
+  - **W Envy** (Ner'zhul): đánh xa bằng phép, tầm 600. Covetous Gaze làm địch đánh trượt 33%. Rank II/III thêm Wave of Spite (150/220 theo đường); rank III thêm Tempest of Envy (bão 8 s, 30 sát thương/s trong 300).
+  - **E Greed** (Nhal'ish): hồi máu đồng minh 35/50. Rank II thêm aura hút máu 15% cho quân cận chiến; rank III thêm Hoarded Souls (hồi sinh 2 lính đã chết).
+  - **D Gluttony** (Lord Marrowgar): dựng xương binh và Gorging Ghoul từ xác. Rank II thêm Devour (nuốt lính cấp ≤ 5); rank III thêm Bone Spikes (100 sát thương theo đường, hất tung 1 s).
+  - **F Lust** (Macula Holder): tàng hình vĩnh viễn, thấy tàng hình trong 900, chí mạng 15% ×2,5 / 20% ×3 / 25% ×3. Rank II thêm Seduction (ru ngủ 10 s, tướng 5 s); rank III thêm Enthrall (chiếm vĩnh viễn lính cấp ≤ 5).
+  - **T Sloth** (Viscidus): bạn đồng hành bị trói với hắn như Al'Akir của Alexstrasza, tự dựng lại 30 s sau khi chết. Aura làm địch chậm 10/15/20%; rank II thêm Lethargy (chạy chậm 40%, đánh chậm 25%); rank III thêm Idle Rest (đồng minh hồi 0,5% máu tối đa mỗi giây).
+  - **R Pride** (Savior of Warcraft, tối thượng): 3000/4500/6000 máu, giáp 8/10/12, sát thương chaos, miễn phép. Aura of Pride (+20% sát thương trong 900), Humble (−5 giáp), Kneel! (200 sát thương, choáng 2 s trong 400).
+  - **Sin Bond:** tối đa 3 tội trong Wrath, Envy, Greed, Gluttony và Lust cùng lúc (4 khi là Aspect of Death).
+- **Sin Binder** (`A7B0`, nút B trong codex từ cấp 10), bản đối xứng của Soul Binder: mọi tội đã thức được gọi ra và trói với hắn, không giới hạn thời gian; sát thương hắn nhận được chia đều cho các tội còn sống.
+- **Black Dragon** (file mới `MapGen/blackdragon.py`, tiền tố `BD_`, chạy trên mã của Dragon Form): chỉ cho **Aspect of Death**. Nút G trong Sin Codex, 150 mana, hồi 240 s, kéo dài 120 s. Model rồng cùng gói; 'Attack Slam' và 'Spell Slam 1' (5,3 s) đổi thành Cinematic.
+  - **Rồng mặt đất** (`H0DX`): +1800 máu, +8 giáp, vuốt cận chiến tầm 200 (47–65 + STR mỗi 1,8 s), đánh lan 40% trong 200. Bốn chiêu riêng:
+    - **Q Shadowflame Breath:** hình nón dài 700, 200 + 1,6×STR sát thương phép.
+    - **W Earth Shatter:** rồng chồm lên đập đất. 0,7 s sau, địch trong 450 nhận 160 + 1,2×STR, bị choáng 1 s (tướng 0,5 s), lính mặt đất bị hất lùi 300.
+    - **E Blood of the Old Gods:** mọi địch trong 600 nhận 120 + 1,2×STR sát thương phép; hắn hồi 50% tổng sát thương gây ra.
+    - **R Cataclysm:** 8 tảng đá nóng chảy trong 3,2 s rơi vào vùng 300 quanh điểm chọn, mỗi tảng 120 + 0,8×STR trong bán kính 200.
+  - **Bay** (`H0DY`, phím F): qua mọi địa hình, chạy 380, phun lửa tầm 450 có lan, không có chiêu.
+  - Hết giờ, chết trong dạng rồng, các nút ẩn/hiện: giống hệt Dragon Form của Alexstrasza.
+- **AI máy cho cả hai tướng.** Trước đây AI Commander không bao giờ thuê Alexstrasza.
+  - `MapGen/heroes12.py` có AI riêng cho Alexstrasza (`AX_AI`), Deathwing dùng bản sao của nó (`NX_AI`): tiêu điểm (tối thượng trước, rồi rải đều), gọi linh hồn/tội khi có địch, bắt chúng dùng chiêu, trói chúng bằng Soul/Sin Binder từ cấp 10, hóa rồng khi quanh có từ 5 "điểm địch" (tướng tính 3), dùng 4 chiêu rồng, và khi bị dồn mà không còn chiêu thì bay lên vài giây.
+  - `_aiw_src/patch_map.py`: hàng 23/24 của bảng tướng AI là Alexstrasza/Deathwing (chN 25), dạng rồng quy về hàng của tướng. Hàng Voidflame/Forsaken của Xal'atath dời sang 25/26.
+- **Hai khảo nghiệm đối xứng** (viết lại `MapGen/deathwing.py`): Alexstrasza cấp 10 gặp Deathwing, Deathwing cấp 10 gặp Alexstrasza.
+  - **Boss là chính tướng kia**, thuộc Neutral Hostile, cấp 10. Nó có đủ mọi linh hồn/tội ở rank cao nhất và danh hiệu đã thắng của mình (Bond 4, hóa rồng), thêm +3000 máu, +6 giáp, +30 sát thương, +300 mana, +100% hồi mana.
+  - **Boss dùng đúng AI của tướng đó:** gọi quân, cho quân dùng chiêu, tung tối thượng, hóa rồng khi có từ 3 "điểm địch" (một tướng là đủ), dùng Soul/Sin Binder khi còn 50% máu. Mỗi giây, quân của boss trong 2500 bị lùa vào người thách đấu (không ngủ, không về chỗ canh).
+  - Như 6b, chỉ người thách đấu và mọi đơn vị của chủ nó gây sát thương được lên boss. Người thách đấu chết hoặc ở xa boss quá 2500 trong 15 s thì boss rút cùng quân, 120 s sau quay lại.
+  - **Thắng:** Alexstrasza thành Queen of Dragons và nhận Ruby Heart như trước. Deathwing thành **Aspect of Death** (Sin Bond 4, mở Black Dragon) và nhận **Demon Soul** (`I1K2`: +50 STR, +1500 máu, +15 giáp; khi hắn cầm, mọi tội +25% máu và +25% sát thương).
+  - Mỗi bên có 8 câu thoại (báo trước, xuất hiện, quay lại, trói quân, hóa rồng, rút lui, ngã xuống, chiến thắng).
+  - Khảo nghiệm Grim Batol cũ (Deathwing creep `n1K1`, rồng con và rồng đen `n1K2`/`n1K3`, mưa thiên thạch, Cataclysm) đã bỏ hẳn.
+- **Các chỗ nối khác:**
+  - `MapGen`: `halls.py` (Hall of the Dead có Deathwing), `sizes.py` (lớp 'tall'), `objects.py` (hai chiến lợi phẩm), `build_map.py`.
+  - `_aiw_src/lv_code.j`: lớp cấp 20 bỏ qua H0DW/H0DX/H0DY như Alexstrasza. `sb_code.j`: Soul Binder của boss chờ tới 50% máu. `gd_data.py`: chí mạng của Lust (`A7L1`–`A7L3`) vào danh sách Betrayer của Keleseth.
+  - Sandbox: trang mới "Hero trials 7" (vào từ trang 6) có 4 nút: "Deathwing: Alexstrasza comes now", "Deathwing: be Aspect of Death now", "Deathwing: Black Dragon now (Aspect)", "Deathwing: end the Black Dragon now".
+  - `HERO_COMPARE.md`: thêm Deathwing.
+- **Kiểm tra offline:** sandbox và 12 map dựng lại; jasscheck 0 lỗi, pjass 13/13. Script kiểm tra mới đạt ở cả 13 map: đủ hàm, thứ tự khởi tạo AX → NX → SN → DW → DF → BD, mã của Deathwing không còn sót tên hàm của Alexstrasza; 9 model mới (Deathwing, rồng đen, bảy tội) có đủ Attack/Walk/Stand/Death và xếp đoạn theo thời gian; đủ unit, chiêu và vật phẩm mới; Sin Codex 9 nút ở mọi cấp, không trùng lệnh, đổi dạng đúng H0DW → H0DX → H0DY; Hall of the Dead bán Deathwing. Ở 12 map: bảng tướng AI có Alexstrasza/Deathwing ở hàng 23/24, Xal'atath ở 25/26. Các kiểm tra cũ (Dragon Form, hoạt ảnh, đợt 6a/6b/6c) vẫn đạt; phần chờ đợi của chúng đã chỉnh theo thay đổi (Grim Batol cũ bỏ, thêm bản sao của Deathwing). Map nặng thêm khoảng 6 MB (Great River 30,2 → 36,2 MB): Deathwing và rồng đen ~2 MB, bảy tội ~3,5 MB.
+- **Chưa thử trong game:** toàn bộ Deathwing (model, cỡ, 7 tội và chiêu của chúng, Sin Binder, Black Dragon), AI mới của cả hai tướng, hai khảo nghiệm (boss xuất hiện, lùa quân, Binder ở 50% máu, hóa rồng, rút lui, thắng).
+
 ### Sửa sau lần thử đầu: Dragon Form của Alexstrasza
 Bạn thử trong game và báo 3 lỗi; đã sửa trong `MapGen/dragonform.py`:
 - **Chiêu rồng hiện chậm:** lệnh hóa rồng giờ ra ngay sau khi bấm nút (timer 0 s), chưa ăn thì 0,3 s thử lại một lần (trước là 1 s). Khi lệnh ăn thì nút linh hồn ẩn và Q/W/E/R hiện luôn, không chờ hóa xong; một timer 0,02 s bắt khoảnh khắc cô thành rồng. Hóa không thành (chết, hoặc sau 10 s) thì mọi nút được trả lại.

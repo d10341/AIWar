@@ -154,7 +154,7 @@ def main():
                                (heroes3.DRAKURU, h3), (heroes3.BLADE, h3), (deathrose.HERO, dr), (varian.HERO, vr),
                                (heroes4.ELUNE, h4), (heroes4.RAGNOK, h4), (heroes4.YSERA, h4)) if on]
     print('Lich King ground freeze %s' % ('on' if lk_freeze else 'off'))
-    legends2 = ([heroes5.HERO] if h5 else []) + ([h for h, _ in heroes6.HEROES] if h6 else []) + ([h for h, _ in heroes7.HEROES] if h7 else []) + ([heroes8.HERO] if h8 else []) + ([heroes9.HERO] if h9 else []) + ([heroes10.HERO] if h10 else []) + ([heroes11.HERO] if h11 else []) + ([heroes12.HERO] if h12 else [])
+    legends2 = ([heroes5.HERO] if h5 else []) + ([h for h, _ in heroes6.HEROES] if h6 else []) + ([h for h, _ in heroes7.HEROES] if h7 else []) + ([heroes8.HERO] if h8 else []) + ([heroes9.HERO] if h9 else []) + ([heroes10.HERO] if h10 else []) + ([heroes11.HERO] if h11 else []) + ([h for h, _ in heroes12.HEROES] if h12 else [])
     print('Avatar models: golem %s, ragnaros %s' % ('imported' if av['golem'] else 'missing', 'imported' if av['ragnaros'] else 'missing'))
     # every custom hero (incl. Zovaal Unbound, which is not sold) belongs to one themed hall (halls.py)
     loaded = legends + legends2 + ([zovaal.UNBOUND] if h6 else [])

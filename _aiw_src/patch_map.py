@@ -65,6 +65,7 @@ def patch_script(j):
     j = patch_nazgrim(j)
     j = patch_zarahshar(j)
     j = patch_xalatath(j)
+    j = patch_aspects(j)
     j = patch_lichking(j)
     j = patch_elune(j)
     j = patch_magni_drakuru(j)
@@ -312,7 +313,8 @@ def patch_xalatath(j):
     hires her. Void and Voidflame learn the same hidden slots A0X1-A0X4 (CH_Learn), so rows 22 / 23 list the slots with
     the orders of that form's own spells (only the current form's spells are on her); Forsaken (fix 2026-12-05) has her
     own hero skills A0XD-A0XG, so row 24 lists those.
-    Row 22 = Void (hired), rows 23 / 24 = Voidflame / Forsaken, reached only through CH_Idx (chN stays 23).
+    Row 22 = Void (hired), rows 25 / 26 = Voidflame / Forsaken (23 / 24 until 2026-12-11: those rows are Alexstrasza and
+    Deathwing now, patch_aspects), reached only through CH_Idx (chN stays 23 here).
       Void      Q carrionswarm point, W silence point, E passive, R stampede point
       Voidflame Q blizzard point, W blink point (onto the enemy: both ends explode), E spiritwolf (summon), R drain unit
       Forsaken  Q shockwave point, W innerfire on a hurt ally (kind 4), E passive, R rainoffire point
@@ -324,7 +326,7 @@ def patch_xalatath(j):
              [('shockwave', 3, 800.0), ('innerfire', 4, 700.0), None, ('rainoffire', 3, 800.0)]]
     for f, spells in enumerate(forms):
         for n, sp in enumerate(spells):
-            r = (22 + f) * 5 + n
+            r = (22 + f + (2 if f else 0)) * 5 + n
             rows += "    set chAb[%d] = '%s'\n" % (r, 'A0X' + ('1234' if f < 2 else 'DEFG')[n])
             if sp:
                 rows += '    set chOrd[%d] = "%s"\n    set chKind[%d] = %d\n    set chRng[%d] = %.1f\n' % (r, sp[0], r, sp[1], r, sp[2])
@@ -332,8 +334,22 @@ def patch_xalatath(j):
     j = sub1(j, '    set chLvReq[108] = 6\nendfunction\n', '    set chLvReq[108] = 6\n' + rows + 'endfunction\n')
     j = sub1(j, 'function CH_Idx takes integer id returns integer\n    local integer i = 0\n',
              "function CH_Idx takes integer id returns integer\n    local integer i = 0\n"
-             "    if id == 'H0XB' then\n        return 23\n    elseif id == 'H0XC' then\n        return 24\n    endif\n")
+             "    if id == 'H0XB' then\n        return 25\n    elseif id == 'H0XC' then\n        return 26\n    endif\n")
     return j
+
+def patch_aspects(j):
+    """Alexstrasza (H0AL) and Deathwing (H0DW; MapGen heroes12.py / heroes13.py, 2026-12-11): rows 23 / 24 so the AI
+    recruits them (chN 25).  Their kits live in their Soul / Sin Codex, not in hero skills, so the rows list no ability
+    (CH_Learn / CH_Cast skip them): the heroes' own AI spends the points, calls the souls or sins, makes them cast,
+    takes the dragon form (heroes12 AX_AI, heroes13 NX_AI, dragonform DF_AI / blackdragon BD_AI) and binds them at
+    level 10 (sb_code.j, heroes13's Sin Binder).  CH_Idx maps the dragon forms (H0AD / H0AF, H0DX / H0DY) back to their
+    rows.  Goes after patch_xalatath (it moves Xal'atath's Voidflame / Forsaken rows to 25 / 26)."""
+    j = sub1(j, '    set chN = 23\n', '    set chN = 25\n')
+    j = sub1(j, '    set chLvReq[133] = 6\nendfunction\n',
+             "    set chLvReq[133] = 6\n    set chHero[23] = 'H0AL'\n    set chHero[24] = 'H0DW'\nendfunction\n")
+    head = 'function CH_Idx takes integer id returns integer\n    local integer i = 0\n'
+    return sub1(j, head, head + "    if id == 'H0AD' or id == 'H0AF' then\n        set id = 'H0AL'\n"
+                                "    elseif id == 'H0DX' or id == 'H0DY' then\n        set id = 'H0DW'\n    endif\n")
 
 def patch_yrel(j):
     """Yrel's star-knight kit (MapGen heroes6.py, 2026-11-30): the AI spell table in cm_layer still lists her old

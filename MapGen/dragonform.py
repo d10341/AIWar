@@ -61,8 +61,13 @@ ICON_DIRS = {'Visage': os.path.join(PACK, 'Alexstrasza Warcraft III Classic - Vi
 NS = 'war3mapImported' + B1 + 'Alexstrasza' + B1          # heroes12.NS (asserted there)
 MODEL = NS + 'AlexstraszaDragon.mdx'
 FALLBACK_MODEL = B1.join(('units', 'creeps', 'RedDragon', 'RedDragon.mdl'))
-ICON_VISAGE = P + 'BTNAlexstraszaVisage.blp'
-ICON_DRAGON = P + 'BTNAlexstraszaDragon.blp'
+ICON_NAME = 'Alexstrasza'                              # the pack's icons: BTN<ICON_NAME><Visage|Dragon>.blp
+ICON_VISAGE = P + 'BTN' + ICON_NAME + 'Visage.blp'
+ICON_DRAGON = P + 'BTN' + ICON_NAME + 'Dragon.blp'
+FALLBACK_ICON = P + 'BTNRedDragon.blp'
+WON_NAME = deathwing.WON_NAME
+ATTR = 'Int'                                          # the attribute her dragon skills grow with (GetHero<ATTR>)
+AI_FLY = 6.0                                          # a computer's dragon, hard pressed: seconds in the air
 
 HERO, DUMMY, STUN = deathwing.HERO, deathwing.DUMMY, deathwing.STUN
 DRAGON, FLYER = 'H0AD', 'H0AF'
@@ -196,17 +201,17 @@ def load():
                         out[a] = heroes12.blp_mips(fh.read())
     for key, folder in ICON_DIRS.items():
         for pre, arcdir in (('BTN', P), ('DISBTN', PD)):
-            p = os.path.join(folder, pre + 'Alexstrasza' + key + '.blp')
+            p = os.path.join(folder, pre + ICON_NAME + key + '.blp')
             if os.path.isfile(p) and heroes12._is_blp1(p):
                 with open(p, 'rb') as fh:
-                    out[arcdir + pre + 'Alexstrasza' + key + '.blp'] = fh.read()
+                    out[arcdir + pre + ICON_NAME + key + '.blp'] = fh.read()
     return out
 
 
 def icon(h12, which):
     """the pack's icon if it was imported, else a built-in one"""
     own = ICON_VISAGE if which == 'Visage' else ICON_DRAGON
-    return own if (h12 or {}).get(own) else _btn('BTNRedDragon')
+    return own if (h12 or {}).get(own) else FALLBACK_ICON
 
 
 def units(h12, stats):
@@ -286,7 +291,7 @@ function DF_Heal takes unit u, real amt returns nothing
 endfunction
 
 function DF_Int takes unit c returns real
-    return I2R(GetHeroInt(c, true))
+    return I2R(GetHero@ATTR@(c, true))
 endfunction
 
 //---------------------------------------------------------------- Flame Breath (Q): a cone, enemies burn, allies heal
@@ -319,7 +324,7 @@ function DF_Breath takes unit c, real x, real y returns nothing
             if DF_Foe(u, p) then
                 call DF_Hit(c, u, dmg)
                 call DestroyEffect(AddSpecialEffectTarget("@BURNFX@", u, "chest"))
-            elseif DF_Friend(u, p) then
+            elseif heal > 0.0 and DF_Friend(u, p) then
                 call DF_Heal(u, heal)
             endif
         endif
@@ -859,16 +864,32 @@ function DF_Ready takes unit h, integer a, integer mana returns boolean
     return GetUnitAbilityLevel(h, a) > 0 and BlzGetUnitAbilityCooldownRemaining(h, a) <= 0.0 and GetUnitState(h, UNIT_STATE_MANA) >= I2R(mana)
 endfunction
 
+// once a second.  Key 60: > 0 seconds left in the air, <= 0 seconds since the last flight (down to -30)
 function DF_AI takes unit h, integer st returns nothing
     local player p = GetOwningPlayer(h)
+    local integer k = GetHandleId(h)
+    local integer need = 5
+    local real fl
     local unit e
     if GetPlayerController(p) == MAP_CONTROL_USER or GetWidgetLife(h) <= 0.405 or IsUnitPaused(h) then
         set p = null
         return
     endif
+    set fl = LoadReal(DF_HT, k, 60)
+    if fl > -30.0 then
+        call SaveReal(DF_HT, k, 60, fl - 1.0)
+    endif
+    if GetPlayerId(p) >= bj_MAX_PLAYERS then
+        // a trial's hero (deathwing.py, Neutral Hostile): one enemy hero is enough
+        set need = 3
+    endif
     if st == 0 and GetUnitTypeId(h) == '@HERO@' then
-        if DF_Open[GetPlayerId(p)] and DF_Ready(h, '@BTN@', @MANA@) and LoadReal(DF_HT, GetHandleId(h), 9) <= 0.0 and DF_Count(h, GetUnitX(h), GetUnitY(h), 800.0) >= 5 then
+        if DF_Open[GetPlayerId(p)] and DF_Ready(h, '@BTN@', @MANA@) and LoadReal(DF_HT, k, 9) <= 0.0 and DF_Count(h, GetUnitX(h), GetUnitY(h), 800.0) >= need then
             call IssueImmediateOrder(h, "@BTN_ORDER@")
+        endif
+    elseif st == 2 and GetUnitTypeId(h) == '@FLYER@' then
+        if fl <= 1.0 then
+            call IssueImmediateOrder(h, "unravenform")
         endif
     elseif st == 2 and GetUnitTypeId(h) == '@DRAGON@' then
         set e = DF_Nearest(h, @Q_RANGE@ - 50.0)
@@ -876,10 +897,14 @@ function DF_AI takes unit h, integer st returns nothing
             call IssuePointOrder(h, "@Q_ORDER@", GetUnitX(e), GetUnitY(e))
         elseif DF_Ready(h, '@W@', @W_MANA@) and DF_Count(h, GetUnitX(h), GetUnitY(h), @W_R@ - 50.0) >= 3 then
             call IssueImmediateOrder(h, "@W_ORDER@")
-        elseif DF_Ready(h, '@E@', @E_MANA@) and GetWidgetLife(h) < 0.6 * GetUnitState(h, UNIT_STATE_MAX_LIFE) then
+        elseif DF_Ready(h, '@E@', @E_MANA@) and @E_AI@ then
             call IssueImmediateOrder(h, "@E_ORDER@")
         elseif e != null and DF_Ready(h, '@R@', @R_MANA@) and DF_Count(h, GetUnitX(e), GetUnitY(e), @R_AREA@) >= 4 then
             call IssuePointOrder(h, "@R_ORDER@", GetUnitX(e), GetUnitY(e))
+        elseif fl <= -20.0 and GetWidgetLife(h) < 0.4 * GetUnitState(h, UNIT_STATE_MAX_LIFE) and DF_Count(h, GetUnitX(h), GetUnitY(h), 300.0) >= 3 then
+            // hard pressed with no skill ready: a few seconds in the air, out of reach of the melee
+            call SaveReal(DF_HT, k, 60, @AI_FLY@)
+            call IssueImmediateOrder(h, "ravenform")
         endif
     endif
     set p = null
@@ -1030,7 +1055,7 @@ function DF_TestEach takes nothing returns nothing
     local integer k = GetHandleId(h)
     if GetOwningPlayer(h) == DF_TestP and GetWidgetLife(h) > 0.405 then
         if not AX_Queen[GetPlayerId(DF_TestP)] then
-            call DisplayTextToPlayer(DF_TestP, 0, 0, "Alexstrasza is not the Queen of Dragons yet - use 'Alexstrasza: be Queen of Dragons now' first.")
+            call DisplayTextToPlayer(DF_TestP, 0, 0, "@NOTYET_MSG@")
         elseif DF_TestMode == 1 and LoadInteger(DF_HT, k, 0) == 0 and GetUnitTypeId(h) == '@HERO@' then
             call DF_Begin(h)
         elseif DF_TestMode == 2 and LoadInteger(DF_HT, k, 0) == 2 then
@@ -1078,16 +1103,32 @@ MSG = {
     'WARN': '|cffff6040Dragon Form|r: Alexstrasza takes her elven form again in %d seconds.' % WARN_AT,
     'BACK': '|cffff6040Dragon Form|r is over: Alexstrasza takes her elven form again.',
     'FAIL': '|cffff6040Dragon Form|r could not take hold - Alexstrasza can try again.',
+    'NOTYET': "Alexstrasza is not the Queen of Dragons yet - use 'Alexstrasza: be Queen of Dragons now' first.",
 }
 
 
+FXS = {
+    '@HEALFX@': _fx('Abilities', 'Spells', 'Human', 'Heal', 'HealTarget.mdl'),
+    '@BURNFX@': _fx('Abilities', 'Spells', 'Other', 'BreathOfFire', 'BreathOfFireDamage.mdl'),
+    '@BUFFETFX@': _fx('Abilities', 'Spells', 'Orc', 'WarStomp', 'WarStompCaster.mdl'),
+    '@GRACEFX@': _fx('Abilities', 'Spells', 'Human', 'Resurrect', 'ResurrectCaster.mdl'),
+    '@RAINFX@': _fx('Abilities', 'Spells', 'Demon', 'RainOfFire', 'RainOfFireTarget.mdl'),
+    '@MORPHFX@': _fx('Abilities', 'Spells', 'Other', 'Incinerate', 'FireLordDeathExplode.mdl'),
+    '@CASTFX@': _fx('Abilities', 'Spells', 'Orc', 'Bloodlust', 'BloodlustTarget.mdl'),
+    '@WONFX@': _fx('Abilities', 'Spells', 'Other', 'ImmolationRed', 'ImmolationRedTarget.mdl'),
+}
+# the AI's E: Lifebinder's Grace when she is hurt
+E_AI = 'GetWidgetLife(h) < 0.6 * GetUnitState(h, UNIT_STATE_MAX_LIFE)'
+
+
 def jass(codex):
+    """the form's JASS from JASS (generic: blackdragon.py adopts it with its own globals)"""
     assert all('"' not in m and B1 not in m for m in MSG.values())
     rep = {
         '@HERO@': HERO, '@DRAGON@': DRAGON, '@FLYER@': FLYER, '@DUMMY@': DUMMY, '@STUN@': STUN, '@CODEX@': codex,
         '@BTN@': BTN, '@MORPH@': MORPH, '@FLY@': FLY, '@Q@': Q, '@W@': W, '@E@': E, '@R@': R, '@BREATH@': BREATH,
         '@BTN_ORDER@': BTN_ORDER, '@Q_ORDER@': ORDERS[Q], '@W_ORDER@': ORDERS[W], '@E_ORDER@': ORDERS[E],
-        '@R_ORDER@': ORDERS[R], '@WON_NAME@': deathwing.WON_NAME,
+        '@R_ORDER@': ORDERS[R], '@WON_NAME@': WON_NAME, '@ATTR@': ATTR, '@E_AI@': E_AI, '@AI_FLY@': '%.1f' % AI_FLY,
         '@DUR@': '%.1f' % DURATION, '@COOLDOWN@': '%.1f' % COOLDOWN, '@GIVE_UP@': '%.1f' % GIVE_UP, '@W_DELAY@': '%.2f' % W_DELAY,
         '@MANA@': str(MANA), '@Q_MANA@': str(Q_MANA), '@W_MANA@': str(W_MANA), '@E_MANA@': str(E_MANA),
         '@R_MANA@': str(R_MANA), '@DUR_I@': '%d' % DURATION, '@WARN_AT@': '%.1f' % WARN_AT,
@@ -1098,15 +1139,8 @@ def jass(codex):
         '@E_R@': '%.1f' % E_R, '@E_HEAL@': '%.1f' % E_HEAL, '@E_HEAL_K@': '%.2f' % E_HEAL_K,
         '@R_AREA@': '%.1f' % R_AREA, '@R_N@': str(R_N), '@R_EVERY@': '%.2f' % R_EVERY, '@R_R@': '%.1f' % R_R,
         '@R_DMG@': '%.1f' % R_DMG, '@R_DMG_K@': '%.2f' % R_DMG_K,
-        '@HEALFX@': _fx('Abilities', 'Spells', 'Human', 'Heal', 'HealTarget.mdl'),
-        '@BURNFX@': _fx('Abilities', 'Spells', 'Other', 'BreathOfFire', 'BreathOfFireDamage.mdl'),
-        '@BUFFETFX@': _fx('Abilities', 'Spells', 'Orc', 'WarStomp', 'WarStompCaster.mdl'),
-        '@GRACEFX@': _fx('Abilities', 'Spells', 'Human', 'Resurrect', 'ResurrectCaster.mdl'),
-        '@RAINFX@': _fx('Abilities', 'Spells', 'Demon', 'RainOfFire', 'RainOfFireTarget.mdl'),
-        '@MORPHFX@': _fx('Abilities', 'Spells', 'Other', 'Incinerate', 'FireLordDeathExplode.mdl'),
-        '@CASTFX@': _fx('Abilities', 'Spells', 'Orc', 'Bloodlust', 'BloodlustTarget.mdl'),
-        '@WONFX@': _fx('Abilities', 'Spells', 'Other', 'ImmolationRed', 'ImmolationRedTarget.mdl'),
     }
+    rep.update(FXS)
     for key, v in MSG.items():
         rep['@%s_MSG@' % key] = v
     s = JASS

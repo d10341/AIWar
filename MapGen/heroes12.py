@@ -50,7 +50,7 @@ P = 'ReplaceableTextures' + B1 + 'CommandButtons' + B1
 PD = 'ReplaceableTextures' + B1 + 'CommandButtonsDisabled' + B1
 HERO = 'H0AL'
 assert (deathwing.HERO, deathwing.DUMMY) == (HERO, heroes6.DUMMY)
-HEROES = [(HERO, 'Alexstrasza')]
+HEROES = [(HERO, 'Alexstrasza'), ('H0DW', 'Deathwing')]     # Deathwing: heroes13.HERO (asserted there)
 NS = 'war3mapImported' + B1 + 'Alexstrasza' + B1
 MODEL = NS + 'Alexstrasza.mdx'
 HERO_MDX = 'AlexstraszaVisage.mdx'
@@ -64,8 +64,32 @@ SOUL_CAP = 3
 RESPAWN = 30.0
 GROW = (1.0, 1.08, 1.16)                       # model scale of the soul ranks I / II / III
 RANK = ('I', 'II', 'III')
+# Deathwing (heroes13.py) runs the same machinery: the generic functions below read only module globals, so heroes13
+# adopts them (heroes13._adopt) with its own globals - keep hero-specific words in these constants, not in the code
+IMPORT_DIR = 'Souls'                           # war3mapImported\<IMPORT_DIR>\<soul archive name>\
+ICON_PREFIX = 'BTNSoul'                        # imported boss icons: BTN<..>/DISBTN<..> + archive name
+CAP2 = deathwing.CAP2                          # bond for the trial's winner
+DRAGON, FLYER = dragonform.DRAGON, dragonform.FLYER
+BOOK_EXTRA = [dragonform.BTN]                  # more buttons in the codex (the Dragon Form; the AIW layer adds A4B0)
+CODEX_NAME = 'Soul Codex'
+CODEX_ART = P + 'BTNSpellBookBLS.blp'
+BOND_NAME = 'Soul Bond'
+POINT_WORD = 'soul point'
+CODEX_DESC = ('Alexstrasza earns a |cffffcc00soul point|r with every level and spends it here to awaken a soul or raise '
+              'it to its next rank: rank II needs hero level 3, rank III level 5, and the Soul of the Void level 10. '
+              'Every elemental soul has 3 ranks - spend the points as you like.')
+GHOUL_NAME, GHOUL_DESC = 'Risen Ghoul', 'A ghoul raised by Lady Deathwhisper.'
+# words of the JASS messages (@T_<key>@)
+TEXT = {
+    'FORM': 'Alexstrasza awakens souls in her own form only.',
+    'NOPTS': 'No soul points left - Alexstrasza earns one with every level.',
+    'HINT1': '|cffffcc00Alexstrasza|r has ',
+    'HINT2': ' soul point(s): open the |cffffcc00Soul Codex|r (O) to awaken a soul.',
+    'RESET': "Alexstrasza's souls return to the codex - every soul point is free again.",
+    'THE': 'The soul',
+}
 
-# soul -> (folder in SOUL_DIR, model file, archive name, icon in assets\<folder> or None, model scale,
+# soul ->(folder in SOUL_DIR, model file, archive name, icon in assets\<folder> or None, model scale,
 #          built-in fallback model, fallback scale, built-in icon)
 MODELS = {
     'fire': ('Ragnaros', 'ragnaros.mdx', 'Ragnaros', 'BOSSRagnaros', 1.0,
@@ -88,14 +112,14 @@ USE_OWN = {k: True for k in MODELS}
 
 
 def soul_model(key):
-    return 'war3mapImported' + B1 + 'Souls' + B1 + MODELS[key][2] + '.mdx'
+    return 'war3mapImported' + B1 + IMPORT_DIR + B1 + MODELS[key][2] + '.mdx'
 
 
 def soul_icon(key, h12):
     """imported boss icon of the soul if it is there, else a built-in one"""
     own = MODELS[key][3]
-    if own and (h12 or {}).get(P + 'BTNSoul' + MODELS[key][2] + '.blp'):
-        return P + 'BTNSoul' + MODELS[key][2] + '.blp'
+    if own and (h12 or {}).get(P + ICON_PREFIX + MODELS[key][2] + '.blp'):
+        return P + ICON_PREFIX + MODELS[key][2] + '.blp'
     return P + MODELS[key][7] + '.blp'
 
 
@@ -355,7 +379,7 @@ def _intro(key, lv=None):
 def _tips(key, cd):
     """per-rank tooltips of a soul's summon (or of the bond, for the Light soul)"""
     levels = _ranks(key)
-    tail = '' if key == 'light' else '|n|n' + (BOND + '|n' if key != 'void' else 'Not counted by the Soul Bond.|n')
+    tail = '' if key == 'light' else '|n|n' + (BOND + '|n' if key != 'void' else 'Not counted by the %s.|n' % BOND_NAME)
     cdt = '' if key == 'light' else '|cffffcc00Cooldown:|r %d seconds.' % cd
     return [_intro(key, lv if levels > 1 else None) + '|n|n' + _rank_text(key, lv) + tail + cdt for lv in range(levels)]
 
@@ -368,7 +392,7 @@ def _codex_tips(key, name, hot, cd):
     for lv in range(1, n + 1):
         verb = 'Awaken' if lv == 1 else 'Raise'
         title = '%s %s [|cffffcc00%s|r]%s' % (verb, name, hot, '' if n == 1 else ' - rank %s' % RANK[lv - 1])
-        out.append((title, per[lv - 1] + '|n|n|cffffcc00Costs 1 soul point. Needs hero level %d.|r' % _need(key, lv)))
+        out.append((title, per[lv - 1] + '|n|n|cffffcc00Costs 1 %s. Needs hero level %d.|r' % (POINT_WORD, _need(key, lv))))
     out.append(('%s [|cffffcc00%s|r] - fully awakened' % (name, hot), per[-1]))
     return out
 
@@ -616,6 +640,8 @@ def load():
     out.update(dragonform.load())
     for key in MODELS:
         out.update(_soul_files(key))
+    import heroes13
+    out.update(heroes13.load())          # Deathwing, his sins and his Black Dragon form (the other Aspect)
     return out
 
 
@@ -627,6 +653,14 @@ def own_souls(h12):
 #  object data
 # ---------------------------------------------------------------------------------------------------------------
 def w3a_entries(h12=None):
+    """Alexstrasza, her trial (deathwing.py), her Dragon Form and Deathwing (heroes13.py: his sins, his Black Dragon
+    form, his trophy)"""
+    import heroes13
+    return codex_w3a(h12) + deathwing.w3a_entries() + dragonform.w3a_entries() + heroes13.w3a_entries(h12)
+
+
+def codex_w3a(h12=None):
+    """the summons, the codex buttons, the codex and the souls' own abilities (generic: heroes13 adopts it)"""
     import abilities
     meta = abilities._meta()
 
@@ -676,16 +710,14 @@ def w3a_entries(h12=None):
                    F('Ncl6', order, lv)]
         out.append(('ANcl', cid, ms))
     # the codex itself: a spell book on the learn button; its level shows the soul points (level - 1)
-    book = ','.join([s[9] for s in SOUL_ORDER] + [dragonform.BTN])
-    ms = [F('anam', 'Soul Codex'), F('ahky', 'O'), F('abpx', 3), F('abpy', 1), F('aher', 0),
-          F('alev', MAX_POINTS + 1), F('aart', P + 'BTNSpellBookBLS.blp')]
+    book = ','.join([s[9] for s in SOUL_ORDER] + BOOK_EXTRA)
+    ms = [F('anam', CODEX_NAME), F('ahky', 'O'), F('abpx', 3), F('abpy', 1), F('aher', 0),
+          F('alev', MAX_POINTS + 1), F('aart', CODEX_ART)]
     for lv in range(1, MAX_POINTS + 2):
         n = lv - 1
-        ms += [F('atp1', 'Soul Codex [|cffffcc00O|r] - |cffffcc00%d|r soul point%s' % (n, '' if n == 1 else 's'), lv),
-               F('aub1', 'Alexstrasza earns a |cffffcc00soul point|r with every level and spends it here to awaken a '
-                         'soul or raise it to its next rank: rank II needs hero level 3, rank III level 5, and the Soul '
-                         'of the Void level 10. Every elemental soul has 3 ranks - spend the points as you like.|n|n'
-                         + BOND, lv),
+        ms += [F('atp1', '%s [|cffffcc00O|r] - |cffffcc00%d|r %s%s' % (CODEX_NAME, n, POINT_WORD, '' if n == 1 else 's'),
+                 lv),
+               F('aub1', CODEX_DESC + '|n|n' + BOND, lv),
                F('spb1', book, lv), F('spb2', 0, lv), F('spb3', book.count(',') + 1, lv),
                F('spb4', book.count(',') + 1, lv),
                F('spb5', 'spellbook', lv)]
@@ -698,10 +730,11 @@ def w3a_entries(h12=None):
         for fid, v in fields.items():
             ms.append(F(fid, v, 1) if leveled(fid) else F(fid, v))
         out.append((base, nid, ms))
-    return out + deathwing.w3a_entries() + dragonform.w3a_entries()
+    return out
 
 
-def units(h12=None):
+def soul_units(h12=None):
+    """the souls of every rank and the ghoul (generic: heroes13 adopts it)"""
     h12 = h12 or {}
     out = []
     for s in SOULS:
@@ -731,9 +764,16 @@ def units(h12=None):
             if key == 'life':        # wisp base: give it an attack
                 ms += [('uaen', 0, 1), ('ua1g', 3, 'ground,structure,debris,air,item,ward'), ('umvh', 2, 0.0)]
             out.append((s['base'], uid, ms))
-    out.append(('ugho', GHOUL, [('unam', 3, 'Risen Ghoul'), ('utip', 3, 'Risen Ghoul'), ('ufoo', 0, 0),
-                                ('uabi', 3, 'Acan'), ('uhrt', 3, 'always'),
-                                ('ides', 3, 'A ghoul raised by Lady Deathwhisper.')]))
+    out.append(('ugho', GHOUL, [('unam', 3, GHOUL_NAME), ('utip', 3, GHOUL_NAME), ('ufoo', 0, 0),
+                                ('uabi', 3, 'Acan'), ('uhrt', 3, 'always'), ('ides', 3, GHOUL_DESC)]))
+    return out
+
+
+def units(h12=None):
+    """Alexstrasza, her souls, her trial's units, her dragon forms and Deathwing (heroes13.py)"""
+    import heroes13
+    h12 = h12 or {}
+    out = soul_units(h12)
     icon = dragonform.icon(h12, 'Visage')
     stats = [('ustr', 0, 17), ('uagi', 0, 14), ('uint', 0, 21), ('ustp', 2, 2.0), ('uagp', 2, 1.3), ('uinp', 2, 2.8),
              ('upra', 3, 'INT')]
@@ -756,7 +796,7 @@ def units(h12=None):
         # her walk covers 370 a second at scale 1 (0.9 in game)
         ('uwal', 1, 333.0), ('urun', 1, 333.0)] + stats
     out.append(('Hjai', HERO, hero))
-    return out + deathwing.units() + dragonform.units(h12, stats)
+    return out + dragonform.units(h12, stats) + heroes13.units(h12)
 
 
 def files(h12):
@@ -781,6 +821,56 @@ FX = {
 WAKE = {'bloodluston': ('n3R2', 'n3R3'), 'slowon': SOUL_BY_KEY['water']['ids'], 'healon': SOUL_BY_KEY['life']['ids'],
         'raisedeadon': SOUL_BY_KEY['death']['ids'], 'curseon': ('n3D2', 'n3D3'), 'innerfireon': ('n3A2', 'n3A3'),
         'faeriefireon': SOUL_BY_KEY['void']['ids']}
+# a computer player's (and the trial's) hero: the summon order of each base
+SUMMON_ORDERS = {'ANsg': 'summongrizzly', 'AHwe': 'waterelemental', 'ANsw': 'summonwareagle', 'AOsf': 'spiritwolf',
+                 'ANsq': 'summonquillbeast', 'AUin': 'inferno'}
+# ... and the soul spells its souls cast by themselves (the autocast ones are switched on by AX_Wake):
+# (ability, order, how, range, n).  how: 'stomp' no target when n+ enemy points (a hero 3) are within range;
+# 'line' a point at / 'unit' the nearest enemy; 'hero' the nearest enemy, heroes first; 'small' the nearest enemy that
+# is no hero, summon, flyer or machine, of level n or less; 'area' a point at an enemy with n+ points within 300 of it;
+# 'ally' the most hurt ally (below 70%); 'raise' when n+ allied bodies lie within range; 'blink' next to an enemy hero
+AI_SPELLS = [
+    ('A3R5', 'stomp', 'stomp', 250.0, 3),
+    ('A3N2', 'carrionswarm', 'line', 700.0, 0),
+    ('A3N3', 'carrionswarm', 'line', 700.0, 0),
+    ('A3N4', 'monsoon', 'area', 600.0, 4),
+    ('A3L3', 'healingwave', 'ally', 700.0, 0),
+    ('A3L4', 'resurrection', 'raise', 600.0, 1),
+    ('A3D4', 'deathcoil', 'unit', 800.0, 0),
+    ('A3S4', 'shadowstrike', 'unit', 400.0, 0),
+    ('A3S5', 'blink', 'blink', 900.0, 0),
+    ('A3V3', 'stomp', 'stomp', 400.0, 3),
+]
+
+
+def _ai_soul_code():
+    """JASS body of AX_AISoul from AI_SPELLS (one order a second at most)"""
+    out = ''
+    done = '            set e = null\n            set p = null\n            return\n'
+    for aid, order, how, rng, n in AI_SPELLS:
+        if how in ('stomp', 'raise'):
+            test = ('AX_AICount(p, x, y, %.1f) >= %d' % (rng, n) if how == 'stomp'
+                    else 'AX_AIFallen(p, x, y, %.1f) >= %d' % (rng, n))
+            out += ('    if AX_AIReady(u, \'%s\') and %s then\n        call IssueImmediateOrder(u, "%s")\n'
+                    '        set e = null\n        set p = null\n        return\n    endif\n' % (aid, test, order))
+            continue
+        if how == 'ally':
+            find = 'AX_AIHurt(p, x, y, %.1f)' % rng
+        else:
+            mode = {'line': 0, 'unit': 0, 'area': 0, 'hero': 2, 'blink': 2, 'small': 1}[how]
+            find = 'AX_AINear(p, x, y, %.1f, %d, %d)' % (rng, mode, n if how == 'small' else 0)
+        cond = 'e != null'
+        if how == 'area':
+            cond += ' and AX_AICount(p, GetUnitX(e), GetUnitY(e), 300.0) >= %d' % n
+        elif how == 'blink':
+            cond += ' and IsUnitType(e, UNIT_TYPE_HERO) and not IsUnitInRange(u, e, 300.0)'
+        if how in ('line', 'area', 'blink'):
+            act = 'call IssuePointOrder(u, "%s", GetUnitX(e), GetUnitY(e))' % order
+        else:
+            act = 'call IssueTargetOrder(u, "%s", e)' % order
+        out += ('    if AX_AIReady(u, \'%s\') then\n        set e = %s\n        if %s then\n            %s\n%s'
+                '        endif\n    endif\n' % (aid, find, cond, act, done))
+    return out
 
 JASS = r'''//===========================================================================
 //  Alexstrasza: soul summons, Soul Bond, the bound Al'Akir, Anvil of the Void (heroes12.py)
@@ -908,7 +998,7 @@ function AX_CodexAbil takes integer k returns integer
 endfunction
 
 function AX_Name takes integer k returns string
-@NAMES@    return "The soul"
+@NAMES@    return "@T_THE@"
 endfunction
 
 function AX_MaxRank takes integer k returns integer
@@ -965,11 +1055,11 @@ function AX_Learn takes unit h, integer k returns nothing
     local integer r = AX_Rank(h, k)
     local integer need = AX_NeedLevel(k, r + 1)
     if GetUnitTypeId(h) != '@HERO@' then
-        call DisplayTextToPlayer(p, 0, 0, "Alexstrasza awakens souls in her own form only.")
+        call DisplayTextToPlayer(p, 0, 0, "@T_FORM@")
     elseif r >= AX_MaxRank(k) then
         call DisplayTextToPlayer(p, 0, 0, AX_Name(k) + " is already fully awakened.")
     elseif AX_Points(h) <= 0 then
-        call DisplayTextToPlayer(p, 0, 0, "No soul points left - Alexstrasza earns one with every level.")
+        call DisplayTextToPlayer(p, 0, 0, "@T_NOPTS@")
     elseif GetHeroLevel(h) < need then
         call DisplayTextToPlayer(p, 0, 0, AX_Name(k) + " rank " + I2S(r + 1) + " needs hero level " + I2S(need) + ".")
     else
@@ -1014,7 +1104,7 @@ endfunction
 function AX_Hint takes unit h returns nothing
     local integer n = AX_Points(h)
     if n > 0 then
-        call DisplayTextToPlayer(GetOwningPlayer(h), 0, 0, "|cffffcc00Alexstrasza|r has " + I2S(n) + " soul point(s): open the |cffffcc00Soul Codex|r (O) to awaken a soul.")
+        call DisplayTextToPlayer(GetOwningPlayer(h), 0, 0, "@T_HINT1@" + I2S(n) + "@T_HINT2@")
     endif
 endfunction
 
@@ -1043,12 +1133,307 @@ function AX_OnLevel takes nothing returns nothing
     set h = null
 endfunction
 
+//---------------------------------------------------------------- a computer player's hero (and the trial's, deathwing.py)
+// the timed soul kind (1..5) of a unit type, 0 for any other
+function AX_Kind takes integer id returns integer
+@KIND@    return 0
+endfunction
+
+// any soul of hers: the timed ones, the bound one of every rank, the ultimate of every rank
+function AX_IsAnySoul takes integer id returns boolean
+    return @ANYSOUL@
+endfunction
+
+function AX_SummonOrder takes integer k returns string
+@SUMMONORD@    return ""
+endfunction
+
+// a learnt ability of u that is cooled down and paid for
+function AX_AIReady takes unit u, integer a returns boolean
+    local integer lv
+    if a == 0 then
+        return false
+    endif
+    set lv = GetUnitAbilityLevel(u, a)
+    if lv <= 0 then
+        return false
+    endif
+    return BlzGetUnitAbilityCooldownRemaining(u, a) <= 0.0 and GetUnitState(u, UNIT_STATE_MANA) >= I2R(BlzGetUnitAbilityManaCost(u, a, lv - 1))
+endfunction
+
+function AX_AIFoe takes unit u, player p returns boolean
+    return GetWidgetLife(u) > 0.405 and IsUnitEnemy(u, p) and IsUnitVisible(u, p) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitHidden(u) and GetUnitAbilityLevel(u, 'Aloc') == 0
+endfunction
+
+// enemies within r of (x, y): a hero counts 3
+function AX_AICount takes player p, real x, real y, real r returns integer
+    local group g = CreateGroup()
+    local integer n = 0
+    local unit u
+    call GroupEnumUnitsInRange(g, x, y, r, null)
+    loop
+        set u = FirstOfGroup(g)
+        exitwhen u == null
+        call GroupRemoveUnit(g, u)
+        if AX_AIFoe(u, p) then
+            if IsUnitType(u, UNIT_TYPE_HERO) then
+                set n = n + 3
+            else
+                set n = n + 1
+            endif
+        endif
+    endloop
+    call DestroyGroup(g)
+    set g = null
+    return n
+endfunction
+
+// the nearest enemy within r of (x, y); mode 1: no hero, summon, flyer, machine or magic-immune unit above level lv;
+// mode 2: heroes first
+function AX_AINear takes player p, real x, real y, real r, integer mode, integer lv returns unit
+    local group g = CreateGroup()
+    local unit u
+    local real d
+    local real bd = r * r + 1.0
+    set AX_AIU = null
+    call GroupEnumUnitsInRange(g, x, y, r, null)
+    loop
+        set u = FirstOfGroup(g)
+        exitwhen u == null
+        call GroupRemoveUnit(g, u)
+        if AX_AIFoe(u, p) and (mode != 1 or (not IsUnitType(u, UNIT_TYPE_HERO) and not IsUnitType(u, UNIT_TYPE_SUMMONED) and not IsUnitType(u, UNIT_TYPE_FLYING) and not IsUnitType(u, UNIT_TYPE_MECHANICAL) and not IsUnitType(u, UNIT_TYPE_MAGIC_IMMUNE) and GetUnitLevel(u) <= lv)) then
+            set d = (GetUnitX(u) - x) * (GetUnitX(u) - x) + (GetUnitY(u) - y) * (GetUnitY(u) - y)
+            if mode == 2 and IsUnitType(u, UNIT_TYPE_HERO) then
+                set d = d - 100000000.0
+            endif
+            if d < bd then
+                set bd = d
+                set AX_AIU = u
+            endif
+        endif
+    endloop
+    call DestroyGroup(g)
+    set g = null
+    return AX_AIU
+endfunction
+
+// the most hurt ally (below 70% of its life) within r of (x, y)
+function AX_AIHurt takes player p, real x, real y, real r returns unit
+    local group g = CreateGroup()
+    local unit u
+    local real f
+    local real bf = 0.7
+    set AX_AIU = null
+    call GroupEnumUnitsInRange(g, x, y, r, null)
+    loop
+        set u = FirstOfGroup(g)
+        exitwhen u == null
+        call GroupRemoveUnit(g, u)
+        if GetWidgetLife(u) > 0.405 and IsUnitAlly(u, p) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and not IsUnitType(u, UNIT_TYPE_MECHANICAL) and not IsUnitHidden(u) then
+            set f = GetWidgetLife(u) / GetUnitState(u, UNIT_STATE_MAX_LIFE)
+            if f < bf then
+                set bf = f
+                set AX_AIU = u
+            endif
+        endif
+    endloop
+    call DestroyGroup(g)
+    set g = null
+    return AX_AIU
+endfunction
+
+// bodies of fallen allied units (no heroes, no summons) within r of (x, y)
+function AX_AIFallen takes player p, real x, real y, real r returns integer
+    local group g = CreateGroup()
+    local unit u
+    local integer n = 0
+    call GroupEnumUnitsInRange(g, x, y, r, null)
+    loop
+        set u = FirstOfGroup(g)
+        exitwhen u == null
+        call GroupRemoveUnit(g, u)
+        if IsUnitType(u, UNIT_TYPE_DEAD) and IsUnitAlly(u, p) and not IsUnitType(u, UNIT_TYPE_HERO) and not IsUnitType(u, UNIT_TYPE_SUMMONED) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) then
+            set n = n + 1
+        endif
+    endloop
+    call DestroyGroup(g)
+    set g = null
+    return n
+endfunction
+
+// one soul of a computer's hero: its spells that are not autocast (one order a second at most)
+function AX_AISoul takes unit u returns nothing
+    local player p = GetOwningPlayer(u)
+    local real x = GetUnitX(u)
+    local real y = GetUnitY(u)
+    local unit e = null
+@AISOUL@    set e = null
+    set p = null
+endfunction
+
+function AX_AISouls takes unit h returns nothing
+    local group g = CreateGroup()
+    local player p = GetOwningPlayer(h)
+    local unit u
+    call GroupEnumUnitsInRange(g, GetUnitX(h), GetUnitY(h), 1600.0, null)
+    loop
+        set u = FirstOfGroup(g)
+        exitwhen u == null
+        call GroupRemoveUnit(g, u)
+        if GetOwningPlayer(u) == p and GetWidgetLife(u) > 0.405 and not IsUnitPaused(u) and AX_IsAnySoul(GetUnitTypeId(u)) then
+            call AX_AISoul(u)
+        endif
+    endloop
+    call DestroyGroup(g)
+    set g = null
+    set p = null
+endfunction
+
+// her points: the ultimate as soon as it is allowed, otherwise the lowest rank that can go up (codex order)
+function AX_AILearn takes unit h returns nothing
+    local integer tries = 0
+    local integer k
+    local integer r
+    local integer best
+    local integer br
+    if GetUnitTypeId(h) != '@HERO@' then
+        return
+    endif
+    loop
+        exitwhen AX_Points(h) <= 0 or tries > 8
+        set tries = tries + 1
+        set best = 0
+        set br = 99
+        set k = 1
+        loop
+            exitwhen k > 7
+            set r = AX_Rank(h, k)
+            if r < AX_MaxRank(k) and GetHeroLevel(h) >= AX_NeedLevel(k, r + 1) then
+                if k == @VOIDK@ then
+                    set best = k
+                    set br = -1
+                elseif r < br then
+                    set best = k
+                    set br = r
+                endif
+            endif
+            set k = k + 1
+        endloop
+        exitwhen best == 0
+        call AX_Learn(h, best)
+    endloop
+endfunction
+
+// living timed souls of her owner's bond
+function AX_AIBond takes unit h returns integer
+    local integer b = GetPlayerId(GetOwningPlayer(h)) * 4
+    local integer i = 0
+    local integer n = 0
+    loop
+        exitwhen i > 3
+        if AX_Soul[b + i] != null and GetUnitTypeId(AX_Soul[b + i]) != 0 and GetWidgetLife(AX_Soul[b + i]) > 0.405 then
+            set n = n + 1
+        endif
+        set i = i + 1
+    endloop
+    return n
+endfunction
+
+function AX_AIHas takes unit h, integer k returns boolean
+    local integer b = GetPlayerId(GetOwningPlayer(h)) * 4
+    local integer i = 0
+    loop
+        exitwhen i > 3
+        if AX_Soul[b + i] != null and GetWidgetLife(AX_Soul[b + i]) > 0.405 and AX_Kind(GetUnitTypeId(AX_Soul[b + i])) == k then
+            return true
+        endif
+        set i = i + 1
+    endloop
+    return false
+endfunction
+
+// with enemies near: the ultimate on a crowd, else a soul whose kind is not at her side while the bond has room
+function AX_AISummon takes unit h returns nothing
+    local player p = GetOwningPlayer(h)
+    local integer cap = @CAP@
+    local integer k = 1
+    local integer a
+    local unit e
+    if GetUnitTypeId(h) != '@HERO@' then
+        set p = null
+        return
+    endif
+    set e = AX_AINear(p, GetUnitX(h), GetUnitY(h), 1000.0, 0, 0)
+    if e == null then
+        set p = null
+        return
+    endif
+    set a = AX_SoulAbil(@VOIDK@)
+    if AX_AIReady(h, a) and AX_AICount(p, GetUnitX(e), GetUnitY(e), 400.0) >= 5 then
+        call IssuePointOrder(h, AX_SummonOrder(@VOIDK@), GetUnitX(e), GetUnitY(e))
+        set p = null
+        set e = null
+        return
+    endif
+    if AX_Queen[GetPlayerId(p)] then
+        set cap = @CAP2@
+    endif
+    if AX_AIBond(h) < cap then
+        loop
+            exitwhen k > 5
+            set a = AX_SoulAbil(k)
+            if AX_AIReady(h, a) and not AX_AIHas(h, k) then
+                call IssueImmediateOrder(h, AX_SummonOrder(k))
+                set k = 5
+            endif
+            set k = k + 1
+        endloop
+    endif
+    set p = null
+    set e = null
+endfunction
+
+function AX_AI takes unit h returns nothing
+    if GetWidgetLife(h) <= 0.405 or IsUnitPaused(h) or IsUnitIllusion(h) then
+        return
+    endif
+    call AX_AILearn(h)
+    call AX_AISummon(h)
+    call AX_AISouls(h)
+endfunction
+
+// every soul at its last rank: the trial's hero (deathwing.py)
+function AX_Full takes unit h returns nothing
+    local integer k = 1
+    local integer m
+    loop
+        exitwhen k > 7
+        set m = AX_MaxRank(k)
+        if k == @LIGHTK@ then
+            call SaveInteger(AX_HT, GetHandleId(h), 3, m)
+        else
+            if GetUnitAbilityLevel(h, AX_SoulAbil(k)) == 0 then
+                call UnitAddAbility(h, AX_SoulAbil(k))
+                call UnitMakeAbilityPermanent(h, true, AX_SoulAbil(k))
+            endif
+            call SetUnitAbilityLevel(h, AX_SoulAbil(k), m)
+        endif
+        call SetUnitAbilityLevel(h, AX_CodexAbil(k), m + 1)
+        set k = k + 1
+    endloop
+    call AX_LightMake(h)
+    call AX_Refresh(h)
+endfunction
+
 function AX_TickOne takes nothing returns nothing
     local unit h = GetEnumUnit()
     if GetUnitTypeId(h) == 0 then
         call GroupRemoveUnit(AX_Heroes, h)
     else
         call AX_Refresh(h)
+        if GetPlayerController(GetOwningPlayer(h)) != MAP_CONTROL_USER then
+            call AX_AI(h)
+        endif
     endif
     set h = null
 endfunction
@@ -1061,7 +1446,7 @@ function AX_OnItem takes nothing returns nothing
     local unit h = GetTriggerUnit()
     if GetItemTypeId(GetManipulatedItem()) == 'tret' and AX_IsAlex(h) then
         call AX_Reset(h)
-        call DisplayTextToPlayer(GetOwningPlayer(h), 0, 0, "Alexstrasza's souls return to the codex - every soul point is free again.")
+        call DisplayTextToPlayer(GetOwningPlayer(h), 0, 0, "@T_RESET@")
     endif
     set h = null
 endfunction
@@ -1214,6 +1599,7 @@ endfunction
 
 GLOBALS = '''    // ---- Alexstrasza (heroes12.py)
     hashtable AX_HT = null
+    unit AX_AIU = null
     unit array AX_Soul
     unit AX_PullC = null
     group AX_Heroes = null
@@ -1221,7 +1607,11 @@ GLOBALS = '''    // ---- Alexstrasza (heroes12.py)
 '''
 
 
+VOID_EXTRA = deathwing.VOID_RANKS          # the AIW layer's Void ranks II / III (lv_data.VOID_UNITS)
+
+
 def jass():
+    """the hero's JASS from JASS (generic: heroes13 adopts it and renames AX_ to NX_)"""
     ids = lambda key: SOUL_BY_KEY[key]['ids']
     issoul = ' or '.join("id == '%s'" % u for u in TIMED)
     fxsel = ''.join('    if %s then\n        return "%s"\n    endif\n'
@@ -1238,26 +1628,46 @@ def jass():
     soulabil = ''.join('    if k == %d then\n        return \'%s\'\n    endif\n' % (k, s_[3])
                        for k, s_ in enumerate(SOUL_ORDER, 1) if s_[3])
     names = ''.join('    if k == %d then\n        return "%s"\n    endif\n' % (k, s_[1]) for k, s_ in enumerate(SOUL_ORDER, 1))
+    isvoid = ' or '.join("id == '%s'" % u for u in ids('void'))
+    if len(ids('void')) > 1:
+        isvoid = '(' + isvoid + ')'
+    # written 'xxxx' == id: the AIW layer counts the "id == 'n3V1'" of this script (lv_data.patch_alexstrasza)
+    anysoul = ' or '.join("'%s' == id" % u for u in [u for s_ in SOULS for u in s_['ids']] + list(VOID_EXTRA))
+    kind = ''.join('    if %s then\n        return %d\n    endif\n' % (' or '.join("'%s' == id" % u for u in ids(key)), k)
+                   for k, key in enumerate(keys, 1) if key not in ('light', 'void'))
+    summonord = ''.join('    if k == %d then\n        return "%s"\n    endif\n' % (k, SUMMON_ORDERS[s_[4]])
+                        for k, s_ in enumerate(SOUL_ORDER, 1) if s_[4])
     s = (JASS.replace('@ISSOUL@', issoul).replace('@FXSEL@', fxsel).replace('@WAKE@', wake)
-         .replace('@CAP@', str(SOUL_CAP)).replace('@CAP2@', str(deathwing.CAP2)).replace('@RESPAWN@', '%.1f' % RESPAWN)
-         .replace('@VOID@', ids('void')[0]).replace('@L1@', l1).replace('@L2@', l2).replace('@L3@', l3)
+         .replace('@CAP@', str(SOUL_CAP)).replace('@CAP2@', str(CAP2)).replace('@RESPAWN@', '%.1f' % RESPAWN)
+         .replace("id == '@VOID@'", isvoid).replace('@L1@', l1).replace('@L2@', l2).replace('@L3@', l3)
          .replace('@N1@', n1).replace('@N2@', n2).replace('@N3@', n3)
          .replace('@SOULABIL@', soulabil).replace('@NAMES@', names).replace('@C0@', c0).replace('@CODEX@', CODEX)
          .replace('@LIGHTK@', str(keys.index('light') + 1)).replace('@VOIDK@', str(keys.index('void') + 1))
          .replace('@MAXP@', str(MAX_POINTS)).replace('@ANVIL@', ANVIL).replace('@HERO@', HERO)
-         .replace('@DRAGON@', dragonform.DRAGON).replace('@FLYER@', dragonform.FLYER))
+         .replace('@DRAGON@', DRAGON).replace('@FLYER@', FLYER)
+         .replace('@KIND@', kind).replace('@ANYSOUL@', anysoul).replace('@SUMMONORD@', summonord)
+         .replace('@AISOUL@', _ai_soul_code()))
     assert keys.index('light') + 1 == LIGHT_K
     for k in ('light', 'void', 'release', 'pull', 'life', 'learn'):
         s = s.replace('@FX_%s@' % k.upper(), FX[k].replace(B1, BS))
+    for k, v in TEXT.items():
+        assert '"' not in v and B1 not in v, v
+        s = s.replace('@T_%s@' % k, v)
     assert '@' not in s, s[s.index('@') - 40:s.index('@') + 40]
     return s
 
 
 def inject(script, h12):
+    """Alexstrasza (AX_), Deathwing (heroes13: NX_ and his Sin Binder SN_), their trials (deathwing.py: DW_) and their
+    dragon forms (dragonform.py: DF_, blackdragon.py: BD_), in the order the functions call each other"""
+    import heroes13
     assert script.count('\nendglobals\n') == 1 and script.count('    call InitBlizzard()\n') == 1
-    script = script.replace('\nendglobals\n', '\n' + GLOBALS + deathwing.GLOBALS + dragonform.GLOBALS + 'endglobals\n', 1)
+    script = script.replace('\nendglobals\n', '\n' + GLOBALS + heroes13.globals_text() + deathwing.GLOBALS
+                            + dragonform.GLOBALS + heroes13.dragon_globals() + 'endglobals\n', 1)
     k = script.index('\nfunction main takes nothing returns nothing')
     souls = [u for s_ in SOULS for u in s_['ids']]
-    script = script[:k] + '\n' + jass() + deathwing.jass(souls) + dragonform.jass(CODEX) + script[k:]
+    script = (script[:k] + '\n' + jass() + heroes13.jass_text() + deathwing.jass(souls) + dragonform.jass(CODEX)
+              + heroes13.dragon_jass() + script[k:])
     return script.replace('    call InitBlizzard()\n',
-                          '    call InitBlizzard()\n    call AX_Init()\n    call DW_Init()\n    call DF_Init()\n', 1)
+                          '    call InitBlizzard()\n    call AX_Init()\n' + heroes13.INIT + '    call DW_Init()\n'
+                          '    call DF_Init()\n' + heroes13.DRAGON_INIT, 1)

@@ -10,7 +10,7 @@ GROUPS = [
     ('Light & Alliance', 'Hall of Light',
      ['H0KY', 'H0MG', 'H0VW', 'H0YR', 'H0GA', 'H0MA', 'H0WM', 'H0EL', 'H0YS', 'H0TY', 'H0BM', 'H0AL'], (255, 230, 150)),
     ('Death & Shadow', 'Hall of the Dead',
-     ['H0LK', 'H0KL', 'H0RB', 'H0MO', 'H0AY', 'H0DN', 'H0ZS', 'H0ZV', 'H0ZU', 'H0NZ'], (150, 255, 170)),
+     ['H0LK', 'H0KL', 'H0RB', 'H0MO', 'H0AY', 'H0DN', 'H0ZS', 'H0ZV', 'H0ZU', 'H0NZ', 'H0DW'], (150, 255, 170)),
     ('Void, Demons & Wilds', 'Hall of the Void', ['H0XA', 'H0XV', 'H0DK', 'H0DR', 'H0JX'], (200, 140, 255)),
 ]
 MAP_HALLS = ['n0HL', 'n0H2', 'n0H3']        # the unit ids placed by Layout.add_hero_halls() in the melee maps
