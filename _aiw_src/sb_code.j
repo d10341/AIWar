@@ -176,7 +176,7 @@ function SB_TickOne takes nothing returns nothing
         endif
         set k = k + 1
     endloop
-    // (the trial's Alexstrasza, Neutral Hostile - MapGen deathwing.py: from half her life, as Deathwing's Sin Binder)
+    // (the trial's Alexstrasza, Neutral Hostile - MapGen deathwing.py: from half her life)
     if GetPlayerController(p) != MAP_CONTROL_USER and GetWidgetLife(h) > 0.405 and GetUnitTypeId(h) == 'H0AL' and SB_Missing(h) then
         if BlzGetUnitAbilityCooldownRemaining(h, 'A4B0') <= 0.0 and (GetPlayerId(p) < bj_MAX_PLAYERS or GetWidgetLife(h) <= 0.5 * GetUnitState(h, UNIT_STATE_MAX_LIFE)) then
             call IssueImmediateOrder(h, "spiritlink")

@@ -1658,7 +1658,7 @@ def jass():
 
 
 def inject(script, h12):
-    """Alexstrasza (AX_), Deathwing (heroes13: NX_ and his Sin Binder SN_), their trials (deathwing.py: DW_) and their
+    """Alexstrasza (AX_), Deathwing (heroes13: NX_), their trials (deathwing.py: DW_) and their
     dragon forms (dragonform.py: DF_, blackdragon.py: BD_), in the order the functions call each other"""
     import heroes13
     assert script.count('\nendglobals\n') == 1 and script.count('    call InitBlizzard()\n') == 1

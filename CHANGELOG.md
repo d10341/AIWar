@@ -2,6 +2,87 @@
 
 ## 2026-12-11
 
+### Deathwing làm lại: Soulshackler, một tội mỗi lúc bằng giao ước máu
+Theo yêu cầu: Alexstrasza là Soul Binder, chia sẻ linh hồn; Deathwing thì nô dịch chúng. `MapGen/heroes13.py` viết lại gần hết. Mã JASS (`NX_`) giờ là của riêng hắn, không còn chép từ mã của Alexstrasza; Sin Bond và Sin Binder (`A7B0`, `SN_`) bỏ hẳn.
+- **Blood Covenant** (`A7V0`, phím C, ô (1,1)):
+  - Mỗi lúc chỉ **một tội** ở cạnh hắn, không giới hạn thời gian. Gọi tội khác thì tội đang có biến mất. Gọi đúng tội đang có thì bị từ chối.
+  - **Giao ước máu:** mất 10/20/30% máu tối đa theo rank, Pride 40/50/60%; Aspect of Death chỉ mất một nửa. Không đủ máu thì bị từ chối và không tốn gì. Hồi chiêu 10 s, Pride 45 s.
+  - Tội lên rank khi đang ở cạnh hắn thì đổi dạng ngay tại chỗ, giữ tỉ lệ máu, không tốn máu.
+  - Rank nhân máu, giáp và sát thương ×1/×1,5/×2 (Pride ×1/×2/×3); chiêu của tội lên cấp theo rank.
+  - Tội không còn là đơn vị "summoned", nên dispel không giết được; Envy và Gluttony là undead.
+- **Sin Codex** (`A7C0`, O, ô (2,1)) giờ chỉ để học: 1 điểm tội mỗi cấp, cấp 20 thêm 2. Rank II cần cấp 3, rank III cấp 5; Pride cần cấp 6/8/10. Black Dragon (G) vẫn ở trong codex.
+- **Kỹ năng riêng của Deathwing** (điểm kỹ năng thường; Q/W/E 3 cấp, R 1 cấp):
+  - **Q Shadowflame Lance** (`A7H1`): một đường dài 900, 90/160/230 + STR sát thương phép, rồi cháy 10/20/30 mỗi giây trong 3 s.
+  - **W Molten Hide** (`A7H2`): +2/4/6 giáp; kẻ đánh cận chiến chịu lại 20/30/40% sát thương.
+  - **E Blood Tithe** (`A7H3`): mọi địch trong 500 nhận 80/140/200 + 0,8×STR sát thương phép; hắn hồi 50% tổng sát thương gây ra.
+  - **R Destroyer Unbound** (`A7H4`, cấp 6): 25 s, +8 giáp, +1000 máu, +40 sát thương, nhận nửa sát thương phép; đòn đánh lan 50% trong 250 và hút 25% máu. Hồi 100 s.
+  - Từ cấp 11 hắn nhận điểm thuộc tính như mọi tướng: `_aiw_src/lv_code.j` thôi bỏ qua H0DW/H0DX/H0DY.
+- **Cấp 20: Devour Sin** (`A7V8`, phím F trong Blood Covenant, hồi 90 s): hắn nuốt tội đang ở cạnh. Trong 60 s, máu tối đa, giáp và sát thương của tội được cộng vào hắn, và hắn hồi bằng lượng máu tội còn lại. Hóa rồng hoặc chết thì hiệu ứng kết thúc sớm.
+- **Bảy tội, bộ chiêu mới** (số trong ngoặc là rank I):
+  - **Q Wrath** (1000 máu, giáp 3, 36–45, cận chiến):
+    - Searing Rage: đánh lan 30/45/60%.
+    - Mounting Fury: mỗi đòn +8% tốc đánh và +5% sát thương, tối đa 6/9/12 đòn; hết sau 3 s không đánh.
+    - Berserk.
+  - **W Envy** (700 máu, đánh bằng phép, tầm 700):
+    - Covetous Gaze: nguyền, địch trượt 20/30/40%, tự dùng.
+    - Tempest of Envy: bão 30/45/60 sát thương mỗi giây trong 8 s.
+    - **Covet:** sao chép món đồ tốt nhất của một tướng địch cho Deathwing, tối đa 1/2/3 món. Không lấy đồ divine hay chiến lợi phẩm. Bản sao không bán, không vứt được, và mất khi Envy mất.
+  - **E Greed** (800 máu, đánh xa tầm 500):
+    - Ill-Gotten Mending: hồi máu, tự dùng.
+    - Hunger of Greed: aura hút máu 15/22/30%.
+    - Hoarded Souls: hồi sinh 2/3/4 lính.
+    - **Plunder:** mỗi đòn đánh cướp vàng bằng 10/15/20% sát thương lên quân, 25/37,5/50% lên nhà, lấy từ người chơi bị đánh. Creep cho một nửa, không lấy của ai.
+  - **R Gluttony** (1300 máu, cận chiến):
+    - Feast of Bones: 2/3/4 xương binh và 1/1/2 ghoul, tự dùng.
+    - Devour: nuốt lính cấp ≤ 4/6/8.
+    - **Gorge:** 200/300/400 sát thương. Nếu giết được một tướng, Deathwing được vĩnh viễn 10/15/20% chỉ số mạnh nhất của tướng đó.
+  - **A Lust** (750 máu, cận chiến):
+    - Fatal Embrace: chí mạng 15/22/30%, ×2,5/3/3,5.
+    - Veil of Desire: tàng hình vĩnh viễn.
+    - Seduction: ru ngủ.
+    - Enthrall: chiếm lính cấp ≤ 5/6/8.
+  - **S Sloth** (1800 máu, giáp 8, chạy 200):
+    - Aura of Torpor: địch chậm 15/22/30% cả di chuyển lẫn tốc đánh (chỉ địch).
+    - Miasma: 20/30/40 sát thương độc mỗi giây trong bán kính 400/600/800.
+    - Hardened Hide: mỗi đòn đánh vào nó bị bớt 8/12/16.
+  - **D Pride** (3000 máu, giáp 6, 76–90 sát thương chaos, tối thượng; rank III 9000 máu, giáp 18, 227–271):
+    - **Unworthy:** khi xuất hiện, mọi địch trong 900/1100/1300 bị chậm 20/40/60% và giảm 15/30/45% sát thương trong 6 s.
+    - **Beneath Me:** địch ở gần nó gây ít hơn 10/20/30%.
+    - **Kneel!:** stomp 150/300/450 sát thương, choáng.
+    - **Humiliation:** một địch gây ít hơn 20/40/60% và nhận thêm 15/30/45% trong 8 s.
+    - **Unyielding:** nó và Deathwing miễn phép khi nó còn sống; nó chỉ nhận nửa sát thương từ những gì không phải tướng.
+- **AI máy** (`NX_AI`):
+  - Học kỹ năng (R trước) và tiêu điểm tội (Pride trước, rồi một tội chính tùy người chơi).
+  - Luôn giữ một tội bên cạnh; gọi Pride khi đánh lớn.
+  - Dùng Q/E/R, và cho tội dùng chiêu của riêng nó.
+  - Ở cấp 20, nuốt tội khi tội sắp chết hoặc khi bị dồn.
+- **Khảo nghiệm của Alexstrasza** (`deathwing.py`):
+  - Boss Deathwing có đủ 7 tội rank III, gọi Pride ngay khi người thách đấu tới gần, dùng Destroyer Unbound khi còn 50% máu (câu thoại mới), và vẫn hóa rồng.
+  - Khi boss rút, tội của nó đi theo.
+  - Danh hiệu Aspect of Death giờ là "giao ước máu chỉ tốn một nửa", thay cho "Sin Bond giữ 4 tội".
+- **Black Dragon** (`blackdragon.py`):
+  - Take Flight dời sang ô (1,1).
+  - Kỹ năng riêng của hắn đi theo qua mọi lần đổi dạng (mọi dạng đều liệt kê chúng) và bị ẩn khi là rồng.
+  - Blood Covenant được dựng lại khi hắn trở về dạng người.
+- **Chỗ nối khác:**
+  - `_aiw_src/gd_data.py`: chí mạng của Lust chỉ còn `A7L1`.
+  - `patch_map.py` và `sb_code.j`: chỉ sửa chú thích.
+  - Sandbox, trang "Hero trials 7": thêm nút "Deathwing: awaken every sin now".
+  - `HERO_COMPARE.md`: số liệu mới của Deathwing (L20 HP 2408, DPS 87).
+- **Sửa sau lần thử đầu:**
+  - **Sloth làm chậm cả đồng minh:** Aura of Torpor dựa trên Slow Aura của Tornado (`Aasl`), mà aura này làm chậm mọi đơn vị quanh nó. Giờ nó là Endurance Aura (`AOae`) mang giá trị âm, chỉ nhắm địch (`air,ground,enemy,vuln,invu`), vẫn hiện biểu tượng Slow Aura (`Basl`).
+  - **Pride đánh rất yếu:** model gốc Doom Guard (`nbal`) có hai vũ khí; vũ khí 1 chỉ đánh không quân, nên khi đánh quân mặt đất Pride luôn dùng vũ khí 2 gốc (35–42 sát thương, ở mọi rank). Giờ mọi tội chỉ bật vũ khí 1 (`uaen` 1), và vũ khí 1 của Pride đánh cả mặt đất lẫn không quân.
+  - **Pride mạnh hơn Araz ở mọi rank:** gốc mới 3000 máu, 75+1d15 (trước 2000 máu, 55+1d10). Pride rank I/II/III: 3000/6000/9000 máu, 76–90 / 152–181 / 227–271 sát thương (khoảng 52/104/156 DPS); Araz của Alexstrasza: 3000/4500/6000 máu, khoảng 50/64/82 DPS.
+  - check_aspects thêm hai kiểm tra: vũ khí của mọi tội và aura của Sloth (đã thử: bắt được cả hai lỗi trên map cũ).
+  - **Pride của boss yếu hơn (theo yêu cầu):** Pride do boss Deathwing gọi trong khảo nghiệm của Alexstrasza giờ có đúng chỉ số của Araz rank III: 6000 máu, giáp 12, 116–145 sát thương (thay vì 9000 máu, giáp 18, 227–271), và không có Disdain, nên quân và linh hồn của Alexstrasza gây đủ sát thương lên nó. Chiêu của nó giữ nguyên rank III. Pride của người chơi không đổi. Code: `NX_Make` đặt lại chỉ số khi chủ là Neutral Hostile (`heroes13.BOSS_PRIDE_*`), Disdain bỏ qua Pride của Neutral Hostile.
+- **Kiểm tra offline:** sandbox và 12 map dựng lại; pjass 13/13, jasscheck 0 lỗi. Script kiểm tra riêng cho Deathwing (check_aspects, viết lại cho thiết kế mới) đạt cả 13 map. Các kiểm tra cũ (Dragon Form, hoạt ảnh, đợt 6a/6b/6c) vẫn đạt. Mọi file dữ liệu đối tượng (kỹ năng, đơn vị, vật phẩm) đọc lại trọn vẹn.
+- **Chưa thử trong game:** toàn bộ phần làm lại:
+  - giao ước máu và đổi tội;
+  - chiêu của 7 tội và các hiệu ứng JASS của chúng;
+  - kỹ năng Q/W/E/R và Devour Sin;
+  - ẩn kỹ năng khi hóa rồng;
+  - AI mới.
+
 ### Deathwing: tướng mới theo bảy đại tội, hai Aspect là khảo nghiệm của nhau
 **Deathwing the Destroyer** (`H0DW`, file mới `MapGen/heroes13.py`, tiền tố `NX_`, thuê ở Hall of the Dead) là đối lập của Alexstrasza. Hắn hoạt động y như cô: không có kỹ năng tướng, mỗi cấp 1 điểm (cấp 20 cho 3), học trong **Sin Codex** (O). Thay cho linh hồn là **bảy đại tội**.
 - **Model:** dạng Visage trong gói "Deathwing [The Destroyer] - Black Dragon" của Dartz (Blizzard Entertainment), cùng icon Classic của gói (`BTNDeathwingVisage`, `BTNDeathwingDragon`). Cỡ theo lớp 'tall' (scale 0,86). Đánh cận chiến bằng chùy; đoạn xoay "Attack Walk Stand Spin" đổi thành Cinematic.

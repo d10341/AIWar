@@ -339,10 +339,11 @@ def patch_xalatath(j):
 
 def patch_aspects(j):
     """Alexstrasza (H0AL) and Deathwing (H0DW; MapGen heroes12.py / heroes13.py, 2026-12-11): rows 23 / 24 so the AI
-    recruits them (chN 25).  Their kits live in their Soul / Sin Codex, not in hero skills, so the rows list no ability
-    (CH_Learn / CH_Cast skip them): the heroes' own AI spends the points, calls the souls or sins, makes them cast,
-    takes the dragon form (heroes12 AX_AI, heroes13 NX_AI, dragonform DF_AI / blackdragon BD_AI) and binds them at
-    level 10 (sb_code.j, heroes13's Sin Binder).  CH_Idx maps the dragon forms (H0AD / H0AF, H0DX / H0DY) back to their
+    recruits them (chN 25).  The rows list no ability (CH_Learn / CH_Cast skip them): the heroes' own AI does it all -
+    Alexstrasza's (heroes12 AX_AI, dragonform DF_AI) spends her soul points, calls the souls, makes them cast, takes
+    the dragon form and binds them at level 10 (sb_code.j); Deathwing's (heroes13 NX_AI, blackdragon BD_AI) learns
+    his hero skills, spends his sin points, binds one sin at a time with a pact of blood, casts his skills, makes the
+    sin fight, devours it at level 20 and takes the dragon form.  CH_Idx maps the dragon forms (H0AD / H0AF, H0DX / H0DY) back to their
     rows.  Goes after patch_xalatath (it moves Xal'atath's Voidflame / Forsaken rows to 25 / 26)."""
     j = sub1(j, '    set chN = 23\n', '    set chN = 25\n')
     j = sub1(j, '    set chLvReq[133] = 6\nendfunction\n',

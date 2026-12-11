@@ -1,24 +1,25 @@
 """The two Aspects' level-10 trials (2026-12-11; was Alexstrasza's Deathwing at Grim Batol, hero upgrade batch 6b):
 Alexstrasza (heroes12.py) meets Deathwing and Deathwing (heroes13.py) meets Alexstrasza.  The user: 'the two heroes
 are each other's trial, and both the trial and the AI use and show the full kit of both heroes'.
-heroes12 / heroes13 keep the kits (their Soul / Sin Bond reads AX_Queen / NX_Aspect[player] for the bigger cap); this
-module only adds the trials, the won titles and the trophies, and is wired in by heroes12 (w3a / GLOBALS / jass,
+heroes12 / heroes13 keep the kits (Alexstrasza's Soul Bond reads AX_Queen[player] for the bigger cap, Deathwing's
+Blood Covenant reads NX_Aspect[player] for the cheaper pact); this module only adds the trials, the won titles and the trophies, and is wired in by heroes12 (w3a / GLOBALS / jass,
 DW_Init after AX_Init and NX_Init).
 
 An army trial: the challenger and every unit of its owner (souls or sins first of all) can hurt the boss; nobody
 else can.  After a WARN s warning the other Aspect lands next to the challenger: the real hero (H0DW for Alexstrasza,
 H0AL for Deathwing) at level BOSS_LEVEL, owned by Neutral Hostile, every soul or sin at its last rank (AX_Full /
-NX_Full), BOSS_* more life, armor, damage, mana and mana regeneration, the won title of its own trial (4 souls or sins
-in its bond), and the computer's AI of its hero module: it calls its souls or sins, makes them cast their spells,
-takes its dragon form when enemies gather (dragonform.py / blackdragon.py, three enemy points are enough), the
-ultimate on a crowd, and from BIND_AT of its life its Soul Binder (the AIW layer, sb_code.j) or Sin Binder
-(heroes13.py) - its whole army bound to it, sharing the hits it takes.  Every second its army near it (HERD_R) is
-sent on the challenger and kept out of sleep.
+NX_Full), BOSS_* more life, armor, damage, mana and mana regeneration, the won title of its own trial (4 souls in
+her bond / half the blood for his pacts), and the computer's AI of its hero module: Alexstrasza calls her souls,
+Deathwing binds one sin at a time (Pride as soon as the challenger is near) and casts his own skills; both make their
+army cast its spells, take the dragon form when enemies gather (dragonform.py / blackdragon.py, three enemy points
+are enough) and, from BIND_AT of their life, Alexstrasza's Soul Binder (the AIW layer, sb_code.j - her whole army
+bound to her, sharing the hits she takes) or Deathwing's Destroyer Unbound (heroes13.py).  Every second its army near
+it (HERD_R) is sent on the challenger and kept out of sleep.
 If the challenger dies or runs more than FAR_R from the boss for FAR_TIME s, the boss leaves with its army and comes
 back REST s later.
 Win - Alexstrasza: Queen of Dragons (AX_Queen: the Soul Bond holds CAP2 souls, Dragon Form) and the Ruby Heart of the
 Dragonqueen (I1K1: +TR_INT intelligence, +TR_HP life, +TR_ARM armor, her souls SOUL_BONUS more life and damage).
-Win - Deathwing: Aspect of Death (NX_Aspect: CAP2 sins, Black Dragon) and the Demon Soul (I1K2: +TR2_STR strength,
+Win - Deathwing: Aspect of Death (NX_Aspect: his pacts of blood cost half, Black Dragon) and the Demon Soul (I1K2: +TR2_STR strength,
 +TR_HP life, +TR_ARM armor, his sins SOUL_BONUS more life and damage).
 Untested in game: every part of the new trials.
 """
@@ -37,7 +38,7 @@ CAP2 = 4
 
 WARN, REST, FAR_R, FAR_TIME, HERD_R = 10.0, 120.0, 2500.0, 15.0, 2500.0
 BOSS_LEVEL, BOSS_HP, BOSS_ARM, BOSS_DMG, BOSS_MANA, BOSS_REG = 10, 3000, 6, 30, 300, 1.0
-BIND_AT = 0.5                    # the boss calls its bound army (Soul / Sin Binder) from this much of its life
+BIND_AT = 0.5                    # the boss's Soul Binder / Destroyer Unbound from this much of its life
 TR_INT, TR2_STR, TR_HP, TR_ARM, SOUL_BONUS = 50, 50, 1500, 15, 0.25
 WON_NAME = 'Queen of Dragons'
 WON_NAME2 = 'Aspect of Death'
@@ -106,7 +107,7 @@ LINES = {
     'warn': 'Life-Binder... I have waited an age to break the queen of the red. Soon, sister.',
     'come': 'I am Deathwing, the Destroyer! Your souls will burn with you, Life-Binder!',
     'return': 'You return to the fire? Then burn twice.',
-    'bind': 'Wrath, Envy, Greed, Gluttony, Lust, Sloth and Pride - rise, all of you, and bind yourselves to me!',
+    'bind': 'Enough! Behold the Destroyer - unbound!',
     'dragon': 'Behold the Aspect of Death in his true shape!',
     'withdraw': 'Run, Life-Binder. Grim Batol will wait for your ashes.',
     'fall': 'This... is not... the end...',
@@ -139,7 +140,7 @@ GLOBALS = '''    // ---- the Aspects' trials: Deathwing for Alexstrasza, Alexstr
 JASS = r'''//===========================================================================
 //  The Aspects' trials (deathwing.py): at level 10 Alexstrasza meets Deathwing and Deathwing meets Alexstrasza - the
 //  other Aspect as a level-@LEVEL@ hero of Neutral Hostile with its whole kit (heroes12 AX_ / heroes13 NX_ code: every
-//  soul or sin at its last rank, the computer's AI, its dragon form, its Soul or Sin Binder from @BIND_PCT@% of its life)
+//  soul or sin at its last rank, the computer's AI, its dragon form, its Soul Binder / Destroyer Unbound from @BIND_PCT@%)
 //  hero keys (DW_HT): 0 state (0 none, 1 warning, 2 fight, 3 resting, 4 ceremony, 5 won, 6 pending ceremony),
 //    1 state clock, 2 the boss, 3 far clock, 4 fight ticks, 5 lines said (bits), 12 the won effect
 //  boss keys: 49 true (a trial's boss), 50 the challenger.  Its army (DW_Adds): 50 the challenger
@@ -341,14 +342,14 @@ function DW_ClearAdds takes unit h, unit e returns nothing
     local unit c = null
     if e != null and GetUnitTypeId(e) != 0 then
         call DW_Herd(e, h)
-        // its bound Al'Akir or Sloth (re-made 30 s after it falls)
+        // her bound Al'Akir (re-made 30 s after it falls) or the sin bound to him
         if AX_IsAlex(e) then
             set c = LoadUnitHandle(AX_HT, GetHandleId(e), 0)
-        else
-            set c = LoadUnitHandle(NX_HT, GetHandleId(e), 0)
-        endif
-        if c != null and GetUnitTypeId(c) != 0 then
-            call RemoveUnit(c)
+            if c != null and GetUnitTypeId(c) != 0 then
+                call RemoveUnit(c)
+            endif
+        elseif NX_IsWing(e) then
+            call NX_Release(e, true)
         endif
     endif
     set DW_Cur = h
@@ -365,6 +366,11 @@ function DW_Remove takes unit e returns nothing
         call DestroyEffect(f)
     endif
     call FlushChildHashtable(DW_HT, GetHandleId(e))
+    if NX_IsWing(e) then
+        call NX_Unglut(e)
+        call NX_Release(e, false)
+        call FlushChildHashtable(NX_HT, GetHandleId(e))
+    endif
     call RemoveUnit(e)
     set f = null
 endfunction
@@ -515,7 +521,7 @@ function DW_Ascend takes unit h returns nothing
     call PingMinimap(GetUnitX(h), GetUnitY(h), 4.0)
     call DW_Say(h, DW_Line(wing, 7))
     if wing then
-        call Msg("|cffff6040Alexstrasza is driven off!|r " + GetPlayerName(GetOwningPlayer(h)) + "'s Deathwing is the |cff9070ffAspect of Death|r: his Sin Bond holds @CAP2@ sins, he can take his true shape (Black Dragon, Sin Codex G), and he holds the Demon Soul.")
+        call Msg("|cffff6040Alexstrasza is driven off!|r " + GetPlayerName(GetOwningPlayer(h)) + "'s Deathwing is the |cff9070ffAspect of Death|r: his pacts of blood cost him half, he can take his true shape (Black Dragon, Sin Codex G), and he holds the Demon Soul.")
     else
         call Msg("|cff9070ffDeathwing is driven off!|r " + GetPlayerName(GetOwningPlayer(h)) + "'s Alexstrasza is the |cffff6040Queen of Dragons|r: her Soul Bond holds @CAP2@ souls, she can take her true shape (Dragon Form, Soul Codex G), and she holds the Ruby Heart of the Dragonqueen.")
     endif
@@ -574,7 +580,7 @@ function DW_Fight takes unit h returns nothing
     endif
     // every second: its army marches on the challenger
     call DW_Herd(e, h)
-    // its Soul / Sin Binder (its AI calls the bound army from @BIND_PCT@% of its life) and its dragon form
+    // its Soul Binder / Destroyer Unbound (its AI casts it from @BIND_PCT@% of its life) and its dragon form
     if GetWidgetLife(e) <= @BIND_AT@ * GetUnitState(e, UNIT_STATE_MAX_LIFE) then
         call DW_Once(h, e, 1, 3)
     endif

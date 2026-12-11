@@ -337,6 +337,7 @@ def menu_code():
     btn(trials7, 'Deathwing: be Aspect of Death now', 'set DW_TestP = pl' + chr(10) + 'call ExecuteFunc("DW_TestAscend2")')
     btn(trials7, 'Deathwing: Black Dragon now (Aspect)', 'set BD_TestP = pl' + chr(10) + 'call ExecuteFunc("BD_TestNow")')
     btn(trials7, 'Deathwing: end the Black Dragon now', 'set BD_TestP = pl' + chr(10) + 'call ExecuteFunc("BD_TestEnd")')
+    btn(trials7, 'Deathwing: awaken every sin now', 'set NX_TestP = pl' + chr(10) + 'call ExecuteFunc("NX_TestFull")')
     btn(trials7, 'Back', 'call Menu_Show(p, %d)' % trials6)
     btn(trials, "More trials (Xal'atath to Ysera)...", 'call Menu_Show(p, %d)' % trials2)
     btn(trials, 'More trials (Lich King to Drakuru)...', 'call Menu_Show(p, %d)' % trials3)

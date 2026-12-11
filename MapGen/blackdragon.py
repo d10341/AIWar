@@ -15,7 +15,9 @@ module's globals (_adopt), and the JASS is dragonform.JASS with DF_ -> BD_, AX_ 
 its Lifebinder's Grace swapped for Blood of the Old Gods.  The Aspect of Death (deathwing.py, NX_Aspect) finds Black
 Dragon (BTN, G) in the Sin Codex; DURATION s as the Black Dragon:
   DRAGON  on the ground: +HP life, +ARMOR armor, melee claws (RANGE) that cleave CLEAVE_PCT of each blow, the four
-          skills (Q W E R) and Take Flight (F)
+          skills (Q W E R) and Take Flight (F, at (1,1): his own form's Blood Covenant place; (3,1) is the
+          engine's learn button); his own hero skills go with him through every morph (heroes13 lists them in every
+          form) and stay hidden while he is a dragon, like the covenant and the codex
   FLYER   in the air: flies over everything, faster, a fire breath at FLY_RANGE with splash; no skills
   Q Shadowflame Breath  a cone of Q_RANGE: Q_DMG + Q_DMG_K x strength to enemies (no heal)
   W Earth Shatter       he rears up ('Spell Slam 2'); W_DELAY later enemies within W_R take W_DMG + W_DMG_K x
@@ -95,7 +97,8 @@ BTN_TIP = (
     'As a dragon he has his own skills - |cffffcc00Shadowflame Breath|r (Q), |cffffcc00Earth Shatter|r (W), '
     '|cffffcc00Blood of the Old Gods|r (E), |cffffcc00Cataclysm|r (R) - and can |cffffcc00Take Flight|r (F): in the '
     'air he flies over everything, out of reach of melee, faster, breathing fire at range %d, but with no skills. '
-    'When the time is up he lands and takes his mortal guise again; his sins and the Sin Codex wait for him.|n|n'
+    'When the time is up he lands and takes his mortal guise again; his own skills, the Blood Covenant and the Sin '
+    'Codex wait for him (the sin bound to him stays at his side).|n|n'
     '|cffffcc00The Aspect of Death only|r (won the trial of Alexstrasza). Cooldown: %d seconds.'
     % (DURATION, HP, ARMOR, CLEAVE_PCT * 100, FLY_RANGE, COOLDOWN))
 FLY_TIP = ('Deathwing takes to the sky: he flies over cliffs, water and trees, melee attackers cannot reach him, he '
@@ -130,7 +133,7 @@ NEW_ABILITIES = [
         'atp1': 'Black Dragon'}),
     (FLY, 'Amrf', 'Take Flight', 1, {
         'Eme1': DRAGON, 'Emeu': FLYER, 'acas': 0.0, 'acdn': 0.0, 'amcs': 0, 'achd': 0,
-        'aart': _btn('BTNBlackDragon'), 'auar': ICON_DRAGON, 'abpx': 3, 'abpy': 1, 'aubx': 3, 'auby': 1,
+        'aart': _btn('BTNBlackDragon'), 'auar': ICON_DRAGON, 'abpx': 1, 'abpy': 1, 'aubx': 1, 'auby': 1,
         'ahky': 'F', 'auhk': 'F', 'atp1': 'Take Flight [|cffffcc00F|r]', 'aub1': FLY_TIP,
         'aut1': 'Land [|cffffcc00F|r]', 'auu1': LAND_TIP}),
     (Q, 'ANcl', 'Shadowflame Breath', 1, {
@@ -178,8 +181,9 @@ for _name in ('load', 'icon', 'jass'):
     _adopt(_name)
 
 
-def units(h12, stats):
-    """the two dragon forms; stats = his own form's attribute fields (heroes13), the same in every form"""
+def units(h12, stats, uhab=''):
+    """the two dragon forms; stats = his own form's attribute fields (heroes13), the same in every form; uhab = his
+    hero skills (heroes13): every form lists them, so what he learned goes with him (hidden while he is a dragon)"""
     own = bool((h12 or {}).get(MODEL))
     mdl = MODEL[:-4] + '.mdl' if own else FALLBACK_MODEL
     ic = icon(h12, 'Dragon')
@@ -190,7 +194,7 @@ def units(h12, stats):
         ('unam', 3, 'Black Dragon'), ('upro', 3, 'Deathwing'), ('utip', 3, 'Deathwing, the Black Dragon'),
         ('utub', 3, blurb), ('ides', 3, blurb),
         ('umdl', 3, mdl), ('usca', 1, SCALE if own else 1.4), ('ussc', 1, 2.5), ('uico', 3, ic), ('ussi', 3, ic),
-        ('usnd', 3, 'AzureDragon'), ('uhab', 3, ''), ('ufoo', 0, 5), ('urac', 3, 'undead'),
+        ('usnd', 3, 'AzureDragon'), ('uhab', 3, uhab), ('ufoo', 0, 5), ('urac', 3, 'undead'),
         ('ubpx', 0, 0), ('ubpy', 0, 0),
         ('uhpm', 0, 100 + HP), ('udef', 0, ARMOR),
         ('ua1t', 3, 'hero'), ('ua1z', 0, 900),
@@ -256,9 +260,28 @@ endfunction
 '''
 
 
+_BD_ONLY = [
+    # Devour Sin (heroes13.py) ends before he takes the dragon form: its life, armor and damage stay with his own form
+    ("function DF_Begin takes unit h returns nothing\n    local timer t = CreateTimer()\n",
+     "function DF_Begin takes unit h returns nothing\n    local timer t = CreateTimer()\n    call AX_Unglut(h)\n"),
+    # his Blood Covenant is a spell book of his own form too: made anew with the codex when he is himself again
+    ("    call UnitAddAbility(h, '@CODEX@')\n    call DF_Sync(h)\n",
+     "    call UnitAddAbility(h, '@CODEX@')\n    call AX_Rebook(h)\n    call DF_Sync(h)\n"),
+    # his hero skills go with him through every morph (all forms list them): a skill the morph made anew, or one he
+    # learned as a dragon, is hidden again on the next tick
+    ("    elseif hide and GetUnitAbilityLevel(h, a) > 0 and not LoadBoolean(DF_HT, k, key) then\n",
+     "    elseif hide and GetUnitAbilityLevel(h, a) > 0 and (not LoadBoolean(DF_HT, k, key) or BlzGetUnitAbility(h, a) != LoadAbilityHandle(DF_HT, k, key + 10)) then\n"),
+    ("            call DF_ShowSkills(h, id == '@DRAGON@')\n",
+     "            call DF_ShowSkills(h, id == '@DRAGON@')\n            call DF_HideSouls(h, true)\n"),
+]
+
+
 def _template():
     """dragonform.JASS for the Black Dragon (still with DF_ / AX_ names, renamed by dragon_jass)"""
     s = dragonform.JASS
+    for old, new in _BD_ONLY:
+        assert s.count(old) == 1, old
+        s = s.replace(old, new)
     a, b = s.index(_GRACE_HEAD), s.index(_RAIN_HEAD)
     assert a < b
     s = s[:a] + _DRAIN.replace('@E_DRAIN@', '%.2f' % E_DRAIN) + s[b:]
