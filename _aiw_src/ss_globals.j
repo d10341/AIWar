@@ -5,3 +5,5 @@
     integer array SS_Id
     integer array SS_K
     string  array SS_Tip
+    real    array SS_F
+    real    SS_Mul = 1.0

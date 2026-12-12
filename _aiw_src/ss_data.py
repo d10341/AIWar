@@ -63,10 +63,23 @@ KINDS = [
     (('ANfd',), [(0, 'ABILITY_RLF_DAMAGE_NFD3', 'hit', None)]),
     (('ANso',), [(0, 'ABILITY_RLF_DAMAGE_AMOUNT_NSO1', 'hit', None)]),
     (('ANdr',), [(0, 'ABILITY_RLF_HIT_POINTS_DRAINED', 'tick', 'dur')]),
-    (('ANcs',), [(0, 'ABILITY_RLF_DAMAGE_AMOUNT_NCS1', 'hit', None), (1, 'ABILITY_RLF_MAX_DAMAGE_NCS4', 'cap', None)]),
+    # ANc1..3: Cluster Rockets after the Tinker's Engineering Upgrade (same fields)
+    (('ANcs', 'ANc1', 'ANc2', 'ANc3'), [(0, 'ABILITY_RLF_DAMAGE_AMOUNT_NCS1', 'hit', None),
+                                        (1, 'ABILITY_RLF_MAX_DAMAGE_NCS4', 'cap', None)]),
     (('AHfa',), [(0, 'ABILITY_RLF_DAMAGE_BONUS_HFA1', 'atk', 0.25)]),
     (('ANba',), [(0, 'ABILITY_RLF_DAMAGE_BONUS_NBA1', 'atk', 0.25)]),
     (('AHbh',), [(0, 'ABILITY_RLF_DAMAGE_BONUS_HBH3', 'atk', 0.5)]),
+    # 2026-12-12 (bz_data.py): spells of the altar / tavern heroes that only take their multiplier ('mul', no
+    # main-attribute part) or that were not scaled before
+    (('AEmb',), [(0, 'ABILITY_RLF_MAX_MANA_DRAINED', 'hit', None)]),
+    (('ANab',), [(0, 'ABILITY_RLF_PRIMARY_DAMAGE', 'hit', None), (1, 'ABILITY_RLF_SECONDARY_DAMAGE', 'mul', None)]),
+    (('ANdo',), [(0, 'ABILITY_RLF_DAMAGE_PER_SECOND_NDO1', 'mul', None)]),
+    (('ANst',), [(0, 'ABILITY_RLF_DAMAGE_AMOUNT_NST3', 'mul', None)]),
+    (('ANvc',), [(0, 'ABILITY_RLF_FULL_DAMAGE_AMOUNT_NVC5', 'mul', None)]),
+    (('ANic',), [(0, 'ABILITY_RLF_DEATH_DAMAGE_FULL_AMOUNT', 'mul', None)]),
+    (('AHav',), [(0, 'ABILITY_RLF_HIT_POINT_BONUS', 'mul', None), (1, 'ABILITY_RLF_DAMAGE_BONUS_HAV3', 'mul', None),
+                 (2, 'ABILITY_RLF_DEFENSE_BONUS_HAV1', 'mul', None)]),
+    (('AEme',), [(0, 'ABILITY_RLF_ALTERNATE_FORM_HIT_POINT_BONUS', 'mul', None)]),
 ]
 BASES = {b: k for k, (bs, _) in enumerate(KINDS) for b in bs}
 # scaled in their own JASS on a base not in KINDS: they only get the tooltip line
@@ -151,8 +164,28 @@ def _kind_code():
                 lines.append('        set r = SS_Set(ab, id, lv, %d, %s, c * m / %s)' % (slot, const, n))
             elif how == 'cap':
                 lines.append('        call SS_Cap(ab, id, lv, %d, %s, r)' % (slot, const))
+            elif how == 'mul':
+                lines.append('        call SS_Set(ab, id, lv, %d, %s, 0.0)' % (slot, const))
     lines.append('    endif')
     return '\n'.join(lines) + '\n'
+
+
+def tip_bz(k, f):
+    """the line under a spell of an altar / tavern hero (bz_data.py): Blizzard's numbers x f, and the bigger share of
+    the main attribute"""
+    import bz_data
+    hows = set(how for s, c, how, a in KINDS[k][1])
+    atk = [a for s, c, how, a in KINDS[k][1] if how == 'atk']
+    s = '|n|n|cff99ccffChampion: the numbers above are x%g' % f
+    if atk:
+        s += ', and +%g x main attribute (STR / AGI / INT) per hit' % atk[0]
+    elif 'tick' in hows:
+        s += (', and +%g x main attribute (STR / AGI / INT) per target over the whole spell, spread over its waves '
+              '(ultimate: +%g x)' % (bz_data.C_NORMAL, bz_data.C_ULT))
+    elif 'hit' in hows:
+        s += (', and +%g x main attribute (STR / AGI / INT) per target (ultimate: +%g x)'
+              % (bz_data.C_NORMAL, bz_data.C_ULT))
+    return s + '.|r'
 
 
 def tip(k):
@@ -169,17 +202,34 @@ def tip(k):
 
 
 def jass(w3a):
+    import bz_data
     abil = abilities(w3a)
     data = ['function SS_Data takes nothing returns nothing']
     for i, (aid, k) in enumerate(abil):
+        f = bz_data.SPELL_F.get(aid, 1.0)
+        if aid in bz_data.SPELL_F:
+            t = tip_bz(k, f)
+        elif k >= 0 and all(how == 'mul' for s, c, how, a in KINDS[k][1]):
+            t = ''                       # a multiplier only: nothing to say for the other heroes
+        else:
+            t = tip(k)
         data.append("    set SS_Id[%d] = '%s'" % (i, aid))
         data.append('    set SS_K[%d] = %d' % (i, k))
-        data.append('    set SS_Tip[%d] = "%s"' % (i, tip(k)))
+        data.append('    set SS_F[%d] = %.3f' % (i, f))
+        data.append('    set SS_Tip[%d] = "%s"' % (i, t))
     data.append('    set SS_N = %d' % len(abil))
     data.append('endfunction\n')
+    # the altar and tavern heroes, whose spells take the multipliers above
+    data.append('function SS_Bz takes integer t returns boolean')
+    ids = [u for u, i in bz_data.unit_types()]       # their other forms too (Metamorphosis...)
+    for k in range(0, len(ids), 6):
+        part = ' or '.join("t == '%s'" % x for x in ids[k:k + 6])
+        data.append('    if %s then\n        return true\n    endif' % part)
+    data.append('    return false\nendfunction\n')
     code = open(os.path.join(HERE, 'ss_code.j'), encoding='utf-8').read()
     code = code.replace('//@@KINDS@@\n', _kind_code())
-    assert '@@' not in code
+    code = code.replace('@BZ_C@', '%.3f' % bz_data.C_NORMAL).replace('@BZ_C_ULT@', '%.3f' % bz_data.C_ULT)
+    assert '@@' not in code and '@BZ' not in code
     return '\n'.join(data) + '\n' + code, len(abil)
 
 

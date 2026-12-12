@@ -57,6 +57,7 @@ def patch_script(j):
     j = patch_denathrius(j)
     j = patch_varian(j)
     j = patch_kx(j)
+    j = patch_bz(j)
     j = patch_guldan(j)
     j = patch_yrel(j)
     j = patch_azshara(j)
@@ -88,6 +89,13 @@ def patch_kx(j):
     (4)TestSandbox.w3x."""
     import kx_data
     return kx_data.inject(j)
+
+def patch_bz(j):
+    """Altar and tavern heroes raised to the custom heroes, armies and creeps made stronger (bz_globals.j, bz_code.j,
+    bz_data.py; their spell multipliers are in ss_data.py). After patch_kx: it hooks in after KX_Init and uses its
+    burns. bz_sandbox.py does the same for (4)TestSandbox.w3x."""
+    import bz_data
+    return bz_data.inject(j)
 
 def patch_guldan(j):
     """Keleseth -> Gul'dan (Fel Sacrifice, Fel Flame, Demonic Pact, Skull of Gul'dan): gd_globals.j, gd_code.j,
@@ -440,6 +448,9 @@ def build(src, dst, label=None):
     # Gul'dan (was Prince Keleseth): the four spells, the hero's look, the demons of the Skull
     import gd_data
     replace['war3map.w3a'], replace['war3map.w3u'] = gd_data.apply(replace['war3map.w3a'], replace['war3map.w3u'])
+    # altar / tavern heroes: their innates, the slow and the other helpers, the Slowed buff (bz_data.py)
+    import bz_data
+    replace['war3map.w3a'], replace['war3map.w3h'] = bz_data.apply(replace['war3map.w3a'], replace['war3map.w3h'])
     # hero spells grow with the main attribute (ss_data.py) - last, so it sees every ability the layers above made
     import ss_data
     j, n_ss = ss_data.inject(replace['war3map.j'].decode('utf-8'), replace['war3map.w3a'])

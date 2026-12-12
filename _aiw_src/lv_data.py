@@ -21,6 +21,8 @@ VOID_UNITS = {2: ('n3V2', 4500, 10, (90, 1, 25), 1.6, 11), 3: ('n3V3', 6000, 12,
 RH_ID = 'A4R0'
 RH_FOOD = 5
 RH_ICON = 'ReplaceableTextures\\CommandButtons\\BTNStatUp.blp'
+RH_TAVERN_ID = 'A4R1'                 # the same bonus for the tavern heroes (LV_IsTavern in lv_code.j)
+RH_TAVERN_ICON = 'ReplaceableTextures\\CommandButtons\\BTNChestOfGold.blp'
 # Soul Binder (2026-12-02): Alexstrasza's button inside the Soul Codex from hero level SB_LEVEL (code: sb_code.j)
 SB_ID = 'A4B0'
 SB_LEVEL = 10
@@ -92,6 +94,16 @@ def _racial(recs):
         ('aart', 3, 0, 0, RH_ICON), ('arar', 3, 0, 0, RH_ICON),
         ('abpx', 0, 0, 0, 1), ('abpy', 0, 0, 0, 1),
         ('atp1', 3, 1, 0, 'Racial Hero'), ('aub1', 3, 1, 0, tip),
+        ('Eev1', 2, 1, 1, 0.0)])
+    # 2026-12-12 (bz_data.py): the 8 tavern heroes get the same food bonus under their own name
+    tip = ('Passive. A hero hired at the tavern fights for the biggest purse: |cffffcc00+0.2|r to its main attribute '
+           'for every point of food its owner uses (|cffffcc00+1|r per %d food, |cffffcc00+60|r at 300 food). It '
+           'follows the food in use, updated every second.' % RH_FOOD)
+    w3a.new_ability(recs, RH_TAVERN_ID, 'ACev', [
+        ('anam', 3, 0, 0, 'Legendary Mercenary'), ('alev', 0, 0, 0, 1), ('aher', 0, 0, 0, 0),
+        ('aart', 3, 0, 0, RH_TAVERN_ICON), ('arar', 3, 0, 0, RH_TAVERN_ICON),
+        ('abpx', 0, 0, 0, 1), ('abpy', 0, 0, 0, 1),
+        ('atp1', 3, 1, 0, 'Legendary Mercenary'), ('aub1', 3, 1, 0, tip),
         ('Eev1', 2, 1, 1, 0.0)])
 
 

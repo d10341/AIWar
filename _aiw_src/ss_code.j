@@ -26,16 +26,17 @@ function SS_Base takes ability ab, integer id, integer lv, integer slot, ability
     return b
 endfunction
 
-// sets the field to base + add; returns new / base (1 when the field is not used)
+// sets the field to base x SS_Mul + add (SS_Mul: x1, or the altar / tavern hero's multiplier of this spell);
+// returns new / base (1 when the field is not used)
 function SS_Set takes ability ab, integer id, integer lv, integer slot, abilityreallevelfield f, real add returns real
     local real b = SS_Base(ab, id, lv, slot, f)
     if b <= 0.0 then
         return 1.0
     endif
-    if BlzGetAbilityRealLevelField(ab, f, lv - 1) != b + add then
-        call BlzSetAbilityRealLevelField(ab, f, lv - 1, b + add)
+    if BlzGetAbilityRealLevelField(ab, f, lv - 1) != b * SS_Mul + add then
+        call BlzSetAbilityRealLevelField(ab, f, lv - 1, b * SS_Mul + add)
     endif
-    return (b + add) / b
+    return (b * SS_Mul + add) / b
 endfunction
 
 // a cap (max damage) grows in proportion
@@ -64,6 +65,17 @@ function SS_Update takes unit u, integer i returns nothing
     set m = SS_Main(u)
     if BlzGetAbilityIntegerField(ab, ABILITY_IF_LEVELS) <= 1 then
         set c = 2.0
+    endif
+    // the altar and tavern heroes (bz_data.py): Blizzard's number x their multiplier, and a bigger share of the
+    // main attribute
+    set SS_Mul = 1.0
+    if SS_Bz(GetUnitTypeId(u)) then
+        set SS_Mul = SS_F[i]
+        if c > 1.5 then
+            set c = @BZ_C_ULT@
+        else
+            set c = @BZ_C@
+        endif
     endif
 //@@KINDS@@
     set ab = null
@@ -110,6 +122,9 @@ function SS_Tips takes integer i returns nothing
     local string t
     local string s = SS_Tip[i]
     local integer n = StringLength(s)
+    if n == 0 then
+        return
+    endif
     loop
         exitwhen l > 3
         set t = BlzGetAbilityExtendedTooltip(SS_Id[i], l)

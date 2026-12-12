@@ -57,8 +57,9 @@ python -I patch_map.py <map gốc.w3x> <map ra.w3x> "[AIW test]"
    - `dn_data.apply()` sửa `war3map.w3a` (ability) và `war3map.w3u` (unit) qua `tools\w3a.py` (đọc/ghi lossless) — hero Denathrius → Count of Death;
    - `vw_data.apply()` sửa `war3map.w3a`, `war3map.w3u`, `war3map.w3t` (item) và `war3map.imp` qua `tools\w3a.py` + `tools\w3o.py` — Varian Wrynn (tên, nội tại), 7 unit Emperor of Mankind, 7 đồ Heart/Soul of Mankind; thêm luôn `war3mapImported\GodEmperor.mdx` từ `Model\Emperor of Mankind\`;
    - `kx_data.apply()` sửa `war3map.w3a`, `war3map.w3u`, `war3map.w3h` (buff) và `war3map.imp` — Kyrestia (đánh lan, Guardian, khảo nghiệm cấp 10) và Xavius (bộ skill mới, Lord of the Night, khảo nghiệm cấp 10); thêm model của 3 spell từ `Skill\` vào `war3mapImported\KX\` (texture được đổi đường dẫn sang đó để không đè texture của game); `war3mapMisc.txt` có thêm `MaxUnitSpeed=700`;
+   - `bz_data.apply()` sửa `war3map.w3a`, `war3map.w3h` — **tướng altar và tavern nâng ngang tướng custom**: 24 nội tại riêng (`A6H0..A6HN`, ACev 0%, ô (2,1)), ability ẩn `A6Z0` (+2 giáp), `A6Z1` (làm chậm, aura Endurance âm chỉ nhắm chính nó, buff `B6Z1`), `A6Z2` / `A6Z4` (tốc đánh của Tinker / Warden), `A6Z3` (tốc chạy của Tinker); code `bz_code.j` (`patch_bz()`, nối sau khối Kyrestia / Xavius vì dùng `KX_BurnAdd`) cộng chỉ số, chạy các nội tại, nhân x2 máu / x1,5 sát thương cho lính huấn luyện và quái lúc đầu trận, x2 / x2 cho quân triệu hồi của 24 tướng này; dạng khác của tướng (`bz_data.FORMS`) và skill nâng cấp của Tinker (`MORE_SPELLS`) được tính như dạng gốc;
    - `gd_data.apply()` sửa `war3map.w3a`, `war3map.w3u` — **Prince Keleseth** (`H0KL`, giữ tên, danh hiệu, model, giọng) nhận bộ skill thiết kế cho Gul'dan: 4 skill mới (id `A0P1..A0P4` giữ nguyên; Q là Channel lệnh `darkritual` vì Dark Ritual chỉ nhắm được undead), nội tại Betrayer (`A5G3`), 2 ability ẩn của Demonic Pact (`A5G1`, `A5G2`), 3 con quỷ của Skull of Gul'dan (`n5G1` Imp, `n5G2` Felguard, `n5G3` Infernal); code `gd_code.j` được nối trước `KL_Init` và thay các trigger cũ của Keleseth, `gd_early.j` (phạm vi Betrayer) nối trước khối Kyrestia / Xavius vì chí mạng của Xavius dùng nó;
-   - `ss_data.inject()` (cuối cùng, đọc `war3map.w3a` đã sửa xong) — **skill tướng ăn theo chỉ số chính**: mọi ability tướng dựng trên spell gốc của Blizzard (16 tướng altar, tướng tavern, tướng custom dùng base Blizzard) được đặt lại field sát thương / hồi máu cho từng tướng = số gốc + hệ số × STR/AGI/INT (Q/W/E ×1, R ×2, skill nhiều nhịp chia đều, đòn đánh ×0,25 / ×0,5) bằng `BlzSetAbilityRealLevelField`, khi học skill, lúc bắt đầu cast và mỗi 2 giây; field gốc = 0 (skill viết bằng JASS) không bị đụng; skill từ pack bị loại (`EXCLUDE`); thêm 1 dòng tooltip; code `ss_code.j`, init `ExecuteFunc("SS_Init")`. Skill custom viết bằng JASS cộng chỉ số qua `SS_Bonus` (MapGen `statbonus.py`);
+   - `ss_data.inject()` (cuối cùng, đọc `war3map.w3a` đã sửa xong) — **skill tướng ăn theo chỉ số chính**: mọi ability tướng dựng trên spell gốc của Blizzard (16 tướng altar, tướng tavern, tướng custom dùng base Blizzard) được đặt lại field sát thương / hồi máu cho từng tướng = số gốc + hệ số × STR/AGI/INT (Q/W/E ×1, R ×2, skill nhiều nhịp chia đều, đòn đánh ×0,25 / ×0,5) bằng `BlzSetAbilityRealLevelField`, khi học skill, lúc bắt đầu cast và mỗi 2 giây; riêng 24 tướng altar / tavern (`SS_Bz`): số gốc × hệ số theo skill (`bz_data.SPELL_F`, x1..x4) + 1,5 × (R: 3 ×) chỉ số chính, kiểu `mul` chỉ nhân hệ số (Avatar, Doom, Stampede...); field gốc = 0 (skill viết bằng JASS) không bị đụng; skill từ pack bị loại (`EXCLUDE`); thêm 1 dòng tooltip; code `ss_code.j`, init `ExecuteFunc("SS_Init")`. Skill custom viết bằng JASS cộng chỉ số qua `SS_Bonus` (MapGen `statbonus.py`);
    - thêm `Scripts\human.ai`, `orc.ai`, `undead.ai`, `elf.ai` từ `out\`;
    - ghi MPQ mới bằng `tools\mpqwrite.py` (giữ nguyên các file khác).
 3. **Kiểm tra** `last_war3map.j` (script vừa ghi): pjass phải báo `Parse successful`, và mọi `ExecuteFunc("X")` phải có `function X`.
@@ -70,7 +71,7 @@ python -I patch_map.py <map gốc.w3x> <map ra.w3x> "[AIW test]"
 _aiw_src/
   install_all.py     build tất cả map + kiểm tra (điểm vào chính trên máy không có MapGen); có sandbox thì build luôn
   build_one.py       MapGen\build_map.py gọi sau mỗi lần build: cm_layer -> patch_map -> kiểm tra cho 1 map
-  build_sandbox.py   TestSandbox: cm_layer (phần hero) -> vw -> lv -> kx -> gd, kiểm tra từng bước; testmap.py và
+  build_sandbox.py   TestSandbox: cm_layer (phần hero) -> vw -> lv -> kx -> bz -> gd -> dn -> ss, kiểm tra từng bước; testmap.py và
                      install_all.py gọi; nhận cả sandbox của MapGen lẫn sandbox đã có cm_layer (backup_before_aiw)
   cm_layer.py        lớp AI Commander ghi lại thành patch (cm_layer\: script.json, objects.json, nav\, sandbox_*)
   patch_map.py       vá một map (script, object data, .ai, misc)
@@ -92,6 +93,11 @@ _aiw_src/
                      Nightmare Feast, Dark Matter, Lord of the Night, sa đọa) + hai khảo nghiệm cấp 10
   kx_data.py         object data (w3a/w3u/w3h/imp), mọi con số của khối này, sinh KX_Data; inject() nối vào script
   kx_sandbox.py      vá khối Kyrestia / Xavius vào TestSandbox; chạy SAU vw_sandbox.py và lv_sandbox.py
+  bz_globals.j       biến global của khối tướng altar / tavern + lính (tiền tố BZ_)
+  bz_code.j          24 nội tại (đòn thứ N, giảm sát thương, xung định kỳ, buff sau skill, Pit Lord ăn xác), cộng chỉ số
+                     tướng, x2 máu / x1,5 sát thương cho lính và quái, x2 / x2 cho quân triệu hồi; số @...@ do bz_data.py điền
+  bz_data.py         mọi con số (N, SPELL_F, chỉ số), tooltip 24 nội tại, object data (w3a/w3h), sinh BZ_Data; inject()
+  bz_sandbox.py      vá khối này vào TestSandbox; chạy SAU kx_sandbox.py, TRƯỚC gd_sandbox.py
   gd_globals.j       biến global của bộ skill Gul'dan của Keleseth (tiền tố GD_)
   gd_early.j         GD_BetrayK: phạm vi của nội tại Betrayer (nối trước KX_Data)
   gd_code.j          code Keleseth: Fel Sacrifice, Fel Flame (quả cầu lửa), Demonic Pact (cộng dồn), Skull of
@@ -129,6 +135,8 @@ Máy không có thư mục model không chạy được `MapGen\` (thiếu model
 - **Chỉnh Kyrestia / Xavius** (đánh lan, bán kính, giáp, chí mạng, sát thương của 3 spell, tốc độ ban đêm...): mọi con số nằm ở đầu `kx_data.py` — tooltip, object data và bảng `KX_Data` / các giá trị `@...@` trong `kx_code.j` đều sinh ra từ đó. Id ability của Xavius giữ nguyên (`A0H1..A0H4`) nên `uhab` và bảng AI vẫn khớp; bảng AI của W/R được sửa trong `kx_data.patch_ai()`. Sửa xong chạy `install_all.py ..\backup_before_aiw` (12 map và TestSandbox cùng lúc), hoặc trên máy có MapGen `build_map.py` + `testmap.py`.
 - **Chỉnh Keleseth** (bộ skill Gul'dan; phần trăm hồi của Fel Sacrifice, sát thương / bán kính / % cộng của Fel Flame, số cộng dồn của Demonic Pact, số lính và chỉ số 3 con quỷ của Skull, phạm vi / hệ số của Betrayer `BT_*`...): mọi con số nằm ở đầu `gd_data.py` (`FS_*`, `FF_*`, `DP_*`, `SK_*`, bảng `DEMONS`) — tooltip, object data, `GD_Data` và các giá trị `@...@` trong `gd_code.j` đều sinh ra từ đó. Bảng AI (`CH_Data`) được sửa trong `gd_data.patch_ai()`: W là `flamestrike`, Q và R do `GD_AI` trong `gd_code.j` dùng. Sửa xong chạy `install_all.py ..\backup_before_aiw` (12 map và TestSandbox), hoặc trên máy có MapGen `build_map.py` + `testmap.py`. Các script `*_sandbox.py` lẻ vẫn chạy được, nhưng `build_sandbox.py` đã gọi chúng theo đúng thứ tự.
 
+- **Chỉnh tướng altar / tavern hoặc lính**: mọi con số ở đầu `bz_data.py` — `MAIN_B/OTHER_B/MAIN_G/OTHER_G/ARMOR` (chỉ số), `SPELL_F` (hệ số skill theo id Blizzard) và `C_NORMAL/C_ULT` (phần chỉ số chính, `ss_code.j` dùng), `SU_HP/SU_DMG` (quân triệu hồi), `AR_HP/AR_DMG` (lính + quái), bảng `N` (số của 24 nội tại); tooltip, object data và `@...@` trong `bz_code.j` sinh ra từ đó. Skill Blizzard mới cần nhân hệ số thì thêm base vào `KINDS` của `ss_data.py` (kiểu `mul` nếu không cộng chỉ số). Lính / quái do trigger tạo (boss khảo nghiệm, quân của tướng custom) **không** được cộng: chỉ lính huấn luyện / mua và quái có sẵn lúc đầu trận.
+
 ## 6. Dùng cho map khác
 
 Bước vá `war3map.j` dựa trên các **anchor** có sẵn trong họ map "AI Wars" 6v6 này (ví dụ `function CM_Slow2`, `function CH_Hire`, `CM_Supply`, `Nav_Creeps`...). Với map thuộc họ khác, `sub1` sẽ dừng ở anchor đầu tiên không khớp; khi đó phải sửa danh sách anchor trong `patch_script()`. Phần độc lập với map: `gen_ai.py` (script `.ai`), `tools\` (MPQ/w3a/w3t), và code `.j` của commander (nếu script đích có các hàm CH_*/CM_* tương ứng).
@@ -161,7 +169,7 @@ python testmap.py                # (4)TestSandbox.w3x
 
 - Các khối mới trong `_aiw_src\` (Varian, cấp 20, upkeep, Kyrestia / Xavius, Racial Hero, Soul Binder, Gul'dan...) đều nằm trong `patch_map.build()`, nên build từ MapGen tự có đủ; không phải làm gì thêm.
 - `cm_layer` áp dụng bản ghi object **theo từng trường** khi MapGen đã đổi chính bản ghi đó (in `merged`), để thay đổi của cả hai bên đều còn (ví dụ `I160`: lớp đổi "rơi khi chết", MapGen đổi tooltip).
-- **TestSandbox** không đi qua lớp AIW: `testmap.py` gọi `_aiw_src\build_sandbox.py` (cm_layer → `vw` → `lv` → `kx` → `gd`), rồi cũng chép sandbox vào hai thư mục backup.
+- **TestSandbox** không đi qua lớp AIW: `testmap.py` gọi `_aiw_src\build_sandbox.py` (cm_layer → `vw` → `lv` → `kx` → `bz` → `gd` → `dn` → `ss`), rồi cũng chép sandbox vào hai thư mục backup.
 - Chỉ ra đường dẫn khác (`build_map.py river out.w3x`) hoặc `--clean` thì backup **không** bị chép lại.
 - Đã kiểm tra (2026-12-02): build từ MapGen và `install_all.py ..\backup_before_aiw` trên cùng máy cho **12 map + TestSandbox giống từng byte**.
 

@@ -1,4 +1,4 @@
-"""Finish the Test Sandbox: AI Commander hero edits (cm_layer) -> Varian (vw) -> level 20 (lv) -> Kyrestia / Xavius (kx)
+"""Finish the Test Sandbox: AI Commander hero edits (cm_layer) -> Varian (vw) -> level 20 (lv) -> Kyrestia / Xavius (kx) -> altar / tavern heroes and armies (bz)
 -> Keleseth's Gul'dan kit (gd) -> Denathrius' Count of Death (dn) -> spells grow with the main attribute (ss), each step checked like install_all.  The sandbox has no AIW layer.
 
 usage: python -I build_sandbox.py <sandbox.w3x> [out.w3x]
@@ -17,11 +17,12 @@ sys.path.insert(0, os.path.join(HERE, 'tools'))
 sys.path.insert(0, HERE)
 from mpq import MPQ
 import cm_layer
-import vw_sandbox, lv_sandbox, kx_sandbox, gd_sandbox, dn_sandbox, ss_sandbox
+import vw_sandbox, lv_sandbox, kx_sandbox, bz_sandbox, gd_sandbox, dn_sandbox, ss_sandbox
 
 ROOT = os.path.dirname(HERE)
 SANDBOX = cm_layer.SANDBOX
-STEPS = [('vw', vw_sandbox), ('lv', lv_sandbox), ('kx', kx_sandbox), ('gd', gd_sandbox), ('dn', dn_sandbox), ('ss', ss_sandbox)]
+STEPS = [('vw', vw_sandbox), ('lv', lv_sandbox), ('kx', kx_sandbox), ('bz', bz_sandbox), ('gd', gd_sandbox),
+         ('dn', dn_sandbox), ('ss', ss_sandbox)]
 
 
 def has_layer(path):
@@ -52,7 +53,7 @@ def build(src, dst):
     shutil.copyfile(tmp, dst + '.tmp')
     os.replace(dst + '.tmp', dst)
     os.remove(tmp)
-    print('sandbox: %s written (cm_layer + vw + lv + kx + gd + dn + ss)' % dst)
+    print("sandbox: %s written (cm_layer + vw + lv + kx + bz + gd + dn + ss)" % dst)
     return 0
 
 

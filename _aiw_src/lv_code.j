@@ -63,13 +63,28 @@ function LV_IsAltar takes integer id returns boolean
     return id == 'Edem' or id == 'Ekee' or id == 'Emoo' or id == 'Ewar'
 endfunction
 
+// 2026-12-12: the 8 tavern heroes get the same food bonus as 'Legendary Mercenary' (A4R1, lv_data.py)
+function LV_IsTavern takes integer id returns boolean
+    if id == 'Nalc' or id == 'Ntin' or id == 'Nfir' or id == 'Nngs' then
+        return true
+    endif
+    return id == 'Nbrn' or id == 'Npbm' or id == 'Nplh' or id == 'Nbst'
+endfunction
+
 function LV_RHAdd takes unit u returns nothing
-    if u != null and LV_IsAltar(GetUnitTypeId(u)) and not IsUnitIllusion(u) and not IsUnitInGroup(u, LV_RH) then
-        call GroupAddUnit(LV_RH, u)
-        if GetUnitAbilityLevel(u, 'A4R0') == 0 then
-            call UnitAddAbility(u, 'A4R0')
-            call UnitMakeAbilityPermanent(u, true, 'A4R0')
-        endif
+    local integer ab = 'A4R0'
+    if u == null or IsUnitIllusion(u) or IsUnitInGroup(u, LV_RH) then
+        return
+    endif
+    if LV_IsTavern(GetUnitTypeId(u)) then
+        set ab = 'A4R1'
+    elseif not LV_IsAltar(GetUnitTypeId(u)) then
+        return
+    endif
+    call GroupAddUnit(LV_RH, u)
+    if GetUnitAbilityLevel(u, ab) == 0 then
+        call UnitAddAbility(u, ab)
+        call UnitMakeAbilityPermanent(u, true, ab)
     endif
 endfunction
 

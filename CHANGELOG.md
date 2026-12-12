@@ -2,6 +2,52 @@
 
 ## 2026-12-12
 
+### Tướng altar và tavern nâng ngang tướng custom; quân lính và quái mạnh gấp đôi
+Theo yêu cầu: "nâng cấp tướng altar và tavern lên cùng cấp độ, và làm cho quân lính cũng khỏe hơn, không giờ không ai chơi lính". Người chơi chọn: **chỉ số + skill + một nội tại riêng cho mỗi tướng**, mốc **ngang tướng solo**, quân lính **chỉ tăng chỉ số**, áp dụng cho **lính huấn luyện và quái trung lập**.
+
+Mọi thứ chạy **lúc vào trận** (máy build không có số liệu gốc của game), nên không đụng object gốc của Blizzard và không ảnh hưởng tướng custom (chúng dùng id riêng).
+
+**24 tướng** (16 altar: Paladin, Archmage, Mountain King, Blood Mage, Blademaster, Far Seer, Tauren Chieftain, Shadow Hunter, Death Knight, Lich, Dreadlord, Crypt Lord, Demon Hunter, Keeper of the Grove, Priestess of the Moon, Warden; 8 tavern: Alchemist, Tinker, Firelord, Naga Sea Witch, Dark Ranger, Pandaren Brewmaster, Pit Lord, Beastmaster):
+- **Chỉ số**: khi tướng xuất hiện, chỉ số chính **+5**, hai chỉ số còn lại **+2**; mỗi cấp sau **+0,6** chỉ số chính, **+0,3** mỗi chỉ số khác; **+2 giáp**. Ảo ảnh không được.
+- **Skill**: số gốc của Blizzard nhân theo từng skill (**x1** Holy Light tới **x4** Inferno; ví dụ Storm Bolt x1,6, Thunder Clap x3,5, Shockwave x2,6, Carrion Swarm và Impale x2,7, Fan of Knives x2,8, Death Coil x1,8, Mana Burn x3), cộng **1,5 x chỉ số chính** mỗi lần dùng (ult **3 x**). Các tướng khác vẫn x1 và +1 / +2 x chỉ số chính. Storm Bolt cấp 3 ở cấp 10 vào khoảng 560 + 1,5 x STR ≈ 650, ngang Q của tướng solo. Thêm vào nhóm skill được nâng: Mana Burn, Acid Bomb, Doom, Stampede, Volcano, Incinerate, Avatar (máu, sát thương, giáp), Metamorphosis (máu), Cluster Rockets sau Engineering Upgrade. Dưới mỗi skill có dòng "Champion: the numbers above are x..." ghi đúng hệ số.
+- **Quân triệu hồi** của các tướng này (và quân do chúng gọi tiếp, ví dụ goblin của nhà máy Tinker): **x2 máu, x2 sát thương**.
+- **8 tướng tavern** nhận phần cộng theo food của Racial Hero dưới tên **Legendary Mercenary** (`A4R1`, ô (1,1)): +0,2 chỉ số chính mỗi food (+60 ở 300 food).
+- **Dạng khác của tướng** (Demon Hunter khi Metamorphosis, Alchemist khi Chemical Rage, Tinker khi Robo-Goblin) giữ nguyên nội tại, hệ số skill và mọi phần cộng; skill của Tinker sau Engineering Upgrade vẫn kích hoạt Overclock.
+- Nội tại chỉ gây hiệu ứng lên **kẻ địch**: đánh đồng minh (deny) hay Death and Decay trúng quân mình không kích hoạt gì. Phần giảm sát thương (Tauren, Crypt Lord, Brewmaster, Beastmaster và thú) áp dụng cả với sát thương từ nội tại và hiệu ứng cháy của tướng khác. Ảo ảnh tướng chết không cho Pit Lord sức mạnh.
+- **Nội tại riêng** (ô (2,1), tiếng Anh trong game; số tính ở cấp hiện tại):
+
+| Tướng | Nội tại | Hiệu ứng |
+|---|---|---|
+| Paladin | Lightbringer | Holy Light lan ra mọi unit khác trong 300 quanh mục tiêu: đồng minh còn sống (không phải undead) hồi 50% lượng hồi, địch undead nhận chừng ấy sát thương |
+| Archmage | Arcane Mastery | Skill hoàn 25% mana; anh ta và Water Elemental gây thêm 20% sát thương |
+| Mountain King | Thunderlord | Mỗi đòn thứ 4: 50 + 0,8 x STR cho địch trong 250 quanh mục tiêu, làm chậm 30% trong 2 s |
+| Blood Mage | Sunfury | Địch trúng skill bị đốt 20% sát thương đó mỗi giây trong 3 s |
+| Blademaster | Wind Blade | Mỗi đòn thứ 4: lưỡi gió dài 700 xuyên qua mục tiêu, 40 + 1 x AGI cho mọi địch trên đường |
+| Far Seer | Storm Caller | Mỗi 6 s: sét đánh địch gần nhất trong 800 (60 + 1 x INT), nảy sang 2 địch khác trong 500 với nửa sát thương |
+| Tauren Chieftain | Earthshaker | Nhận ít hơn 15% sát thương; mỗi đòn thứ 5: 50 + 0,6 x STR quanh anh ta (250), làm chậm 50% trong 2 s |
+| Shadow Hunter | Voodoo Spirits | Mỗi 6 s: hồi cho đồng minh mất máu nhiều nhất trong 700 (60 + 1,5 x AGI), nguyền địch gần nhất (60 + 1 x AGI) |
+| Death Knight | Unholy Strength | Mỗi đòn thứ 4: thêm 40 + 0,8 x STR sát thương và hồi chừng ấy máu |
+| Lich | Frozen Heart | Địch trúng skill bị làm lạnh 3 s (chậm 30%); gây thêm 20% sát thương lên địch đang bị chậm |
+| Dreadlord | Nathrezim Thirst | Hồi 15% mọi sát thương gây ra (ban đêm 25%) |
+| Crypt Lord | Chitinous Hide | Nhận ít hơn 20% sát thương từ đòn đánh; mỗi đòn thứ 5: thêm 40 + 0,8 x STR, làm chậm 50% trong 2 s |
+| Demon Hunter | Twin Blades | Mỗi đòn thứ 3 đánh hai lần: mục tiêu nhận lại đòn đó, địch trong 200 nhận 50% |
+| Keeper of the Grove | Grove's Blessing | Mỗi 5 s: anh ta và đồng minh đang mất máu trong 600 hồi 30 + 0,5 x INT |
+| Priestess of the Moon | Lunar Arrow | Mỗi đòn thứ 4: thêm 40 + 1 x AGI, làm chậm 50% trong 2 s; ban đêm văng 50% ra địch trong 200 |
+| Warden | Shadow Dance | Sau mỗi skill, 3 đòn kế tiếp trong 6 s nhanh hơn 50% và thêm 0,6 x AGI sát thương |
+| Alchemist | Philosopher's Stone | Hồi 1% máu tối đa mỗi giây, 3% khi dưới 40% máu |
+| Tinker | Overclock | Mỗi skill: +40% tốc đánh, +80 tốc chạy trong 5 s |
+| Firelord | Living Flame | Đòn đánh đốt 25% đòn đó mỗi giây trong 3 s; địch trong 250 quanh anh ta mất 10 + 0,2 x INT mỗi giây |
+| Naga Sea Witch | Tidewalker | Mỗi đòn thứ 4: 40 + 0,8 x AGI cho địch trong 250 quanh mục tiêu, làm chậm 30% trong 2 s |
+| Dark Ranger | Piercing Arrow | Mỗi đòn thứ 4: thêm 40 + 1 x AGI cho mục tiêu và mọi địch trên đường dài 600 phía sau nó |
+| Pandaren Brewmaster | Iron Belly | Nhận ít hơn 20% sát thương, 35% khi dưới nửa máu |
+| Pit Lord | Lord of Destruction | Tướng địch chết trong 900: hồi 25% máu, +2 STR vĩnh viễn (tối đa +30); địch khác chết ở đó: hồi 2% |
+| Beastmaster | Pack Leader | Anh ta và thú của anh ta gây thêm 20% và nhận ít hơn 15% sát thương |
+
+**Quân lính và quái**: unit **huấn luyện ở nhà hoặc mua** (lính đánh thuê, Goblin Laboratory...) của mọi người chơi, cả người lẫn máy, và **quái có trên bản đồ lúc bắt đầu**: **x2 máu** (giữ tỉ lệ máu đang có), **x1,5 sát thương trung bình** (cả hai loại đòn). Không áp dụng cho công nhân, tướng, quân triệu hồi, ảo ảnh, dummy, và mọi unit tạo bằng trigger (boss khảo nghiệm, quân triệu hồi của tướng custom). Unit đổi dạng (Druid, Crypt Fiend chui đất, Obsidian Statue, nâng cấp Berserker...) được cộng lại cho dạng mới; nếu engine giữ nguyên phần cộng cũ thì không cộng thêm lần nữa. Sát thương skill của tướng lên lính giữ nguyên.
+
+- Code: `_aiw_src\bz_code.j`, `bz_globals.j`, `bz_data.py` (mọi con số, tooltip, ability `A6H0..A6HN` cho nội tại, `A6Z0` +2 giáp, `A6Z1` làm chậm cùng buff `B6Z1`, `A6Z2` / `A6Z4` tốc đánh của Tinker / Warden, `A6Z3` tốc chạy của Tinker), `patch_bz()` trong `patch_map.py`, `bz_sandbox.py` (bước `bz` trong `build_sandbox.py`). `BZ_Init` chạy bằng `ExecuteFunc` (luồng riêng): `main` gọi khoảng 40 hàm init trong cùng một luồng, việc quét quái lúc đầu trận không được ăn vào giới hạn lệnh của luồng đó. Unit chết khi đang bị làm chậm được gỡ hiệu ứng ngay (tướng hồi sinh, lính được Resurrection không bị chậm mãi); unit đang ở trong tàu hoặc bị ẩn không bị nội tại đánh trúng hay hồi máu. `ss_data.py` / `ss_code.j`: hệ số theo skill (`SPELL_F`), 1,5 / 3 x chỉ số chính cho 24 tướng này, kiểu `mul` mới. `lv_code.j` / `lv_data.py`: Legendary Mercenary.
+- 12 map + TestSandbox build lại từ `backup_before_aiw`; `jasscheck` **0 lỗi** (máy này không có pjass). **Chưa test trong game.** Các điểm dựa trên hiểu biết về engine mà chưa thử: đặt field skill lúc chạy (cách lớp `ss` vẫn dùng) có tác dụng cho cả skill bị động như Avatar; `BlzSetUnitMaxHP` / `BlzSetUnitBaseDamage` sau khi unit đổi dạng; aura Endurance âm chỉ nhắm "self" cho hiệu ứng làm chậm. Id dạng khác của Alchemist (`Nalm`, `Nal2`, `Nal3`), Robo-Goblin (`Nrob`) và skill nâng cấp của Tinker (`ANs1..3`, `ANc1..3`, `ANg1..3`) lấy theo dữ liệu 1.31 nhưng máy này không có dữ liệu game để đối chiếu (chỉ `Edmm` có trong `common.ai`); id sai thì chỉ không có tác dụng, không gây lỗi.
+
 ### Sửa: nội tại của Kyrestia, Xavius, Varian và bị động của Denathrius không hiện icon
 - **Lỗi**: các ability sau dựng trên `AId1` (ability của item: +giáp), mà ability của item **không bao giờ hiện trên command card** (cùng lỗi với Racial Hero ngày 03/12):
   - nội tại Guardian / Divine Guardian (Kyrestia, `A5K0` / `A5K5`), Lord of the Night / Eternal Night (Xavius, `A5X0` / `A5X5`), Regal Presence (Varian, `A4V0`);
