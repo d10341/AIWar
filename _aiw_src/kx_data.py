@@ -278,11 +278,12 @@ def _hidden(recs, oid, base, name, levels, fields):
 
 
 def _innate(recs, oid, name, icon, text):
-    """a passive on the command card (no effect of its own: kx_code.j does the work)"""
-    w3a.new_ability(recs, oid, 'AId1', [
+    """a passive on the command card (no effect of its own: kx_code.j does the work). Base: creep Evasion at 0%, like
+    Racial Hero / Betrayer / Remornia - an item ability (AId1, used here until 2026-12-12) never shows a button."""
+    w3a.new_ability(recs, oid, 'ACev', [
         ('anam', 3, 0, 0, name), ('alev', 0, 0, 0, 1), ('aher', 0, 0, 0, 0),
         ('aart', 3, 0, 0, icon), ('arar', 3, 0, 0, icon), ('abpx', 0, 0, 0, 1), ('abpy', 0, 0, 0, 1),
-        ('atp1', 3, 1, 0, name), ('aub1', 3, 1, 0, text), ('Idef', 0, 1, 1, 0)])
+        ('atp1', 3, 1, 0, name), ('aub1', 3, 1, 0, text), ('Eev1', 2, 1, 1, 0.0)])
 
 
 def _spell(recs, oid, base, slot, hotkey, name, icon, levels, req, learn, tips, per_level, fixed, research=None):
@@ -324,9 +325,10 @@ def abilities(recs):
             ('Htc3', 2, 3, [0.0] * 3), ('Htc4', 2, 4, [0.0] * 3), ('aare', 2, 0, [1.0] * 3),
             ('adur', 2, 0, [0.01] * 3), ('ahdu', 2, 0, [0.01] * 3)],
            [('acat', 3, '')])
-    _spell(recs, 'A0H3', 'AId1', 2, 'E', 'Nightmare Feast', PAS % 'CriticalStrike', 3, 1,
+    # learnable passive on creep Evasion at 0% (an item-ability base would hide its button once learned)
+    _spell(recs, 'A0H3', 'ACev', 2, 'E', 'Nightmare Feast', PAS % 'CriticalStrike', 3, 1,
            'Xavius strikes critically with attacks and spells, and feeds on the terror around him.',
-           [feast_text(lv) for lv in (1, 2, 3)], [('Idef', 0, 1, [0, 0, 0])], [], BTN % 'CriticalStrike')
+           [feast_text(lv) for lv in (1, 2, 3)], [('Eev1', 2, 1, [0.0, 0.0, 0.0])], [], BTN % 'CriticalStrike')
     _spell(recs, 'A0H4', 'ANcl', 3, 'R', 'Dark Matter', art('DM_ICON'), 1, 6,
            'A dark matter pulls the enemies in and shreds them with dark particles.', [dm_text()],
            [('amcs', 0, 0, [DM_COST]), ('acdn', 2, 0, [DM_CD]), ('aran', 2, 0, [DM_RANGE]), ('aare', 2, 0, [DM_AOE]),

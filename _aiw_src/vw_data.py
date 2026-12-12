@@ -120,13 +120,15 @@ def _presence_text():
 
 def abilities(recs):
     icon = ICON % 'Command'
-    # the innate passive on the command card (no effect of its own: the aura is driven by vw_code.j)
-    w3a.new_ability(recs, 'A4V0', 'AId1', [
+    # the innate passive on the command card (no effect of its own: the aura is driven by vw_code.j). Creep Evasion at
+    # 0% like the other innates: until 2026-12-12 it was an item ability (AId1), which never shows a button, and sat on
+    # (0, 1), the Patrol slot; now (1, 1)
+    w3a.new_ability(recs, 'A4V0', 'ACev', [
         ('anam', 3, 0, 0, 'Regal Presence'), ('alev', 0, 0, 0, 1), ('aher', 0, 0, 0, 0),
         ('aart', 3, 0, 0, icon), ('arar', 3, 0, 0, icon),
-        ('abpx', 0, 0, 0, 0), ('abpy', 0, 0, 0, 1),
+        ('abpx', 0, 0, 0, 1), ('abpy', 0, 0, 0, 1),
         ('atp1', 3, 1, 0, 'Regal Presence'), ('aub1', 3, 1, 0, _presence_text()),
-        ('Idef', 0, 1, PTR['Idef'], 0)])
+        ('Eev1', 2, 1, 1, 0.0)])
     _ability(recs, 'A4V1', 'AId1', 'Regal Presence (armour)', 1, {'Idef': (0, [AURA_ARMOR])})
     _ability(recs, 'A4V2', 'AItc', 'Regal Presence (damage)', 1, {'Iatt': (0, [AURA_DAMAGE])})
     _ability(recs, 'A4V3', 'AIsx', 'Regal Presence (attack speed)', 1, {'Isx1': (2, [AURA_AS])})

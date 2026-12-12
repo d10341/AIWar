@@ -1,5 +1,18 @@
 ﻿# Changelog
 
+## 2026-12-12
+
+### Sửa: nội tại của Kyrestia, Xavius, Varian và bị động của Denathrius không hiện icon
+- **Lỗi**: các ability sau dựng trên `AId1` (ability của item: +giáp), mà ability của item **không bao giờ hiện trên command card** (cùng lỗi với Racial Hero ngày 03/12):
+  - nội tại Guardian / Divine Guardian (Kyrestia, `A5K0` / `A5K5`), Lord of the Night / Eternal Night (Xavius, `A5X0` / `A5X5`), Regal Presence (Varian, `A4V0`);
+  - bị động học được **E Nightmare Feast** của Xavius (`A0H3`) và **Q Grave Call / W Legion of the Dead / E Dominion of Death** của Denathrius (`A0N1` / `A0N2` / `A0N3`): vẫn học được, nhưng học xong không có icon.
+- **Sửa**: cả 9 ability dựng trên Evasion của quái (`ACev`, **0% né**), giống Racial Hero, Betrayer và Remornia. Nội tại hiện ở ô (1,1); bị động học được hiện ở ô của phím Q / W / E.
+  - Regal Presence trước nằm ở ô (0,1), trùng nút Patrol; giờ chuyển sang (1,1).
+  - Tooltip, icon, cấp học và hiệu ứng (do code chạy, chỉ đọc cấp skill) giữ nguyên.
+- 0% né không làm mất né thật: game không cộng dồn nhiều nguồn né mà lấy mức cao nhất. Map đã dựa vào điều này cho khoảng 70 nội tại khác, nhưng chưa thử riêng. Blade Fury của Varian (`AEev`) có tỉ lệ né 0 và phản đòn bằng code, nên hai ability không đụng nhau.
+- Code: `_aiw_src\kx_data.py` (`_innate`, A0H3), `_aiw_src\vw_data.py` (A4V0), `_aiw_src\dn_data.py` (`passive`, A0N1-A0N3).
+- Build trên máy không có MapGen: 12 map + TestSandbox từ `backup_before_aiw` (đã `git pull`, khớp `origin/main`); `jasscheck` 0 lỗi (máy này không có pjass). So với map đã commit, cả 13 map chỉ khác `war3map.w3a`, và trong đó chỉ khác đúng 9 bản ghi trên (mỗi bản chỉ đổi base và field `Idef` → `Eev1`; Regal Presence đổi thêm vị trí nút). Quét lại: không còn skill hero học được nào dựng trên ability item. **Chưa test trong game.**
+
 ## 2026-12-11
 
 ### Deathwing làm lại: Soulshackler, một tội mỗi lúc bằng giao ước máu

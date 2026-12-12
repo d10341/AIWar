@@ -2,9 +2,10 @@
 apply(w3a_bytes, w3u_bytes) -> (w3a_bytes, w3u_bytes)
 
 Abilities (ids kept so the hero, the AI table and the spell dispatch stay valid):
-  A0N1 Grave Call        Q passive  (base AId1)
-  A0N2 Legion of the Dead W passive (base AId1)
-  A0N3 Dominion of Death E passive aura (base AId1)
+  A0N1 Grave Call        Q passive  (base ACev at 0% evasion)
+  A0N2 Legion of the Dead W passive (base ACev at 0% evasion)
+  A0N3 Dominion of Death E passive aura (base ACev at 0% evasion)
+  (until 2026-12-12 the three were on AId1, an item ability: learnable, but no icon once learned)
   A0N4 Reap              R target   (base AHtb, storm bolt without damage/missile; effect in JASS)
 Dummy item abilities used by the script:
   A0NA attack speed (3 levels)   A0NB damage (3 levels)   A0NC hero damage (40 levels, +level)
@@ -82,7 +83,7 @@ def passive(key, name, icon, short, texts, order_xy, hotkey):
     for lv in (1, 2, 3):
         m += [['atp1', 3, lv, 0, '%s [%s] - [%s]' % (name, Y % hotkey, Y % ('Level %d' % lv))],
               ['aub1', 3, lv, 0, texts[lv - 1]],
-              ['Idef', 0, lv, 1, 0]]
+              ['Eev1', 2, lv, 1, 0.0]]
     return m
 
 
@@ -162,9 +163,10 @@ def set_ability(recs, oid, base, mods):
 
 def apply(w3a_bytes, w3u_bytes):
     recs = w3a.parse(w3a_bytes)
-    set_ability(recs, 'A0N1', 'AId1', build_q())
-    set_ability(recs, 'A0N2', 'AId1', build_w())
-    set_ability(recs, 'A0N3', 'AId1', build_e())
+    # passives on creep Evasion at 0%, so their icons show once learned (an item-ability base shows none)
+    set_ability(recs, 'A0N1', 'ACev', build_q())
+    set_ability(recs, 'A0N2', 'ACev', build_w())
+    set_ability(recs, 'A0N3', 'ACev', build_e())
     set_ability(recs, 'A0N4', 'AHtb', build_r())
     # dummy item abilities
     w3a.new_ability(recs, 'A0NA', 'AIsx', [['anam', 3, 0, 0, 'Dominion of Death (attack speed)'], ['alev', 0, 0, 0, 3], ['aher', 0, 0, 0, 0]]
