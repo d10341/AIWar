@@ -516,6 +516,8 @@ def w3t_bytes(have_model=False, override=None):
     import kaelthas
     custom += kiljaeden.w3t_entries()         # Keleseth's trial (Sigil of Kil'jaeden)
     custom += kaelthas.w3t_entries()          # Denathrius's trial (Ember of the Sun King)
+    import guardians
+    custom += guardians.w3t_entries()         # the Guardians event (relics, Sigil of Origin, Spark of Creation)
     if override:
         custom = [(b, i, [m for m in mods if m[0] not in override.get(i, {})] +
                    [(f, t, v) for f, (t, v) in override.get(i, {}).items()]) for (b, i, mods) in custom]

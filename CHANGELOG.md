@@ -1,5 +1,78 @@
 ﻿# Changelog
 
+## 2026-12-16
+
+### Sự kiện Hộ vệ: bốn hộ vệ theo mốc thời gian, Sigil of Origin và Progenitor
+Theo yêu cầu: từ phút 10, một trong bốn hộ vệ xuất hiện chỗ tướng mạnh nhất của phe người chơi, đánh mọi thứ quanh đó trong 60 s rồi biến mất, 5 phút sau lại có hộ vệ khác; mỗi lúc chỉ một con; hạ được con nào thì con đó không trở lại; phe AI không bị nhắm vào. Người chơi duyệt các đề xuất (Progenitor gọi bằng ấn ghép từ 4 mảnh), thêm một yêu cầu: bốn hộ vệ to bằng nhau và to hơn golem to nhất trên map.
+
+File mới `MapGen/guardians.py` (tiền tố `GV_`), nối vào `build_map.py`, `objects.py` (vật phẩm) và `testmap.py`. Model ở `E:\War3\Model\Guardian` (bốn hộ vệ của Xelos & tianma, MU Origins 2; Progenitor "One true god" của Missing Shadowsong, Zorrot, Lanki).
+
+**Lịch và cách chọn**
+- Phút 9 có thông báo "một phút nữa". Mỗi lần trước khi hộ vệ tiếp theo tới cũng có thông báo này.
+- Phút 10: chọn tướng mạnh nhất của **người chơi thật** (máu × (1 + 0,06 × giáp) × sát thương ÷ thời gian hồi đòn), và một hộ vệ ngẫu nhiên chưa bị hạ, không trùng con vừa tới (trừ khi chỉ còn một con).
+- Nếu tướng đó đang giữa trận với quân máy (địch trong 900), hộ vệ chờ tối đa 20 s. Sau đó có 5 s cảnh báo trên đầu tướng và ping minimap, rồi hộ vệ đáp xuống cách tướng 350.
+- Hộ vệ ở lại 60 s, có đồng hồ trên màn hình, rồi rút đi. 5 phút sau khi nó rút hoặc bị hạ thì con tiếp theo tới. Cả sự kiện là một máy trạng thái, nên không bao giờ có hai con cùng lúc.
+- Chủ của hộ vệ là **Neutral Extra** (tên "Guardians", không cho tiền thưởng). Mỗi lần xuất hiện, nó thù với người chơi thật và mọi ai liên minh hai chiều với họ, còn với phe máy địch và các phe trung lập thì hòa bình. Phe người chơi thấy nó.
+
+**Sức mạnh, tính theo tướng mạnh nhất lúc đó**
+- Máu ×3 (ít nhất 2000), sát thương mỗi giây ×3, giáp của tướng +5, cấp bằng cấp tướng cao nhất của người chơi (tối đa 20).
+- Quân không phải tướng chỉ gây 50% sát thương. Một đòn không lấy quá 15% máu của nó (Hộ vệ Trật tự: 5%), nên chiêu kết liễu như Reap cũng chỉ ăn được chừng đó.
+- Chiêu của hộ vệ tính theo % máu tối đa của nạn nhân. Hex bị gỡ ngay.
+
+**Bốn hộ vệ**
+- **Draconiac Dogmater, Guardian of Life**
+  - Undying Dogma: 3 s không bị tướng đánh thì hồi 1,5% máu mỗi giây.
+  - Lifebloom Spores: mỗi 0,5 s hút 0,5% máu của địch trong 400.
+  - Thornbreath: hình nón 600 trước mặt, 8% máu và trói chân (tướng 1 s, lính 2 s).
+  - Grasp of the Wilds: kéo tướng ở xa nhất trong 1200 về sát nó, 4% máu.
+  - Từ nửa máu, **Seeds of Genesis**: 4 hạt, mỗi hạt có 6% máu của nó. Hạt nào sống đủ 10 s thì nở: nó hồi 10% máu và có thêm 2 rồng con.
+- **Driajfuk, Guardian of Chaos**
+  - Chaotic Core, đổi mỗi 8 s: Fire (đòn đánh lan 30% trong 250), Frenzy (đánh nhanh ×1,5), Quake (đòn làm chậm).
+  - Eruption: 5 vùng nổ sau 1,2 s, 12% máu và choáng 1 s.
+  - Chaos Brand: 2 mục tiêu phát nổ sau 4 s, 15% máu cho mọi địch trong 300.
+  - Maelstrom: hút mọi địch trong 700 về phía nó trong 2 s, rồi nện 10% máu và choáng 1 s.
+  - Từ nửa máu, **Cataclysm**: mưa thiên thạch 3,3 s, rồi nó cuồng nộ (đánh nhanh ×1,3).
+- **P.F.G. Counter, Guardian of Order**
+  - Equilibrium: một đòn không lấy quá 5% máu của nó.
+  - Perfect Counter: 3 s không nhận sát thương; ai đánh nó nhận lại ×2 (tối đa 20% máu của kẻ đó) và bị choáng 1 s.
+  - Edict of Silence: câm lặng mọi địch trong 600 trong 3 s, 6% máu.
+  - Chains of Law: xích tướng mạnh nhất trong 900 trong 6 s, không cho ra xa quá 500.
+  - Từ nửa máu, mỗi 25 s **Verdict of Order**: vòng vàng 5 s, trong lúc đó nó nhận ×1,5 sát thương; hết giờ thì 35% máu và choáng 2 s cho mọi địch trong 700.
+- **Viborne the Gilded Reaper, Guardian of Death**
+  - Gilded Harvest: đánh lan 60% trong 300. Quân phe người chơi chết trong 800 quanh nó sống lại đánh cho nó 20 s (tối đa 12).
+  - Reaper's Mark: tướng ít máu nhất trong 1000; sau 3 s mất 30% máu đã mất + 10% máu tối đa.
+  - Gilded Sweep: 10% máu trong 400; nó hồi 5% máu cho mỗi tướng trúng.
+  - Gilded Coffin: phong ấn tướng mạnh thứ hai trong 4 s.
+  - Từ nửa máu, **Final Harvest**: 8 s hút 1,5% máu mỗi 0,5 s trong 900, rồi dựng tối đa 12 xác.
+
+**Thưởng mỗi hộ vệ**
+- Di vật cho tướng mạnh nhất của người hạ nó:
+  - **Verdant Dragonscale** (`I9G1`): +1200 máu, +20 hồi máu; mỗi 240 s đỡ một đòn chí tử, còn nửa máu.
+  - **Chaos Core** (`I9G2`): +60 sát thương, đánh lan 25%; 15% đòn gây nổ 100 + 10 × cấp tướng trong 200.
+  - **Scales of Order** (`I9G3`): +12 giáp, phản 25% sát thương đòn đánh; Use: Perfect Counter 3 s (hồi 45 s).
+  - **Gilded Scythe** (`I9G4`): +25 mọi chỉ số, đánh lan 35%; địch bị giết sống lại đánh cho mình 30 s (tối đa 4).
+- +1000 vàng cho mỗi người chơi, và kinh nghiệm hạ tướng như thường.
+- Một mảnh **Sigil of Origin** (`I9S1`..`I9S4`): một món duy nhất lớn dần 1/4 → 4/4, mỗi mảnh +5 mọi chỉ số; không bán được, chết không rơi. Đồ của hộ vệ mà quân máy nhặt sẽ chuyển sang tướng mạnh nhất của người chơi.
+
+**Progenitor**
+- Ấn 4/4 có Use: nghi lễ 10 s tại chỗ người dùng, rồi Progenitor giáng xuống trong 120 s. Nếu nó tan đi mà chưa bị hạ, ấn gọi lại được sau 300 s. Trong lúc có hộ vệ thì ấn im lặng.
+- Máu ×8, sát thương ×4, giáp +10, đánh xa 600.
+- Light và Void đổi mỗi 15 s. Light: đòn của tướng trượt 30%, nó hồi 1% máu mỗi giây. Void: mỗi đòn đốt 10% mana tối đa, mỗi 5 s Void Bolt 8% máu + câm lặng 2 s.
+- Planetfall mỗi 10 s: 3 vùng, 30% máu.
+- Từ 66% máu, mỗi 12 s dùng lại một chiêu của bốn hộ vệ (Thornbreath, Eruption, Verdict 3 s, Reaper's Mark). Từ 33%, **Collapse of Stars**: hút mọi địch trong 1000 trong 2 s rồi nện.
+- Hạ được: **Spark of Creation** (`I9G5`), Use để chọn vĩnh viễn một trong sáu lực: Light (đồng minh trong 600 hồi 1,5% máu mỗi giây), Void (+30% sát thương phép), Life (chết thì sống lại sau 5 s, hồi 120 s), Death (hút 25% máu), Order (+30 giáp), Chaos (20% đòn gây ×3). Mọi tướng phe người chơi +10 mọi chỉ số, và ấn biến mất.
+
+**Kích thước**
+- Đo theo điểm Overhead (đỉnh đầu) của model: bốn hộ vệ đều cao 400 (scale 2,49 / 3,47 / 2,97 / 1,35), Progenitor 520.
+- Golem to nhất trên map là Vault Titan (RockGolem ×1,7) cao 320; Migdol Golem 304, Golem of Hate 271, golem đá và golem tượng còn thấp hơn.
+
+**Khác**
+- `_aiw_src/gd_data.py`: thêm `A9B8` (Chaos of Creation) vào `CRIT_ABILS`, nên Betrayer của Gul'dan cũng cộng vào chí mạng này.
+- Sandbox: trang Enemies: bosses có nút "Guardians event..." (gọi từng hộ vệ hay ngẫu nhiên, hạ, cho rút, chạy đồng hồ 5 s, nhận ấn 4/4, gọi Progenitor, reset). Trong sandbox không có đồng hồ tự chạy.
+- Mỗi map nặng thêm khoảng 3,0 MB (Great River 34,6 → 37,6 MB).
+- Kiểm tra offline: pjass 13/13 và jasscheck 0 lỗi trên 13 map; script kiểm tra hộ vệ đạt cả 13 map (đủ hàm và biến, `GV_Init` trong main, khối `GV_` khớp với model đã import nên chỉ số hoạt ảnh đúng, model và texture có trong map, id unit / ability / item, chiều cao); các kiểm tra cũ (Deathwing, Dragon Form, hoạt ảnh 77 model, đợt 6a/6b/6c) vẫn đạt.
+- Chưa thử trong game.
+
 ## 2026-12-12
 
 ### Tướng altar và tavern nâng ngang tướng custom; quân lính và quái mạnh gấp đôi

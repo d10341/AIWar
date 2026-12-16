@@ -78,7 +78,8 @@ BT_R, BT_X, BT_ADD, BT_ELF = 1200.0, 2.0, 0.30, 2.0
 # map's w3a so that a new one cannot be missed. Xavius's critical strikes are code (KX_OnDamage), patched in inject().
 CRIT_BASES = ('AOcr', 'ACct', 'ANdb')
 CRIT_ABILS = ('AOcr', 'ACct', 'A0R2', 'A3S1', 'A3S2', 'A3S3', 'A0B6',  # A0B6: Anayel's hidden crit (2026-12-06)
-              'A7L1')    # Deathwing's Lust, Fatal Embrace (MapGen heroes13.py, 2026-12-11)
+              'A7L1',    # Deathwing's Lust, Fatal Embrace (MapGen heroes13.py, 2026-12-11)
+              'A9B8')    # Chaos of Creation, from the Spark of Creation (MapGen guardians.py, 2026-12-16)
 
 # demons: (id, base, name, level, hp, armor, (base damage, dice, sides), cooldown, speed, scale, tint or None)
 DEMONS = [

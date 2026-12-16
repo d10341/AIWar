@@ -40,6 +40,7 @@ import modelcheck
 import avatars
 import sizes
 import zovaal
+import guardians
 from jasscheck import check, load_env
 from minimap import make_blp1, build_wpm
 from mpq import write_w3x, MPQ
@@ -264,6 +265,8 @@ def menu_code():
     trials5 = page('Hero trials 5 (selected heroes)')
     trials6 = page('Hero trials 6 (selected heroes)')
     trials7 = page('Hero trials 7 (selected heroes)')
+    guard = page('Guardians event')
+    guard2 = page('Guardians event: sigil and Progenitor')
     btn(main, 'Heroes...', 'call Menu_Show(p, %d)' % heroes)
     btn(main, 'Enemies: dummies and waves...', 'call Menu_Show(p, %d)' % en1)
     btn(main, 'Enemies: bosses...', 'call Menu_Show(p, %d)' % en2)
@@ -361,8 +364,21 @@ def menu_code():
     btn(en2, 'Dimensius', "call SpawnWave('@AV@', 1)")
     btn(en2, 'Migdol Golem (relic avatar)', "call SpawnWave('@AVG@', 1)")
     btn(en2, 'Ragnaros (relic avatar)', "call SpawnWave('@AVR@', 1)")
+    btn(en2, 'Guardians event...', 'call Menu_Show(p, %d)' % guard)
     btn(en2, 'Clear all enemies', 'call ClearEnemies()')
     btn(en2, 'Back', 'call Menu_Show(p, %d)' % main)
+    for k, label in ((0, 'Guardian now (random)'), (1, 'Guardian of Life now'), (2, 'Guardian of Chaos now'),
+                     (3, 'Guardian of Order now'), (4, 'Guardian of Death now')):
+        btn(guard, label, 'set GV_TestP = pl' + chr(10) + 'set GV_TestKind = %d' % k + chr(10) + 'call ExecuteFunc("GV_TestGo")')
+    btn(guard, 'Kill the guardian', 'call ExecuteFunc("GV_TestKill")')
+    btn(guard, 'Guardian leaves now', 'call ExecuteFunc("GV_TestLeave")')
+    btn(guard, 'Next guardian in 5 s (event clock)', 'call ExecuteFunc("GV_TestNext")')
+    btn(guard, 'Sigil of Origin and Progenitor...', 'call Menu_Show(p, %d)' % guard2)
+    btn(guard, 'Back', 'call Menu_Show(p, %d)' % en2)
+    btn(guard2, 'Give the Sigil of Origin 4/4', 'set GV_TestP = pl' + chr(10) + 'call ExecuteFunc("GV_TestSigil")')
+    btn(guard2, 'Progenitor now (ritual)', 'set GV_TestP = pl' + chr(10) + 'call ExecuteFunc("GV_TestProg")')
+    btn(guard2, 'Reset: all four guardians back', 'call ExecuteFunc("GV_TestReset")')
+    btn(guard2, 'Back', 'call Menu_Show(p, %d)' % guard)
     # heroes: Blizzard ones by race pairs, custom ones by theme, at most 8 per page
     blizz = [h for h, _ in HEROES[:24]]
     groups = [('Human / Orc', blizz[0:8]), ('Undead / Night Elf', blizz[8:16]), ('Neutral (tavern)', blizz[16:24])]
@@ -439,7 +455,7 @@ endfunction
     return ''.join(L)
 
 
-def w3u_bytes(have_model, lk=None, ky=None, dd=None, h3=None, dr=None, vr=None, h4=None, h5=None, h6=None, h7=None, av=None, h8=None, h9=None, h10=None, h11=None, zv=None, vf=None, h12=None):
+def w3u_bytes(have_model, lk=None, ky=None, dd=None, h3=None, dr=None, vr=None, h4=None, h5=None, h6=None, h7=None, av=None, h8=None, h9=None, h10=None, h11=None, zv=None, vf=None, h12=None, gv=None):
     shops = []
     for (uid, name, ids, (r, g, b)) in SHOPS:
         shops.append(('ngme', uid, [
@@ -447,7 +463,7 @@ def w3u_bytes(have_model, lk=None, ky=None, dd=None, h3=None, dr=None, vr=None, 
             ('ides', 3, 'Test shop: %d items.' % len(ids)),
             ('uclr', 0, r), ('uclg', 0, g), ('uclb', 0, b), ('usca', 1, 1.1),
         ]))
-    custom = shops + DUMMIES + objects.vault_units() + [objects.dimensius_unit(have_model)] + (lichking.units(lk) if lk else []) + (kyrestia.units(ky) if ky else []) + (ddheroes.units(dd) if dd else []) + (heroes3.units(h3) if h3 else []) + (deathrose.units(dr) if dr else []) + (varian.units(vr) if vr else []) + (heroes4.units(h4) if h4 else []) + (heroes5.units(h5) if h5 else []) + (heroes6.units(h6) if h6 else []) + (heroes7.units(h7) if h7 else []) + (heroes8.units(h8) if h8 else []) + (heroes9.units(h9) if h9 else []) + (heroes10.units(h10) if h10 else []) + (heroes11.units(h11) if h11 else []) + (heroes12.units(h12) if h12 else []) + (zovaal.units(zv) if h6 else []) + avatars.units(av)
+    custom = shops + DUMMIES + objects.vault_units() + [objects.dimensius_unit(have_model)] + (lichking.units(lk) if lk else []) + (kyrestia.units(ky) if ky else []) + (ddheroes.units(dd) if dd else []) + (heroes3.units(h3) if h3 else []) + (deathrose.units(dr) if dr else []) + (varian.units(vr) if vr else []) + (heroes4.units(h4) if h4 else []) + (heroes5.units(h5) if h5 else []) + (heroes6.units(h6) if h6 else []) + (heroes7.units(h7) if h7 else []) + (heroes8.units(h8) if h8 else []) + (heroes9.units(h9) if h9 else []) + (heroes10.units(h10) if h10 else []) + (heroes11.units(h11) if h11 else []) + (heroes12.units(h12) if h12 else []) + (zovaal.units(zv) if h6 else []) + (guardians.units(gv) if gv else []) + avatars.units(av)
     custom = house_buttons(custom) + house_units()
     return struct.pack('<i', 2) + objects._table([]) + objects._table(custom)
 
@@ -1113,9 +1129,10 @@ def main():
     if h6:
         HEROES.extend(h for h in zovaal.HEROES if h not in HEROES)
     av = avatars.load()
+    gv = guardians.load()             # the Guardians event (no clock in the sandbox: the menu starts it)
     modelcheck.require([('lichking', lk), ('kyrestia', ky), ('ddheroes', dd), ('heroes3', h3), ('deathrose', dr), ('varian', vr),
                         ('heroes4', h4), ('heroes5', h5), ('heroes6', h6), ('heroes7', h7), ('heroes8', h8), ('heroes10', h10),
-                        ('heroes11', h11), ('heroes12', h12), ('zovaal', zv)], allow_missing)
+                        ('heroes11', h11), ('heroes12', h12), ('zovaal', zv), ('guardians', gv)], allow_missing)
     t = terrain()
     lk_freeze = lichking.prepare_terrain(t) if lk else False
     src = script()
@@ -1151,6 +1168,8 @@ def main():
         src = heroes12.inject(src, h12)
     if h6:
         src = zovaal.inject(src, zv)
+    if gv:
+        src = guardians.inject(src, gv, auto=False)
     import statbonus
     src = statbonus.inject(src)        # SS_Bonus: custom spells grow with the main attribute
     errs = check(src, 'war3map.j', load_env())
@@ -1178,8 +1197,8 @@ def main():
         'war3map.w3r': struct.pack('<ii', 5, 0),
         'war3map.w3c': struct.pack('<ii', 0, 0),
         'war3map.w3t': objects.w3t_bytes(bool(model), item_override()),
-        'war3map.w3u': w3u_bytes(bool(model), lk, ky, dd, h3, dr, vr, h4, h5, h6, h7, av, h8, h9, h10, h11, zv, None, h12),
-        'war3map.w3a': w3a_bytes(extra=(lichking.w3a_entries(lk) if lk else []) + (kyrestia.w3a_entries(ky) if ky else []) + (ddheroes.w3a_entries(dd) if dd else []) + (heroes3.w3a_entries(h3) if h3 else []) + (deathrose.w3a_entries(dr) if dr else []) + (varian.w3a_entries(vr) if vr else []) + (heroes4.w3a_entries(h4) if h4 else []) + (heroes5.w3a_entries(h5) if h5 else []) + (heroes6.w3a_entries(h6) if h6 else []) + (heroes7.w3a_entries(h7) if h7 else []) + (heroes8.w3a_entries(h8) if h8 else []) + (heroes9.w3a_entries(h9) if h9 else []) + (heroes10.w3a_entries(h10) if h10 else []) + (heroes11.w3a_entries(h11) if h11 else []) + (heroes12.w3a_entries(h12) if h12 else []) + (zovaal.w3a_entries(zv) if h6 else []) + avatars.w3a_entries(av) + far_buy_ability()),
+        'war3map.w3u': w3u_bytes(bool(model), lk, ky, dd, h3, dr, vr, h4, h5, h6, h7, av, h8, h9, h10, h11, zv, None, h12, gv),
+        'war3map.w3a': w3a_bytes(extra=(lichking.w3a_entries(lk) if lk else []) + (kyrestia.w3a_entries(ky) if ky else []) + (ddheroes.w3a_entries(dd) if dd else []) + (heroes3.w3a_entries(h3) if h3 else []) + (deathrose.w3a_entries(dr) if dr else []) + (varian.w3a_entries(vr) if vr else []) + (heroes4.w3a_entries(h4) if h4 else []) + (heroes5.w3a_entries(h5) if h5 else []) + (heroes6.w3a_entries(h6) if h6 else []) + (heroes7.w3a_entries(h7) if h7 else []) + (heroes8.w3a_entries(h8) if h8 else []) + (heroes9.w3a_entries(h9) if h9 else []) + (heroes10.w3a_entries(h10) if h10 else []) + (heroes11.w3a_entries(h11) if h11 else []) + (heroes12.w3a_entries(h12) if h12 else []) + (zovaal.w3a_entries(zv) if h6 else []) + guardians.w3a_entries() + avatars.w3a_entries(av) + far_buy_ability()),
     }
     imports = dict(model)
     buffs = (lichking.w3h_entries(lk) if lk else []) + (ddheroes.w3h_entries(dd) if dd else []) + (heroes5.w3h_entries(h5) if h5 else []) + (heroes7.w3h_entries(h7) if h7 else []) + divine.w3h_entries()
@@ -1218,6 +1237,8 @@ def main():
     if h6:
         modelcheck.merge(imports, zovaal.files(zv), 'zovaal.files(zv)')
     modelcheck.merge(imports, avatars.files(av), 'avatars.files(av)')
+    if gv:
+        modelcheck.merge(imports, guardians.files(gv), 'guardians.files(gv)')
     modelcheck.stop_on_problems(imports)      # broken / missing models and textures stop the build (modelcheck.py)
     imports = slim.slim_imports(imports, files['war3map.w3u'])     # smaller textures / models (slim.py)
     if imports:
