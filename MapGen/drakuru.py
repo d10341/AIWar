@@ -28,6 +28,7 @@ STR hero (STR 27 +3.2 / AGI 14 +1.5 / INT 18 +2.0), melee, armor 4, troll.
 Use (through heroes3.py):  OWN_FILES, GLOBALS, jass(), units(), w3a_entries(), w3t_entries()
 """
 import os
+import trialrerun
 
 from lichking import ability_entries, DUMMY
 
@@ -116,7 +117,13 @@ VOODOO2_TIP = ('Drakkari Voodoo', 'The Overlord\'s voodoo: as before, and his tr
                'their life every second.' % (V_REGEN2 * 100))
 
 # (id, base, name, levels, {field: value or [per level]})
+# 2026-12-16 (trialrerun.py): items I-VI call the trial back - the Use button, and what the hooks need
+RR_USE = 'A9T7'
+RR = dict(prefix='DK', state_key=0, is_hero='DK_IsDk', start='DK_Start(h, false)', boss='Rhunok',
+          hero='Drakuru')
+
 NEW_ABILITIES = [
+    trialrerun.ability(RR_USE, 'Vial of Loa Blood'),
     (SOULS, 'ACev', SOULS_TIP[0], 1, {'Eev1': 0.0, 'aart': btn('SpiritOfVengeance'), 'abpx': 1, 'abpy': 1,
                                       'atp1': SOULS_TIP[0], 'aub1': SOULS_TIP[1]}),
     (SOULS2, 'ACev', SOULS2_TIP[0], 1, {'Eev1': 0.0, 'aart': btn('SpiritOfVengeance'), 'abpx': 1, 'abpy': 1,
@@ -221,7 +228,7 @@ def w3t_entries():
             ('igol', 0, 0), ('ilum', 0, 0), ('ilev', 0, 10), ('iprn', 0, 0), ('icla', 3, 'Artifact'),
             ('isel', 0, 0), ('ipaw', 0, 0), ('idro', 0, 1), ('idrp', 0, 0),
             ('iusa', 0, 0), ('iuse', 0, 0), ('iper', 0, 0)]))
-    return out
+    return trialrerun.usable(out, ITEMS, TIERS, RR_USE, RR['boss'], RR['hero'])
 
 
 # ---------------------------------------------------------------------------------------------- object data
@@ -1337,7 +1344,7 @@ def jass():
     }
     for key, v in FIGHT_LINES.items():
         rep['@L_%s@' % key.upper()] = _jstr(v)
-    s = JASS.replace('@DATA@', _data())
+    s = trialrerun.patch(JASS, **RR).replace('@DATA@', _data())
     for k in sorted(rep, key=len, reverse=True):
         s = s.replace(k, rep[k])
     assert '@' not in s, s[s.index('@') - 60:s.index('@') + 40]

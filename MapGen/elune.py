@@ -25,6 +25,7 @@ INT hero (STR 18 +2.0 / AGI 16 +1.6 / INT 27 +3.2), ranged, night elf.
 Use (through heroes4.py):  units(), w3a_entries(), w3t_entries(), GLOBALS, jass() (EL_Init)
 """
 import os
+import trialrerun
 from lichking import ability_entries
 
 B1 = chr(92)
@@ -112,7 +113,13 @@ GRACE2_TIP = ('Elune\'s Grace', 'Mother Moon watches by day too: her night elf u
               'day, on top of the day regeneration.' % (ARMY_K * 50, ARMY_ARMOR_DAY))
 
 # (id, base, name, levels, {field: value or [per level]})
+# 2026-12-16 (trialrerun.py): items I-VI call the trial back - the Use button, and what the hooks need
+RR_USE = 'A9T5'
+RR = dict(prefix='EL', state_key=0, is_hero='EL_IsEl', start='EL_Start(h, false)', boss='Archimonde',
+          hero='Elune')
+
 NEW_ABILITIES = [
+    trialrerun.ability(RR_USE, 'Moonstone'),
     (PHASES, 'ACev', PHASES_TIP[0], 1, {'Eev1': 0.0, 'aart': btn('Ultravision'), 'abpx': 1, 'abpy': 1,
                                         'atp1': PHASES_TIP[0], 'aub1': PHASES_TIP[1]}),
     (PHASES2, 'ACev', PHASES_TIP[0], 1, {'Eev1': 0.0, 'aart': btn('Ultravision'), 'abpx': 1, 'abpy': 1,
@@ -209,7 +216,7 @@ def w3t_entries():
             ('igol', 0, 0), ('ilum', 0, 0), ('ilev', 0, 10), ('iprn', 0, 0), ('icla', 3, 'Artifact'),
             ('isel', 0, 0), ('ipaw', 0, 0), ('idro', 0, 1), ('idrp', 0, 0),
             ('iusa', 0, 0), ('iuse', 0, 0), ('iper', 0, 0)]))
-    return out
+    return trialrerun.usable(out, ITEMS, TIERS, RR_USE, RR['boss'], RR['hero'])
 
 
 def w3a_entries():
@@ -1379,7 +1386,7 @@ def jass():
     }
     for key, v in FIGHT_LINES.items():
         rep['@L_%s@' % key.upper()] = _jstr(v)
-    s = JASS.replace('@DATA@', _data())
+    s = trialrerun.patch(JASS, **RR).replace('@DATA@', _data())
     for k in sorted(rep, key=len, reverse=True):
         s = s.replace(k, rep[k])
     assert '@' not in s, s[s.index('@') - 60:s.index('@') + 40]

@@ -25,6 +25,7 @@ Models (the user's downloads, read as data only):
   Thrall Shadowlands (+ Dra'gora missile)       Lumi, johnwar - credits in its readme: Ujimasa Hojo, Tauer, Lefroit
 """
 import os
+import trialrerun
 
 import azshara
 
@@ -125,7 +126,13 @@ HORDE_TIP = ('Blood of the Horde', 'While Nazgrim lives, his own orc units and h
              'each, lost after %d seconds without a hit.' % (ACAP, APCT * 100, APCT * 100, IDLE))
 HORDE2_TIP = ('Horde Eternal', 'Blood of the Horde after the trial: his orc army holds up to %d Rage, and every Rage '
               'steals %d%% of its attack damage as life.' % (ACAP_DL, ADL_STEAL * 100))
+# 2026-12-16 (trialrerun.py): items I-VI call the trial back - the Use button, and what the hooks need
+RR_USE = 'A9T2'
+RR = dict(prefix='NZ', state_key=20, is_hero='NZ_IsNz', start='NZ_Start(h, false)', boss='Thrall',
+          hero='General Nazgrim')
+
 NEW_ABILITIES = [
+    trialrerun.ability(RR_USE, "Mark of the Kor'kron"),
     (FURY, 'ACev', FURY_TIP[0], 1, {'Eev1': 0.0, 'aart': P + 'BTNBerserk.blp', 'abpx': 1, 'abpy': 1,
                                     'atp1': FURY_TIP[0], 'aub1': FURY_TIP[1]}),
     (DFURY, 'ACev', DFURY_TIP[0], 1, {'Eev1': 0.0, 'aart': P + 'BTNUnholyFrenzy.blp', 'abpx': 1, 'abpy': 1,
@@ -260,7 +267,7 @@ def w3t_entries():
             ('igol', 0, 0), ('ilum', 0, 0), ('ilev', 0, 10), ('iprn', 0, 0), ('icla', 3, 'Artifact'),
             ('isel', 0, 0), ('ipaw', 0, 0), ('idro', 0, 1), ('idrp', 0, 0),
             ('iusa', 0, 0), ('iuse', 0, 0), ('iper', 0, 0)]))
-    return out
+    return trialrerun.usable(out, ITEMS, TIERS, RR_USE, RR['boss'], RR['hero'])
 
 
 # ---------------------------------------------------------------------------------------------- files
@@ -1720,7 +1727,7 @@ GLOBALS = '''    // ---- General Nazgrim (nazgrim.py)
 
 
 def jass():
-    s = JASS.replace('@DATA@', _data())
+    s = trialrerun.patch(JASS, **RR).replace('@DATA@', _data())
     for k, v in FX.items():
         s = s.replace(k, v)
     assert '@' not in s, s[s.index('@') - 60:s.index('@') + 60]

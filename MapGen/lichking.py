@@ -30,6 +30,7 @@ Use:  lk = load()  ->  None when the download is missing (the maps are then buil
       w3a_entries(lk), w3h_entries(lk), units(lk), w3t_entries(), tavern_original(), files(lk)
 """
 import os
+import trialrerun
 
 MODEL_DIR = os.environ.get('MAPGEN_LICHKING', r'E:\War3\Model\The Lich King (Lord of the Scourge)\The Lich King (Lord of the Scourge)')
 MODEL_FILE = 'TheLichKingOriginalTeamC.mdx'      # Warcraft III look, team colour (the "playable hero" variant)
@@ -130,7 +131,13 @@ WILL2_TIP = ('Will of the Lich King', 'The Lich King commands: his undead units 
              'enemies, and every %dth hit of each freezes its enemy for 0.5 seconds.' % (ARMY_K_LK * 100, FREEZE_EVERY))
 
 # (id, base, name, levels, {field: value or [per level]})
+# 2026-12-16 (trialrerun.py): items I-VI call the trial back - the Use button, and what the hooks need
+RR_USE = 'A9T4'
+RR = dict(prefix='LK', state_key=0, is_hero='LK_IsLk', start='LK_Start(h, false)', boss='Illidan',
+          hero='the Lich King')
+
 NEW_ABILITIES = [
+    trialrerun.ability(RR_USE, 'Shard of Domination'),
     (HUNGER, 'ACev', HUNGER_TIP[0], 1, {'Eev1': 0.0, 'aart': btn('FrostmourneHungers'), 'abpx': 1, 'abpy': 1,
                                         'atp1': HUNGER_TIP[0], 'aub1': HUNGER_TIP[1]}),
     (HUNGER2, 'ACev', HUNGER2_TIP[0], 1, {'Eev1': 0.0, 'aart': btn('FrostmourneHungers'), 'abpx': 1, 'abpy': 1,
@@ -234,7 +241,7 @@ def w3t_entries():
             ('igol', 0, 0), ('ilum', 0, 0), ('ilev', 0, 10), ('iprn', 0, 0), ('icla', 3, 'Artifact'),
             ('isel', 0, 0), ('ipaw', 0, 0), ('idro', 0, 1), ('idrp', 0, 0),
             ('iusa', 0, 0), ('iuse', 0, 0), ('iper', 0, 0)]))
-    return out
+    return trialrerun.usable(out, ITEMS, TIERS, RR_USE, RR['boss'], RR['hero'])
 
 
 # ---------------------------------------------------------------------------------------------- files
@@ -1497,7 +1504,7 @@ def jass():
     }
     for key, v in FIGHT_LINES.items():
         rep['@L_%s@' % key.upper()] = _jstr(v)
-    s = JASS.replace('@DATA@', _data())
+    s = trialrerun.patch(JASS, **RR).replace('@DATA@', _data())
     for k in sorted(rep, key=len, reverse=True):
         s = s.replace(k, rep[k])
     assert '@' not in s, s[s.index('@') - 60:s.index('@') + 40]

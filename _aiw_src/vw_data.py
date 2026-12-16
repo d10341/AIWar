@@ -10,6 +10,9 @@ The hero (H0VW, MapGen\\varian.py) keeps his four spells.  Added here:
   * seven rewards (I170..I176): Heart of Mankind (I..VI) and the Soul of Mankind, whose bonus follows the
     owner's food in real time (digit abilities A4A*/A4B*/A4C*/A4D*) and which buff the owner's human army
     (A4E1 armour, A4E2 damage, A4E3 attack speed, A4E4 building armour)
+  * 2026-12-16: Hearts I..VI have a Use (A9T8): once the owner's food stands at a higher tier the Heart is gone and
+    the Emperor comes back; the Heart of the new tier goes into Varian's bag (vw_code.j VW_Rr*, the same functions
+    MapGen\\trialrerun.py gives the seven MapGen trials)
 
 Model: "Emperor of Mankind" by Grey Knight (Hive Workshop, animations by Direfury), the user's own download in
 Model\\Emperor of Mankind\\GodEmperor.mdx - read as data only.  Without it the units keep their base model.
@@ -77,7 +80,9 @@ HEARTS = [
     ('I176', 'Soul of Mankind',        'DivineIntervention', 0.00, 0.00, 0.00, 0.50, 10, 10, 50, 20),
 ]
 # data pointer (DataA/B/C) of every field used here, as the World Editor writes it (AbilityMetaData.slk)
-PTR = {'Iagi': 1, 'Iint': 2, 'Istr': 3, 'Idef': 1, 'Iatt': 1, 'Isx1': 1}
+PTR = {'Iagi': 1, 'Iint': 2, 'Istr': 3, 'Idef': 1, 'Iatt': 1, 'Isx1': 1, 'Ispi': 1, 'adur': 0, 'ahdu': 0, 'acdn': 0}
+# 2026-12-16: the Use of Hearts I-VI calls the trial back (Potion of Speed at +0 for 0.01 s, like the Sigil of Origin)
+RR_USE, RR_CD = 'A9T8', 3.0
 # digit abilities: value = ones + 10 * tens + 100 * hundreds; level k gives (k - 1) * step
 # the fields are {field: factor} - a field the base ability has but we do not want must be written as 0
 DIGITS = [('A4A1', 'A4A2', 'A4A3', 'AId1', {'Idef': 1}, 'armour'),
@@ -141,6 +146,8 @@ def abilities(recs):
     for (oid, base, fid, step, name) in ARMY:
         typ = 0 if isinstance(step, int) else 2
         _ability(recs, oid, base, name, 10, {fid: (typ, [lv * step for lv in range(1, 11)])})
+    _ability(recs, RR_USE, 'AIsp', 'Heart of Mankind: call the trial back', 1,
+             {'Ispi': (2, [0.0]), 'adur': (2, [0.01]), 'ahdu': (2, [0.01]), 'acdn': (2, [RR_CD])})
 
 
 # --------------------------------------------------------------------------- war3map.w3u
@@ -216,19 +223,27 @@ def _heart_text(h):
     return lines
 
 
+def _use_text(food):
+    """the Use line of Hearts I-VI (the wording of MapGen\\trialrerun.use_text)"""
+    return ('|cffffcc00Use (%d food or more):|r this item is gone and the Emperor of Mankind comes back to test Varian '
+            'Wrynn at the new tier. Win and the item of that tier goes straight into the bag.' % food)
+
+
 def items(recs):
-    for h in HEARTS:
+    for n, h in enumerate(HEARTS):
         (iid, name, icon, arm, dmg, stre, alls, aarm, admg, aas, abld) = h
         colour = O if iid == HEARTS[-1][0] else Y
         body = '|n'.join(_heart_text(h))
+        use = n < len(HEARTS) - 1                    # the top tier (Soul of Mankind) has no Use
+        tail = ('|n' + _use_text(TIERS[n + 1][1])) if use else ''
         w3o.new_object(recs, iid, 'ckng', [
             ('unam', 3, colour % name), ('utip', 3, colour % name),
-            ('utub', 3, body + '|n' + (Y % 'Left behind by the Emperor of Mankind.')),
-            ('ides', 3, body),
-            ('iabi', 3, ''), ('iico', 3, ICON % icon),
+            ('utub', 3, body + '|n' + (Y % 'Left behind by the Emperor of Mankind.') + tail),
+            ('ides', 3, body + tail),
+            ('iabi', 3, RR_USE if use else ''), ('iico', 3, ICON % icon),
             ('igol', 0, 0), ('ilum', 0, 0), ('ilev', 0, 10), ('iprn', 0, 0), ('icla', 3, 'Artifact'),
             ('isel', 0, 0), ('ipaw', 0, 0), ('idro', 0, 1), ('idrp', 0, 0),
-            ('iusa', 0, 0), ('iuse', 0, 0), ('iper', 0, 0),
+            ('iusa', 0, 1 if use else 0), ('iuse', 0, 0), ('iper', 0, 0),
         ])
 
 

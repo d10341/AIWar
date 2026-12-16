@@ -25,6 +25,7 @@ STR hero (STR 28 +3.4 / AGI 12 +1.2 / INT 16 +1.6), melee, armor 5, undead race.
 Model: Zarah'Shar by Ustanak (the user's download, read as data only). Denathrius' model and icon come from heroes6.
 """
 import os
+import trialrerun
 
 M = os.environ.get('MAPGEN_MODELS', r'E:\War3\Model')
 ZS_DIR = os.path.join(M, 'ZarahShar')
@@ -108,7 +109,13 @@ BLIGHT2_TIP = ('Scourge Eternal', 'Blight of the Scourge after the trial: %d%% m
                'up to %d Risen Ghouls that last %d seconds.'
                % (ARMY_HP_UN * 100, ARMY_DR_UN * 100, ARMY_POISON_UN * 100, GHOUL_CAP_UN, GHOUL_LIFE_UN))
 ICON_ALT = P + 'BTNAnimateDead.blp'
+# 2026-12-16 (trialrerun.py): items I-VI call the trial back - the Use button, and what the hooks need
+RR_USE = 'A9T3'
+RR = dict(prefix='ZR', state_key=20, is_hero='ZR_IsZs', start='ZR_Start(h, false)', boss='Sire Denathrius',
+          hero="Zarah'Shar")
+
 NEW_ABILITIES = [
+    trialrerun.ability(RR_USE, 'Sinstone of Revendreth'),
     (PLAGUE, 'ACev', PLAGUE_TIP[0], 1, {'Eev1': 0.0, 'aart': P + 'BTNUnholyAura.blp', 'abpx': 1, 'abpy': 1,
                                         'atp1': PLAGUE_TIP[0], 'aub1': PLAGUE_TIP[1]}),
     (UNDYING, 'ACev', UNDYING_TIP[0], 1, {'Eev1': 0.0, 'aart': ICON_ALT, 'abpx': 1, 'abpy': 1,
@@ -242,7 +249,7 @@ def w3t_entries():
             ('igol', 0, 0), ('ilum', 0, 0), ('ilev', 0, 10), ('iprn', 0, 0), ('icla', 3, 'Artifact'),
             ('isel', 0, 0), ('ipaw', 0, 0), ('idro', 0, 1), ('idrp', 0, 0),
             ('iusa', 0, 0), ('iuse', 0, 0), ('iper', 0, 0)]))
-    return out
+    return trialrerun.usable(out, ITEMS, TIERS, RR_USE, RR['boss'], RR['hero'])
 
 
 # ---------------------------------------------------------------------------------------------- files
@@ -483,7 +490,7 @@ def _globals():
 def jass():
     with open(CODE, encoding='utf-8') as fh:
         s = fh.read()
-    s = s.replace('@DATA@', _data())
+    s = trialrerun.patch(s, **RR).replace('@DATA@', _data())
     for k, v in FX.items():
         s = s.replace(k, v)
     assert '@' not in s, s[s.index('@') - 60:s.index('@') + 60]

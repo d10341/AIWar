@@ -28,6 +28,7 @@ Use:  mg = load()  ->  None when the download is missing (the maps are then buil
       w3a_entries(mg), w3h_entries(mg), units(mg), w3t_entries(), files(mg)
 """
 import os
+import trialrerun
 
 from lichking import ability_entries, DUMMY
 
@@ -120,7 +121,13 @@ CLAN2_TIP = ('Bronzebeard Clan', 'The Diamond King leads: his dwarves get +%d ar
              % (CLAN_ARMOR2, CLAN_K2 * 100))
 
 # (id, base, name, levels, {field: value or [per level]})
+# 2026-12-16 (trialrerun.py): items I-VI call the trial back - the Use button, and what the hooks need
+RR_USE = 'A9T6'
+RR = dict(prefix='MG', state_key=0, is_hero='MG_IsMg', start='MG_Start(h, false)', boss='Dagran Thaurissan',
+          hero='Magni')
+
 NEW_ABILITIES = [
+    trialrerun.ability(RR_USE, 'Bronzebeard Seal'),
     (STONE, 'ACev', STONE_TIP[0], 1, {'Eev1': 0.0, 'aart': btn('StoneForm'), 'abpx': 1, 'abpy': 1,
                                       'atp1': STONE_TIP[0], 'aub1': STONE_TIP[1]}),
     (STONE2, 'ACev', STONE2_TIP[0], 1, {'Eev1': 0.0, 'aart': btn('StoneForm'), 'abpx': 1, 'abpy': 1,
@@ -224,7 +231,7 @@ def w3t_entries():
             ('igol', 0, 0), ('ilum', 0, 0), ('ilev', 0, 10), ('iprn', 0, 0), ('icla', 3, 'Artifact'),
             ('isel', 0, 0), ('ipaw', 0, 0), ('idro', 0, 1), ('idrp', 0, 0),
             ('iusa', 0, 0), ('iuse', 0, 0), ('iper', 0, 0)]))
-    return out
+    return trialrerun.usable(out, ITEMS, TIERS, RR_USE, RR['boss'], RR['hero'])
 
 
 # ---------------------------------------------------------------------------------------------- files
@@ -1453,7 +1460,7 @@ def jass():
     }
     for key, v in FIGHT_LINES.items():
         rep['@L_%s@' % key.upper()] = _jstr(v)
-    s = JASS.replace('@DATA@', _data())
+    s = trialrerun.patch(JASS, **RR).replace('@DATA@', _data())
     for k in sorted(rep, key=len, reverse=True):
         s = s.replace(k, rep[k])
     assert '@' not in s, s[s.index('@') - 60:s.index('@') + 40]

@@ -143,6 +143,8 @@ Khoảng cách chính: **Zovaal Unbound mạnh gấp 3 lần median, Jan-xi gấ
 | Nội tại Betrayer (chí mạng) | Quân và hero đồng minh trong 1200 quanh Keleseth | x2 tỷ lệ chí mạng, +30% sát thương chí mạng (x4, +60% khi đánh night elf); chỉ có tác dụng với unit đã có chí mạng |
 | Quân đi cùng | Xal'atath Voidflame (Void Summoner: 2–3 Voidwalker +8×INT máu, đốt), Keleseth (Skull of Gul'dan: tới 8 lính của mình thành Imp 650 / Felguard 1300 / Infernal 2400 HP trong 60 s), Lich King (Fury of Frostmourne: kẻ địch chết trong 10 s thành tối đa 12 Ghoul trong 40 s), Drakuru (Scourge of Zul'Drak: 4 Scourge Troll + 1 mỗi 4 hồn, 40 s), Zovaal (Golem of Hate 7200 HP + 3/4/5 Mawsworn Soulguard theo cấp R; Lord of the Maw) | Tăng theo số lượng quân |
 
+**Đồ khảo nghiệm theo food** (Varian, Azshara, Nazgrim, Zarah'Shar, Lich King, Elune, Magni, Drakuru; từ 2026-12-16): đồ bậc I–VI có Use. Khi food của chủ đã lên bậc cao hơn, đồ biến mất và boss khảo nghiệm quay lại theo food lúc đó; thắng thì đồ bậc mới vào thẳng túi tướng, không làm lễ biến dạng lần hai. Nhờ vậy tướng không còn cầm hai đồ khảo nghiệm cộng dồn. Tướng máy tự gọi lại khi còn ít nhất 80% máu và không có địch trong 900.
+
 **Hero phát triển rất mạnh về cuối game**: Xavius sa đọa (chỉ số x1,3 + Eternal Night) và Kyrestia thăng hoa; Varian khi food cao (Soul of Mankind); Mor'Ladim kéo dài (Unresting, tới +30 STR); Zovaal Unbound.
 **Hero ít đường phát triển**: Archmage, Far Seer, Lich, Keeper — chỉ có +20 Int, skill 3 cấp (và R 1 cấp) theo quy tắc cứng "Q/W/E tối đa 3 cấp, R 1 cấp".
 

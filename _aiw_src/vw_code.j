@@ -2,7 +2,8 @@
 //  Varian Wrynn: Regal Presence (innate) and the trial of the Emperor of Mankind at hero level 10.
 //  Object data: vw_data.py, which also generates the VW_Data table of tiers and rewards below.
 //
-//  Hashtable keys:  hero   0 state (0 none / 1 trial running / 2 done / 3 waiting for him to rise), 1 Emperor
+//  Hashtable keys:  hero   0 state (0 none / 1 trial running / 2 done / 3 waiting for him to rise), 1 Emperor,
+//                          90 a called-back trial runs, 91 the Heart he gets when he rises (VW_Rr*)
 //                   Emperor 5 hero, 6 tier, 7 pure damage
 //                   burning unit 10 ticks left, 11 damage per second, 12 source
 //===========================================================================
@@ -178,6 +179,160 @@ function VW_Start takes unit h returns nothing
     set e = null
 endfunction
 
+function VW_IsVw takes unit u returns boolean
+    return GetUnitTypeId(u) == '@HERO@'
+endfunction
+
+//---------------------------------------------------------------- trial items I-VI call the trial back (MapGen\trialrerun.py, written out for VW)
+// Use - or a computer's hero on its own - once the owner's food stands at a higher tier than the item: the item is gone
+// and The Emperor of Mankind comes back at the new tier; the item of that tier goes into the hero's bag, with no second ceremony.
+// Hero keys: 90 a called-back trial runs, 91 the item he gets when he rises.
+function VW_RrTier takes player p returns integer
+    local integer food = GetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_USED)
+    local integer t = 0
+    local integer i = 1
+    loop
+        exitwhen i >= 7
+        if food >= VW_TFood[i] then
+            set t = i
+        endif
+        set i = i + 1
+    endloop
+    return t
+endfunction
+
+// the tier of a trial item below the top one, else -1
+function VW_RrRank takes integer id returns integer
+    local integer i = 0
+    loop
+        exitwhen i >= 6
+        if VW_HId[i] == id then
+            return i
+        endif
+        set i = i + 1
+    endloop
+    return -1
+endfunction
+
+// "" when hero h may call the trial back with an item of tier t, else why not
+function VW_RrWhy takes unit h, integer t returns string
+    local player p = GetOwningPlayer(h)
+    local integer st = LoadInteger(VW_HT, GetHandleId(h), 0)
+    local string why = ""
+    if not VW_IsVw(h) or IsUnitIllusion(h) then
+        set why = "Only Varian Wrynn can call the Emperor of Mankind back with it."
+    elseif st == 0 then
+        set why = "The Emperor of Mankind has not been beaten yet."
+    elseif st != 2 then
+        set why = "Not now: the trial is still under way."
+    elseif VW_RrTier(p) <= t then
+        set why = "The Emperor of Mankind comes back at the next food tier: " + I2S(VW_TFood[t + 1]) + " food (now " + I2S(GetPlayerState(p, PLAYER_STATE_RESOURCE_FOOD_USED)) + ")."
+    endif
+    set p = null
+    return why
+endfunction
+
+function VW_RrGive takes unit h, integer id returns nothing
+    call UnitAddItem(h, CreateItem(id, GetUnitX(h), GetUnitY(h)))
+endfunction
+
+// a computer's hero calls its trial back only with most of its life and no enemy near
+function VW_RrSafe takes unit h returns boolean
+    local group g
+    local unit u
+    local boolean ok = GetWidgetLife(h) >= 0.80 * GetUnitState(h, UNIT_STATE_MAX_LIFE) and not IsUnitPaused(h)
+    if ok then
+        set g = CreateGroup()
+        call GroupEnumUnitsInRange(g, GetUnitX(h), GetUnitY(h), 900.0, null)
+        loop
+            set u = FirstOfGroup(g)
+            exitwhen u == null or not ok
+            call GroupRemoveUnit(g, u)
+            if GetWidgetLife(u) > 0.405 and IsUnitEnemy(u, GetOwningPlayer(h)) and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and GetUnitAbilityLevel(u, 'Aloc') == 0 then
+                set ok = false
+            endif
+        endloop
+        call DestroyGroup(g)
+        set g = null
+    endif
+    set u = null
+    return ok
+endfunction
+
+// the item goes and the trial comes back
+function VW_RrCall takes unit h, item it returns nothing
+    call RemoveItem(it)
+    call SaveBoolean(VW_HT, GetHandleId(h), 90, true)
+    call VW_Start(h)
+endfunction
+
+function VW_RrOnUse takes nothing returns nothing
+    local unit u = GetTriggerUnit()
+    local item it = GetManipulatedItem()
+    local integer t = VW_RrRank(GetItemTypeId(it))
+    local string why
+    if t >= 0 then
+        set why = VW_RrWhy(u, t)
+        if why != "" then
+            call DisplayTextToPlayer(GetOwningPlayer(u), 0, 0, "|cffffcc00" + why + "|r")
+        elseif GetPlayerController(GetOwningPlayer(u)) != MAP_CONTROL_COMPUTER or VW_RrSafe(u) then
+            call VW_RrCall(u, it)
+        endif
+    endif
+    set u = null
+    set it = null
+endfunction
+
+// the boss of a called-back trial fell (VW_OnBossDeath): the trial is done again and the item goes into the bag (at
+// his feet when it is full; when he rises if he is dead).  false: it was not a called-back trial
+function VW_RrLoot takes unit h, integer t returns boolean
+    local integer k
+    if h == null or GetUnitTypeId(h) == 0 then
+        return false
+    endif
+    set k = GetHandleId(h)
+    if not LoadBoolean(VW_HT, k, 90) then
+        return false
+    endif
+    call RemoveSavedBoolean(VW_HT, k, 90)
+    call SaveInteger(VW_HT, k, 0, 2)
+    if GetWidgetLife(h) > 0.405 then
+        call VW_RrGive(h, VW_HId[t])
+    else
+        call SaveInteger(VW_HT, k, 91, VW_HId[t])
+    endif
+    call Msg("The Emperor of Mankind is beaten again: Varian Wrynn (" + GetPlayerName(GetOwningPlayer(h)) + ") takes the " + VW_HName[t] + ".")
+    return true
+endfunction
+
+// every second while his trial is done (VW_Hero): the item he waits for; a computer's hero calls its trial back
+function VW_RrTick takes unit h returns nothing
+    local integer k = GetHandleId(h)
+    local integer id = LoadInteger(VW_HT, k, 91)
+    local integer i = 0
+    local integer t
+    local item it
+    if id != 0 then
+        call RemoveSavedInteger(VW_HT, k, 91)
+        call VW_RrGive(h, id)
+    endif
+    if GetPlayerController(GetOwningPlayer(h)) == MAP_CONTROL_COMPUTER then
+        loop
+            exitwhen i >= bj_MAX_INVENTORY
+            set it = UnitItemInSlot(h, i)
+            set t = VW_RrRank(GetItemTypeId(it))
+            if t >= 0 and VW_RrWhy(h, t) == "" then
+                if VW_RrSafe(h) then
+                    call VW_RrCall(h, it)
+                endif
+                set i = bj_MAX_INVENTORY
+            endif
+            set i = i + 1
+        endloop
+    endif
+    set it = null
+endfunction
+
 function VW_OnEmpDeath takes nothing returns nothing
     local unit e = GetTriggerUnit()
     local integer k = GetHandleId(e)
@@ -185,15 +340,24 @@ function VW_OnEmpDeath takes nothing returns nothing
     local integer t = LoadInteger(VW_HT, k, 6)
     local real x = GetUnitX(e)
     local real y = GetUnitY(e)
+    local boolean again = false
     call VW_Clear(e)
+    // a called-back trial (VW_RrLoot): the Heart goes into his bag, not on the ground
+    set again = VW_RrLoot(h, t)
     if h != null then
         call SaveInteger(VW_HT, GetHandleId(h), 0, 2)
         call RemoveSavedHandle(VW_HT, GetHandleId(h), 1)
     endif
-    call CreateItem(VW_TItem[t], x, y)
+    if not again then
+        call CreateItem(VW_TItem[t], x, y)
+    endif
     call DestroyEffect(AddSpecialEffect("Abilities\\Spells\\Human\\DivineShield\\DivineShieldTarget.mdl", x, y))
     call PingMinimap(x, y, 4.0)
-    call Msg("|cffffcc00Emperor of Mankind:|r \"" + VW_TOut[t] + "\"  -  he leaves the " + VW_HName[t] + " behind.")
+    if not again then
+        call Msg("|cffffcc00Emperor of Mankind:|r \"" + VW_TOut[t] + "\"  -  he leaves the " + VW_HName[t] + " behind.")
+    else
+        call Msg("|cffffcc00Emperor of Mankind:|r \"" + VW_TOut[t] + "\"")
+    endif
     set e = null
     set h = null
 endfunction
@@ -355,6 +519,8 @@ function VW_Tick takes nothing returns nothing
                     if GetWidgetLife(s) > 0.405 and GetUnitCurrentOrder(s) == 0 then
                         call IssueTargetOrder(s, "attack", h)
                     endif
+                elseif k == 2 then
+                    call VW_RrTick(h)
                 elseif k != 2 and GetHeroLevel(h) >= 10 then
                     call VW_Start(h)
                 endif
@@ -457,6 +623,9 @@ function VW_Init takes nothing returns nothing
     set t = CreateTrigger()
     call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_PICKUP_ITEM)
     call TriggerAddAction(t, function VW_OnPick)
+    set t = CreateTrigger()
+    call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_USE_ITEM)
+    call TriggerAddAction(t, function VW_RrOnUse)
     set t = CreateTrigger()
     call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_DAMAGED)
     call TriggerAddAction(t, function VW_OnDamage)

@@ -22,6 +22,7 @@ Models (the user's downloads, read as data only):
 Numbers: the design the user approved on 2026-12-04 (see CHANGELOG.md).
 """
 import os
+import trialrerun
 import struct
 import colorsys
 
@@ -127,7 +128,13 @@ ENVOY_TIP = ('Envoy of Nordrassil', 'Everything of the Blessing of Nordrassil, a
              'critical hits deal x2 damage, x3 at night. Her night elf buildings and Ancients have double armor and '
              'deal double damage.')
 # (id, base, name, levels, {field: value or [per level]}) - hidden helpers and auras
+# 2026-12-16 (trialrerun.py): items I-VI call the trial back - the Use button, and what the hooks need
+RR_USE = 'A9T1'
+RR = dict(prefix='AZ', state_key=0, is_hero='AZ_IsAz', start='AZ_Start(h, false)', boss='Lady Malande',
+          hero='Queen Azshara')
+
 NEW_ABILITIES = [
+    trialrerun.ability(RR_USE, 'Shard of Eternity'),
     (BLESS, 'AOae', BLESS_TIP[0], 1, {'Oae1': 0.0, 'Oae2': 0.0, 'aare': 99999.0, 'abuf': B_BLESS, 'aart': ICON_BLESS,
                                       'atar': 'air,ground,self,player,vulnerable,invulnerable', 'abpx': 3, 'abpy': 1,
                                       'atp1': BLESS_TIP[0], 'aub1': BLESS_TIP[1], 'atat': '', 'aher': 0}),
@@ -256,7 +263,7 @@ def w3t_entries():
             ('igol', 0, 0), ('ilum', 0, 0), ('ilev', 0, 10), ('iprn', 0, 0), ('icla', 3, 'Artifact'),
             ('isel', 0, 0), ('ipaw', 0, 0), ('idro', 0, 1), ('idrp', 0, 0),
             ('iusa', 0, 0), ('iuse', 0, 0), ('iper', 0, 0)]))
-    return out
+    return trialrerun.usable(out, ITEMS, TIERS, RR_USE, RR['boss'], RR['hero'])
 
 
 # ---------------------------------------------------------------------------------------------- files
@@ -1850,7 +1857,7 @@ GLOBALS = '''    // ---- Queen Azshara (azshara.py)
 
 
 def jass():
-    s = JASS.replace('@DATA@', _data())
+    s = trialrerun.patch(JASS, **RR).replace('@DATA@', _data())
     for k, v in FX.items():
         s = s.replace(k, v)
     assert '@' not in s, s[s.index('@') - 60:s.index('@') + 60]

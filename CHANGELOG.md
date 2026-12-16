@@ -2,6 +2,46 @@
 
 ## 2026-12-16
 
+### Đồ khảo nghiệm bậc I–VI: Use để gọi lại khảo nghiệm ở bậc food mới
+Theo yêu cầu: "các vật phẩm rơi của anh hùng chủng tộc, nếu chưa đạt cấp max, nhấn vào sẽ biến mất, chạy lại khảo nghiệm để cấp vật phầm mới, tránh việc có 2 vật phẩm khảo nghiệm". Người chơi chọn: áp dụng cho **cả 8 tướng có khảo nghiệm 7 bậc theo food**, chỉ dùng được khi **food đã lên bậc cao hơn** đồ đang cầm, đồ mới **vào thẳng túi tướng**, và **tướng máy tự gọi lại** khi food lên bậc.
+
+File mới `MapGen/trialrerun.py` (code dùng chung), nối vào 7 module MapGen: `azshara.py`, `nazgrim.py`, `zarahshar.py`, `lichking.py`, `elune.py`, `magni.py`, `drakuru.py`. Varian nằm ở lớp AIW nên có bản viết ra cùng logic (`_aiw_src/vw_code.j`, `vw_data.py`, các hàm `VW_Rr*`).
+
+**Cách dùng**
+- Đồ bậc I–VI có nút Use (hồi 3 s). Tooltip thêm dòng vàng "Use (N food or more)", N là mốc của bậc kế tiếp (50 / 100 / 150 / 200 / 250 / 300). Đồ bậc VII (Crown of Zin-Azshari, Dra'gora, Remornia, Helm of Domination, Tear of Elune, Ironfoe, Heart of Rhunok, Soul of Mankind) không có Use.
+- Bấm Use khi food của chủ đã tới mốc đó: đồ biến mất, boss khảo nghiệm xuất hiện cạnh tướng như lần đầu, bậc tính theo food lúc bấm. Có thể nhảy nhiều bậc: cầm đồ bậc I mà đang 200 food thì gặp boss bậc V.
+- Bị từ chối thì đồ ở lại và có dòng báo lý do:
+  - không phải tướng của khảo nghiệm đó, hoặc là ảo ảnh;
+  - tướng chưa thắng khảo nghiệm lần đầu;
+  - khảo nghiệm hoặc lễ biến dạng đang diễn ra;
+  - food chưa tới mốc: báo mốc cần và food hiện tại.
+- Thắng: đồ bậc mới vào thẳng túi tướng (túi đầy thì rơi dưới chân) và có thông báo "... is beaten again". Nếu tướng đang chết lúc boss gục thì nhận đồ khi hồi sinh. **Không có lễ biến dạng lần hai**, tướng giữ dạng đang có. Boss vẫn nói câu thoại khi gục (Emperor of Mankind cũng vậy).
+- Tướng chết giữa trận: giống lần đầu, boss rút đi và quay lại khi tướng hồi sinh. Trước đây chỉ dạng gốc mới được bắt đầu lại, nay dạng sau khảo nghiệm cũng được khi đang khảo nghiệm lại.
+
+**Tướng máy**
+- Mỗi giây, nếu food của máy đã lên bậc cao hơn đồ tướng đang cầm, tướng còn ít nhất 80% máu, không bị pause và không có địch (trừ nhà) trong 900 thì tự gọi lại khảo nghiệm.
+- Nếu AI của game tự bấm Use lúc không an toàn thì không có gì xảy ra, đồ ở lại.
+
+**Kỹ thuật**
+- Use là Potion of Speed (`AIsp`) +0 trong 0,01 s, giống Sigil of Origin. Id `A9T1`…`A9T8` lần lượt cho Azshara, Nazgrim, Zarah'Shar, Lich King, Elune, Magni, Drakuru, Varian. Code bắt bằng `EVENT_PLAYER_UNIT_USE_ITEM`.
+- Khóa mới trong hashtable của tướng: 90 (đang khảo nghiệm lại), 91 (đồ chờ trao khi hồi sinh).
+- `trialrerun.patch` sửa JASS của từng module ở ba chỗ (boss chết, nhịp mỗi giây của tướng, init), mỗi chỗ phải khớp đúng một lần, nếu không thì build dừng.
+
+**TestSandbox**
+- Trang "Selected heroes" có nút mới **"Trial items: tier I + trial won"**: các tướng đang chọn thuộc 7 khảo nghiệm MapGen được đặt là đã thắng (biến dạng luôn, bỏ qua lễ) và nhận đồ bậc I. Sau đó tăng food bằng "Your army" rồi bấm Use. Chọn được cả tướng của máy, để thử việc máy tự gọi lại khi food của nó lên bậc.
+- Varian không có nút này. Cho Varian lên cấp 10 để khảo nghiệm như thường, rồi tăng food và bấm Use.
+
+**Kiểm tra và build**
+- Máy này không có ổ E: nên **chưa chạy được MapGen**: cần chạy `build_map.py` cho 12 map và `testmap.py` ở máy có ổ E:.
+- Kiểm tra offline: sinh JASS cũ và mới của 7 module cùng menu sandbox, thay vào script 13 map trong `backup_before_aiw`, chạy lớp AIW (gồm `vw` mới). Kết quả: pjass 13/13 `Parse successful`, jasscheck 0 lỗi. Script cuối có đủ hàm `Rr*` và các móc của cả 8 tướng.
+- Sinh thử dữ liệu với metadata 1.31: đồ I–VI của 7 module có `iabi` = `A9Tn`, `iusa` = 1 và dòng Use đúng mốc; đồ VII không đổi. Trong map đã qua lớp AIW, `A9T8` có trong w3a và 6 Heart I–VI trỏ tới nó. Map gốc chưa có id `A9T*` nào.
+- **Chưa thử trong game:**
+  - `EVENT_PLAYER_UNIT_USE_ITEM` có bắn với đồ `AIsp` không có lượt dùng không;
+  - `RemoveItem` ngay trong sự kiện dùng đồ;
+  - tướng máy tự gọi lại, và AI của game có tự bấm Use không;
+  - nhận đồ khi hồi sinh;
+  - khảo nghiệm lại khi tướng đã ở dạng sau khảo nghiệm.
+
 ### Zovaal: x3 kinh nghiệm khi bị phong ấn, R 3 cấp; Deathwing: giáp tội còn một nửa, giao ước trừ vào máu tối đa
 Theo yêu cầu: "zovaal trước khi giải phong ấn, nội tại thêm x3 tốc độ nhận exp, sau khi giải phong thì chiêu R có thể nâng cấp 3 lần, mỗi lần thêm 1 con quái triệu hồi" và "DeathWing do quái triệu hồi không biến mất, nên nếu cứ xuất hiện thế thì mạnh quá, giảm giáp để cân bằng ... và hiến tế phải trừ tổng số máu chứ không phải trừ máu gốc" (giảm giáp của quái triệu hồi, không phải của Deathwing). Người chơi chọn: R thêm **1 Soulguard** mỗi cấp, giáp tội **giảm một nửa**, giao ước **trừ vào máu tối đa**.
 

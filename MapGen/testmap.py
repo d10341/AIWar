@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw
 
 import objects
+import trialrerun
 import divine
 from abilities import w3a_bytes
 import lichking
@@ -283,6 +284,9 @@ def menu_code():
     btn(sel, 'Refresh (HP, mana, cooldowns)', 'call Sel_Do(pl, 3, 0)')
     btn(sel, 'Wound (25% HP, no mana)', 'call Sel_Do(pl, 4, 0)')
     btn(sel, 'Hero trials (level 10 bosses)...','call Menu_Show(p, %d)' % trials)
+    # 2026-12-16 (trialrerun.py): items I-VI call the trial back - the selected heroes of the seven MapGen food
+    # trials (a computer's too) win them (no ceremony) and get the item of tier I; raise the food (Your army), use it
+    btn(sel, 'Trial items: tier I + trial won', trialrerun.test_action())
     btn(trials, 'Azshara: Lady Malande comes now', 'set AZ_TestP = pl' + chr(10) + 'call ExecuteFunc("AZ_TestTrial")')
     btn(trials, 'Azshara: ascend the throne now', 'set AZ_TestP = pl' + chr(10) + 'call ExecuteFunc("AZ_TestAscend")')
     btn(trials, 'Nazgrim: Thrall comes now', 'set NZ_TestP = pl' + chr(10) + 'call ExecuteFunc("NZ_TestTrial")')
