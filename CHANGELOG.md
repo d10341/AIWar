@@ -33,6 +33,7 @@ File mới `MapGen/trialrerun.py` (code dùng chung), nối vào 7 module MapGen
 
 **Kiểm tra và build**
 - Máy này không có ổ E: nên **chưa chạy được MapGen**: cần chạy `build_map.py` cho 12 map và `testmap.py` ở máy có ổ E:.
+- **Đã build ở máy có ổ E: (2026-12-16):** 12 map và sandbox dựng lại không lỗi; pjass 13/13, jasscheck 0 lỗi; 13 map có đủ móc `Rr*`, `ZV_`, `SS_Ult`, ability `A9T1`…`A9T8` và `A1Z6`; các kiểm tra cũ (hộ vệ, Deathwing, Dragon Form, hoạt ảnh, đợt 6) vẫn đạt.
 - Kiểm tra offline: sinh JASS cũ và mới của 7 module cùng menu sandbox, thay vào script 13 map trong `backup_before_aiw`, chạy lớp AIW (gồm `vw` mới). Kết quả: pjass 13/13 `Parse successful`, jasscheck 0 lỗi. Script cuối có đủ hàm `Rr*` và các móc của cả 8 tướng.
 - Sinh thử dữ liệu với metadata 1.31: đồ I–VI của 7 module có `iabi` = `A9Tn`, `iusa` = 1 và dòng Use đúng mốc; đồ VII không đổi. Trong map đã qua lớp AIW, `A9T8` có trong w3a và 6 Heart I–VI trỏ tới nó. Map gốc chưa có id `A9T*` nào.
 - **Chưa thử trong game:**
@@ -78,6 +79,7 @@ Theo yêu cầu: "zovaal trước khi giải phong ấn, nội tại thêm x3 t�
 
 **Kiểm tra và build**
 - Máy này không có ổ E: nên **chưa chạy được MapGen**: cần chạy `build_map.py` cho 12 map và `testmap.py` ở máy có ổ E:.
+- **Đã build ở máy có ổ E: (2026-12-16):** 12 map và sandbox dựng lại không lỗi; pjass 13/13, jasscheck 0 lỗi; 13 map có đủ móc `Rr*`, `ZV_`, `SS_Ult`, ability `A9T1`…`A9T8` và `A1Z6`; các kiểm tra cũ (hộ vệ, Deathwing, Dragon Form, hoạt ảnh, đợt 6) vẫn đạt.
 - Kiểm tra offline: sinh lại khối JASS `ZV_`, `NX_`, `BD_` bằng code mới rồi thay vào script của 13 map trong `backup_before_aiw` (khối cũ khớp đúng một lần ở mỗi map), chạy lớp AIW. Kết quả: pjass 13/13 `Parse successful`, jasscheck 0 lỗi, script cuối có đủ code mới (`SS_Ult[30]` cho `A1Z4`, `ZV_Sync` trong sandbox).
 - Sinh thử dữ liệu của Zovaal với metadata 1.31: `A1Z4` 3 cấp (`arlv` 6, `alsk` 2), `A1Z6` ở ô (1,1), `H0ZV` có `AInv,A1Z6`. Hàm sinh script sandbox thay `@ZV_SYNC@` đúng cả khi có và không có Zovaal.
 - **Chưa thử trong game:** x3 kinh nghiệm (cả Tome of Experience); R 3 cấp và số Soulguard; máu tối đa của Deathwing khi lập, thả, đổi tội, lên rank, biến rồng rồi trở về, Devour, chết rồi hồi sinh; `BlzSetUnitMaxHP` khi đang có Destroyer Unbound (+máu).
