@@ -34,6 +34,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # custom spells from the packs: never scaled
 EXCLUDE_PREFIX = ('A0V', 'A0K', 'A0M', 'A0L', 'A0Z', 'A0X', 'A0T', 'A0C', 'A0W', 'A0O', 'A0R')
 EXCLUDE = {'A0B1', 'A0G1', 'A0G2', 'A0A1'}
+# ultimates with more than one level: they keep the ultimate's x2 (an ultimate is otherwise an ability with one level).
+# Zovaal's Golem of Hate A1Z4 has three since 2026-12-16 (MapGen\zovaal.py)
+ULTIMATES = {'A1Z4'}
 
 # kind: (bases, [(slot, field constant, how, arg)])
 #   hit  : + coef x main                         tick : + coef x main / n   (arg: number, or 'waves' / 'dur' / 'sf')
@@ -217,6 +220,8 @@ def jass(w3a):
         data.append('    set SS_K[%d] = %d' % (i, k))
         data.append('    set SS_F[%d] = %.3f' % (i, f))
         data.append('    set SS_Tip[%d] = "%s"' % (i, t))
+        if aid in ULTIMATES:
+            data.append('    set SS_Ult[%d] = true' % i)
     data.append('    set SS_N = %d' % len(abil))
     data.append('endfunction\n')
     # the altar and tavern heroes, whose spells take the multipliers above

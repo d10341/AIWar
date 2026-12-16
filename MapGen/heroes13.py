@@ -26,7 +26,11 @@ Sin Codex (A7C0, O): a sin point per level, two more at level 20, awakens or rai
   3 / 5, Pride 6 / 8 / 10).  The Aspect of Death's Black Dragon (G) is in it too.
 Blood Covenant (A7V0, C) - the Soulshackler: ONE sin at a time, bound with no time limit, for a pact of blood:
   10 / 20 / 30% of his maximum life by rank, Pride 40 / 50 / 60% (half for the Aspect of Death).  Calling another
-  sin releases the one at his side; a sin that rises a rank at his side takes its new shape at once, for free.
+  sin releases the one at his side; a sin that rises a rank at his side takes its new shape at once.
+  2026-12-16 (user): the pact is no longer paid out of his life once - while the sin serves him his MAXIMUM life is
+  lower by it (NX_PactSet / NX_PactKeep; his own form only, see the Black Dragon), it grows when the sin rises a rank
+  at his side and comes back when the sin falls, is released or devoured, or he dies.  The trial's boss still pays
+  the old way.  Sin armor is half of what it was (ARMOR_F).
   Ranks scale a sin's life, armor and damage x1 / x1.5 / x2 (Pride x1 / x2 / x3), its spells by their levels.
   Q Wrath     Lord Overheat      melee: Searing Rage (cleave), Mounting Fury (every blow faster and harder), Berserk
   W Envy      Ner'zhul           ranged magic: Covetous Gaze (curse), Tempest of Envy (storm), Covet (copies an
@@ -121,7 +125,14 @@ SIN_RENAMES = {
 #  numbers
 # ---------------------------------------------------------------------------------------------------------------
 MULT, MULT_PRIDE = (1.0, 1.5, 2.0), (1.0, 2.0, 3.0)   # a sin's life, armor and damage by rank
+# 2026-12-16 (user: 'the summons never go away, so they are too strong - lower their armor, they are too hard to
+# kill'; halving was the user's pick): a sin's armor is half the old number at every rank (Sloth 4 / 6 / 8, Pride
+# 3 / 6 / 9).
+# The trial boss's Pride keeps BOSS_PRIDE_ARMOR (it mirrors Araz rank III).
+ARMOR_F = 0.5
 COST_N, COST_P0, COST_P, ASPECT_F = 0.10, 0.30, 0.10, 0.5   # the pact: 10 r % of his max life, Pride 30 + 10 r %
+PACT_CAP = 0.75          # 2026-12-16: a pact (now on his maximum life) never takes more than this share of it
+assert PACT_CAP > COST_P0 + 3 * COST_P
 COV_CD, PRIDE_CD = 10.0, 45.0
 DEV_T, DEV_CD, DEV_LEVEL = 60.0, 90.0, 20
 MAX_POINTS = 22                                   # one sin point per level, two more at level 20
@@ -221,8 +232,8 @@ def _stats(s, lv):
     sides = max(1, int(sd * m + 0.5))
     avg = (b + (1 + sd) / 2.0) * m
     base = int(avg - (1 + sides) / 2.0 + 0.5)
-    return dict(hp=int(s['hp'] * m + 0.5), armor=int(s['armor'] * m + 0.5), base=base, sides=sides, lo=base + 1,
-                hi=base + sides, lvl=s['lvl'] + lv)
+    return dict(hp=int(s['hp'] * m + 0.5), armor=int(s['armor'] * m * ARMOR_F + 0.5), base=base, sides=sides,
+                lo=base + 1, hi=base + sides, lvl=s['lvl'] + lv)
 
 
 def _need(key, rank):
@@ -471,9 +482,11 @@ CODEX_DESC = ('Deathwing earns a |cffffcc00sin point|r with every level (two mor
               'awaken a sin or raise it to its next rank: rank II needs hero level 3, rank III level 5, and the Sin '
               'of Pride needs level 6, 8 and 10. He calls his sins from the |cffffcc00Blood Covenant|r (C).')
 COV_DESC = ('The Soulshackler binds |cffffcc00one sin at a time|r with a pact of blood: it serves him with no time '
-            'limit until it falls, he calls another or he dies. Each pact costs a share of his maximum hit points - '
-            '10 / 20 / 30%% for a sin of rank I / II / III, 40 / 50 / 60%% for Pride (half for the Aspect of Death). '
-            'A sin raised a rank while at his side takes its new shape at once, for nothing.|n'
+            'limit until it falls, he calls another or he dies. While it serves him his |cffffcc00maximum hit '
+            'points|r are lower by its pact - 10 / 20 / 30%% for a sin of rank I / II / III, 40 / 50 / 60%% for Pride '
+            '(half for the Aspect of Death; not in the Black Dragon form) - and they come back when it falls, is '
+            'released or devoured. A sin raised a rank while at his side takes its new shape at once, and its pact '
+            'grows with it.|n'
             'Ranks make a sin x1 / x1.5 / x2 as strong (Pride x1 / x2 / x3).|n|n'
             'At hero level %d: |cffffcc00Devour Sin|r (F).' % DEV_LEVEL)
 DEVOUR_TIP = ('Deathwing devours the sin bound to him: for |cffffcc00%d|r seconds its maximum hit points, armor and '
@@ -528,8 +541,8 @@ def _rank_text(s, lv):
 
 def _pact(s, r):
     c = _cost(s['key'], r)
-    return ('|cffff4040Pact of blood:|r %s of his maximum hit points (%s for the Aspect of Death). One sin at a time, '
-            'with no time limit - calling another releases it.' % (_pc(c), _pc(c * ASPECT_F)))
+    return ('|cffff4040Pact of blood:|r his maximum hit points are %s lower while it serves him (%s for the Aspect of '
+            'Death). One sin at a time, with no time limit - calling another releases it.' % (_pc(c), _pc(c * ASPECT_F)))
 
 
 def _codex_tips(s):
@@ -1088,10 +1101,118 @@ function NX_Copies takes unit h returns integer
     return n
 endfunction
 
+// BlzSetUnitArmor may set the base armor under the bonuses BlzGetUnitArmor counts: the reading is checked and set
+// right, so it moves by exactly d (the same for the maximum life)
+function NX_AddArmor takes unit u, real d returns nothing
+    local real a = BlzGetUnitArmor(u)
+    local real e
+    call BlzSetUnitArmor(u, a + d)
+    set e = BlzGetUnitArmor(u) - (a + d)
+    if e > 0.01 or e < -0.01 then
+        call BlzSetUnitArmor(u, a + d - e)
+    endif
+endfunction
+
+function NX_AddMaxLife takes unit u, integer d returns nothing
+    local integer m = BlzGetUnitMaxHP(u)
+    local integer e
+    call BlzSetUnitMaxHP(u, m + d)
+    set e = BlzGetUnitMaxHP(u) - (m + d)
+    if e != 0 then
+        call BlzSetUnitMaxHP(u, m + d - e)
+    endif
+endfunction
+
+//---------------------------------------------------------------- the pact of blood on his maximum life
+// the maximum life a player's pact is a share of: without the pact he pays now, and without the life Devour Sin and
+// Destroyer Unbound only lend him (a pact made while they last would take too much once they end)
+function NX_PactBase takes unit h returns real
+    local integer hid = GetHandleId(h)
+    local real m = GetUnitState(h, UNIT_STATE_MAX_LIFE) + I2R(LoadInteger(NX_HT, hid, 26))
+    if LoadReal(NX_HT, hid, 21) > 0.0 then
+        set m = m - I2R(LoadInteger(NX_HT, hid, 22))
+    endif
+    if GetUnitAbilityLevel(h, '@BUFF_R@') > 0 and GetUnitAbilityLevel(h, '@H4@') > 0 then
+        set m = m - BlzGetAbilityRealLevelField(BlzGetUnitAbility(h, '@H4@'), ABILITY_RLF_HIT_POINT_BONUS, 0)
+    endif
+    return RMaxBJ(m, 1.0)
+endfunction
+
+// the pact: a share of his maximum life (half for the Aspect of Death); the trial's boss pays it out of its life
+function NX_Cost takes unit h, integer k, integer r returns real
+    local real f = @COST_N@ * I2R(r)
+    if k == 7 then
+        set f = @COST_P0@ + @COST_P@ * I2R(r)
+    endif
+    if NX_Aspect[GetPlayerId(GetOwningPlayer(h))] then
+        set f = f * @ASPECT_F@
+    endif
+    if GetPlayerId(GetOwningPlayer(h)) >= bj_MAX_PLAYERS then
+        return f * GetUnitState(h, UNIT_STATE_MAX_LIFE)
+    endif
+    return f * NX_PactBase(h)
+endfunction
+
+// 2026-12-16 (user: the pact takes from his maximum life, not from the life he has): while a sin serves him his
+// maximum life is lower by its pact.  NX_HT hero 25: what the pact takes, 26: what is taken off now.  His life is
+// kept, only cut down to the new maximum, so nothing of it heals back; it comes back when the sin falls, is released
+// or devoured, or he dies.  Only his own form carries it: it is lifted before the Black Dragon's morph (blackdragon.py,
+// the morphs would not keep a changed maximum) and set again when he is himself.  The trial's boss pays the old way.
+function NX_PactSet takes unit h, integer d returns nothing
+    local integer hid = GetHandleId(h)
+    local integer now = LoadInteger(NX_HT, hid, 26)
+    local real l = GetWidgetLife(h)
+    if d == now or GetUnitTypeId(h) == 0 then
+        return
+    endif
+    call NX_AddMaxLife(h, now - d)
+    call SaveInteger(NX_HT, hid, 26, d)
+    if l > 0.405 then
+        call SetWidgetLife(h, RMinBJ(l, GetUnitState(h, UNIT_STATE_MAX_LIFE)))
+    endif
+endfunction
+
+// the pact is over: his maximum life comes back (not the life)
+function NX_PactEnd takes unit h returns nothing
+    call SaveInteger(NX_HT, GetHandleId(h), 25, 0)
+    if GetUnitTypeId(h) == '@HERO@' then
+        call NX_PactSet(h, 0)
+    else
+        // the Black Dragon: it was lifted before the morph
+        call SaveInteger(NX_HT, GetHandleId(h), 26, 0)
+    endif
+endfunction
+
+// every tick, the Black Dragon's start and end: on in his own form, off while he changes shape.  It never takes more
+// than @PACT_CAP@ of his maximum life (Pride's pact is 60%): if he loses life-giving items afterwards, it takes less
+function NX_PactKeep takes unit h returns nothing
+    local integer hid = GetHandleId(h)
+    local integer cap
+    if LoadInteger(NX_HT, hid, 25) > 0 and not NX_Alive(NX_SinOf(h)) then
+        call NX_PactEnd(h)
+    elseif GetUnitTypeId(h) == '@HERO@' then
+        if LoadInteger(BD_HT, hid, 0) == 0 then
+            set cap = R2I(@PACT_CAP@ * (GetUnitState(h, UNIT_STATE_MAX_LIFE) + I2R(LoadInteger(NX_HT, hid, 26))))
+            call NX_PactSet(h, IMinBJ(LoadInteger(NX_HT, hid, 25), cap))
+        else
+            call NX_PactSet(h, 0)
+        endif
+    endif
+endfunction
+
+// a pact is made, or its sin rises a rank at his side (after NX_Make): what it takes from now on
+function NX_PactBind takes unit h, integer k, integer r returns nothing
+    if GetPlayerId(GetOwningPlayer(h)) < bj_MAX_PLAYERS then
+        call SaveInteger(NX_HT, GetHandleId(h), 25, R2I(NX_Cost(h, k, r) + 0.5))
+        call NX_PactKeep(h)
+    endif
+endfunction
+
 // the sin bound to Deathwing goes (fx: in a burst)
 function NX_Release takes unit h, boolean fx returns nothing
     local unit s = NX_SinOf(h)
     call RemoveSavedHandle(NX_HT, GetHandleId(h), 0)
+    call NX_PactEnd(h)
     call NX_Uncopy(h)
     if GetUnitAbilityLevel(h, '@P6@') > 0 then
         call UnitRemoveAbility(h, '@P6@')
@@ -1108,8 +1229,8 @@ function NX_Release takes unit h, boolean fx returns nothing
     set s = null
 endfunction
 
-// a new rank of the sin at his side: it takes its new shape where it stands, as hurt as it was (no blood; Envy keeps
-// its copies)
+// a new rank of the sin at his side: it takes its new shape where it stands, as hurt as it was (Envy keeps its
+// copies); its pact grows to the new rank's share of his maximum life
 function NX_Swap takes unit h, integer k returns nothing
     local unit s = NX_SinOf(h)
     local boolean sel
@@ -1124,6 +1245,7 @@ function NX_Swap takes unit h, integer k returns nothing
     call GroupRemoveUnit(NX_Prides, s)
     call FlushChildHashtable(NX_HT, GetHandleId(s))
     call NX_Make(h, k, NX_Rank(h, k), GetUnitX(s), GetUnitY(s), f)
+    call NX_PactBind(h, k, NX_Rank(h, k))
     call SetUnitFacing(NX_Last, GetUnitFacing(s))
     if sel and GetLocalPlayer() == GetOwningPlayer(s) then
         call SelectUnit(NX_Last, true)
@@ -1131,18 +1253,6 @@ function NX_Swap takes unit h, integer k returns nothing
     call DestroyEffect(AddSpecialEffectTarget("@FX_LEARN@", NX_Last, "origin"))
     call RemoveUnit(s)
     set s = null
-endfunction
-
-// the pact: a share of his maximum life (half for the Aspect of Death)
-function NX_Cost takes unit h, integer k, integer r returns real
-    local real f = @COST_N@ * I2R(r)
-    if k == 7 then
-        set f = @COST_P0@ + @COST_P@ * I2R(r)
-    endif
-    if NX_Aspect[GetPlayerId(GetOwningPlayer(h))] then
-        set f = f * @ASPECT_F@
-    endif
-    return f * GetUnitState(h, UNIT_STATE_MAX_LIFE)
 endfunction
 
 // a codex button: a sin point awakens sin k or raises it a rank (the sin at his side follows)
@@ -1252,7 +1362,8 @@ function NX_Why takes unit h, integer k returns string
         set why = NX_Name(k) + " has not been awakened yet - open the Sin Codex (O)."
     elseif NX_Alive(s) and LoadInteger(NX_HT, GetHandleId(s), 1) == k then
         set why = NX_Name(k) + " is already bound to Deathwing."
-    elseif GetWidgetLife(h) <= NX_Cost(h, k, r) + 1.0 then
+    elseif GetPlayerId(GetOwningPlayer(h)) >= bj_MAX_PLAYERS and GetWidgetLife(h) <= NX_Cost(h, k, r) + 1.0 then
+        // only the trial's boss pays out of the life it has (a player's pact lowers his maximum life)
         set why = "Not enough blood: the pact of " + NX_Name(k) + " asks for " + I2S(R2I(NX_Cost(h, k, r))) + " hit points."
     endif
     set s = null
@@ -1276,7 +1387,8 @@ function NX_Refund takes unit h, integer a returns nothing
     set t = null
 endfunction
 
-// covenant button k: the pact is paid in blood, the sin at his side goes and sin k comes
+// covenant button k: the sin at his side goes and sin k comes; its pact of blood lowers his maximum life while it
+// serves him (the trial's boss pays the old way: the blood once, out of the life it has)
 function NX_Summon takes unit h, integer k returns nothing
     local string why = NX_Why(h, k)
     local integer r = NX_Rank(h, k)
@@ -1286,11 +1398,14 @@ function NX_Summon takes unit h, integer k returns nothing
         call NX_Refund(h, NX_CovAbil(k))
         return
     endif
-    call SetWidgetLife(h, GetWidgetLife(h) - NX_Cost(h, k, r))
+    if GetPlayerId(GetOwningPlayer(h)) >= bj_MAX_PLAYERS then
+        call SetWidgetLife(h, GetWidgetLife(h) - NX_Cost(h, k, r))
+    endif
     call DestroyEffect(AddSpecialEffectTarget("@FX_BLOOD@", h, "chest"))
     call DestroyEffect(AddSpecialEffectTarget("@FX_PACT@", h, "origin"))
     call NX_Release(h, true)
     call NX_Make(h, k, r, GetUnitX(h) + 160.0 * Cos(a), GetUnitY(h) + 160.0 * Sin(a), 1.0)
+    call NX_PactBind(h, k, r)
     if k == 7 then
         call NX_Unworthy(NX_Last)
     endif
@@ -1386,28 +1501,6 @@ function NX_Tithe takes unit h returns nothing
 endfunction
 
 //---------------------------------------------------------------- Devour Sin (hero level @DEV_LEVEL@)
-// BlzSetUnitArmor may set the base armor under the bonuses BlzGetUnitArmor counts: the reading is checked and set
-// right, so it moves by exactly d (the same for the maximum life)
-function NX_AddArmor takes unit u, real d returns nothing
-    local real a = BlzGetUnitArmor(u)
-    local real e
-    call BlzSetUnitArmor(u, a + d)
-    set e = BlzGetUnitArmor(u) - (a + d)
-    if e > 0.01 or e < -0.01 then
-        call BlzSetUnitArmor(u, a + d - e)
-    endif
-endfunction
-
-function NX_AddMaxLife takes unit u, integer d returns nothing
-    local integer m = BlzGetUnitMaxHP(u)
-    local integer e
-    call BlzSetUnitMaxHP(u, m + d)
-    set e = BlzGetUnitMaxHP(u) - (m + d)
-    if e != 0 then
-        call BlzSetUnitMaxHP(u, m + d - e)
-    endif
-endfunction
-
 // Devour Sin is over (also before the Black Dragon, blackdragon.py, and when he dies): what the sin gave him goes
 function NX_Unglut takes unit h returns nothing
     local integer hid = GetHandleId(h)
@@ -1439,6 +1532,8 @@ function NX_Devour takes unit h returns nothing
         return
     endif
     call NX_Unglut(h)
+    // the pact ends first, so his whole maximum life is there for the life he drinks
+    call NX_PactEnd(h)
     set hp = BlzGetUnitMaxHP(s)
     set arm = BlzGetUnitArmor(s)
     set dmg = BlzGetUnitBaseDamage(s, 0) + BlzGetUnitDiceNumber(s, 0) * (BlzGetUnitDiceSides(s, 0) + 1) / 2
@@ -2078,7 +2173,8 @@ function NX_AISummon takes unit h returns boolean
     elseif not NX_Alive(s) and life >= need * max then
         set k = NX_AIBest(h)
     endif
-    if k > 0 and life > NX_Cost(h, k, NX_Rank(h, k)) + keep * max then
+    // the boss pays out of its life; a player's pact lowers his maximum life instead (nothing to keep back)
+    if k > 0 and (not boss or life > NX_Cost(h, k, NX_Rank(h, k)) + keep * max) then
         set done = IssueImmediateOrder(h, NX_CovOrder(k))
     endif
     set p = null
@@ -2284,6 +2380,7 @@ function NX_HeroEach takes nothing returns nothing
     if LoadReal(NX_HT, hid, 21) > 0.0 and LoadReal(NX_HT, hid, 21) <= NX_Now() then
         call NX_Unglut(h)
     endif
+    call NX_PactKeep(h)
     set s = NX_SinOf(h)
     if NX_Alive(s) then
         set k = LoadInteger(NX_HT, GetHandleId(s), 1)
@@ -2349,6 +2446,7 @@ function NX_OnDeath takes nothing returns nothing
         set h = NX_Master(u)
         if h != null and NX_SinOf(h) == u then
             call RemoveSavedHandle(NX_HT, GetHandleId(h), 0)
+            call NX_PactEnd(h)
             call NX_Uncopy(h)
             if GetUnitAbilityLevel(h, '@P6@') > 0 then
                 call UnitRemoveAbility(h, '@P6@')
@@ -2574,7 +2672,7 @@ def jass_text():
         '@H6@': UNBOUND_STEAL, '@W3@': 'A7W3', '@E2@': 'A7E2', '@COVET@': COVET, '@G3@': 'A7G3', '@U2@': 'A7U2',
         '@GORGE@': GORGE_ID, '@L3@': 'A7L3', '@L4@': 'A7L4', '@P3@': 'A7P3', '@HUMBLE@': HUMBLE_ID,
         '@MAXP@': str(MAX_POINTS), '@COST_N@': _r(COST_N), '@COST_P0@': _r(COST_P0), '@COST_P@': _r(COST_P),
-        '@ASPECT_F@': _r(ASPECT_F), '@DEV_T@': _r(DEV_T), '@DEV_LEVEL@': str(DEV_LEVEL),
+        '@ASPECT_F@': _r(ASPECT_F), '@PACT_CAP@': _r(PACT_CAP), '@DEV_T@': _r(DEV_T), '@DEV_LEVEL@': str(DEV_LEVEL),
         '@Q_LEN@': _r(Q_LEN), '@Q_W@': _r(Q_W), '@Q_K@': _r(Q_K), '@Q_T@': _r(Q_T), '@E_R@': _r(E_R),
         '@E_K@': _r(E_K), '@E_HEAL@': _r(E_HEAL), '@FURY_D@': _r(FURY_D), '@FURY_S@': _r(FURY_S),
         '@FURY_0@': str(FURY_0), '@FURY_R@': str(FURY_R), '@FURY_FADE@': _r(FURY_FADE), '@BM_R@': _r(BENEATH_R),

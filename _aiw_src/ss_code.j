@@ -63,7 +63,7 @@ function SS_Update takes unit u, integer i returns nothing
         return
     endif
     set m = SS_Main(u)
-    if BlzGetAbilityIntegerField(ab, ABILITY_IF_LEVELS) <= 1 then
+    if BlzGetAbilityIntegerField(ab, ABILITY_IF_LEVELS) <= 1 or SS_Ult[i] then
         set c = 2.0
     endif
     // the altar and tavern heroes (bz_data.py): Blizzard's number x their multiplier, and a bigger share of the

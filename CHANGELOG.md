@@ -2,6 +2,46 @@
 
 ## 2026-12-16
 
+### Zovaal: x3 kinh nghiệm khi bị phong ấn, R 3 cấp; Deathwing: giáp tội còn một nửa, giao ước trừ vào máu tối đa
+Theo yêu cầu: "zovaal trước khi giải phong ấn, nội tại thêm x3 tốc độ nhận exp, sau khi giải phong thì chiêu R có thể nâng cấp 3 lần, mỗi lần thêm 1 con quái triệu hồi" và "DeathWing do quái triệu hồi không biến mất, nên nếu cứ xuất hiện thế thì mạnh quá, giảm giáp để cân bằng ... và hiến tế phải trừ tổng số máu chứ không phải trừ máu gốc" (giảm giáp của quái triệu hồi, không phải của Deathwing). Người chơi chọn: R thêm **1 Soulguard** mỗi cấp, giáp tội **giảm một nửa**, giao ước **trừ vào máu tối đa**.
+
+**Zovaal** (`MapGen/zovaal.py`, `MapGen/heroes6.py`)
+- Zovaal bị phong ấn (`H0ZV`) có nội tại **Straining the Seal** (`A1Z6`, Creep Evasion 0% như các nội tại khác, ô (1,1), icon Tome of Experience): nhận **x3 kinh nghiệm** từ mọi nguồn cho tới khi phá ấn. Zovaal Unbound không còn nội tại này.
+  - 1.31 không có sự kiện nhận kinh nghiệm, nên mỗi giây code so kinh nghiệm với lần trước rồi nhân phần tăng thêm (`SetHeroXP`, để handicap kinh nghiệm của người chơi máy không bị tính hai lần). Lần đầu chỉ ghi lại, nên tướng vừa tạo đã được nâng cấp ngay (địch trong sandbox) không bị nhân. Bóng của Zovaal (Neutral Hostile) và ảo ảnh không được.
+  - Nút "+cấp" / "đặt cấp" trong TestSandbox bật `ZV_Sync` để số cấp nút cho không bị nhân ba (`MapGen/testmap.py`).
+- R **Golem of Hate** (`A1Z4`) có **3 cấp** (cấp tướng 6 / 8 / 10; Zovaal phá ấn từ cấp 10 nên chỉ còn bị giới hạn bởi điểm kỹ năng): vẫn 1 golem, kèm **3 / 4 / 5 Mawsworn Soulguard** xếp vòng quanh nó (bán kính 200). Tooltip học kỹ năng liệt kê cả ba cấp.
+  - Lớp `ss` vẫn tính nó là ult (x2 chỉ số chính vào sát thương lúc đáp). Trước đây ult được nhận ra vì chỉ có 1 cấp; nay `_aiw_src/ss_data.py` có `ULTIMATES = {'A1Z4'}`, `ss_code.j` / `ss_globals.j` thêm `SS_Ult`.
+
+**Deathwing** (`MapGen/heroes13.py`, `MapGen/blackdragon.py`)
+- **Giáp của bảy tội còn một nửa** ở mọi rank (`ARMOR_F = 0.5`). Giáp của Deathwing không đổi.
+
+| Tội | Trước (I / II / III) | Nay |
+|---|---|---|
+| Wrath | 3 / 5 / 6 | 2 / 2 / 3 |
+| Envy | 1 / 2 / 2 | 1 / 1 / 1 |
+| Greed | 2 / 3 / 4 | 1 / 2 / 2 |
+| Gluttony | 3 / 5 / 6 | 2 / 2 / 3 |
+| Lust | 1 / 2 / 2 | 1 / 1 / 1 |
+| Sloth | 8 / 12 / 16 | 4 / 6 / 8 |
+| Pride | 6 / 12 / 18 | 3 / 6 / 9 |
+
+- Pride của boss khảo nghiệm giữ giáp 12 (bằng Araz rank III). Các tội khác của boss dùng chung unit nên cũng giảm.
+- **Giao ước máu trừ vào máu tối đa.** Trước đây trả một lần bằng máu đang có (rồi hồi lại được). Nay chừng nào tội còn phục vụ, **máu tối đa** của Deathwing thấp đi đúng phần giao ước: 10 / 20 / 30%, Pride 40 / 50 / 60%, Aspect of Death một nửa. Phần này tính trên máu tối đa lúc lập giao ước (đã gồm đồ và chỉ số, không tính phần máu Devour Sin và Destroyer Unbound chỉ cho mượn, nếu không thì khi chúng hết máu tối đa có thể xuống gần 0). Máu đang có giữ nguyên, chỉ bị cắt xuống mức tối đa mới, nên không hồi lại được phần đó. Giao ước không bao giờ lấy quá 75% máu tối đa (ví dụ khi sau đó bỏ bớt đồ cộng máu).
+  - Máu tối đa được trả lại (máu đang có thì không) khi tội chết, bị thả (gọi tội khác, Tome of Retraining), bị Devour Sin nuốt, hoặc Deathwing chết. Devour gỡ giao ước trước rồi mới cộng máu của tội.
+  - Tội lên rank khi đang ở cạnh hắn thì giao ước tăng theo rank mới (trước đây miễn phí).
+  - Không còn báo "Not enough blood": giao ước không lấy máu đang có nên lúc nào cũng lập được.
+  - Chỉ áp dụng ở **dạng thường**: gỡ ra ngay khi bắt đầu biến Black Dragon, vì lúc đổi dạng game có thể không giữ máu tối đa đã đổi bằng code. Trong dạng rồng hắn có đủ máu tối đa, và giao ước được đặt lại ngay khi trở về.
+  - Boss khảo nghiệm (Deathwing mà Alexstrasza phải đánh) vẫn trả kiểu cũ, một lần bằng máu đang có, để độ khó khảo nghiệm không đổi.
+  - AI của Deathwing máy: bỏ điều kiện "đủ máu để trả" (chỉ boss còn giữ). Các điều kiện chọn lúc gọi tội giữ nguyên.
+  - Tooltip Blood Covenant và nút gọi từng tội ghi cách tính mới.
+- `HERO_COMPARE.md` cập nhật theo (giáp Pride, Devour, Golem of Hate, R nhiều cấp).
+
+**Kiểm tra và build**
+- Máy này không có ổ E: nên **chưa chạy được MapGen**: cần chạy `build_map.py` cho 12 map và `testmap.py` ở máy có ổ E:.
+- Kiểm tra offline: sinh lại khối JASS `ZV_`, `NX_`, `BD_` bằng code mới rồi thay vào script của 13 map trong `backup_before_aiw` (khối cũ khớp đúng một lần ở mỗi map), chạy lớp AIW. Kết quả: pjass 13/13 `Parse successful`, jasscheck 0 lỗi, script cuối có đủ code mới (`SS_Ult[30]` cho `A1Z4`, `ZV_Sync` trong sandbox).
+- Sinh thử dữ liệu của Zovaal với metadata 1.31: `A1Z4` 3 cấp (`arlv` 6, `alsk` 2), `A1Z6` ở ô (1,1), `H0ZV` có `AInv,A1Z6`. Hàm sinh script sandbox thay `@ZV_SYNC@` đúng cả khi có và không có Zovaal.
+- **Chưa thử trong game:** x3 kinh nghiệm (cả Tome of Experience); R 3 cấp và số Soulguard; máu tối đa của Deathwing khi lập, thả, đổi tội, lên rank, biến rồng rồi trở về, Devour, chết rồi hồi sinh; `BlzSetUnitMaxHP` khi đang có Destroyer Unbound (+máu).
+
 ### Sự kiện Hộ vệ: bốn hộ vệ theo mốc thời gian, Sigil of Origin và Progenitor
 Theo yêu cầu: từ phút 10, một trong bốn hộ vệ xuất hiện chỗ tướng mạnh nhất của phe người chơi, đánh mọi thứ quanh đó trong 60 s rồi biến mất, 5 phút sau lại có hộ vệ khác; mỗi lúc chỉ một con; hạ được con nào thì con đó không trở lại; phe AI không bị nhắm vào. Người chơi duyệt các đề xuất (Progenitor gọi bằng ấn ghép từ 4 mảnh), thêm một yêu cầu: bốn hộ vệ to bằng nhau và to hơn golem to nhất trên map.
 

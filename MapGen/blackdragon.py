@@ -264,6 +264,12 @@ _BD_ONLY = [
     # Devour Sin (heroes13.py) ends before he takes the dragon form: its life, armor and damage stay with his own form
     ("function DF_Begin takes unit h returns nothing\n    local timer t = CreateTimer()\n",
      "function DF_Begin takes unit h returns nothing\n    local timer t = CreateTimer()\n    call AX_Unglut(h)\n"),
+    # 2026-12-16: the pact of blood on his maximum life (heroes13 NX_PactKeep) is lifted while he changes shape and is
+    # off in the dragon form (the morphs would not keep a changed maximum); it is on again the moment he is himself
+    ("    call DF_SetState(h, 1)\n    call SaveReal(DF_HT, GetHandleId(h), 1, @DUR@)\n",
+     "    call DF_SetState(h, 1)\n    call AX_PactKeep(h)\n    call SaveReal(DF_HT, GetHandleId(h), 1, @DUR@)\n"),
+    ("function DF_Leave takes unit h returns nothing\n    call DF_SetState(h, 0)\n",
+     "function DF_Leave takes unit h returns nothing\n    call DF_SetState(h, 0)\n    call AX_PactKeep(h)\n"),
     # his Blood Covenant is a spell book of his own form too: made anew with the codex when he is himself again
     ("    call UnitAddAbility(h, '@CODEX@')\n    call DF_Sync(h)\n",
      "    call UnitAddAbility(h, '@CODEX@')\n    call AX_Rebook(h)\n    call DF_Sync(h)\n"),

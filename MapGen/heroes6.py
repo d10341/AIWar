@@ -188,9 +188,10 @@ HERO_DATA = {
              [('urac', 3, 'undead')],
              'Zovaal, the Jailer of the Maw, bound by a seal: half his might. At level 10 his shadow breaks free - '
              'destroy it, take the Seal of the Jailer and he returns to his true form with 3.5 times his power and new '
-             'death spells.', (0, 1)),
+             'death spells. Innate: Straining the Seal (three times the experience while he is sealed).', (0, 1)),
 }
-INNATE = {YREL: ('A0J9',)}       # unit abilities a hero is born with
+# unit abilities a hero is born with; A1Z6 Straining the Seal (sealed Zovaal, 3 x experience) is made in zovaal.py
+INNATE = {YREL: ('A0J9',), ZOVAAL: ('A1Z6',)}
 ANIM_NEEDS = {'war3mapImported\\Denathrius.mdx': ('Attack Spell Slam',),
               'war3mapImported\\HighExarchYrel.mdx': ('Attack Walk Stand Spin',)}
 

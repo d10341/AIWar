@@ -816,7 +816,7 @@ function Sel_Do takes player pl, integer mode, integer n returns nothing
             call SetUnitState(u, UNIT_STATE_MANA, 0.0)
         endif
     endloop
-    call DestroyGroup(g)
+@ZV_SYNC@    call DestroyGroup(g)
     set g = null
 endfunction
 
@@ -1015,6 +1015,9 @@ function config takes nothing returns nothing
         A('    call DefineStartLocation(%d, %s, %s)\n' % (i, jr(HERO_X - 450 + 300 * i), jr(HERO_Y)))
     A('    call InitCustomPlayerSlots()\n    call InitCustomTeams()\nendfunction\n')
     s = ''.join(L)
+    # the sealed Zovaal's Straining the Seal (zovaal.py) must not triple the levels these buttons give
+    zv_sync = '    if mode <= 2 then\n        set ZV_Sync = true\n    endif\n'
+    s = s.replace('@ZV_SYNC@', zv_sync if any(h[0] == zovaal.UNBOUND for h in HEROES) else '')
     for k, v in {'@MENU@': menu_code(), '@LINEUP@': lineup_code(), '@NP@': str(NPLAYERS), '@HX@': jr(HERO_X), '@HY@': jr(HERO_Y), '@EY@': jr(ENEMY_Y),
                  '@D0@': jr(DUMMY_ROWS['n020']), '@D1@': jr(DUMMY_ROWS['n021']), '@D2@': jr(DUMMY_ROWS['n022']),
                  '@AV@': divine.AVATAR_UNIT, '@AVG@': avatars.GOLEM, '@AVR@': avatars.RAGNAROS, '@LH@': str(len(HEROES) - 1), '@NH@': str(len(HEROES))}.items():

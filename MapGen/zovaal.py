@@ -31,6 +31,18 @@ Unbound skills (one hero never has two abilities on the same base).  2026-12-05 
     unit dying within 900 rises as one 30% of the time and an enemy hero dying within 1200 gives two (at most 6 in
     all, except the hero's two).  Soulguards last 40 s with 450 + 10 x INT hit points and 20 + 0.6 x INT damage.
 
+2026-12-16 (user: 'before the unsealing his innate triples the experience he gains; after it R can be raised three
+times, each time one more summon'; one more Soulguard was the user's pick):
+  * the sealed Zovaal (H0ZV) is born with Straining the Seal (A1Z6, Creep Evasion at 0% like the other innates):
+    he gains XP_F x the experience.  1.31 has no experience event, so ZV_XpEach looks every second and multiplies the
+    gain since the last look (SetHeroXP, not AddHeroXP: the player's experience handicap is not applied twice).  The
+    first look only records, so a hero created and raised at once (the TestSandbox enemies) is not multiplied, and
+    the TestSandbox level buttons set ZV_Sync for the same reason.  The shadow (Neutral Hostile) and illusions do
+    not count.  It ends with the seal: Zovaal Unbound has no such innate.
+  * R Golem of Hate has three levels (hero level 6 / 8 / 10, so all three are open once he is unbound; only his
+    skill points limit them): one golem, and R_MAW = 3 / 4 / 5 Mawsworn Soulguards in a ring around it.  The ss
+    layer keeps it an ultimate (x2 main attribute on its impact damage, _aiw_src\\ss_data.py ULTIMATES).
+
 Model: "Zovaal (Original Version)" by Missing Shadowsong and Rex-Leikesi (thanks to ChangshaFendou, HuohuoXiaomao),
 the user's own download, read as data only.  Without it the unbound form keeps the sealed model.
 """
@@ -53,7 +65,11 @@ INNATE, MAW = 'A1Z5', 'n0ZM'
 MAW_EVERY, MAW_CAP, MAW_MAX, MAW_TIME = 12, 4, 6, 40.0
 MAW_HP, MAW_HP_K, MAW_DMG, MAW_DMG_K, MAW_ARMOR = 450, 10.0, 20, 0.6, 4
 MAW_KILL_R, MAW_KILL_PCT, MAW_HERO_R = 900.0, 30, 1200.0
-INNATE_TIP = ('Every %d seconds a Mawsworn Soulguard rises next to Zovaal (at most %d at once from this). An enemy unit '
+# the sealed Zovaal's innate (heroes6.INNATE gives it to H0ZV): experience x XP_F until the seal breaks
+XP_INNATE, XP_F = 'A1Z6', 3
+XP_TIP = ('The seal strains against the Jailer: while he is sealed, Zovaal gains |cffffcc00%d times|r as much experience '
+          'from every source. It ends when he breaks the seal.' % XP_F)
+INNATE_TIP =('Every %d seconds a Mawsworn Soulguard rises next to Zovaal (at most %d at once from this). An enemy unit '
               'that is not a hero and dies within %d of him rises as a Soulguard %d%% of the time, and an enemy hero '
               'that dies within %d gives two (at most %d Soulguards in all, the hero\'s two always come). Soulguards '
               'fight for %d seconds with %d + %d x INT hit points, %d + %.4g x INT damage and %d armor.'
@@ -72,7 +88,16 @@ ZC = {'Ucs1': 0.0, 'Ucs2': 0.0, 'Ucs4': 1.0, 'aare': 1.0, 'amat': ''}           
 Q_DMG, Q_SPLASH, Q_SPLASH_R = (260, 440, 620), 1.0, 500.0
 W_DRAIN, W_AREA, W_AREA_R = (60, 100, 140), 0.5, 600.0
 E_DMG, E_K, E_CUT, E_R = (220, 340, 460), 1.5, (0.15, 0.20, 0.25), 600.0
-R_MAW, R_AREA, R_DMG = 3, 500.0, 600.0
+# R: 3 levels since 2026-12-16, one more Soulguard a level (ZV_Golem counts R_MAW[0] - 1 + level)
+R_MAW, R_AREA, R_DMG = (3, 4, 5), 500.0, 600.0
+assert R_MAW == tuple(R_MAW[0] + k for k in range(3))
+_COUNT = {3: 'Three', 4: 'Four', 5: 'Five'}
+_R_TIP = ('A Golem of Hate crashes down at the target point (%d damage and a stun to enemies within %d) and fights for '
+          'Zovaal for 180 seconds: 7200 hit points, 228 + 2d28 damage, 20 armor, immune to magic, burns nearby enemies.'
+          % (R_DMG, R_AREA))
+# learn tooltips that list the levels (the others show the first paragraph of their level 1 tooltip)
+LEARN = {'A1Z4': _R_TIP + ' Mawsworn Soulguards rise around it.|n|n' + '|n'.join(
+    '|cffffcc00Level %d|r - %d Soulguards.' % (k + 1, n) for k, n in enumerate(R_MAW))}
 SPELLS = [
     ('A1Z1', 'ANfd', 0, 'Q', 'Soul Rend', P + 'BTNOrbOfDeath.blp', 3, [100, 110, 120], [8] * 3,
      ['Rends the soul of an enemy with a bolt of death that bursts: %d damage to it and to every other enemy within '
@@ -90,10 +115,9 @@ SPELLS = [
       'enemies that are not heroes and are left under %d%% of their hit points die.|n|n|cffffcc00Cooldown:|r 12 '
       'seconds.' % (E_R, E_DMG[k], E_K, E_CUT[k] * 100) for k in range(3)],
      dict(ZC, aran=800.0)),
-    ('A1Z4', 'AUin', 3, 'R', 'Golem of Hate', P + 'BTNInfernal.blp', 1, None, None,
-     ['A Golem of Hate crashes down at the target point (%d damage and a stun to enemies within %d) and fights for Zovaal '
-      'for 180 seconds: 7200 hit points, 228 + 2d28 damage, 20 armor, immune to magic, burns nearby enemies. Three '
-      'Mawsworn Soulguards rise around it.|n|n|cffffcc00Cooldown:|r 180 seconds.' % (R_DMG, R_AREA)],
+    ('A1Z4', 'AUin', 3, 'R', 'Golem of Hate', P + 'BTNInfernal.blp', 3, None, None,
+     [_R_TIP + ' %s Mawsworn Soulguards rise around it.|n|n|cffffcc00Cooldown:|r 180 seconds.' % _COUNT[n]
+      for n in R_MAW],
      {'Uin4': GOLEM, 'Uin1': R_DMG, 'aare': R_AREA}),
 ]
 # 3.5 x the sealed Zovaal (heroes6): 13/6/8 +1.6/0.6/0.75, 50 hp, armor 0.5, 2d3; main attribute INT (sealed: STR),
@@ -140,8 +164,13 @@ def w3a_entries(zv=None):
         if art:
             ms += [F('aart', art), F('arar', art)]
         if tips:
-            ms.append(F('arut', tips[0].split('|n')[0]))
-        ms += [F('arlv', 6)] if levels == 1 else [F('arlv', 1), F('alsk', 2)]
+            ms.append(F('arut', LEARN.get(nid, tips[0].split('|n')[0])))
+        if key != 'R':
+            ms += [F('arlv', 1), F('alsk', 2)]       # Q / W / E: hero level 1 / 3 / 5
+        elif levels > 1:
+            ms += [F('arlv', 6), F('alsk', 2)]       # R with levels: 6 / 8 / 10
+        else:
+            ms += [F('arlv', 6)]
         for fid, v in fields.items():
             if not leveled(fid):
                 ms.append(F(fid, v))
@@ -159,6 +188,13 @@ def w3a_entries(zv=None):
           F('aart', P + 'BTNAnimateDead.blp'), F('Eev1', 0.0, 1),
           F('atp1', 'Lord of the Maw', 1), F('aub1', INNATE_TIP, 1)]
     out.append(('ACev', INNATE, ms))
+    # the sealed Zovaal's innate (heroes6 puts it on H0ZV; the effect is ZV_XpEach)
+    import heroes6
+    assert XP_INNATE in heroes6.INNATE.get(SEALED, ()), 'heroes6.INNATE must give %s to %s' % (XP_INNATE, SEALED)
+    ms = [F('anam', 'Straining the Seal'), F('aher', 0), F('alev', 1), F('abpx', 1), F('abpy', 1),
+          F('aart', P + 'BTNTomeBrown.blp'), F('Eev1', 0.0, 1),
+          F('atp1', 'Straining the Seal', 1), F('aub1', XP_TIP, 1)]
+    out.append(('ACev', XP_INNATE, ms))
     return out
 
 
@@ -210,6 +246,7 @@ FX = {
     '@DRAIN@': BS.join(('Abilities', 'Spells', 'Other', 'Drain', 'DrainTarget.mdl')),
     '@E_K@': '%.2f' % E_K, '@E_R@': '%.1f' % E_R, '@Q_SPLASH@': '%.2f' % Q_SPLASH, '@Q_SPLASH_R@': '%.1f' % Q_SPLASH_R,
     '@SEALED@': SEALED, '@UNBOUND@': UNBOUND, '@ITEM@': SEAL_ITEM, '@USE@': SEAL_ABIL,
+    '@XP_F@': str(XP_F), '@R_MAW0@': str(R_MAW[0]),
 }
 
 JASS = r'''//===========================================================================
@@ -406,8 +443,37 @@ function ZV_MawEach takes nothing returns nothing
     set h = null
 endfunction
 
+// ---- Straining the Seal (the sealed Zovaal's innate): @XP_F@ x experience.  1.31 has no experience event, so every
+// second the gain since the last look is multiplied.  ZV_HT: sealed hero 60 experience at the last look, 61 looked at
+// once (the first look only records it: levels given with the unit are not multiplied).  ZV_Sync (the TestSandbox
+// level buttons): record again without multiplying.
+function ZV_XpEach takes nothing returns nothing
+    local unit h = GetEnumUnit()
+    local integer k = GetHandleId(h)
+    local integer x
+    local integer o
+    if GetUnitTypeId(h) != '@SEALED@' then
+        // unsealed (ReplaceUnitBJ removes the sealed unit) or gone
+        call GroupRemoveUnit(ZV_S, h)
+        call RemoveSavedInteger(ZV_HT, k, 60)
+        call RemoveSavedBoolean(ZV_HT, k, 61)
+    else
+        set x = GetHeroXP(h)
+        set o = LoadInteger(ZV_HT, k, 60)
+        if x > o and LoadBoolean(ZV_HT, k, 61) and not ZV_Sync then
+            call SetHeroXP(h, x + (@XP_F@ - 1) * (x - o), true)
+            set x = GetHeroXP(h)
+        endif
+        call SaveInteger(ZV_HT, k, 60, x)
+        call SaveBoolean(ZV_HT, k, 61, true)
+    endif
+    set h = null
+endfunction
+
 function ZV_MawTick takes nothing returns nothing
     call ForGroup(ZV_G, function ZV_MawEach)
+    call ForGroup(ZV_S, function ZV_XpEach)
+    set ZV_Sync = false
 endfunction
 
 function ZV_DeadEach takes nothing returns nothing
@@ -458,9 +524,14 @@ function ZV_OnDeath takes nothing returns nothing
 endfunction
 
 function ZV_OnEnter takes nothing returns nothing
-    if GetUnitTypeId(GetTriggerUnit()) == '@UNBOUND@' and not IsUnitInGroup(GetTriggerUnit(), ZV_G) then
-        call GroupAddUnit(ZV_G, GetTriggerUnit())
+    local unit u = GetTriggerUnit()
+    if GetUnitTypeId(u) == '@UNBOUND@' and not IsUnitInGroup(u, ZV_G) then
+        call GroupAddUnit(ZV_G, u)
+    elseif GetUnitTypeId(u) == '@SEALED@' and GetOwningPlayer(u) != Player(PLAYER_NEUTRAL_AGGRESSIVE) and not IsUnitIllusion(u) and not IsUnitInGroup(u, ZV_S) then
+        // Straining the Seal (not the shadow, which is Neutral Hostile)
+        call GroupAddUnit(ZV_S, u)
     endif
+    set u = null
 endfunction
 
 // Soul Rend: half of its damage to the other enemies around the target
@@ -489,6 +560,19 @@ function ZV_Splash takes unit c, unit t returns nothing
     set t = null
 endfunction
 
+// Golem of Hate: Mawsworn Soulguards rise in a ring of 200 around the golem, @R_MAW0@ at level 1 and one more a level
+function ZV_Golem takes unit h, real x, real y returns nothing
+    local integer n = @R_MAW0@ - 1 + GetUnitAbilityLevel(h, 'A1Z4')
+    local integer i = 0
+    local real a
+    loop
+        exitwhen i >= n
+        set a = 6.2832 * I2R(i) / I2R(n)
+        call ZV_Raise(h, x + 200.0 * Cos(a), y + 200.0 * Sin(a))
+        set i = i + 1
+    endloop
+endfunction
+
 function ZV_OnUse takes nothing returns nothing
     if GetSpellAbilityId() == '@USE@' then
         if GetUnitTypeId(GetTriggerUnit()) == '@SEALED@' then
@@ -499,9 +583,7 @@ function ZV_OnUse takes nothing returns nothing
     elseif GetSpellAbilityId() == 'A1Z1' then
         call ZV_Splash(GetTriggerUnit(), GetSpellTargetUnit())
     elseif GetSpellAbilityId() == 'A1Z4' then
-        call ZV_Raise(GetTriggerUnit(), GetSpellTargetX() + 200.0, GetSpellTargetY())
-        call ZV_Raise(GetTriggerUnit(), GetSpellTargetX() - 100.0, GetSpellTargetY() + 173.0)
-        call ZV_Raise(GetTriggerUnit(), GetSpellTargetX() - 100.0, GetSpellTargetY() - 173.0)
+        call ZV_Golem(GetTriggerUnit(), GetSpellTargetX(), GetSpellTargetY())
     endif
 endfunction
 
@@ -526,6 +608,7 @@ function ZV_Init takes nothing returns nothing
     local region r = CreateRegion()
     set ZV_HT = InitHashtable()
     set ZV_G = CreateGroup()
+    set ZV_S = CreateGroup()
     call RegionAddRect(r, bj_mapInitialPlayableArea)
     call TriggerRegisterEnterRegion(t, r, null)
     call TriggerAddAction(t, function ZV_OnEnter)
@@ -596,6 +679,8 @@ endfunction
 GLOBALS = '''    // ---- Zovaal unsealing
     hashtable ZV_HT = null
     group ZV_G = null
+    group ZV_S = null
+    boolean ZV_Sync = false
     unit ZV_Dead = null
     boolean ZV_Done = false
     trigger trgZvShadow = null
