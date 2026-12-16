@@ -2,6 +2,31 @@
 
 ## 2026-12-16
 
+### Giảm giật: gộp 42 trigger sát thương thành 8 trigger điều phối
+Theo câu hỏi: "map đang bị rất giật, tại sao". Sau khi nghe phân tích, người chơi chọn "Gộp luôn".
+
+**Nguyên nhân tìm được** (suy luận từ code, chưa đo trong game)
+- 42 trigger của 30 module và lớp (tướng custom, Varian, Kyrestia / Xavius, lớp BZ, hộ vệ...) đăng ký `EVENT_PLAYER_UNIT_DAMAGING` / `EVENT_PLAYER_UNIT_DAMAGED` cho mọi unit, trigger nào cũng chạy bằng action. Nên mỗi đòn đánh trên map, kể cả lính đánh lính, mở 42 luồng JASS và chạy khoảng 500 lệnh trước khi từng trigger nhận ra đòn đó không liên quan tới mình. Map 12 người với trần food 300: trận lớn có hàng nghìn đòn mỗi giây.
+- Bản 4d575cd có 40 trigger; lớp BZ và sự kiện Hộ vệ thêm 2. Lớp BZ (869ee0a) còn cho lính luyện / mua và quái có sẵn x2 máu, x1,5 sát thương, nên mỗi mạng cần nhiều đòn hơn khoảng 1,3 lần, trận kéo dài và số đòn mỗi giây tăng.
+- Đã xem, không phải nguyên nhân chính: các timer mới đều nhẹ (hộ vệ 0,1 s, BZ 0,25 s, Zovaal 1 s, gọi lại khảo nghiệm 1 s); không có timer hay trigger nào bị tạo lặp mà không dừng. Lớp SS quét toàn map mỗi 2 s, nặng vừa phải: có thể gây khựng nhẹ đều 2 giây một lần.
+
+**Cách sửa** (file mới `_aiw_src/dm_data.py`, bước cuối của build)
+- `dm_data.merge()` chạy sau cùng trên `war3map.j` đã xong: 12 map qua `patch_map.build` (sau `ss_data.inject`), sandbox qua bước mới `dm` trong `build_sandbox.py` (file mới `dm_sandbox.py`). Máy khác chạy `install_all.py` cũng có bước này.
+- 42 cặp dòng đăng ký (`TriggerRegisterAnyUnitEventBJ` + `TriggerAddAction`) được gỡ khỏi hàm init của module, thay bằng dòng ghi chú `// X is called by DMG_Damaging (dm_data.py)`. Trigger cũ vẫn được tạo, chỉ không còn sự kiện.
+- 8 trigger điều phối: `DMG_Damaging1..5` (25 hàm) và `DMG_Damaged1..3` (17 hàm). Mỗi trigger có một condition gọi thẳng tối đa 6 hàm rồi trả `false` (không có action), nên mỗi đòn không còn mở luồng mới cho từng hàm.
+- Thứ tự gọi đúng thứ tự `main()` đăng ký trước đây (tính bằng cách đi qua `main()` từng câu lệnh, kể cả `ExecuteFunc`), nên thứ tự các module cộng / nhân / chặn sát thương không đổi.
+- Chia 6 hàm mỗi trigger để một đòn không chạy hết trong một luồng (giới hạn số lệnh của JASS); nếu một luồng chết thì chỉ mất 6 hàm đó cho đòn đó.
+- `DMG_Init` chạy ở cuối `main()` qua `ExecuteFunc`, lúc mọi module đã khởi động xong; trước đó chưa có sát thương nào.
+- Hàm nào không gộp an toàn thì để nguyên và build in dòng `note: damage dispatcher: ...`. Lần này không có hàm nào. Điều kiện: hàm đó và các hàm nó gọi không ngủ (`TriggerSleepAction`, `PolledWait`...) và không đọc trigger của chính nó; biến trigger không dùng vào việc khác; dòng đăng ký nằm ở đầu hàm init mà `main()` gọi lúc khởi động; hàm viết trước `main()`. Trong map không có `DisableTrigger` / `EnableTrigger` nào.
+- Module mới cứ đăng ký kiểu cũ (hai dòng liền nhau ở đầu hàm init) là được gộp tự động. `BUILD.md` cập nhật.
+
+**Kiểm tra**
+- 12 map và sandbox dựng lại không lỗi; pjass 13/13, jasscheck 0 lỗi. Script kiểm tra mới cho bộ điều phối đạt cả 13 map: không còn trigger sát thương dạng action nào; 25 hàm DAMAGING trong 5 trigger và 17 hàm DAMAGED trong 3 trigger; mỗi hàm được gọi đúng một lần, theo đúng thứ tự `main()` đăng ký; `DMG_Init` chạy ở cuối `main()`. Các kiểm tra cũ (hộ vệ, Deathwing, Dragon Form, hoạt ảnh 77 model, đợt 6, gọi lại khảo nghiệm, Zovaal) vẫn đạt; hai script kiểm tra hộ vệ và Deathwing được sửa để chờ dòng ghi chú thay cho dòng đăng ký.
+
+**Chưa thử trong game**
+- Mức giảm giật thực tế: bỏ được 42 luồng mỗi đòn, nhưng phần kiểm tra ở đầu hàm của từng module vẫn chạy. Nếu vẫn giật, bước tiếp theo là cho các hàm đó thoát sớm rẻ hơn, hoặc giảm việc quét toàn map của lớp SS.
+- Sát thương phải tính y như trước (cùng hàm, cùng thứ tự); nếu thấy chiêu nào đổi sát thương thì báo.
+
 ### Đồ khảo nghiệm bậc I–VI: Use để gọi lại khảo nghiệm ở bậc food mới
 Theo yêu cầu: "các vật phẩm rơi của anh hùng chủng tộc, nếu chưa đạt cấp max, nhấn vào sẽ biến mất, chạy lại khảo nghiệm để cấp vật phầm mới, tránh việc có 2 vật phẩm khảo nghiệm". Người chơi chọn: áp dụng cho **cả 8 tướng có khảo nghiệm 7 bậc theo food**, chỉ dùng được khi **food đã lên bậc cao hơn** đồ đang cầm, đồ mới **vào thẳng túi tướng**, và **tướng máy tự gọi lại** khi food lên bậc.
 

@@ -454,6 +454,13 @@ def build(src, dst, label=None):
     # hero spells grow with the main attribute (ss_data.py) - last, so it sees every ability the layers above made
     import ss_data
     j, n_ss = ss_data.inject(replace['war3map.j'].decode('utf-8'), replace['war3map.w3a'])
+    # 2026-12-16: the ~40 damage triggers of the modules and layers become a few dispatcher triggers (dm_data.py) -
+    # after everything else that adds script code
+    import dm_data
+    dm_left = []
+    j, n_dm = dm_data.merge(j, dm_left)
+    for line in dm_left:
+        print('note: damage dispatcher: ' + line)
     replace['war3map.j'] = j.encode('utf-8')
     if not kx_data.have_files():
         print('note: the spell maps in %s are missing - Xavius\'s spells use built-in models' % kx_data.SKILL)
