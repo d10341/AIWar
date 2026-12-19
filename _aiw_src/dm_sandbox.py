@@ -1,6 +1,7 @@
 """Put the damage dispatchers (dm_data.py: the modules' damage triggers become a few dispatcher triggers) into
-(4)TestSandbox.w3x, which has no AIW layer. The 12 6v6 maps get the same through patch_map.py (build) and must NOT
-be fed to this script.
+(4)TestSandbox.w3x, which has no AIW layer, and then the shared map-wide region (rg_data.py: every "a unit enters
+the map" trigger uses one region instead of a region of its own). The 12 6v6 maps get the same through
+patch_map.py (build) and must NOT be fed to this script.
 
 usage: python -I dm_sandbox.py [map.w3x] [out.w3x]       (default: ..\\(4)TestSandbox.w3x, patched in place)
 Run it LAST, after ss_sandbox.py (build_sandbox.py does): it only moves damage triggers that exist by then."""
@@ -12,6 +13,7 @@ sys.path.insert(0, HERE)
 from mpq import MPQ
 import mpqwrite
 import dm_data
+import rg_data
 from install_all import check
 
 DEFAULT = os.path.join(os.path.dirname(HERE), '(4)TestSandbox.w3x')
@@ -26,6 +28,11 @@ def build(src, dst):
     j, n = dm_data.merge(j, left)
     for line in left:
         print('note: damage dispatcher: ' + line)
+    # 2026-12-18: the modules' "a unit enters the map" triggers share ONE map-wide region (rg_data.py), as on the 12 maps
+    rg_left = []
+    j, n_rg = rg_data.merge(j, rg_left)
+    for line in rg_left:
+        print('note: map-wide region: ' + line)
     replace = {'war3map.j': j.encode('utf-8')}
     last = os.path.join(HERE, 'last_sandbox.j')
     with open(last + '.tmp', 'w', encoding='utf-8', newline='') as fh:
@@ -36,8 +43,8 @@ def build(src, dst):
     m.f.close()
     os.replace(tmp, dst)
     ok, missing, pj = check(last)
-    print('%-28s %s  %d bytes  %s  missing=%s  (%d damage handlers in the dispatchers)' % (
-        os.path.basename(dst), 'OK' if ok and not missing else 'FAIL', size, pj, missing, n))
+    print('%-28s %s  %d bytes  %s  missing=%s  (%d damage handlers in the dispatchers, %d map-wide regions shared)' % (
+        os.path.basename(dst), 'OK' if ok and not missing else 'FAIL', size, pj, missing, n, n_rg))
     return 0 if ok and not missing else 1
 
 

@@ -1,5 +1,41 @@
 ﻿# Changelog
 
+## 2026-12-19
+
+### Sửa lỗi quân nhảy, không điều khiển được trên 12 map: mọi module dùng chung một vùng phủ toàn map
+Theo báo lỗi: "không ổn rồi, nó đâu có di chuyển được" và "quân của tôi tele vị trí linh tinh, không theo hướng nào cả ... tôi cho chặt cây mà nó cứ vừa stop xong lại gather rồi lại stop lặp đi lặp lại rất nhanh". Chỉ map 12 người bị; map TestSandbox không bị.
+
+**Nguyên nhân** (tìm bằng các map thử có ghi log trong game, TEST A–R, 12-16 → 12-18)
+- Khoảng 30 module tướng và lớp, mỗi cái tự tạo một vùng (region) phủ toàn bản đồ để biết khi có unit vào map: 14 cái qua `TriggerRegisterEnterRectSimple(t, GetPlayableMapRect())`, 16 cái qua `CreateRegion` + `RegionAddRect(r, bj_mapInitialPlayableArea)`. Các vùng được thêm dần theo mỗi tướng hay lớp mới, từ 11-30.
+- Cả 12 map đều 256×256, mỗi vùng khoảng 950 nghìn ô 32×32. Khi có quá nhiều vùng như vậy, đường đi mặt đất của game hỏng ngay từ lúc tải map: quân bị đẩy khỏi chỗ đứng, nhảy 200–550 đơn vị, không tìm được đường, không tới được chỗ bấm; công nhân lặp stop / gather và không đào được gì. Quân bay không bị. Sandbox 64×64 (ít ô hơn 16 lần) có cùng các module nhưng không bị.
+- TEST R1 (script melee tối giản của Blizzard + các vùng rỗng phủ toàn map, không gắn trigger nào): 16 vùng vẫn tốt, từ 24 vùng thì hỏng. Một vùng chung với 40 trigger thì tốt. Vậy giới hạn tính theo số vùng, không theo số trigger.
+- Lỗi có ít nhất từ bản 4d575cd (12-11), không phải do các commit gần đây; từ đó tới nay người chơi chủ yếu chơi sandbox.
+- Đã loại trừ trên đường tìm: dữ liệu map (địa hình, cây, vật trang trí, bản đồ đường đi: TEST N1–N5); nhà trung lập, cổng dịch chuyển, trại quái, hầm báu vật, đồ thần (TEST D, Q1–Q3); code nhân kinh nghiệm của Zovaal (map Q4 không có Zovaal mà vẫn lỗi).
+
+**Cách sửa** (file mới `_aiw_src/rg_data.py`, bước cuối của build)
+- `rg_data.merge()` chạy sau cùng, ngay sau `dm_data.merge`: 12 map qua `patch_map.build`, sandbox qua `dm_sandbox.py` (bước `dm` của `build_sandbox.py`). Máy khác chạy `install_all.py` cũng có bước này.
+- Thêm hàm `RGN_MapRegion()`: lần đầu được gọi thì tạo một vùng duy nhất phủ toàn map.
+- `TriggerRegisterEnterRectSimple(t, GetPlayableMapRect())` → `TriggerRegisterEnterRegion(t, RGN_MapRegion(), null)`: đúng sự kiện cũ (hàm của Blizzard.j cũng làm đúng vậy, chỉ là với một vùng riêng).
+- `local region r = CreateRegion()` + `RegionAddRect(r, bj_mapInitialPlayableArea)` → `local region r = RGN_MapRegion()`, khi `r` không dùng vào việc gì khác.
+- Không handler nào đọc `GetTriggeringRegion`, nên dùng chung vùng không đổi gì với chúng. 30 vùng gộp thành 1.
+- Module mới cứ đăng ký kiểu cũ là được gộp tự động; build in "note: map-wide region: ..." nếu có chỗ không gộp được.
+
+**Kết quả trong game** (TEST R2: Great River đầy đủ, đã gộp vùng)
+- Quân thử đi đủ 437/450 ở căn cứ người chơi lẫn căn cứ máy; công nhân đào vàng đều (410 vàng trong 60 giây) và chặt được cây; không có cú nhảy nào; đất quanh nhà không bị chặn thêm theo thời gian.
+
+**Cây**
+- Đã thử đổi sang một cây mỗi ô, đặt đúng lưới (`Layout.grid_trees`), nhưng cây không phải nguyên nhân nên đã bỏ: các map giữ cây đôi như yêu cầu ngày 12-02.
+- Ghi chú: khi tải map, game bỏ những cây đôi rơi vào cùng một điểm lưới 64 (Great River còn 36.879 trên 42.186 cây). Số cây vẫn gấp khoảng 1,75 lần cây đơn.
+
+**Build và kiểm tra**
+- 12 map và sandbox dựng lại. So với bản đã commit (119ab2f), chỉ `war3map.j` thay đổi, đúng 89 dòng của phần vùng; mọi file khác (cây đôi, địa hình, object, model) giống hệt từng byte.
+- Kiểm tra mới: cả 13 map chỉ còn đúng một lệnh `CreateRegion()` (trong `RGN_MapRegion`), không còn `TriggerRegisterEnterRectSimple`, và cả 30 chỗ đăng ký đều dùng vùng chung.
+- pjass 13/13, jasscheck 0 lỗi; các kiểm tra cũ đều đạt (gộp sát thương, hộ vệ, Deathwing, Dragon Form, hoạt ảnh, đợt 6, gọi lại khảo nghiệm).
+
+**Cần xem khi vào game**
+- Chơi một trận đầy đủ trên vài map 12 người khác (TEST R2 mới thử Great River).
+- Code chạy khi có unit vào map (tướng mới gọi ra, triệu hồi, quân khảo nghiệm, tướng được theo dõi) vẫn hoạt động như cũ.
+
 ## 2026-12-16
 
 ### Giảm giật: gộp 42 trigger sát thương thành 8 trigger điều phối

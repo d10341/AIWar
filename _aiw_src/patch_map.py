@@ -461,6 +461,13 @@ def build(src, dst, label=None):
     j, n_dm = dm_data.merge(j, dm_left)
     for line in dm_left:
         print('note: damage dispatcher: ' + line)
+    # 2026-12-18: every "a unit enters the map" trigger shares ONE map-wide region (rg_data.py) - some 30 regions of
+    # their own broke the ground pathing on these 256 x 256 maps (units jumped about, workers could not mine)
+    import rg_data
+    rg_left = []
+    j, n_rg = rg_data.merge(j, rg_left)
+    for line in rg_left:
+        print('note: map-wide region: ' + line)
     replace['war3map.j'] = j.encode('utf-8')
     if not kx_data.have_files():
         print('note: the spell maps in %s are missing - Xavius\'s spells use built-in models' % kx_data.SKILL)
