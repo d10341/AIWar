@@ -129,8 +129,12 @@ def _parse_geosets(body, ver):
                 take(b'SKIN', 1)
                 skin = parts[b'SKIN'][1]
         assert body[q:q + 4] == b'UVAS'
+        # Some Reforged exports fill GNDX with 255 placeholders (more than the MTGC groups) and keep the real
+        # weights in SKIN only; such a GNDX in a classic model points past the bone groups and crashes the game.
+        gndx = parts[b'GNDX'][1]
+        stale = not gndx or max(gndx) >= parts[b'MTGC'][0]
         out.append(dict(parts=parts, head=head, ext=ext, uv=body[q:p + gs],
-                        skin=skin if parts[b'GNDX'][0] == 0 else None))
+                        skin=skin if stale else None))
         p += gs
     return out
 

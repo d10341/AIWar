@@ -2,6 +2,44 @@
 
 ## 2026-12-20
 
+### Tộc Void (đã vào cả 12 map)
+
+Tộc thứ 5, chọn ở sảnh bằng **Handicap 90%** (chỉ người chơi; Handicap trả về 100% khi vào trận). Đã thử qua 10 bản map thử (`_aiw_src\vd_debug.py`), nay `patch_map.build()` đưa vào cả 12 map (`vd_debug.inject(debug=False)`, `vd_data.apply`, `vd_assets`; map nặng thêm khoảng 19 MB, cờ khóa Handicap 0x20 của w3i được bỏ). Lệnh thử (`-vgold`...) và log chỉ có trong map thử; `vd_debug.py` chạy trên map đã có Void thì chỉ thêm phần thử. Chưa có AI cho tộc Void. Model Void đọc từ `E:\War3\Model\Void`, chưa chép vào `assets\`, nên máy khác chưa build lại được phần này. Log gỡ lỗi của giới hạn tướng gọi qua biến `HL_NoteFn` (chỉ map thử đặt), để bước kiểm tra ExecuteFunc của build không báo thiếu hàm.
+
+- **Kinh tế:** Void-crafted Hall → Nethershrine → The Great Rift. Naaru Shard (gốc wisp) biến thành công trình như elf và hút vàng ở Void Siphon (như mỏ undead). Voidling (gốc ghoul) ăn cả cây: cây đang bị chặt hóa Crystalsong Tree, chỉ mang về khi cây hết (sức chứa 100, 2 gỗ mỗi nhát). Công trình cần blight như undead, trừ nhà chính và Void Gate.
+- **Mạng cổng:** Void Gate, Great Rift và các rift tạm. Bind Gate nối 2 cổng (mỗi cổng 1 liên kết), Sever cắt. Lính của mình và đồng minh chuột phải vào cổng đã nối thì ra ở cổng kia với hiệu ứng Void Teleport theo màu người chơi; mỗi unit 3 giây 1 lần; cổng bị đánh trong 3 giây qua thì đóng.
+- **Công trình:** Shadow Bunker (+10 food, nhận gỗ, nâng lên Void Bunker), Altar of the Abyss, Abyss Rift, Bastion of Lament (4 nâng cấp RV01-RV04), Prison of the Tortured, Dark Shrine, Shatter Spire, Shrine of Whispers.
+- **Lính:** Voidling, Rift Witch (Phase Step), Void Drake, Void Terror (Phase Charge), Void Lord (Void Rift, Shadow Mend), Void Sorceress (Curse, Dark Barrier, Banish), Void Golem (model Reforged đã hạ cấp; miễn phép, Rift Slam), Void Thrasher, Nether Dragon, Void Shade (luyện ở nhà chính, Anchor Rift).
+- **Tướng** (đều có Gate Walker: niệm 1,5 giây rồi tới một Void Gate của mình, hồi 60 giây): Nhallish (STR), Anomalus (INT), Abyssal Hydra (AGI), Dimensius the All-Devouring (STR, model mới; texture thu từ 2048 xuống 1024). Bản triệu hồi của Heart of Dimensius đổi tên thành Avatar of Dimensius.
+- **Sửa sau lần thử đầu (map thử `(12)GreatRiver_VOID3.w3x`):**
+  - Map không mở được ở sảnh vì script có số dạng `1.0e20` (game không hiểu); `vd_debug.py` nay chặn kiểu số này.
+  - Map thử tắt "Fixed Player Settings" để chỉnh được Handicap.
+  - Phím tắt bị thừa chữ ("HHall"): sửa cách tô màu chữ tắt.
+  - Altar bán tướng như lính (không giới hạn 3, không chờ) và còn tướng Undead: nay luyện tướng như altar thường.
+  - Vị trí nút xây, luyện và nghiên cứu theo đúng công trình Undead tương ứng; Void Gate ở ô trống cuối.
+  - Nâng cấp vũ khí/giáp đổi tên và icon theo từng cấp; thêm nghiên cứu cho các nhà lính (Void Hunger, Phase Step, Adept/Master Training, Phase Charge, Rift Slam, Annihilation, Phase Out, Anchor Rift) và Backpack ở nhà chính.
+  - Naaru Shard đổi gốc từ wisp sang acolyte (vẫn race Night Elf để xây kiểu elf) để khai thác vàng; map thử ghi lệnh của Naaru vào log.
+  - Thu nhỏ công trình Void cho bằng công trình Undead, thu nhỏ Void Thrasher và Nether Dragon.
+  - Void Golem tàng hình vì khung bao (extent) của model Reforged bằng 0: nay tính lại từ đỉnh, chỉ giữ LOD 0.
+  - Dimensius có ô vuông nhấp nháy vì texture hiệu ứng mất kênh alpha khi đọc lại: nay giữ nguyên texture gốc, chỉ thu nhỏ texture trên 1024 và đọc đúng alpha.
+  - Abyssal Hydra thành lính T3 ở Dark Shrine; tướng thứ 3 nay là Prime Worldsoul Azeroth (INT, model Reforged đã hạ cấp; Worldfire, Ley Line Step, Pulse of the World, Heart of Azeroth).
+- **Sửa sau lần thử thứ hai và ba (map thử `(12)GreatRiver_VOID5.w3x`):**
+  - Crash khi lính Dark Shrine xuất hiện: model Reforged (Void Golem, Azeroth) để chỉ số nhóm xương 255 ở mọi đỉnh, trọng số thật nằm trong SKIN. `mdxdown.py` nay dùng SKIN khi chỉ số nhóm không hợp lệ; `modelcheck.py` kiểm thêm chỉ số mặt, nhóm xương và danh sách xương của từng geoset (13 map thật đều sạch).
+  - Không khai thác được Void Siphon ("Unable to use a Haunted Gold Mine"): game chỉ cho thợ race Undead dùng mỏ ma. Naaru Shard nay là thợ Undead và xây như Acolyte (gọi nhà ra rồi đi tiếp, có Unsummon); bản thử cho Naaru hoá thành nhà kiểu elf đã bỏ theo yêu cầu.
+  - Altar chỉ cho 1 tướng và tướng thứ 2 bị xoá, trả tiền: script giới hạn tướng theo cấp nhà chính (`hl_code.j` `HL_Allowed`) chỉ nhận nhà chính cấp 2/3 của 4 tộc gốc. Nay Nethershrine tính là cấp 2, The Great Rift là cấp 3; altar Void dùng đúng luật altar gốc (tướng thứ 2 cần nhà chính cấp 2, thứ 3 cần cấp 3, tướng đang luyện cũng tính).
+  - Bị cảnh báo mất nhà chính và lộ vị trí: luật melee gốc chỉ đếm 4 nhà chính có sẵn. Map dùng bản sao luật thắng/thua (`VDM_InitVictoryDefeat`) có tính cả nhà chính Void.
+  - Naaru Shard dùng model Naaru đỏ.
+- **Sửa sau lần thử thứ tư và năm (map thử `(12)GreatRiver_VOID10.w3x`):**
+  - **Giới hạn tướng: chặn hẳn thay vì hoàn tiền.** Game chỉ đếm 24 tướng gốc (danh sách `[HERO]` của game) cho giới hạn tướng và luật "tướng thứ 2 cần nhà chính cấp 2"; tướng riêng của map (H0**, HV**) không được đếm, nên trước đây mua được quá giới hạn rồi mới bị hoàn tiền. Nay mọi tướng mà altar luyện hoặc Hall bán (55 tướng, gồm 24 tướng gốc) cần thêm nâng cấp ẩn `RHL1` "Free Hero Slot" (`hl_data.py`). `hl_code.j` (`HL_Update`) cho người chơi nâng cấp này khi còn chỗ, và lấy lại khi đủ tướng, nên nút tướng tự xám đi với lý do trong tooltip. Cập nhật ngay khi luyện / mua / hủy tướng, khi xây / nâng / mất nhà, và mỗi 1,2 giây cho từng người. Tướng đang chờ hoặc đang luyện ở altar tính như đã có tướng. Lần thử thứ sáu: bấm nhanh 3 tướng ở altar khi chỉ còn 1 chỗ thì cả 3 vào hàng chờ (chỗ chỉ đóng khi tướng đầu bắt đầu luyện), tướng thứ hai luyện xong bị hoàn tiền và không hiện lại ở altar. Nay lệnh luyện tướng được kiểm tra ngay lúc bấm (`HL_OnOrder`): còn chỗ thì tính ngay và đóng chỗ trước lần bấm sau, hết chỗ thì hủy lệnh đó ngay (game trả tiền; lệnh hủy luôn lấy món mới nhất trong hàng chờ, đúng là món vừa bấm). Lệnh mà script không thấy (máy) được kiểm tra lúc bắt đầu luyện. Hoàn tiền giữ lại làm dự phòng; tướng luyện xong rồi bị xóa vẫn chưa rõ vì sao không hiện lại (game đếm 0, giới hạn loại 1), map thử nay thử luyện lại khi mở chỗ, rồi với giới hạn loại +1, và ghi kết quả. `patch_map.py` đã gọi `hl_data.py`, nhưng 12 map thật chưa dựng lại.
+  - Tướng bị hoàn tiền vì vượt giới hạn không còn xuất hiện ở altar và các Hall. Lần thử thứ năm (VOID7) cho thấy số game đếm cho loại tướng đó đã về 0, nên không phải game đếm nhầm. Nghi do xóa tướng ngay trong sự kiện luyện / mua của game. `hl_code.j` nay hoàn tiền ngay nhưng xóa tướng ở bước kế tiếp (`HL_Remove`, timer 0 giây); tướng mua ở Hall được trả lại vào kho của Hall đó (`AddUnitToStock`). Biến mới ở `hl_globals.j`. Áp dụng cho mọi tộc, nhưng 12 map thật chưa dựng lại. Map thử, nửa giây sau khi hoàn tiền, ra lệnh cho altar luyện lại tướng đó rồi hủy ngay, và ghi altar có nhận lệnh không.
+  - Prime Worldsoul Azeroth không hiện model. Model có một ô texture rỗng, không phải texture thay thế; trong khoảng 100 model của map chỉ Azeroth có ô như vậy. `vd_assets.py` nay trỏ ô đó tới texture chính. `modelcheck.py` báo lỗi mọi ô texture rỗng, kể cả ô không dùng (13 map thật vẫn sạch). Chưa chắc đây là nguyên nhân duy nhất.
+  - Voidling không chặt gỗ tiếp. Log lần thử thứ năm: Voidling nào ăn hết một cây pha lê thì sau đó nhận lệnh chặt nhưng không chặt nữa. Script ra lệnh "về nhà" ngay trong sự kiện cây chết, tức giữa nhát chặt của game. Nay lệnh về nhà ra ở nhịp kế tiếp (0,1 giây sau, `VD_HomeEach`); về tới nhà mà đứng yên thì Voidling tự quay lại cây gần chỗ cũ. Chuột phải vào cây cũng tính là đang ăn, nên chuyến đầu cũng hóa cây pha lê (trước chỉ lệnh Gather mới hóa). Thợ chuột phải vào The Great Rift (vừa là nhà chính vừa là cổng) không còn bị tính là đi qua cổng. Map thử ghi lệnh và trạng thái của từng Voidling, mỗi lần nhận gỗ.
+  - Abyssal Hydra to hơn (cỡ 0,6 → 0,8).
+  - Void Gate không có trong bảng xây: nút nằm ở ô cuối (3,2), bị nút Cancel của bảng xây che. Nay ở ô (0,2), chỗ của Vortex of Sacrifice.
+  - Bỏ Vortex of Sacrifice. Void Shade luyện ở nhà chính (cần Nethershrine như trước, 60 vàng), Anchor Rift nghiên cứu ở nhà chính. Tốc chạy của Void Shade 350 → 450.
+- **Chưa có:** AI cho máy chơi Void, và chỉ số chưa cân bằng.
+- File mới: `vd_assets.py` (model/texture, cần Pillow), `vd_data.py`, `vd_globals.j`, `vd_code.j`, `vd_debug.j`, `vd_debug.py`. Map thử nặng 62 MB.
+
 ### Sửa đòn đánh dùng nhầm vũ khí phụ (sát thương rất bé)
 
 Mỗi unit WC3 có 2 vũ khí. Game dùng vũ khí 1 nếu nhắm được mục tiêu, không thì dùng vũ khí 2. Script và dữ liệu map chỉ chỉnh vũ khí 1 (sát thương, các mốc tăng sức mạnh), nên unit nào phải dùng vũ khí 2 thì đánh bằng chỉ số gốc rất thấp.

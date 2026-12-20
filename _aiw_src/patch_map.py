@@ -21,6 +21,7 @@ def patch_script(j):
     assert 'function AW_Init' not in j, 'already patched'
     glob += open(os.path.join(HERE, 'dn_globals.j')).read()
     glob += 'hashtable LV_HT = null\ngroup LV_RH = null\n'
+    glob += open(os.path.join(HERE, 'hl_globals.j')).read()
     j = sub1(j, '\nendglobals\n', '\n' + glob + 'endglobals\n')
     j = sub1(j, '\nfunction CM_Slow2 takes nothing returns nothing\n', '\n' + code + '\nfunction CM_Slow2 takes nothing returns nothing\n')
     # hero limit (all sources) goes before CH_Hire, which uses it for the AI's recruits
@@ -451,6 +452,11 @@ def build(src, dst, label=None):
     # altar / tavern heroes: their innates, the slow and the other helpers, the Slowed buff (bz_data.py)
     import bz_data
     replace['war3map.w3a'], replace['war3map.w3h'] = bz_data.apply(replace['war3map.w3a'], replace['war3map.w3h'])
+    # 2026-12-20: every hero an altar trains or a Hall sells requires the hero slot RHL1, which hl_code.j opens and
+    # closes, so the game greys the hero buttons out at the limit (hl_data.py)
+    import hl_data
+    w3q = replace.get('war3map.w3q') or (m.read('war3map.w3q') if 'war3map.w3q' in m.listfile() else None)
+    replace['war3map.w3u'], replace['war3map.w3q'], _ = hl_data.apply(replace['war3map.w3u'], w3q)
     # hero spells grow with the main attribute (ss_data.py) - last, so it sees every ability the layers above made
     import ss_data
     j, n_ss = ss_data.inject(replace['war3map.j'].decode('utf-8'), replace['war3map.w3a'])
@@ -475,6 +481,23 @@ def build(src, dst, label=None):
     j, n_pz = pz_data.merge(j, pz_left)
     for line in pz_left:
         print('note: pause guard: ' + line)
+    # 2026-12-20: the Void, a 5th race picked with Handicap 90% in the lobby (vd_data.py, vd_code.j, vd_assets.py;
+    # tested in AIWarDebug through vd_debug.py, which shares inject() / unfix_players() with this step)
+    import vd_debug, vd_data, vd_assets
+    j = vd_debug.inject(j, debug=False)
+    w3q = replace.get('war3map.w3q') or (m.read('war3map.w3q') if 'war3map.w3q' in m.listfile() else None)
+    (replace['war3map.w3a'], replace['war3map.w3u'], replace['war3map.w3q'], replace['war3map.w3b']) = vd_data.apply(
+        replace['war3map.w3a'], replace['war3map.w3u'], w3q, replace.get('war3map.w3b') or m.read('war3map.w3b'))
+    # the Void heroes need the hero slot too: hl_data again (idempotent)
+    replace['war3map.w3u'], replace['war3map.w3q'], _ = hl_data.apply(replace['war3map.w3u'], replace['war3map.w3q'])
+    replace['war3map.w3i'] = vd_debug.unfix_players(m.read('war3map.w3i'))
+    vd_files = vd_assets.files()
+    probs = vd_assets.check(vd_files)
+    if probs:
+        raise SystemExit('Void model problems:\n  ' + '\n  '.join(probs[:30]))
+    for k in sorted(vd_files):
+        replace['war3map.imp'] = vw_data.imp_add(replace['war3map.imp'], k)
+    replace.update(vd_files)
     replace['war3map.j'] = j.encode('utf-8')
     if not kx_data.have_files():
         print('note: the spell maps in %s are missing - Xavius\'s spells use built-in models' % kx_data.SKILL)
@@ -485,7 +508,7 @@ def build(src, dst, label=None):
     for r in ('human', 'orc', 'undead', 'elf'):
         replace['Scripts\\%s.ai' % r] = open(os.path.join(HERE, 'out', r + '.ai'), 'rb').read()
     if label:
-        w3i = m.read('war3map.w3i')
+        w3i = replace.get('war3map.w3i') or m.read('war3map.w3i')
         old = re.search(r'call SetMapName\("([^"]+)"\)', j).group(1)
         new = label + ' ' + old
         w3i, j2, _ = rename(w3i, j, m.data[:512], old, new)

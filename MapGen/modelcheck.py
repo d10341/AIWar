@@ -2,8 +2,9 @@
 invisible in the sandbox and nothing in the build noticed).
 
 check(imports) -> list of problems; build_map.py and testmap.py stop the build when it is not empty.
-  MDX   'MDLX' + version 800; every layer's texture id and every geoset's material id in range; a material must not
-        use an empty, non-replaceable texture; every texture path must be imported or be a game file (gamedata).
+  MDX   'MDLX' + version 800; every layer's texture id and every geoset's material id in range; faces, vertex groups
+        and bone lists of each geoset in range (_geoset_problems); no texture of the list may be empty and
+        non-replaceable, used or not; every used texture path must be imported or be a game file (gamedata).
   BLP   BLP1 alpha bits 0 / 1 / 4 / 8 (JPEG: 0..8); power-of-two size; every mipmap inside the file.
 merge(imports, new, who) replaces imports.update(): the same archive name twice with different bytes is an error
 (update() used to overwrite silently).
@@ -19,6 +20,26 @@ def _chunks(d):
         tag, size = d[p:p + 4], struct.unpack_from('<I', d, p + 4)[0]
         yield tag, d[p + 8:p + 8 + size]
         p += 8 + size
+
+
+def _geoset_problems(name, gi, arr):
+    """index ranges inside one geoset: faces -> vertices, vertices -> bone groups (GNDX), groups -> MATS.  A Reforged
+    export can leave GNDX full of 255 placeholders (its weights are in SKIN); the game reads past the groups and
+    crashes when the unit appears (Void Golem, 2026-12-20)."""
+    out = []
+    nv = arr[b'VRTX'][0]
+    pv = arr[b'PVTX']
+    if pv[0] and max(struct.unpack('<%dH' % pv[0], pv[1])) >= nv:
+        out.append('%s: geoset %d has a face on a vertex past its %d vertices' % (name, gi, nv))
+    if arr[b'GNDX'][0] != nv:
+        out.append('%s: geoset %d has %d vertex groups for %d vertices' % (name, gi, arr[b'GNDX'][0], nv))
+    ng = arr[b'MTGC'][0]
+    if arr[b'GNDX'][1] and max(arr[b'GNDX'][1]) >= ng:
+        out.append('%s: geoset %d vertex group %d of %d (bone weights not converted)'
+                   % (name, gi, max(arr[b'GNDX'][1]), ng))
+    if ng and sum(struct.unpack('<%dI' % ng, arr[b'MTGC'][1])) != arr[b'MATS'][0]:
+        out.append('%s: geoset %d group sizes do not add up to its %d bones' % (name, gi, arr[b'MATS'][0]))
+    return out
 
 
 def mdx_problems(name, d, have):
@@ -60,14 +81,18 @@ def mdx_problems(name, d, have):
                 g = body[p + 4:p + gsize]
                 q = 0
                 ok = True
+                arr = {}
                 for t, w in ((b'VRTX', 12), (b'NRMS', 12), (b'PTYP', 4), (b'PCNT', 4), (b'PVTX', 2), (b'GNDX', 1),
                              (b'MTGC', 4), (b'MATS', 4)):
                     if g[q:q + 4] != t:
                         ok = False
                         break
-                    q += 8 + struct.unpack_from('<I', g, q + 4)[0] * w
+                    n = struct.unpack_from('<I', g, q + 4)[0]
+                    arr[t] = (n, g[q + 8:q + 8 + n * w])
+                    q += 8 + n * w
                 if ok:
                     geos.append(struct.unpack_from('<I', g, q)[0])
+                    out += _geoset_problems(name, len(geos) - 1, arr)
                 if gsize <= 0:
                     break
                 p += gsize
@@ -81,10 +106,15 @@ def mdx_problems(name, d, have):
     for g, m in enumerate(geos):
         if m >= len(mats):
             out.append('%s: geoset %d uses material %d of %d' % (name, g, m, len(mats)))
+    for t, (rid, path) in enumerate(texs):
+        # the game loads every texture of the list, used or not: Prime Worldsoul Azeroth (2026-12-20) had one
+        # unused empty entry and stayed invisible in game, the only model of the maps with one
+        if rid == 0 and not path:
+            out.append('%s: texture %d is empty and not replaceable' % (name, t))
     for t in sorted(used):
         rid, path = texs[t]
         if rid == 0 and not path:
-            out.append('%s: texture %d is empty and not replaceable (used by a material)' % (name, t))
+            continue
         elif rid == 0 and not have(path):
             out.append('%s: texture %r is neither imported nor a game file' % (name, path))
     return out
