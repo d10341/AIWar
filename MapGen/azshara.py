@@ -2,7 +2,7 @@
 
 Two forms (one hero, a permanent morph like Xal'atath's Voidflame stance, voidflame.py):
   H0MA  Queen Azshara, night elf form (dark navy hair)          levels 1..10
-  H0MB  Queen Azshara, Light of Lights - Highborne form (silver-white hair), after she beats Lady Malande's trial
+  H0MB  Queen Azshara, Light of Lights - Highborne form, after she beats Lady Malande's trial
 AGI hero (AGI 24 +3.3 / STR 18 +2.0 / INT 15 +1.5; INT until 2026-12-05), ranged 600, night elf race.
 
   Q Eruption of the Well      (DD pack Frost Eruption)  an orb of the Well arcs 2 s to the target point and erupts
@@ -15,7 +15,9 @@ AGI hero (AGI 24 +3.3 / STR 18 +2.0 / INT 15 +1.5; INT until 2026-12-05), ranged
   Level 10: the trial of Lady Malande (like Varian's Emperor of Mankind); her loot I180..I186 (Shards / Crown).
 
 Models (the user's downloads, read as data only):
-  Queen Azshara (Highborne and night elf ver)  model WazzapMama, icons Scias
+  Queen Azshara (Highborne and night elf ver)  model WazzapMama (night elf form), icons Scias
+  Highborn Azshara (Sponsored by Choomba)       Highborne form since 2026-12-20: vindorei, Choomba, The Nightraven
+                                                (the Nightraven Edit), a Reforged model made classic at build time
   Lady Malande                                  Sarsaparilla, Blizzard Entertainment (repaired at build time)
   DD Universal Pack v5.1c                       Frost Eruption, Bubble Blast, Terror Blade icons
   Sacrificial Divinity v1.0                     Spell Marker TC
@@ -60,14 +62,11 @@ ICON_MAL = P + 'BTNSorceress.blp'
 
 # (archive name, source file) - the hero models and their textures, renamed into war3mapImported\<hero>\
 _NE = os.path.join(AZ_DIR, 'azshara nightelf ver')
-_HB = os.path.join(AZ_DIR, 'Queen Azshara (Highborne)')
 _IC = os.path.join(AZ_DIR, 'assets', 'BTNAzshara')
 TEX_NE = {'azshara.blp': IMP + 'Azshara' + B1 + 'AzsharaNE.blp', 'leg.blp': IMP + 'Azshara' + B1 + 'LegNE.blp'}
-TEX_HB = {'azshara2.blp': IMP + 'Azshara' + B1 + 'AzsharaHB.blp', 'leg2.blp': IMP + 'Azshara' + B1 + 'LegHB.blp'}
 TEX_ML = {'ladymalande%d.blp' % k: IMP + 'Malande' + B1 + 'LadyMalande%d.blp' % k for k in range(1, 7)}
 SOURCES = {
     'ne_mdx': os.path.join(_NE, 'Azshara.mdx'), 'ne_tex': os.path.join(_NE, 'Azshara.blp'), 'ne_leg': os.path.join(_NE, 'Leg.blp'),
-    'hb_mdx': os.path.join(_HB, 'Azshara2.mdx'), 'hb_tex': os.path.join(_HB, 'Azshara2.blp'), 'hb_leg': os.path.join(_HB, 'Leg2.blp'),
     'icon_ne': os.path.join(_IC, 'BTNAzshara', 'BTNAzshara.blp'),
     'icon_hb': os.path.join(_IC, 'BTNHeroAzshara', 'BTNHeroAzshara.blp'),
     'icon_hb_dis': os.path.join(_IC, 'BTNHeroAzshara', 'DISBTNHeroAzshara.blp'),
@@ -297,26 +296,6 @@ def retexture(mdx, mapping, empty_to=None):
     return bytes(d), fixed
 
 
-def drop_alternate(mdx):
-    """A morphed unit (ANrg, like any Eme morph) plays the sequences tagged 'Alternate'. The Highborne model is a WoW
-    port whose 'Stand Alternate' / 'Walk Alternate' / 'Walk Alternate Fast' are a hunched sneaking walk (user,
-    2026-12-05: Azshara Highborne walks hunched). They are renamed 'Cinematic ...' (never picked in game; slim.py
-    drops them), so the morphed form plays the upright Stand / Walk."""
-    d = bytearray(mdx)
-    n = 0
-    for tag, off, size in _chunks(d):
-        if tag != b'SEQS':
-            continue
-        for i in range(off, off + size, 132):
-            name = bytes(d[i:i + 80]).split(b'\0')[0].decode('latin1')
-            if 'alternate' in name.lower().split():
-                new = ('Cinematic ' + name.replace('Alternate', 'Alt')).encode('latin1')[:79]
-                d[i:i + 80] = new + bytes(80 - len(new))
-                n += 1
-    assert n, 'no Alternate sequences found'
-    return bytes(d)
-
-
 def hide_layers(mdx, tex_ids):
     """the layers that use one of tex_ids become blended with alpha 0 (an invisible helper quad)"""
     d = bytearray(mdx)
@@ -417,9 +396,147 @@ def _sources():
     return out
 
 
+# ---- the Highborne form (2026-12-20, user: Highborne Azshara has a new model): "Highborn Azshara (Sponsored by
+# Choomba)", the Nightraven Edit and its portrait. A Reforged (1200) model: _aiw_src/vd_assets.reforged makes it classic
+# (LOD 0 meshes, diffuse + emissive only, DDS -> palette BLP of at most HB_CAP). Its eyes and its gold jewellery read
+# two Reforged game textures 1.31 lacks (Druid of the Claw, Warden): they get a plain glow / gold texture here, the
+# eyes unshaded. The portrait's background quad (Portrait_BG) turns black. The converted files are kept in the repo
+# (assets/azshara/highborne, with a stamp of the sources) so a build without the download, or without Pillow, works.
+HB_DIR = os.path.join(M, 'Highborn Azshara (Sponsored by Choomba)')
+HB_SRC = os.path.join(HB_DIR, 'Highborne Azshara (Nightraven Edit)', 'Highborne_Azshara.mdx')
+HB_POR_SRC = os.path.join(HB_DIR, 'Highborne Azshara Portrait (Nightraven Edit)', 'Highborne_Azshara_Portrait.mdx')
+HB_VENDOR = os.path.join(VENDOR, 'highborne')
+PORTRAIT_HB = MODEL_HB[:-4] + '_portrait.mdx'
+HB_CAP = 512
+HB_EYES = IMP + 'Azshara' + B1 + 'AzsharaHB_Eyes.blp'
+HB_GOLD = IMP + 'Azshara' + B1 + 'AzsharaHB_Gold.blp'
+HB_CONVERT = 1      # raise when the conversion changes, so the vendored copies are made again
+
+
+def _hb_stamp():
+    import hashlib
+    aiw = os.path.join(os.path.dirname(VENDOR), '..')
+    h = hashlib.sha1(('%d %d' % (HB_CONVERT, HB_CAP)).encode())
+    for f in (HB_SRC, HB_POR_SRC):
+        with open(f, 'rb') as fh:
+            h.update(fh.read())
+        d = os.path.dirname(f)
+        for n in sorted(os.listdir(d)):
+            h.update(('%s %d;' % (n.lower(), os.path.getsize(os.path.join(d, n)))).encode())
+    for f in (os.path.join(aiw, 'vd_assets.py'), os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mdxdown.py')):
+        with open(f, 'rb') as fh:
+            h.update(fh.read().replace(b'\r\n', b'\n'))
+    return h.hexdigest()
+
+
+def _unshaded(mdx, tex_path):
+    """every layer of a version-800 model that reads tex_path drawn unshaded (a glow: full brightness at night too)"""
+    import mdxdown
+    ch = list(mdxdown._chunks(mdx))
+    texs = dict(ch).get(b'TEXS', b'')
+    ids = {i for i in range(len(texs) // 268)
+           if texs[i * 268 + 4:i * 268 + 264].split(b'\0')[0].decode('latin1').lower() == tex_path.lower()}
+    out = b'MDLX'
+    for tag, body in ch:
+        if tag == b'MTLS':
+            b = bytearray(body)
+            p = 0
+            while p < len(b):
+                inc = struct.unpack_from('<I', b, p)[0]
+                assert b[p + 12:p + 16] == b'LAYS'
+                q = p + 20
+                for _ in range(struct.unpack_from('<I', b, p + 16)[0]):
+                    if struct.unpack_from('<I', b, q + 12)[0] in ids:
+                        struct.pack_into('<I', b, q + 8, struct.unpack_from('<I', b, q + 8)[0] | 1)
+                    q += struct.unpack_from('<I', b, q)[0]
+                p += inc
+            body = bytes(b)
+        out += mdxdown._chunk(tag, body)
+    return out
+
+
+def _hb_convert():
+    """the Highborne model, its portrait and their textures from the download (needs Pillow)"""
+    import sys
+    aiw = os.path.normpath(os.path.join(os.path.dirname(VENDOR), '..'))
+    if aiw not in sys.path:
+        sys.path.append(aiw)
+    import vd_assets as VA
+    from PIL import Image
+    eyes = Image.new('RGBA', (32, 32), (232, 240, 255, 255))     # night elf eyes: a silver-white glow
+    gold = Image.new('RGBA', (64, 64))
+    for y in range(64):                                           # gold, light at the top, darker below, a soft sheen
+        for x in range(64):
+            f = y / 63.0
+            k = 0.12 * (1 - abs(x - 31.5) / 31.5)
+            gold.putpixel((x, y), tuple(int(min(255, c0 + (c1 - c0) * f + 255 * k))
+                                        for c0, c1 in ((250, 168), (214, 118), (128, 44))) + (255,))
+    imp = IMP + 'Azshara' + B1
+    subst = {'nightelf_druidoftheclaw_main_diffuse.tif': eyes, 'nightelf_herowarden_main_diffuse.tif': gold,
+             'portrait_bg_diffuse.tif': 'Textures' + B1 + 'Black32.blp'}
+    miss = []
+    mdl, tex = VA.reforged(HB_SRC, 'AzsharaHB', HB_CAP, miss, imp=imp, subst=subst)
+    por, ptex = VA.reforged(HB_POR_SRC, 'AzsharaHB', HB_CAP, miss, imp=imp, subst=subst)
+    if miss:
+        raise SystemExit('Highborne Azshara: textures not found: %s' % miss)
+    ren = {}
+    for k in list(tex) + list(ptex):
+        if 'druidoftheclaw' in k.lower():
+            ren[k.lower()] = HB_EYES
+        elif 'herowarden' in k.lower():
+            ren[k.lower()] = HB_GOLD
+        else:
+            ren.setdefault(k.lower(), k)      # the portrait reads the model's textures (MPQ names ignore case)
+    files = {}
+    for d in (tex, ptex):
+        for k, v in d.items():
+            files.setdefault(ren[k.lower()], v)
+
+    def fix(mdx):
+        paths = {i: ren[t.lower()] for i, t in enumerate(VA.textures(mdx)) if t.lower() in ren}
+        return _unshaded(VA.set_texture_paths(mdx, paths), HB_EYES)
+    files[MODEL_HB] = fix(mdl)
+    files[PORTRAIT_HB] = fix(por)
+    return files
+
+
+def _highborne():
+    """archive name -> bytes for the Highborne form: converted again when the download (or the converter) differs from
+    the vendored copies, else the vendored copies"""
+    stampf = os.path.join(HB_VENDOR, 'stamp.txt')
+    if os.path.isfile(HB_SRC) and os.path.isfile(HB_POR_SRC):
+        stamp = _hb_stamp()
+        old = open(stampf).read().strip() if os.path.isfile(stampf) else ''
+        if old != stamp:
+            try:
+                files = _hb_convert()
+            except ImportError as e:
+                if not old:
+                    raise
+                print('Highborne Azshara: cannot convert the download (%s); the vendored copies are used' % e)
+            else:
+                os.makedirs(HB_VENDOR, exist_ok=True)
+                for n in os.listdir(HB_VENDOR):
+                    os.remove(os.path.join(HB_VENDOR, n))
+                for k, v in files.items():
+                    with open(os.path.join(HB_VENDOR, k.split(B1)[-1]), 'wb') as fh:
+                        fh.write(v)
+                with open(stampf, 'w') as fh:
+                    fh.write(stamp + '\n')
+    out = {}
+    for n in sorted(os.listdir(HB_VENDOR)):
+        if n != 'stamp.txt':
+            with open(os.path.join(HB_VENDOR, n), 'rb') as fh:
+                out[IMP + 'Azshara' + B1 + n] = fh.read()
+    return out
+
+
 def load_missing():
-    return [p if inner is None else '%s (%s)' % (p, inner) for name, p, inner in _sources()
-            if not os.path.isfile(p) and not os.path.isfile(_vendored(name))]
+    out = [p if inner is None else '%s (%s)' % (p, inner) for name, p, inner in _sources()
+           if not os.path.isfile(p) and not os.path.isfile(_vendored(name))]
+    if not (os.path.isfile(HB_SRC) and os.path.isfile(HB_POR_SRC)) and not os.path.isfile(os.path.join(HB_VENDOR, 'AzsharaHB.mdx')):
+        out.append(HB_SRC)
+    return out
 
 
 def _read_all():
@@ -461,11 +578,9 @@ def load():
 
     out = {}
     out[MODEL_NE] = retexture(rd('ne_mdx'), TEX_NE)[0]
-    out[MODEL_HB] = drop_alternate(retexture(rd('hb_mdx'), TEX_HB)[0])
+    out.update(_highborne())
     out[TEX_NE['azshara.blp']] = fix_abits(rd('ne_tex'))
     out[TEX_NE['leg.blp']] = fix_abits(rd('ne_leg'))
-    out[TEX_HB['azshara2.blp']] = fix_abits(rd('hb_tex'))
-    out[TEX_HB['leg2.blp']] = fix_abits(rd('hb_leg'))
     # Lady Malande: material 0 used an empty, non-replaceable texture (the suspect for her invisible model in the
     # sandbox, 2026-12-04): it becomes Textures\white.blp on a blended layer with alpha 0 (a helper quad)
     ml, fixed = retexture(rd('ml_mdx'), TEX_ML, empty_to='Textures' + B1 + 'white.blp')

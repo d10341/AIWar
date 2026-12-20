@@ -2,6 +2,18 @@
 
 ## 2026-12-20
 
+### Queen Azshara: model Highborne mới
+
+Dạng Highborne (H0MB, sau khi thắng khảo nghiệm Lady Malande) đổi sang model **Highborn Azshara (Sponsored by Choomba)**, bản **Nightraven Edit** (vindorei, Choomba, The Nightraven), kèm chân dung riêng. Dạng night elf (H0MA) giữ model cũ. Chưa thử trong game.
+
+- Model là bản Reforged 1200. `_aiw_src\vd_assets.reforged()` nay đọc được bản 1100/1200 (`v1100_to_1000`), tìm texture cạnh model trước, và nhận texture thay thế (`subst`).
+- Mắt và trang sức dùng hai texture của game Reforged mà 1.31 không có (Druid of the Claw, Warden): mắt thành màu bạc phát sáng (vẽ không bóng), trang sức thành màu vàng. Tấm nền của chân dung thành màu đen.
+- Texture DDS đổi sang BLP, cạnh dài nhất tối đa 512.
+- Bản đã chuyển nằm trong `_aiw_src\assets\azshara\highborne\` kèm `stamp.txt`. Build chỉ chuyển lại khi model tải về hoặc bộ chuyển đổi thay đổi; máy không có thư mục tải về hoặc không có Pillow dùng bản đã lưu.
+- Bỏ model Highborne cũ (Azshara2) và `drop_alternate`: model mới không có hoạt ảnh "Alternate" đi khom.
+- Build: bước slim (chế độ "max") vẫn hạ texture tướng còn tối đa 256. `sizes.py` tự đổi tỉ lệ H0MB từ 0,93 lên 1,13 vì thân model mới thấp hơn, nên chiều cao trên màn hình như trước.
+- Đã dựng lại từ MapGen cả 12 map và sandbox (đều qua kiểm tra script và kiểm tra model). So với bản trước, chỉ các file Azshara, `war3map.imp` và tỉ lệ H0MB trong `war3map.w3u` thay đổi; mỗi map nặng thêm khoảng 0,2 MB.
+
 ### Tộc Void (đã vào cả 12 map)
 
 Tộc thứ 5, chọn ở sảnh bằng **Handicap 90%** (chỉ người chơi; Handicap trả về 100% khi vào trận). Đã thử qua 10 bản map thử (`_aiw_src\vd_debug.py`), nay `patch_map.build()` đưa vào cả 12 map (`vd_debug.inject(debug=False)`, `vd_data.apply`, `vd_assets`; map nặng thêm khoảng 19 MB, cờ khóa Handicap 0x20 của w3i được bỏ). Lệnh thử (`-vgold`...) và log chỉ có trong map thử; `vd_debug.py` chạy trên map đã có Void thì chỉ thêm phần thử. Chưa có AI cho tộc Void. Model Void đọc từ `E:\War3\Model\Void`, chưa chép vào `assets\`, nên máy khác chưa build lại được phần này. Log gỡ lỗi của giới hạn tướng gọi qua biến `HL_NoteFn` (chỉ map thử đặt), để bước kiểm tra ExecuteFunc của build không báo thiếu hàm.

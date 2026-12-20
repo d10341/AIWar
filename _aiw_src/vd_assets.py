@@ -176,6 +176,48 @@ def drop_corn(data):
     return out
 
 
+def v1100_to_1000(data):
+    """a version 1100 / 1200 model (newer Reforged editors, e.g. Highborne Azshara) in the version 1000 layout the rest of
+    this file and mdxdown read: there a layer lists its textures itself (hd flag, count, (texture id, semantic) pairs),
+    in 1000 an HD material has a shader name and one layer per texture. Only the materials and VERS differ."""
+    import mdxdown as M
+    ch = list(M._chunks(data))
+    ver = next(struct.unpack('<I', b)[0] for t, b in ch if t == b'VERS')
+    if ver <= 1000:
+        return data
+    out = b'MDLX'
+    for tag, body in ch:
+        if tag == b'VERS':
+            body = struct.pack('<I', 1000)
+        elif tag == b'MTLS':
+            nb, p = b'', 0
+            while p < len(body):
+                inc, prio, flags = struct.unpack_from('<III', body, p)
+                assert body[p + 12:p + 16] == b'LAYS', 'material layout'
+                n = struct.unpack_from('<I', body, p + 16)[0]
+                q = p + 20
+                lays, hd = [], False
+                for _ in range(n):
+                    linc = struct.unpack_from('<I', body, q)[0]
+                    L = body[q:q + linc]
+                    flag, cnt = struct.unpack_from('<II', L, 52)
+                    tracks = L[60 + 8 * cnt:]
+                    assert b'KMTF' not in tracks, 'texture tracks'
+                    ids = [struct.unpack_from('<I', L, 60 + 8 * k)[0] for k in range(cnt)] or [struct.unpack_from('<I', L, 12)[0]]
+                    hd = hd or (flag == 1 and cnt > 1)
+                    for k, tid in enumerate(ids):
+                        b = L[4:12] + struct.pack('<I', tid) + L[16:52] + (tracks if k == 0 else b'')
+                        lays.append(struct.pack('<I', 4 + len(b)) + b)
+                    q += linc
+                shader = (b'Shader_HD_DefaultUnit' if hd else b'').ljust(80, b'\0')
+                m = struct.pack('<II', prio, flags) + shader + b'LAYS' + struct.pack('<I', len(lays)) + b''.join(lays)
+                nb += struct.pack('<I', 4 + len(m)) + m
+                p += inc
+            body = nb
+        out += M._chunk(tag, body)
+    return out
+
+
 def hd_to_sd(data):
     """HD materials (a shader name) -> plain materials with only their first layer (the diffuse map)"""
     import mdxdown as M
@@ -311,8 +353,13 @@ def _stock(path):
 
 
 def _find_texture(model_file, tex):
-    """the pack file for a texture path a model names, nearest to the model first"""
-    cands = _pack_index().get(tex.replace('/', '\\').split('\\')[-1].lower(), [])
+    """the pack file for a texture path a model names: next to the model, else in the pack, nearest first"""
+    base = tex.replace('/', '\\').split('\\')[-1].lower()
+    here = os.path.dirname(model_file)
+    for f in (os.listdir(here) if os.path.isdir(here) else []):
+        if f.lower() == base:
+            return os.path.join(here, f)
+    cands = _pack_index().get(base, [])
     if not cands:
         return None
     d = os.path.dirname(model_file)
@@ -480,14 +527,17 @@ def fix_extents(data):
 TEX_EXT = ('.dds', '.tif', '.tga', '.png')
 
 
-def reforged(rel, name, cap, missing):
+def reforged(rel, name, cap, missing, imp=IMP, subst=None):
     """a Reforged (900/1000) model as a classic one: popcorn emitters dropped, only the LOD 0 meshes, HD materials cut
     to their diffuse layer (the emissive map added onto it), version 800, extents from the vertices; every DDS / TIF
-    texture it still uses becomes a palette BLP of at most cap x cap. -> (model bytes, {archive path: BLP bytes})"""
+    texture it still uses becomes a palette BLP of at most cap x cap, named imp + name_texture.blp (rel may be an
+    absolute path: other heroes use it too). subst: {texture file name in lower case: an image to use instead, or a
+    game texture path} for textures neither the pack nor the game has (Reforged-only game textures).
+    -> (model bytes, {archive path: BLP bytes})"""
     from PIL import ImageChops
     import mdxdown
     src = os.path.join(PACK, rel)
-    d0 = open(src, 'rb').read()
+    d0 = v1100_to_1000(open(src, 'rb').read())
     tex0 = textures(d0)
     mats = material_textures(d0)
     lods = geoset_lods(d0)
@@ -508,13 +558,17 @@ def reforged(rel, name, cap, missing):
         t = tex0[i] if i < len(tex0) else ''
         if not t or not t.lower().endswith(TEX_EXT):
             continue
-        f = _find_texture(src, t)
-        if f is None:
+        sub = (subst or {}).get(t.replace('/', '\\').split('\\')[-1].lower())
+        if isinstance(sub, str):
+            paths[i] = sub
+            continue
+        f = None if sub is not None else _find_texture(src, t)
+        if f is None and sub is None:
             if not t.replace('\\', '/').lower().startswith(('units/', 'textures/', 'doodads/')):
                 missing.append('%s -> %s' % (name, t))
             continue                # a Reforged game texture (Azeroth borrows three): the main diffuse stands in
-        im = _open_image(f).convert('RGBA')
-        if i in emissive:
+        im = (sub if sub is not None else _open_image(f)).convert('RGBA')
+        if i in emissive and sub is None:
             fe = _find_texture(src, tex0[emissive[i]])
             if fe:
                 em = _open_image(fe).convert('RGB').resize(im.size)
@@ -523,7 +577,7 @@ def reforged(rel, name, cap, missing):
                 im = rgb
         w, h = im.size
         k = min(1.0, float(cap) / max(w, h))
-        arc = IMP + '%s_%s.blp' % (name, os.path.splitext(os.path.basename(t.replace('/', '\\')))[0])
+        arc = imp + '%s_%s.blp' % (name, os.path.splitext(os.path.basename(t.replace('/', '\\')))[0])
         blps[arc] = blp_encode(im, (max(1, int(w * k)), max(1, int(h * k))))
         paths[i] = arc
     first = next(iter(blps.values()), None) and next(iter(blps))
