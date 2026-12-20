@@ -468,6 +468,13 @@ def build(src, dst, label=None):
     j, n_rg = rg_data.merge(j, rg_left)
     for line in rg_left:
         print('note: map-wide region: ' + line)
+    # 2026-12-20: every pause goes through PZ_Ex / PZ_P (pz_data.py), and a hold of a player's unit that is 20 s old
+    # is lifted and noted - heroes were sometimes left standing for good with an empty command card
+    import pz_data
+    pz_left = []
+    j, n_pz = pz_data.merge(j, pz_left)
+    for line in pz_left:
+        print('note: pause guard: ' + line)
     replace['war3map.j'] = j.encode('utf-8')
     if not kx_data.have_files():
         print('note: the spell maps in %s are missing - Xavius\'s spells use built-in models' % kx_data.SKILL)

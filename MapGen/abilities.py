@@ -54,6 +54,12 @@ ABILITIES = [
     ('A2V5', 'AIfb', 'Voidflame Splash', {'Idam': 12.0, 'aare': 200.0,                         # Ember (xalatath.py)
                                          'amat': 'Abilities\\Spells\\Undead\\OrbOfDeath\\OrbOfDeathMissile.mdl'}),
     ('A00B', 'AIsp', 'Break the Seal', {'Ispi': 0.0, 'adur': 0.01, 'ahdu': 0.01, 'acdn': 0.0}),   # zovaal.py
+    # Frozen Heart Orb (I02F), 12-20: it carried the stock Orb of Freezing (AIzb), whose freeze (buff Bfre) lasts 0 s,
+    # which the game takes as for ever - every hit froze the target until it died: the heroes that stood still with an
+    # empty command card (12-19), caught by the debug map on 12-20. Now an item Bash: a chance to freeze (the BPSE
+    # stun, which always wears off) for a set time.
+    ('A00C', 'AIbx', 'Frozen Heart Orb (freeze)', {'Hbh1': 20.0, 'Hbh3': 25.0, 'adur': 1.5, 'ahdu': 1.0,
+                                                   'atar': 'air,ground'}),
     ('A00A', 'AIsp', 'Avatar of Ragnaros', {'Ispi': 0.0, 'adur': 0.01, 'ahdu': 0.01, 'acdn': 600.0}),
     ('A0U1', 'AHtb', 'Boulder Toss', {
         'aher': 0, 'alev': 1, 'Htb1': 250.0, 'adur': 1.5, 'ahdu': 1.0, 'acdn': 8.0, 'amcs': 50, 'aran': 700.0,

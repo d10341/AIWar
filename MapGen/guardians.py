@@ -27,6 +27,7 @@ The models (E:\\War3\\Model\\Guardian, by Xelos and tianma; the Progenitor by Mi
 all scaled to the same height above the head (TARGET), higher than the biggest golem of the map (the Vault Titan, n002,
 RockGolem x 1.7: 320).
 Sandbox (testmap.py, page 'Guardians'): inject(auto=False) - no clock; buttons start every part.
+Perfect Counter was softened on 12-20 after a game report (see the COUNTER_ numbers).
 Untested in game: all of it.
 """
 import os
@@ -80,8 +81,9 @@ INFO = {
     2: 'Chaotic Core (Fire: splash / Frenzy: fast attacks / Quake: slowing hits, a new one every 8 s) - Eruption - '
        'Chaos Brand (two foes explode after 4 s) - Maelstrom (pulls, then slams) - at half life: Cataclysm, then it '
        'rages.',
-    3: 'Equilibrium (no hit takes more than 5% of its life) - Perfect Counter (hitting it reflects and stuns) - Edict '
-       'of Silence - Chains of Law - from half life: Verdict of Order, leave the golden circle!',
+    3: 'Equilibrium (no hit takes more than 5% of its life) - Perfect Counter (2.5 s: it takes half damage and sends '
+       'each blow back - armor and spell resistance count - and stuns once) - Edict of Silence - Chains of Law - '
+       'from half life: Verdict of Order, leave the golden circle!',
     4: "Gilded Harvest (cleave; your fallen rise for it) - Reaper's Mark (reaps the weakest hero) - Gilded Sweep - "
        'Gilded Coffin (seals a second hero away) - at half life: Final Harvest.',
     5: 'Light (heroes miss 30%, it heals) / Void (burns mana, Void Bolts), switching every 15 s - Planetfall - from '
@@ -113,7 +115,11 @@ BRAND_RANGE, BRAND_DELAY, BRAND_R, BRAND_PCT, BRAND_CD, BRAND_WIND = 900.0, 4.0,
 MAEL_R, MAEL_TIME, MAEL_CD, PULL_STEP, SLAM_R, SLAM_PCT = 700.0, 2.0, 13.0, 25.0, 300.0, 0.10
 CATA_RANGE, CATA_DELAY, CATA_R, CATA_PCT, ENRAGE = 900.0, 1.0, 200.0, 0.10, 1.3
 # ---- Order
-COUNTER_R, COUNTER_TIME, COUNTER_CD, COUNTER_MUL, COUNTER_CAP, COUNTER_STUN = 600.0, 3.0, 16.0, 2.0, 0.20, 1.0
+# Perfect Counter (12-20, after a game report: x2 pure damage, up to 20% of life a hit, killed heroes that kept
+# hitting): COUNTER_TAKE of each hit still lands; the blow goes back x COUNTER_MUL, at most COUNTER_CAP of the
+# attacker's life before armor / resistance, as a physical blow for attacks and magic for spells (GV_Reflect)
+COUNTER_R, COUNTER_TIME, COUNTER_CD, COUNTER_MUL, COUNTER_CAP, COUNTER_STUN = 600.0, 2.5, 16.0, 1.0, 0.06, 1.0
+COUNTER_TAKE = 0.5
 EDICT_R, EDICT_TIME, EDICT_PCT, EDICT_CD, EDICT_WIND = 600.0, 3.0, 0.06, 15.0, 1.0
 CHAIN_RANGE, CHAIN_TIME, CHAIN_LEASH, CHAIN_CD, CHAIN_WIND = 900.0, 6.0, 500.0, 14.0, 0.6
 VERDICT_TIME, VERDICT_R, VERDICT_PCT, VERDICT_STUN, VERDICT_CD, VERDICT_TAKE = 5.0, 700.0, 0.35, 2.0, 25.0, 1.5
@@ -662,6 +668,18 @@ endfunction
 
 function GV_HurtPct takes unit t, real pct returns nothing
     call GV_Hurt(GV_Boss, t, GetUnitState(t, UNIT_STATE_MAX_LIFE) * pct)
+endfunction
+
+// Perfect Counter: the blow goes back the way it came - an attack as a physical blow (the attacker's armor counts),
+// anything else as magic (spell resistance counts, spell immunity stops it); never pure damage
+function GV_Reflect takes unit src, unit t, real amount, boolean atk returns nothing
+    if src != null and amount > 0.0 and GV_Alive(t) then
+        if atk then
+            call UnitDamageTarget(src, t, amount, false, false, ATTACK_TYPE_CHAOS, DAMAGE_TYPE_NORMAL, WEAPON_TYPE_WHOKNOWS)
+        else
+            call UnitDamageTarget(src, t, amount, false, false, ATTACK_TYPE_NORMAL, DAMAGE_TYPE_MAGIC, WEAPON_TYPE_WHOKNOWS)
+        endif
+    endif
 endfunction
 
 //---------------------------------------------------------------------------
@@ -2567,7 +2585,6 @@ function GV_OnDamaging takes nothing returns nothing
     if t == GV_Boss and t != null then
         // ---- a guardian is hurt
         if GV_Counter then
-            set d = 0.0
             if GV_Foe(s) and not busy then
                 if not IsUnitInGroup(s, GV_CounterG) then
                     call GroupAddUnit(GV_CounterG, s)
@@ -2575,10 +2592,12 @@ function GV_OnDamaging takes nothing returns nothing
                 endif
                 call GV_FxOn("@REFLECTFX@", s, "chest")
                 set GV_Busy = true
-                call GV_Hurt(GV_Boss, s, RMinBJ(d0 * @COUNTER_MUL@, GetUnitState(s, UNIT_STATE_MAX_LIFE) * @COUNTER_CAP@))
+                call GV_Reflect(GV_Boss, s, RMinBJ(d0 * @COUNTER_MUL@, GetUnitState(s, UNIT_STATE_MAX_LIFE) * @COUNTER_CAP@), atk)
                 set GV_Busy = busy
             endif
-        elseif GV_Kind == 5 and GV_Mode == 0 and atk and IsUnitType(s, UNIT_TYPE_HERO) and GetRandomInt(1, 100) <= @MISS@ then
+            set d = d * @COUNTER_TAKE@
+        endif
+        if GV_Kind == 5 and GV_Mode == 0 and atk and IsUnitType(s, UNIT_TYPE_HERO) and GetRandomInt(1, 100) <= @MISS@ then
             set d = 0.0
             call GV_Text(t, "miss", 255, 255, 200)
         else
@@ -3020,7 +3039,7 @@ def jass(gv, auto=True):
         MAEL_CD=MAEL_CD, PULL_STEP=PULL_STEP, SLAM_R=SLAM_R, SLAM_PCT=SLAM_PCT, CATA_RANGE=CATA_RANGE,
         CATA_DELAY=CATA_DELAY, CATA_R=CATA_R, CATA_PCT=CATA_PCT, ENRAGE=ENRAGE,
         COUNTER_R=COUNTER_R, COUNTER_TIME=COUNTER_TIME, COUNTER_CD=COUNTER_CD, COUNTER_MUL=COUNTER_MUL,
-        COUNTER_CAP=COUNTER_CAP, COUNTER_STUN=COUNTER_STUN, EDICT_R=EDICT_R, EDICT_PCT=EDICT_PCT,
+        COUNTER_CAP=COUNTER_CAP, COUNTER_STUN=COUNTER_STUN, COUNTER_TAKE=COUNTER_TAKE, EDICT_R=EDICT_R, EDICT_PCT=EDICT_PCT,
         EDICT_CD=EDICT_CD, EDICT_WIND=EDICT_WIND, CHAIN_RANGE=CHAIN_RANGE, CHAIN_TIME=CHAIN_TIME,
         CHAIN_LEASH=CHAIN_LEASH, CHAIN_CD=CHAIN_CD, CHAIN_WIND=CHAIN_WIND, VERDICT_TIME=VERDICT_TIME,
         VERDICT_R=VERDICT_R, VERDICT_PCT=VERDICT_PCT, VERDICT_STUN=VERDICT_STUN, VERDICT_CD=VERDICT_CD,

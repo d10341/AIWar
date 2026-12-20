@@ -1,5 +1,69 @@
 ﻿# Changelog
 
+## 2026-12-20
+
+### Tìm ra nguyên nhân tướng kẹt: Frozen Heart Orb đóng băng mục tiêu mãi mãi
+Theo báo lỗi 12-19: "toàn bộ các tướng đều không thể điều khiển được và đứng im, mất toàn bộ bảng điều khiển" và "Kẹt mãi không hết".
+
+**Nguyên nhân** (map debug v5, trận 12-20)
+- Món đồ Frozen Heart Orb (`I02F`, 800 vàng, bán ở chợ) dùng kỹ năng gốc `AIzb` "Orb of Freezing" của game: mỗi đòn đánh đóng băng mục tiêu (hiệu ứng `Bfre`), nhưng thời gian đóng băng là 0 giây cho cả unit lẫn tướng, và game hiểu 0 là mãi mãi. Mục tiêu đứng im, bảng lệnh trống, cờ "bị choáng" bật, cho tới khi chết.
+- Trong trận thử, 3 tướng của máy đồng minh (Illidari Council, Warden, Demon Hunter) bị đóng băng khi đánh nhau với người chơi 8. Trên người chỉ có `Bfre` (có lúc thêm `B1N3` của Nazgrim), và chúng đứng im 2–38 giây tới khi bị giết.
+- Đây không phải lệnh dừng của script, nên bước chống kẹt không gỡ được và không có dòng "AIWar: ..." nào. Các lần dò trước không thấy vì log chưa dò `Bfre`.
+- `AIzb` chỉ có ở món này; không kỹ năng, unit hay đoạn script nào khác trong map gây `Bfre`.
+- Khảo sát trước đó (map debug v1–v4, 12-20): ở 1.31 không chiêu choáng thường nào bật cờ "bị choáng" (Storm Bolt, War Stomp, Bash, Inferno, Cluster Rockets, Impale, ngủ đều dùng kiểu khác), và giải / dừng / đẩy / miễn phép giữa chừng đều hồi phục bình thường.
+
+**Cách sửa** (`MapGen/abilities.py`, `MapGen/objects.py`)
+- Kỹ năng mới `A00C` (gốc `AIbx`, Bash của đồ): mỗi đòn có 20% đóng băng (choáng) mục tiêu 1,5 giây, tướng 1 giây, và +25 sát thương. Kiểu choáng này (`BPSE`) luôn tự hết, như bài khảo sát đã cho thấy.
+- Frozen Heart Orb dùng `A00C` thay cho `AIzb`, mô tả mới "Attacks have a 20% chance to freeze the target: 1.5 s (heroes 1 s), +25 damage". Giá, cấp và +3 giáp giữ nguyên. Bash không phải hiệu ứng orb, nên món này giờ dùng chung được với một orb khác.
+
+### Hộ vệ Order (P.F.G. Counter): Perfect Counter dịu lại, phản đòn không còn là sát thương thuần
+Theo phản hồi của người chơi (12-20): phản đòn "đang để dạng damage pure, nên kháng magic hay giáp cao cũng không chặn được", tướng "toàn tự chém tự chết" trong khi boss gần như không mất máu.
+
+**Nguyên nhân**
+- Trong lúc Perfect Counter (3 giây, hồi 16 giây), hộ vệ không nhận sát thương nào. Mỗi đòn trúng nó bị trả lại ×2, tối đa 20% máu tối đa của kẻ đánh, bằng `ATTACK_TYPE_CHAOS` + `DAMAGE_TYPE_UNIVERSAL`: giáp, kháng phép và miễn phép đều không giảm được. Tướng đánh nhanh chết sau khoảng 5 đòn.
+
+**Cách sửa** (`MapGen/guardians.py`)
+- Hàm mới `GV_Reflect`: đòn đánh thường trả lại thành sát thương vật lý (`ATTACK_TYPE_CHAOS` + `DAMAGE_TYPE_NORMAL`, giáp của kẻ đánh giảm được); phép và mọi thứ khác trả lại thành sát thương phép (`ATTACK_TYPE_NORMAL` + `DAMAGE_TYPE_MAGIC`, kháng phép giảm được, miễn phép chặn hẳn).
+- Trả lại ×1 thay vì ×2, mỗi đòn tối đa 6% máu tối đa của kẻ đánh (tính trước giáp / kháng phép) thay vì 20%.
+- Trong lúc phản, hộ vệ vẫn nhận 50% sát thương (trước đây 0%), rồi vẫn qua các luật cũ: lính chỉ gây 50%, Verdict of Order ×1,5, Equilibrium (mỗi đòn tối đa 5% máu của nó).
+- Perfect Counter kéo dài 2,5 giây thay vì 3; hồi chiêu vẫn 16 giây; mỗi kẻ đánh vẫn bị choáng 1 giây một lần mỗi lượt phản.
+- Dòng giới thiệu khi hộ vệ xuất hiện ghi cách phản mới. Scales of Order (đồ rơi từ hộ vệ này) không đổi.
+
+**Build và kiểm tra**
+- 12 map, sandbox và các map trong `backup_original` / `backup_before_aiw` dựng lại, cùng bản sửa Frozen Heart Orb ở mục trên. So với bản đã commit (aa05c52), ngoài phần chống kẹt chỉ đổi: script hộ vệ (hàm `GV_Reflect`, nhánh Perfect Counter, 2,5 giây, dòng giới thiệu), mô tả của `H9G3`, món `I02F` (kỹ năng và mô tả) và kỹ năng mới `A00C`; mọi file khác giống hệt.
+- pjass 13/13 và jasscheck 0 lỗi; các kiểm tra cũ đều đạt (chống kẹt, một vùng phủ toàn map, trigger sát thương, hộ vệ, Dragon Form, hoạt ảnh, Deathwing, các đợt tướng).
+- Map debug `Maps\Download\AIWarDebug\(12)GreatRiver_DEBUG.w3x` (v5) dựng lại từ bản Great River mới.
+- Chưa thử trong game.
+
+### Chống tướng kẹt vĩnh viễn: script không thể giữ một unit của người chơi quá 20 giây
+Theo báo lỗi (12-19): "đôi lúc, toàn bộ các tướng đều không thể điều khiển được và đứng im, mất toàn bộ bảng điều khiển, không skill, không lệnh" và "Kẹt mãi không hết". Chưa tái hiện được lỗi này trong game.
+
+**Đã tìm** (chưa ra nguyên nhân chắc chắn)
+- Trên một unit còn sống, bảng điều khiển trống nghĩa là unit đang bị dừng (`PauseUnit` / `BlzPauseUnitEx`) hoặc bị choáng. Script dừng unit ở 79 chỗ: nghi lễ sau khảo nghiệm, đòn choáng của hộ vệ, đóng băng của Azshara, Mor'Ladim giả chết, mộ băng (khảo nghiệm Sindragosa), Hammer's Wrath của Kyrestia, Zovaal phá ấn, combo của Jan-xi... Mỗi chỗ tự gỡ lần giữ của mình sau đó; nếu đoạn gỡ không chạy thì unit kẹt mãi.
+- Đọc lại từng cặp giữ / gỡ: đều cân. Không có kỹ năng choáng hay ngủ nào có thời gian với tướng bằng 0; không có chỗ nào ẩn `Amov` / `Aatk`, đổi chủ unit, tắt giao diện; các vòng lặp gỡ (`GV_HoldTick`, `AZ_Fast`, đếm ngược nghi lễ) không có phép chia cho 0 hay chỗ chờ làm chết luồng.
+- TEST S (map ghi log mọi lần dừng / gỡ, 20 phút chơi với Alexstrasza, Deathwing, Lich King): khoảng 60 lần tướng bị dừng hay choáng, lần nào cũng được gỡ đúng hạn; tướng không bị kẹt lần nào.
+- TEST P (10 Paladin, 12-20): tướng chết là hết bị dừng, cả hai kiểu (hồi sinh xong đi được ngay); `BlzPauseUnitEx` có đếm nhưng không xuống dưới 0, nên gỡ một unit không bị giữ thì không làm gì; `IsUnitPaused` chỉ thấy `PauseUnit`. Giả thuyết "tướng chết lúc đang bị choáng rồi hồi sinh vẫn kẹt" bị loại.
+
+**Cách chống** (file mới `_aiw_src/pz_data.py`, bước cuối của build, sau `rg_data.merge`)
+- Mọi `call BlzPauseUnitEx(u, b)` thành `call PZ_Ex(u, b, "<tên hàm>")`, mọi `call PauseUnit(u, b)` thành `call PZ_P(u, b, "<tên hàm>")`: vẫn gọi đúng native đó, cộng một danh sách các lần giữ đang bật (unit, kiểu, lúc bắt đầu, hàm đã giữ). Lần gỡ bỏ lần giữ cùng module (phần tên trước dấu `_`), không có thì bỏ lần giữ cũ nhất của unit đó.
+- `PZ_Tick` (mỗi 0,5 giây, chạy từ lần giữ đầu tiên) bỏ các lần giữ của unit đã chết hay bị xoá, và các lần `PauseUnit` đã được gỡ. Lần giữ nào của unit thuộc người chơi (người hay máy, không phải boss trung lập hay hộ vệ) quá 20 giây thì bị gỡ. Lần giữ dài nhất trong script khoảng 6 giây (nghi lễ 3 giây, Mor'Ladim 3 giây, đòn choáng hộ vệ 1–4 giây); đòn giữ được làm mới liên tục thì tính từ lần đầu.
+- Khi gỡ như vậy, chủ unit (nếu là người chơi) thấy dòng "AIWar: <tướng> could not act for N s, held by <hàm>" và một dòng được ghi vào `CustomMapData\AIWar\HeldUnits.txt` (40 dòng cuối). Lần sau lỗi xảy ra, dòng này chỉ ra đoạn code đã quên gỡ.
+- 12 map qua `patch_map.build`, sandbox qua `dm_sandbox.py`; máy khác chạy `install_all.py` cũng có. Code mới cứ gọi `BlzPauseUnitEx` / `PauseUnit` như thường là được bọc tự động.
+
+**Kết quả trong game** (TEST W, 12-20: 7 Paladin trên bản Great River đã có bước này)
+- Giữ mãi bằng `BlzPauseUnitEx`, giữ mãi bằng `PauseUnit`, giữ hai lần mà gỡ một lần: cả ba được gỡ đúng sau 20 giây, mỗi con một dòng "AIWar: ..." trên màn hình và trong `HeldUnits.txt`, ghi đúng tên hàm đã giữ.
+- Giữ 3 giây rồi gỡ, giữ rồi chết và hồi sinh: không bị đụng tới, không có dòng nào.
+- Paladin trung lập bị giữ mãi: vẫn đứng yên (boss trung lập và hộ vệ không bị gỡ).
+- Sau đó cả 6 Paladin của người chơi đi đủ khoảng 485/500; danh sách lần giữ chỉ còn lần của con trung lập.
+
+**Chưa biết**
+- (Đã tìm ra nguyên nhân gốc ở mục trên: Frozen Heart Orb.) Nếu sau này tướng còn kẹt mà không có dòng "AIWar: ..." thì nguyên nhân không phải lệnh dừng của script; khi đó dùng map debug `Maps\Download\AIWarDebug\(12)GreatRiver_DEBUG.w3x` (gõ `-stuck`, rồi `-fix`; `-item <id>` thả đồ để thử).
+
+**Build và kiểm tra**
+- 12 map và sandbox dựng lại. So với bản đã commit (aa05c52), chỉ `war3map.j` thay đổi; bỏ phần chống kẹt ra thì script giống hệt từng byte (79 dòng gọi dừng được bọc, thêm 9 biến và 141 dòng hàm `PZ_`).
+- pjass 13/13 và jasscheck 0 lỗi. Mỗi map đủ 63 `PZ_Ex` + 16 `PZ_P`, không còn lệnh dừng nào gọi thẳng ngoài các hàm `PZ_`.
+- Các kiểm tra cũ đều đạt: một vùng phủ toàn map, trigger sát thương, hộ vệ, Dragon Form, hoạt ảnh, các đợt tướng, khảo nghiệm lại. Bài kiểm tra hộ vệ được sửa để tính cả phần bọc lệnh dừng (dùng `pz_data.wrap_calls`).
+
 ## 2026-12-19
 
 ### Sửa lỗi quân nhảy, không điều khiển được trên 12 map: mọi module dùng chung một vùng phủ toàn map

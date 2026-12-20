@@ -64,7 +64,8 @@ _MORE = [
     ('odef', 'Night Orb',            'AIdf,AIs4',      700, 5, ['Attacks raise dark minions from slain enemies', '+4 strength'], False),
     ('ofro', 'Glacier Orb',          'AIob,AIi4',      750, 6, ['Attacks slow the target', '+4 intelligence'], False),
     ('ofro', 'Orb of Hexes',         'AIsb,AIx2',      600, 5, ['Attacks slow the target (orb of spells)', '+2 to all attributes'], False),
-    ('odef', 'Frozen Heart Orb',     'AIzb,AId3',      800, 6, ['Attacks freeze the target', '+3 armor'], False),
+    ('odef', 'Frozen Heart Orb',     'A00C,AId3',      800, 6, ['Attacks have a 20% chance to freeze the target: 1.5 s '
+                                                                '(heroes 1 s), +25 damage', '+3 armor'], False),
     ('rat9', 'Venomfang Ring',       'AIsz,AIt6',      450, 4, ['Attacks slow and poison the target', '+6 damage'], False),
     # --- active / buff items (reusable, with cooldown)
     ('desc', 'Shadowstep Dagger',    'AIbk,AIa3',      900, 6, ['Use: blink a short distance (30 s cooldown)', '+3 agility'], True),

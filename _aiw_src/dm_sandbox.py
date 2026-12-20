@@ -1,6 +1,7 @@
 """Put the damage dispatchers (dm_data.py: the modules' damage triggers become a few dispatcher triggers) into
 (4)TestSandbox.w3x, which has no AIW layer, and then the shared map-wide region (rg_data.py: every "a unit enters
-the map" trigger uses one region instead of a region of its own). The 12 6v6 maps get the same through
+the map" trigger uses one region instead of a region of its own) and the pause guard (pz_data.py: no hold of a
+player's unit lasts for ever). The 12 6v6 maps get the same through
 patch_map.py (build) and must NOT be fed to this script.
 
 usage: python -I dm_sandbox.py [map.w3x] [out.w3x]       (default: ..\\(4)TestSandbox.w3x, patched in place)
@@ -14,6 +15,7 @@ from mpq import MPQ
 import mpqwrite
 import dm_data
 import rg_data
+import pz_data
 from install_all import check
 
 DEFAULT = os.path.join(os.path.dirname(HERE), '(4)TestSandbox.w3x')
@@ -33,6 +35,11 @@ def build(src, dst):
     j, n_rg = rg_data.merge(j, rg_left)
     for line in rg_left:
         print('note: map-wide region: ' + line)
+    # 2026-12-20: every pause goes through PZ_Ex / PZ_P and no hold of a player's unit lasts for ever (pz_data.py)
+    pz_left = []
+    j, n_pz = pz_data.merge(j, pz_left)
+    for line in pz_left:
+        print('note: pause guard: ' + line)
     replace = {'war3map.j': j.encode('utf-8')}
     last = os.path.join(HERE, 'last_sandbox.j')
     with open(last + '.tmp', 'w', encoding='utf-8', newline='') as fh:
@@ -43,8 +50,8 @@ def build(src, dst):
     m.f.close()
     os.replace(tmp, dst)
     ok, missing, pj = check(last)
-    print('%-28s %s  %d bytes  %s  missing=%s  (%d damage handlers in the dispatchers, %d map-wide regions shared)' % (
-        os.path.basename(dst), 'OK' if ok and not missing else 'FAIL', size, pj, missing, n, n_rg))
+    print('%-28s %s  %d bytes  %s  missing=%s  (%d damage handlers in the dispatchers, %d map-wide regions shared, %d pause calls guarded)' % (
+        os.path.basename(dst), 'OK' if ok and not missing else 'FAIL', size, pj, missing, n, n_rg, n_pz))
     return 0 if ok and not missing else 1
 
 
