@@ -300,6 +300,7 @@ def units(mg=None):
         ('uhpm', 0, t0[1]), ('uhpr', 2, 0.0), ('umpm', 0, 0), ('ufoo', 0, 0),
         ('ua1b', 0, t0[2] - 1), ('ua1d', 0, 1), ('ua1s', 0, t0[3] - t0[2] + 1),
         ('ua1c', 2, BASE_COOLDOWN), ('ua1t', 3, 'chaos'), ('ua1w', 3, 'normal'), ('ua1r', 0, 128),
+        ('ua1g', 3, 'ground,structure,debris,air,item,ward'), ('uaen', 0, 1),  # one weapon: nbal's weapon 1 hits air only
         ('uacq', 2, 900.0), ('udef', 0, t0[5]), ('udty', 3, 'large'), ('umvs', 0, 300),
         ('ulev', 0, 10), ('ubba', 0, 0), ('ubdi', 0, 0), ('ubsi', 0, 0),
     ]
@@ -309,7 +310,8 @@ def units(mg=None):
     guard = [('unam', 3, 'Dark Iron Guard'), ('utip', 3, 'Dark Iron Guard'), ('upro', 3, ''),
              ('umdl', 3, B1.join(('units', 'human', 'HeroMountainKing', 'HeroMountainKing.mdl'))), ('usca', 1, 0.8),
              ('uclr', 0, 130), ('uclg', 0, 80), ('uclb', 0, 70), ('usnd', 3, 'HeroMountainKing'), ('uhpm', 0, 900),
-             ('ua1b', 0, 30), ('udef', 0, 4), ('ulev', 0, 5), ('uico', 3, btn('HeroMountainKing'))] + common
+             ('ua1b', 0, 30), ('udef', 0, 4), ('ulev', 0, 5), ('uico', 3, btn('HeroMountainKing')),
+             ('ua1w', 3, 'normal'), ('ua1r', 0, 128), ('ua1c', 2, 1.35), ('ua1g', 3, 'ground,structure,debris,air,item,ward'), ('uaen', 0, 1)] + common
     lava = [('unam', 3, 'Molten Spawn'), ('utip', 3, 'Molten Spawn'), ('ulev', 0, 5)] + common
     rag = [('unam', 3, 'Ragnaros the Firelord'), ('utip', 3, 'Ragnaros the Firelord'),
            ('umdl', 3, B1.join(('Units', 'Creeps', 'HeroFlameLord', 'HeroFlameLord.mdl'))), ('usca', 1, 1.7),

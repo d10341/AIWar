@@ -157,7 +157,7 @@ def units():
             ('unam', 3, name), ('utip', 3, name), ('ides', 3, "A golem of the Vaults, woken by Qin-xi."),
             ('uabi', 3, ''), ('upgr', 3, ''), ('usca', 1, sc), ('uclr', 0, r), ('uclg', 0, g), ('uclb', 0, b),
             ('uhpm', 0, hp), ('udef', 0, arm), ('ua1b', 0, glo - 1), ('ua1d', 0, 1), ('ua1s', 0, ghi - glo + 1),
-            ('ua1c', 2, cd), ('ua1w', 3, 'normal'), ('ua1r', 0, 128), ('ua1g', 3, 'ground,structure,debris,item,ward'),
+            ('ua1c', 2, cd), ('ua1w', 3, 'normal'), ('ua1r', 0, 128), ('ua1g', 3, 'ground,structure,debris,air,item,ward'), ('uaen', 0, 1),
             ('umvs', 0, ms), ('ubba', 0, 0), ('ubdi', 0, 0), ('ubsi', 0, 0)]))
     return out
 

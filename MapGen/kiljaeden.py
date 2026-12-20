@@ -82,7 +82,7 @@ def units():
         ('ua1b', 0, lo - 1), ('ua1d', 0, 1), ('ua1s', 0, hi - lo + 1), ('ua1c', 2, 1.8), ('ua1t', 3, 'magic'),
         ('ua1w', 3, 'missile'),
         ('ua1m', 3, B1.join(('Abilities', 'Weapons', 'GreenDragonMissile', 'GreenDragonMissile.mdl'))),
-        ('ua1z', 0, 1000), ('ua1r', 0, 600), ('uaen', 0, 1), ('uacq', 2, 800.0), ('umvs', 0, 300),
+        ('ua1z', 0, 1000), ('ua1r', 0, 600), ('ua1g', 3, 'ground,structure,debris,air,item,ward'), ('uaen', 0, 1), ('uacq', 2, 800.0), ('umvs', 0, 300),
         ('umvt', 3, 'foot'), ('ulev', 0, 8)]
     return [('nbal', BOSS, boss), ('nfgu', FELG, felg), ('nbal', REFL, refl)]
 

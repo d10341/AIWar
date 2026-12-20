@@ -2,6 +2,21 @@
 
 ## 2026-12-20
 
+### Sửa đòn đánh dùng nhầm vũ khí phụ (sát thương rất bé)
+
+Mỗi unit WC3 có 2 vũ khí. Game dùng vũ khí 1 nếu nhắm được mục tiêu, không thì dùng vũ khí 2. Script và dữ liệu map chỉ chỉnh vũ khí 1 (sát thương, các mốc tăng sức mạnh), nên unit nào phải dùng vũ khí 2 thì đánh bằng chỉ số gốc rất thấp.
+
+- **Lấy gốc Doom Guard (`nbal`), vũ khí 1 gốc chỉ đánh không quân:** đánh lính mặt đất toàn bằng vũ khí 2 gốc 34+1d8.
+  - Khảo nghiệm: Illidan (`n1L1`, Lich King), Archimonde (`n1E1`, Elune), Emperor Dagran (`n1M1`, Magni). Script tăng sát thương theo mốc food chỉ tăng vũ khí 1 nên không có tác dụng.
+  - Azgalor, Kaz'rogal (`n1E2`, `n1E3`), Dark Iron Guard (`n1M3`): nay đánh cận chiến bằng vũ khí 1 (40+1d8, 40+1d8, 30+1d8, tầm 128).
+  - Hình phản chiếu của Kil'jaeden (`n1J3`): chỉ bật vũ khí 1 nên trước đây không đánh được unit mặt đất.
+- **Vũ khí 2 yếu dùng cho không quân:** đánh unit bay (rồng, Deathwing, gryphon...) chỉ bằng chỉ số gốc.
+  - 4 rồng Ác mộng và Shade of Taerar (Ysera), golem Vault của Qin-xi (Jan-xi, gồm Golem of Rage), Emperor of Mankind (Varian, 7 mốc), Migdol Golem, Vault Titan và Vault Wyrm, Verdant Whelp của hộ vệ.
+- Cách sửa chung: các unit trên chỉ còn vũ khí 1 (`uaen` = 1), nhắm được cả mặt đất lẫn không quân (`ua1g` = ground,structure,debris,air,item,ward). Ghoul (vũ khí 2 dùng chặt cây) giữ nguyên.
+- Không tướng nào của người chơi bị lỗi này.
+- Đã dựng lại 12 map và sandbox. Kiểm tra mới (vũ khí 2 chỉ còn dùng chặt cây, vũ khí 1 luôn đánh được mặt đất): 0 lỗi trên 13 map và 26 map backup. So với 8137ca7 chỉ `war3map.w3u` đổi, script giữ nguyên.
+- Chưa thử trong game.
+
 ### Tìm ra nguyên nhân tướng kẹt: Frozen Heart Orb đóng băng mục tiêu mãi mãi
 Theo báo lỗi 12-19: "toàn bộ các tướng đều không thể điều khiển được và đứng im, mất toàn bộ bảng điều khiển" và "Kẹt mãi không hết".
 

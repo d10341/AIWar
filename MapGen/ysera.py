@@ -191,7 +191,8 @@ def _creep(name, hp, dmg, tint, extra):
     r, g, b = tint
     return [('unam', 3, name), ('utip', 3, name), ('uabi', 3, ''), ('upgr', 3, ''), ('uhpm', 0, hp), ('uhpr', 2, 0.0),
             ('ua1b', 0, lo - 1), ('ua1d', 0, 1), ('ua1s', 0, hi - lo + 1), ('uclr', 0, r), ('uclg', 0, g),
-            ('uclb', 0, b), ('ubba', 0, 0), ('ubdi', 0, 0), ('ubsi', 0, 0), ('uacq', 2, 900.0)] + extra
+            ('uclb', 0, b), ('ubba', 0, 0), ('ubdi', 0, 0), ('ubsi', 0, 0), ('uacq', 2, 900.0),
+            ('ua1g', 3, 'ground,structure,debris,air,item,ward'), ('uaen', 0, 1)] + extra
 
 
 def units():

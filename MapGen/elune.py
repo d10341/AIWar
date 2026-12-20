@@ -258,16 +258,19 @@ def units():
         ('uhpm', 0, t0[1]), ('uhpr', 2, 0.0), ('umpm', 0, 0), ('ufoo', 0, 0),
         ('ua1b', 0, t0[2] - 1), ('ua1d', 0, 1), ('ua1s', 0, t0[3] - t0[2] + 1),
         ('ua1c', 2, BASE_COOLDOWN), ('ua1t', 3, 'chaos'), ('ua1w', 3, 'normal'), ('ua1r', 0, 150),
+        ('ua1g', 3, 'ground,structure,debris,air,item,ward'), ('uaen', 0, 1),  # one weapon: nbal's weapon 1 hits air only
         ('uacq', 2, 900.0), ('udef', 0, t0[5]), ('udty', 3, 'large'), ('umvs', 0, 300),
         ('ulev', 0, 10), ('ubba', 0, 0), ('ubdi', 0, 0), ('ubsi', 0, 0),
     ]
     azgalor = [('unam', 3, 'Azgalor'), ('utip', 3, 'Azgalor'), ('uabi', 3, ''), ('upgr', 3, ''),
                ('umdl', 3, B1.join(('units', 'demon', 'PitLord', 'PitLord.mdl'))), ('usca', 1, 1.2),
                ('uico', 3, btn('PitLord')), ('ufoo', 0, 0), ('ubba', 0, 0), ('ubdi', 0, 0), ('ubsi', 0, 0),
-               ('ulev', 0, 9)]
+               ('ulev', 0, 9),
+               ('ua1w', 3, 'normal'), ('ua1r', 0, 128), ('ua1c', 2, 1.35), ('ua1g', 3, 'ground,structure,debris,air,item,ward'), ('uaen', 0, 1)]
     kazrogal = [('unam', 3, "Kaz'rogal"), ('utip', 3, "Kaz'rogal"), ('uabi', 3, ''), ('upgr', 3, ''),
                 ('usca', 1, 1.4), ('uico', 3, btn('DoomGuard')), ('ufoo', 0, 0), ('ubba', 0, 0), ('ubdi', 0, 0),
-                ('ubsi', 0, 0), ('ulev', 0, 9)]
+                ('ubsi', 0, 0), ('ulev', 0, 9),
+                ('ua1w', 3, 'normal'), ('ua1r', 0, 128), ('ua1c', 2, 1.35), ('ua1g', 3, 'ground,structure,debris,air,item,ward'), ('uaen', 0, 1)]
     return [('Ekee', HERO, _hero_mods(False)), ('Ekee', ALT, _hero_mods(True)), ('nbal', BOSS, boss),
             ('nbal', AZGALOR, azgalor), ('nbal', KAZROGAL, kazrogal)]
 

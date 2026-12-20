@@ -326,6 +326,7 @@ def vault_units():
     for (nid, base, name, hp, dmg, armor, scale) in VAULT_GUARDS:
         out.append((base, nid, [
             ('unam', 3, name), ('uhpm', 0, hp), ('ua1b', 0, dmg), ('udef', 0, armor), ('usca', 1, scale),
+            ('ua1g', 3, 'ground,structure,debris,air,item,ward'), ('uaen', 0, 1),
         ]))
     return out
 

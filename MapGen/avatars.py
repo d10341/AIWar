@@ -111,7 +111,7 @@ def units(av=None):
               ('ufoo', 0, 0), ('umpm', 0, 500), ('umpi', 0, 500), ('umpr', 2, 2.0), ('ucol', 2, 48.0)]
     golem = [('unam', 3, 'Migdol Golem'), ('utip', 3, 'Migdol Golem'),
              ('ides', 3, 'A stone colossus awakened by a relic.'),
-             ('ua1c', 2, 1.35), ('umvs', 0, 270),
+             ('ua1c', 2, 1.35), ('umvs', 0, 270), ('ua1g', 3, 'ground,structure,debris,air,item,ward'), ('uaen', 0, 1),
              ('uabi', 3, 'A0U1,A0U2,A0U3,A0U4'), ('uico', 3, P + 'BTNRockGolem.blp'), ('ussc', 1, 3.0)] + common
     if av.get('golem'):
         golem += [('umdl', 3, GOLEM_MODEL[:-4] + '.mdl'), ('usca', 1, 1.9)]

@@ -372,7 +372,8 @@ def units(gv):
     whelp = [
         ('unam', 3, 'Verdant Whelp'), ('utip', 3, 'Verdant Whelp'),
         ('ides', 3, 'Hatched from a Seed of Genesis.'), ('ubba', 0, 0), ('ubdi', 0, 0), ('ubsi', 0, 0),
-        ('uclr', 0, 150), ('uclg', 0, 255), ('uclb', 0, 150)]
+        ('uclr', 0, 150), ('uclg', 0, 255), ('uclb', 0, 150),
+        ('ua1g', 3, 'ground,structure,debris,air,item,ward'), ('uaen', 0, 1)]
     return out + [('ohwd', SEED, seed), ('ngrw', WHELP, whelp)]
 
 

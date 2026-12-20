@@ -189,7 +189,7 @@ def units(recs, model):
             ('uhpm', 0, hp), ('uhpr', 2, 0.0), ('ufoo', 0, 0),
             ('ua1b', 0, dmin - 1), ('ua1d', 0, 1), ('ua1s', 0, dmax - dmin + 1),
             ('ua1c', 2, round(BASE_COOLDOWN / aspd, 3)), ('ua1t', 3, 'chaos'), ('ua1w', 3, 'normal'),
-            ('ua1r', 0, 110), ('uacq', 2, 900.0), ('udef', 0, armor), ('udty', 3, 'Large'),
+            ('ua1r', 0, 110), ('ua1g', 3, 'ground,structure,debris,air,item,ward'), ('uaen', 0, 1), ('uacq', 2, 900.0), ('udef', 0, armor), ('udty', 3, 'Large'),
             ('umvs', 0, 300), ('ucol', 2, 32.0), ('ulev', 0, 10),
             ('ubba', 0, 0), ('ubdi', 0, 0), ('ubsi', 0, 0), ('ussc', 1, 1.8),
         ]
