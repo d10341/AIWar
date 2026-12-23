@@ -1,4 +1,7 @@
-"""The Void race (vd_data.py): the models, textures and icons it takes from the user's pack E:\\War3\\Model\\Void.
+"""The Void race (vd_data.py): the models, textures and icons it takes from the user's pack E:\\War3\\Model\\Void, and
+the buildings made for it here (BUILT; since 2026-12-23: vd_build.py, vd_kit.py, vd_art.py, their buttons vd_icon.py),
+and twelve units and heroes made anew on their old skeletons (BEINGS; same day: vd_clay.py shapes and paints a body,
+vd_flesh.py and vd_mail.py dress it, vd_wraiths / vd_beasts / vd_dragons / vd_eredar / vd_naaru / vd_nhallish.py are they).
 
 files() -> {archive path: bytes}, MODEL (key -> archive path of the .mdx, as unit data writes it, with .mdl)
 
@@ -33,20 +36,6 @@ SHRINK = ('slim.py', 'squeeze.py', 'mdxsmall.py', 'blpsmall.py')      # part of 
 
 # key: (path in the pack, archive name) - the archive name is what unit data names, with .mdl
 MODELS = {
-    'hall1':   (r'Building\Voidspawn Building Pack\Void-crafted Hall\VoidCraftedHall.mdx', 'VoidCraftedHall'),
-    'hall2':   (r'Building\Voidspawn Building Pack\Town Hall-Nethershrine\ShrineOfAther_2010.mdx', 'Nethershrine'),
-    'hall3':   (r'Building\Voidspawn Building Pack\Town Hall-Great Rift\GreatRift.mdx', 'GreatRift'),
-    'siphon':  (r'Building\Voidspawn Building Pack\Drained Goldmine\DrainedGoldmine.mdx', 'VoidSiphon'),
-    'bunker':  (r'Building\Voidspawn Building Pack\Shadow Bunker Purple\ShadowBunkerPurple.mdx', 'ShadowBunker'),
-    'tower':   (r'Building\Voidspawn Building Pack\ShadowBunkerOrange.mdx', 'VoidBunker'),
-    'altar':   (r'Building\Voidspawn Building Pack\Altar of Abyss Purple\AltarOfAbyssPurple.mdx', 'AltarOfTheAbyss'),
-    'rift':    (r'Building\Voidspawn Building Pack\Abyss Rift\AbyssRift.mdx', 'AbyssRift'),
-    'gate':    (r'Building\Voidspawn Building Pack\Aether Gate\Aethergate_2010.mdx', 'VoidGate'),
-    'bastion': (r'Building\Voidspawn Building Pack\Town Hall-Basion of Lament\BastionOfLament.mdx', 'BastionOfLament'),
-    'prison':  (r'Building\Voidspawn Building Pack\Prisons of the Tortured\PrisonsOfTheTortured.mdx', 'PrisonOfTheTortured'),
-    'dshrine': (r'Building\Voidspawn Building Pack\Town Hall-Dark Shrine X2\DarkShrineX2.mdx', 'DarkShrine'),
-    'spire':   (r'Building\Voidspawn Building Pack\Town Hall-Sliver Shatter 4\SliverShatter4.mdx', 'ShatterSpire'),
-    'shop':    (r'Building\Voidspawn Building Pack\Town Hall-Mannoroth Head Shrine Purple\Shrine.mdx', 'ShrineOfWhispers'),
     'tree':    (r'Building\Crystalsong Tree\Tree_CrystalsongForest.mdx', 'CrystalsongTree'),
     'naaru':   (r'Unit\Naaru COLOR VARIATIONS\Naaru (Red)\NaaruRed.mdx', 'NaaruShard'),
     'witch':   (r'Unit\Eredar Witch\EredarWitchRed.mdx', 'RiftWitch'),
@@ -68,11 +57,29 @@ MODELS = {
     'vrain':   (r'Skill\Void Rain\Void Rain.mdx', 'VoidRain'),
     'vrainm':  (r'Skill\Void Rain\Void Rain Missile.mdx', 'VoidRainMissile'),
 }
-# portraits next to their model (the game looks for <model>_portrait)
-PORTRAITS = {
-    'witch': r'Unit\Eredar Witch\EredarWitchRed_portrait.mdx',
-    'sorc': r'Unit\Eredar Witch\EredarWitchPurple_portrait.mdx',
+# the buildings, made by vd_build.py: key -> archive name (until 2026-12-23 the pack's Voidspawn Building Pack)
+BUILT = {
+    'hall1': 'VoidCraftedHall', 'hall2': 'Nethershrine', 'hall3': 'GreatRift', 'siphon': 'VoidSiphon', 'bunker': 'ShadowBunker',
+    'tower': 'VoidBunker', 'altar': 'AltarOfTheAbyss', 'rift': 'AbyssRift', 'gate': 'VoidGate', 'bastion': 'BastionOfLament',
+    'prison': 'PrisonOfTheTortured', 'dshrine': 'DarkShrine', 'spire': 'ShatterSpire', 'shop': 'ShrineOfWhispers',
 }
+# the units and heroes made anew: key -> (module, function(old model) -> (model, {path: (picture, used)}, notes)). Bones,
+# sequences, events and collision are the old model's; each carries the eye of its portrait, so none needs a portrait file.
+# Golem, thrasher and Azeroth stay as the pack has them and get light, crystals and rings (vd_kept.py; those functions also
+# take the old textures); Dimensius only gets a shorter end. vd_fall.py: how each of them dies
+BEINGS = {
+    'naaru': ('vd_naaru', 'naaru'), 'voidling': ('vd_wraiths', 'voidling'), 'witch': ('vd_eredar', 'witch'), 'drake': ('vd_dragons', 'drake'),
+    'terror': ('vd_beasts', 'terror'), 'lord': ('vd_wraiths', 'lord'), 'sorc': ('vd_eredar', 'sorc'), 'ndragon': ('vd_dragons', 'ndragon'),
+    'shade': ('vd_wraiths', 'shade'), 'hydra': ('vd_beasts', 'hydra'), 'nhallish': ('vd_nhallish', 'nhallish'), 'anomalus': ('vd_wraiths', 'anomalus'),
+    'golem': ('vd_kept', 'golem'), 'thrash': ('vd_kept', 'thrash'), 'azeroth': ('vd_kept', 'azeroth'),
+}
+STOCK = {   # key: (the game's model whose skeleton it has, archive name)
+    'voidling': ('Units\\Creeps\\VoidWalker\\VoidWalker.mdx', 'Voidling'),
+    'drake': ('Units\\Creeps\\NetherDragon\\NetherDragon.mdx', 'VoidDrake'),
+    'shade': ('Units\\Undead\\Shade\\Shade.mdx', 'VoidShade'),
+}
+BUILDERS = ('vd_art.py', 'vd_kit.py', 'vd_build.py', 'vd_icon.py', 'kitbash.py', 'forge.py', 'texatlas.py', 'hb_energy.py', 'hb_walls.py',
+            'pnmesh.py', 'vd_clay.py', 'vd_flesh.py', 'vd_mail.py', 'vd_fall.py') + tuple(sorted({m + '.py' for m, _ in BEINGS.values()}))
 # Void Teleport: Caster (where a unit leaves), Target (where it arrives), To (the gate's open portal); the plain files
 # are purple, the others one per player colour
 TELE_COLOURS = ['', 'Blue', 'Green', 'Orange', 'Pink', 'Red', 'Silver', 'Teal', 'Yellow']
@@ -81,16 +88,6 @@ TELE_DIR = r'Building\Void Teleport'
 GOLEM_ICONS = r'Unit\Void Golem\Void Golem Icons'
 
 ICONS = {   # key: (pack path or None for a stock icon, archive name / stock path)
-    'hall1': (r'Building\Voidspawn Building Pack\BTNVoidcraftedHall\BTNVoidcraftedHall.blp', None),
-    'hall2': (r'Building\Voidspawn Building Pack\BTNNethershrine\BTNNethershrine.blp', None),
-    'hall3': (r'Building\Voidspawn Building Pack\BTNVoidHallUp1\BTNVoidHallUp1.blp', None),
-    'bunker': (r'Building\Voidspawn Building Pack\BTNShadowbunkerPurple\BTNShadowbunkerPurple.blp', None),
-    'tower': (r'Building\Voidspawn Building Pack\BTNShadowbunker\BTNShadowbunker.blp', None),
-    'altar': (r'Building\Voidspawn Building Pack\BTNAltarOfAbyss\BTNAltarOfAbyss.blp', None),
-    'rift': (r'Building\Voidspawn Building Pack\BTNAbyssRiftPurple\BTNAbyssRiftPurple.blp', None),
-    'gate': (r'Building\Voidspawn Building Pack\BTNAethergate\BTNAethergate.blp', None),
-    'prison': (r'Building\Voidspawn Building Pack\BTNPrisonsOfTheTortured\BTNPrisonsOfTheTortured.blp', None),
-    'spire': (r'Building\Voidspawn Building Pack\BTNAetherGate2017\BTNAetherGate2017.blp', None),
     'nhallish': (r'Hero\Nhallish Shadowmoon Burial Grounds Boss - Undead Void Revenant\Nhallish Warcraft III Classic - Void Revenant\BTNNhallish.blp', None),
     'anomalus': (r'Hero\Arcane Wraith COLOR VARIATIONS\assets\Anomalus\BTNBOSSAnomalus.blp', None),
     'thrash': (r'Unit\Void Thrasher Walker (Starcraft 2)\assets\Void Thrasher Walker (Starcraft 2)\BTNVoidThrasher.blp', None),
@@ -103,7 +100,7 @@ DIS_DIR = 'ReplaceableTextures\\CommandButtonsDisabled\\'
 
 def model_path(key):
     """the path unit data writes for a model (with .mdl)"""
-    return IMP + (MODELS[key][1] if key in MODELS else REFORGED[key][1]) + '.mdl'
+    return IMP + (BUILT[key] if key in BUILT else MODELS[key][1] if key in MODELS else STOCK[key][1] if key in STOCK else REFORGED[key][1]) + '.mdl'
 
 
 def tele_path(colour, kind):
@@ -660,9 +657,93 @@ def _stamp():
         for n in sorted(names):
             h.update(os.path.relpath(os.path.join(d, n), PACK).encode('utf-8', 'replace'))
             h.update(open(os.path.join(d, n), 'rb').read())
-    for f in [os.path.join(HERE, 'vd_assets.py')] + [os.path.join(MAPGEN, n) for n in SHRINK + ('mdxdown.py',)]:
+    for f in [os.path.join(HERE, n) for n in ('vd_assets.py',) + BUILDERS] + [os.path.join(MAPGEN, n) for n in SHRINK + ('mdxdown.py',)]:
         h.update(open(f, 'rb').read().replace(b'\r\n', b'\n'))
     return h.hexdigest()
+
+
+def _art_job(name):
+    """what many of the race's models wear: {texture path: (picture, mask of its used points)}"""
+    import importlib
+    return importlib.import_module(name).pictures()
+
+
+def _building_job(job):
+    """one building in a process of its own: (model, {}, its button, the button when it cannot be used)"""
+    import vd_build
+    import vd_icon
+    key, _, pics = job
+    d = vd_build.building(key)
+    return (d, {}) + vd_icon.button(key, d, pics)
+
+
+def _being_job(job):
+    """one unit or hero in a process of its own: (model, {texture path: BLP}, its button or None, ...)"""
+    import importlib
+    import gamedata
+    import texatlas
+    import vd_fall
+    import vd_icon
+    key, (old, worn), pics = job
+    mod, fun = BEINGS[key]
+    make = getattr(importlib.import_module(mod), fun)
+    d, own, _ = make(old, worn) if make.__code__.co_argcount > 1 else make(old)
+    d = vd_fall.checked(key, vd_fall.laid(key, d))
+    btn = (None, None)
+    if key not in ICONS:
+        look = {p.lower(): v for p, v in pics.items()}
+        look.update({p.lower(): v[0] for p, v in own.items()})
+        for t in textures(d):
+            if t and t.lower() not in look:                     # what stays of the old model shows the old pictures
+                b = worn.get(t) or gamedata.read(t)
+                look[t.lower()] = blp_rgba(b)
+        btn = vd_icon.button(key, d, look)
+    return (d, {p: texatlas.blp(im.convert('RGBA'), used) for p, (im, used) in own.items()}) + btn
+
+
+def used_textures(d):
+    """numbers of the textures the visible parts of a v800 model show: geosets, ribbons, particles"""
+    import hb_assets
+    return hb_assets._used_textures(d)
+
+
+def _made(out):
+    """the race's buildings, units and heroes that are made here, their textures and their buttons; the pictures only the old
+    units wore leave the map"""
+    from concurrent.futures import ProcessPoolExecutor
+    import gamedata
+    import texatlas
+    old = {}
+    for key in BEINGS:
+        d = gamedata.read(STOCK[key][0]) if key in STOCK else out[model_path(key)[:-4] + '.mdx']
+        old[key] = (d, {t: out[t] for t in textures(d) if t in out})
+    with ProcessPoolExecutor(7) as pool:
+        art = {}
+        for got in pool.map(_art_job, ('vd_art', 'vd_flesh')):
+            art.update(got)
+        pics = {p: v[0] for p, v in art.items()}
+        jobs = [pool.submit(_being_job, (k, old[k], pics)) for k in sorted(BEINGS, key=lambda k: -len(old[k][0]))]
+        jobs = dict(zip(sorted(BEINGS, key=lambda k: -len(old[k][0])), jobs))
+        jobs.update({k: pool.submit(_building_job, (k, None, pics)) for k in BUILT})
+        for path, (img, used) in art.items():
+            _add(out, path, texatlas.blp(img, used), 'art')
+        for key, job in jobs.items():
+            d, own, btn, dis = job.result()
+            if key in BEINGS:
+                use, t = used_textures(d), textures(d)
+                new = next(p for p in t if p in own or p in art)
+                d = set_texture_paths(d, {i: new for i, p in enumerate(t) if p and i not in use})
+                out.pop(model_path(key)[:-4] + '.mdx', None)
+            _add(out, model_path(key)[:-4] + '.mdx', d, key)
+            for path, b in own.items():
+                _add(out, path, b, key)
+            if btn:
+                _add(out, icon_path(key), blp_encode(btn, (64, 64)), key)
+                _add(out, DIS_DIR + 'DISBTNVoid_%s.blp' % key, blp_encode(dis, (64, 64)), key)
+    named = {t.lower() for k, d in out.items() if k.lower().endswith('.mdx') for t in textures(d)}
+    for t in sorted({t for _, worn in old.values() for t in worn}):
+        if t.lower() not in named:
+            del out[t]
 
 
 def files():
@@ -678,7 +759,9 @@ def _build():
         src = os.path.join(PACK, rel)
         if key == 'dimensius':
             import mdxdown
+            import vd_fall
             d = mdxdown.mend(open(src, 'rb').read())        # three spinning parts name loops the file lacks
+            d = vd_fall.checked(key, vd_fall.laid(key, vd_fall.dimensius(d)))
             _add(out, IMP + name + '.mdx', d, src)
             for t in textures(d):
                 if not t or _stock(t):
@@ -699,8 +782,6 @@ def _build():
         if key == 'tree':
             # a destructable with one variation is loaded as <file>0.mdl
             out[IMP + name + '0.mdx'] = out[IMP + name + '.mdx']
-        if key in PORTRAITS:
-            _with_textures(out, os.path.join(PACK, PORTRAITS[key]), IMP + name + '_portrait.mdx', missing)
     for col in TELE_COLOURS:
         for kind in ('Caster', 'Target', 'To'):
             src = os.path.join(PACK, TELE_DIR, 'Void Teleport %s%s.mdx' % (col + ' ' if col else '', kind))
@@ -721,6 +802,7 @@ def _build():
         dis = os.path.join(os.path.dirname(src), 'DIS' + os.path.basename(src))
         if os.path.isfile(dis):
             _add(out, DIS_DIR + 'DISBTNVoid_%s.blp' % key, open(dis, 'rb').read(), dis)
+    _made(out)
     if missing:
         raise SystemExit('void textures not found in the pack nor in the game:\n  ' + '\n  '.join(missing))
     # 2026-12-23, to leave room for a sixth race (GitHub takes no file over 100 MB): the Void Thrasher's 2048 texture at

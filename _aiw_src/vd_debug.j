@@ -88,6 +88,87 @@ function VD_GateInfo takes player p returns nothing
     set b = null
 endfunction
 
+// -vall: every building of the Void around the middle of the screen (kept in VD_HT under 77)
+function VD_ShowAll takes player p, real x, real y returns nothing
+    local string ids = "uV20uV21uV22uV23uV24uV26uV27uV29uV30uV31uV25uV28uV32uV34"
+    local integer i = 0
+    local unit u
+    loop
+        exitwhen i >= 14
+        set u = CreateUnit(p, VD_Id(SubString(ids, 4 * i, 4 * i + 4)), x + (i - i / 5 * 5 - 2) * 576.0, y + 576.0 - (i / 5) * 576.0, 270.0)
+        if GetUnitTypeId(u) == 'uV23' then
+            call SetResourceAmount(u, 12500)
+        endif
+        call SaveUnitHandle(VD_HT, 77, i, u)
+        set i = i + 1
+    endloop
+    set u = null
+endfunction
+
+// what the buildings of -vall do now: an animation at a speed, or their death
+function VD_ShowPlay takes string anim, real speed returns nothing
+    local integer i = 0
+    local unit u
+    loop
+        exitwhen i >= 14
+        set u = LoadUnitHandle(VD_HT, 77, i)
+        if VD_Alive(u) then
+            if anim == "death" then
+                call KillUnit(u)
+            else
+                call SetUnitTimeScale(u, speed)
+                if anim != "" then
+                    call SetUnitAnimation(u, anim)
+                    call QueueUnitAnimation(u, "stand")
+                endif
+            endif
+        endif
+        set i = i + 1
+    endloop
+    set u = null
+endfunction
+
+function VD_ShowNormal takes nothing returns nothing
+    call DestroyTimer(GetExpiredTimer())
+    call VD_ShowPlay("", 1.0)
+endfunction
+
+// -varmy: every unit and hero of the Void around the middle of the screen (kept in VD_HT under 78)
+function VD_ShowArmy takes player p, real x, real y returns nothing
+    local string ids = "uV01uV02uV11uV03uV07uV06uV05uV08uV13uV09uV04uV10HV01HV02HV03HV04"
+    local integer i = 0
+    local unit u
+    loop
+        exitwhen i >= 16
+        set u = CreateUnit(p, VD_Id(SubString(ids, 4 * i, 4 * i + 4)), x + (i - i / 4 * 4 - 1.5) * 400.0, y + 500.0 - (i / 4) * 400.0, 270.0)
+        call SaveUnitHandle(VD_HT, 78, i, u)
+        set i = i + 1
+    endloop
+    set u = null
+endfunction
+
+// -vdo attack (walk, spell, stand ...): the animation the army of -varmy plays; -vdo death: they fall
+function VD_ShowDo takes string anim returns nothing
+    local integer i = 0
+    local unit u
+    loop
+        exitwhen i >= 16
+        set u = LoadUnitHandle(VD_HT, 78, i)
+        if VD_Alive(u) then
+            if anim == "death" then
+                call KillUnit(u)
+            else
+                call SetUnitAnimation(u, anim)
+                if anim != "walk" and anim != "stand" then
+                    call QueueUnitAnimation(u, "stand")
+                endif
+            endif
+        endif
+        set i = i + 1
+    endloop
+    set u = null
+endfunction
+
 function VD_OnChat takes nothing returns nothing
     local player p = GetTriggerPlayer()
     local string s = GetEventPlayerChatString()
@@ -111,6 +192,21 @@ function VD_OnChat takes nothing returns nothing
         call FogEnable(false)
         call FogMaskEnable(false)
         call VD_Say(p, "whole map revealed")
+    elseif s == "-vall" then
+        call VD_ShowAll(p, GetCameraTargetPositionX(), GetCameraTargetPositionY())
+        call VD_Say(p, "all buildings of the Void; -vbirth: watch them rise, -vwork: at work, -vdie: watch them fall")
+    elseif s == "-varmy" then
+        call VD_ShowArmy(p, GetCameraTargetPositionX(), GetCameraTargetPositionY())
+        call VD_Say(p, "every unit and hero of the Void; -vdo attack, -vdo spell, -vdo walk, -vdo stand, -vdo death: what they do")
+    elseif SubString(s, 0, 5) == "-vdo " then
+        call VD_ShowDo(SubString(s, 5, StringLength(s)))
+    elseif s == "-vbirth" then
+        call VD_ShowPlay("birth", 5.0)
+        call TimerStart(CreateTimer(), 12.0, false, function VD_ShowNormal)
+    elseif s == "-vwork" then
+        call VD_ShowPlay("stand work", 1.0)
+    elseif s == "-vdie" then
+        call VD_ShowPlay("death", 1.0)
     elseif s == "-vlog" then
         set VD_Debug = not VD_Debug
         if VD_Debug then
@@ -218,7 +314,7 @@ function VD_Hello takes nothing returns nothing
         set p = Player(i)
         if GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING and GetPlayerController(p) == MAP_CONTROL_USER then
             if VD_Is[i] then
-                call VD_Say(p, "[VOID TEST] You are the Void. Chat: -vgold  -vfast  -vlvl 10  -vunit uV08  -vsee  -vinfo  -vlog")
+                call VD_Say(p, "[VOID TEST] You are the Void. Chat: -varmy (every unit and hero)  -vdo attack  -vall (every building)  -vbirth  -vwork  -vdie  -vgold  -vfast  -vlvl 10  -vunit uV08  -vsee  -vinfo")
             else
                 call VD_Say(p, "[VOID TEST] You are NOT the Void - set your Handicap to 90% in the lobby to play it.")
             endif

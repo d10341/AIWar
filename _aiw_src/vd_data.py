@@ -22,6 +22,7 @@ if MAPGEN not in sys.path:
 import w3a
 import w3o
 import vd_assets as VA
+import vd_fall as VF
 
 Y = '|cffffcc00%s|r'
 G = '|cff40ff40%s|r'
@@ -325,6 +326,11 @@ def _unit(recs, nid, base, name, model, icon, x, y, key, tip, fields):
          'utub': fields.pop('_text', '')}
     if key is None:
         f.pop('uhot')
+    who = next((k for k in VF.TIMES if VA.model_path(k) == model), None)
+    if who:                                                 # its fall is seen to the end
+        f['udtm'] = VF.TIMES[who]
+        if who in VF.KINDS:
+            f['udea'] = VF.KINDS[who]
     f.update(fields)
     obj(recs, nid, base, f)
 
@@ -338,23 +344,23 @@ def _units(recs):
     up_ranged = 'RV02,RV03,' + BACKPACK
     up_air = 'RV02,RV04,' + BACKPACK
     inv = 'AVin'
-    _unit(recs, WORKER, 'uaco', 'Naaru Shard', M('naaru'), BTN % 'BTNWisp', 0, 0, 'N', 'Train @Naaru Shard', {
+    _unit(recs, WORKER, 'uaco', 'Naaru Shard', M('naaru'), ic('naaru'), 0, 0, 'N', 'Train @Naaru Shard', {
         'uabi': 'Aaha,Auns,Aren', 'usca': 0.35, 'uhpm': 220, 'ugol': 75, 'ulum': 0, 'ufoo': 1,
         'ubld': 15, 'umvs': 270, 'ureq': '', 'upgr': '',
         'ubui': ','.join([HALL1, BUNKER, ABYSS, BASTION, ALTAR, PRISON, DSHRINE, SPIRE, SIPHON, SHOP, GATE]),
         '_text': ('A shard of a broken Naaru. Drains the gold of a Void Siphon and calls the Void buildings '
                   'out of the Void. Can mend and unsummon buildings.')})
-    _unit(recs, VOIDLING, 'ugho', 'Voidling', 'Units\\Creeps\\VoidWalker\\VoidWalker.mdl', BTN % 'BTNVoidWalker',
+    _unit(recs, VOIDLING, 'ugho', 'Voidling', M('voidling'), ic('voidling'),
           0, 0, 'V', 'Train @Voidling', {
               'uabi': 'AVhv,' + inv, 'usca': 0.75, 'ureq': '', 'upgr': up_melee + ',RV05',
               '_text': ('Eats whole trees: the tree turns to crystal while it feeds and it carries the whole tree '
                         'home once the tree is gone. Fights in melee.')})
-    _unit(recs, WITCH, 'ucry', 'Rift Witch', M('witch'), BTN % 'BTNSorceress', 1, 0, 'W', 'Train Rift @Witch', {
+    _unit(recs, WITCH, 'ucry', 'Rift Witch', M('witch'), ic('witch'), 1, 0, 'W', 'Train Rift @Witch', {
         'uabi': 'AVps,' + inv, 'usca': 1.0, 'ureq': '', 'upgr': up_ranged, 'uaen': 1, 'ua1g': GROUND_AIR,
         'ua1w': 'missile', 'ua1m': M('varrow'), 'ua1z': 1100, 'ua1r': 500, 'uacq': 600.0,
         '_text': 'A ranged fighter that can step through the Void (Phase Step). Attacks land and air units.'})
-    _unit(recs, DRAKE, 'ugar', 'Void Drake', 'Units\\Creeps\\NetherDragon\\NetherDragon.mdl',
-          BTN % 'BTNNetherDragon', 0, 0, 'D', 'Train Void @Drake', {
+    _unit(recs, DRAKE, 'ugar', 'Void Drake', M('drake'),
+          ic('drake'), 0, 0, 'D', 'Train Void @Drake', {
               'uabi': 'AVpo,' + inv, 'usca': 0.8, 'ureq': '', 'upgr': up_air, 'uaen': 1, 'ua1g': GROUND_AIR,
               'ua1w': 'missile', 'ua1m': M('vbolt1'), 'ua1z': 1000, 'ua1r': 300, 'uacq': 500.0,
               '_text': 'A fast flyer of the Void that can slip out of the world (Phase Out). Attacks land and air.'})
@@ -364,91 +370,91 @@ def _units(recs):
               'ua1g': 'ground,structure,debris,tree,wall,item,ward', 'uhpm': 700, 'ugol': 280, 'ulum': 90,
               'ufoo': 4, 'ua1b': 80, 'ua1d': 1, 'ua1s': 20, 'ua1r': 900, 'ua1m': M('vball3'),
               '_text': 'A walking siege engine. Long range, strong against buildings.'})
-    _unit(recs, TERROR, 'uabo', 'Void Terror', M('terror'), BTN % 'BTNDoomGuard', 1, 0, 'T', 'Train Void @Terror', {
+    _unit(recs, TERROR, 'uabo', 'Void Terror', M('terror'), ic('terror'), 1, 0, 'T', 'Train Void @Terror', {
         'uabi': 'AVpc,' + inv, 'usca': 0.9, 'ureq': '', 'upgr': up_melee,
         '_text': 'A heavy melee beast that can charge through the Void (Phase Charge).'})
     _unit(recs, GOLEM, 'uabo', 'Void Golem', M('golem'), VA.icon_path('golem'), 2, 0, 'G', 'Train Void @Golem', {
         'uabi': 'AVrs,ACmi,' + inv, 'usca': 0.9, 'ureq': HALL3, 'upgr': up_melee, 'uhpm': 1600, 'udef': 4,
         'ugol': 330, 'ulum': 90, 'ufoo': 5, 'ubld': 50, 'ua1b': 38, 'ua1d': 2, 'ua1s': 8,
         '_text': 'A towering golem of void stone. Immune to spells; its blows can slam the ground (Rift Slam).'})
-    _unit(recs, HYDRA, 'ucry', 'Abyssal Hydra', M('hydra'), BTN % 'BTNHydra', 3, 0, 'Y', 'Train Abyssal H@ydra', {
+    _unit(recs, HYDRA, 'ucry', 'Abyssal Hydra', M('hydra'), ic('hydra'), 3, 0, 'Y', 'Train Abyssal H@ydra', {
         'uabi': 'AVhy,' + inv, 'usca': 0.8, 'ureq': HALL3, 'upgr': up_ranged, 'uhpm': 1100, 'udef': 3,
         'ugol': 290, 'ulum': 100, 'ufoo': 5, 'ubld': 55, 'uaen': 1, 'ua1g': 'ground,structure,debris,item,ward',
         'ua1w': 'missile', 'ua1m': M('vball1'), 'ua1z': 900, 'ua1r': 450, 'uacq': 600.0, 'ua1b': 32, 'ua1d': 2,
         'ua1s': 8,
         '_text': 'A many-headed beast of the abyss. Spits void at land units and breathes the abyss.'})
-    _unit(recs, LORD, 'unec', 'Void Lord', M('lord'), BTN % 'BTNNecromancerMaster', 0, 0, 'L', 'Train Void @Lord', {
+    _unit(recs, LORD, 'unec', 'Void Lord', M('lord'), ic('lord'), 0, 0, 'L', 'Train Void @Lord', {
         'uabi': 'AVvr,AVsm,' + inv, 'usca': 0.8, 'ureq': '', 'upgr': up_ranged + ',RV07', 'umpm': 300, 'umpi': 100,
         'ua1m': M('vball1'), 'uaen': 1, 'ua1g': GROUND_AIR,
         '_text': 'A caster that mends wounds and, once trained, opens Void Rifts for the army.'})
-    _unit(recs, SORC, 'uban', 'Void Sorceress', M('sorc'), BTN % 'BTNBansheeMaster', 1, 0, 'S',
+    _unit(recs, SORC, 'uban', 'Void Sorceress', M('sorc'), ic('sorc'), 1, 0, 'S',
           'Train Void @Sorceress', {
               'uabi': 'Acrs,AVdb,AVbn,' + inv, 'udaa': 'Acrs', 'usca': 1.0, 'ureq': '',
               'upgr': up_ranged + ',RV08', 'umpm': 400, 'umpi': 100, 'ua1m': M('varrow'), 'uaen': 1,
               'ua1g': GROUND_AIR,
               '_text': 'A caster that curses; once trained it shields (Adept) and banishes (Master).'})
-    _unit(recs, NDRAGON, 'ufro', 'Nether Dragon', M('ndragon'), BTN % 'BTNNetherDragon', 1, 0, 'R',
+    _unit(recs, NDRAGON, 'ufro', 'Nether Dragon', M('ndragon'), ic('ndragon'), 1, 0, 'R',
           'Train Nethe@r Dragon', {
               'uabi': inv, 'usca': 0.5, 'ureq': HALL3, 'upgr': up_air, 'uaen': 1, 'ua1g': GROUND_AIR,
               'ua1m': M('vball3'),
               '_text': 'A great dragon of the Nether. Attacks land and air units.'})
     # trained at the hall (user 12-20: no Vortex of Sacrifice), faster than the Undead Shade (350)
-    _unit(recs, SHADE, 'ushd', 'Void Shade', 'Units\\Undead\\Shade\\Shade.mdl', BTN % 'BTNShade', 1, 0, 'A',
+    _unit(recs, SHADE, 'ushd', 'Void Shade', M('shade'), ic('shade'), 1, 0, 'A',
           'Train Void Sh@ade', {
               'uabi': 'Atru,Agho,AVar', 'ureq': HALL2, 'ugol': 60, 'ulum': 0, 'umvs': 450,
               '_text': 'An invisible scout that sees the unseen and, once trained, anchors a rift to your gates.'})
     _unit(recs, RIFT, 'ncop', 'Void Rift', TELE_TO, BTN % 'BTNPortal', 0, 0, None, '', {
         'uabi': 'Avul', 'usca': 1.0, 'ureq': '', 'ufoo': 0, 'ugol': 0, 'ulum': 0, 'uhpm': 500,
         '_text': 'A rift into the Void, linked to another.'})
-    # ---- buildings (the scale brings the pack's models to the size of the Undead buildings)
+    # ---- buildings (vd_build.py makes them in game units; the scale keeps them at the size of the Undead buildings)
     B = lambda nid, base, name, mk, icon, x, y, key, f: _unit(recs, nid, base, name, M(mk), icon, x, y, key,
                                                               'Build @' + name if key else '', f)
     B(HALL1, 'unpl', 'Void-crafted Hall', 'hall1', ic('hall1'), 0, 0, 'H', {
         'utip': 'Build Void-crafted @Hall', 'utra': WORKER + ',' + SHADE, 'uupt': HALL2, 'ures': BACKPACK + ',RV13',
-        'usca': 0.65, 'uabi': 'Abgl,Arlm', 'udep': HALL2 + ',' + HALL3, 'ureq': '',
+        'usca': 0.92, 'uabi': 'Abgl,Arlm', 'udep': HALL2 + ',' + HALL3, 'ureq': '',
         '_text': 'The heart of a Void base. Trains Naaru Shards and Void Shades, takes in lumber and spreads the blight.'})
     B(HALL2, 'unp1', 'Nethershrine', 'hall2', ic('hall2'), 0, 2, 'U', {
         'utip': '@Upgrade to Nethershrine', 'utra': WORKER + ',' + SHADE, 'uupt': HALL3, 'ures': BACKPACK + ',RV13',
-        'usca': 0.65,
+        'usca': 0.92,
         'uabi': 'Abgl,Arlm', 'udep': HALL3, 'ureq': '',
         '_text': 'The second tier of the Void.'})
     B(HALL3, 'unp2', 'The Great Rift', 'hall3', ic('hall3'), 0, 2, 'U', {
         'utip': '@Upgrade to The Great Rift', 'utra': WORKER + ',' + SHADE, 'uupt': '', 'ures': BACKPACK + ',RV13',
-        'usca': 0.65,
+        'usca': 0.92,
         'uabi': 'Abgl,Arlm,AVbg,AVsv', 'ureq': DSHRINE,
         '_text': 'The third tier of the Void. The Great Rift is also a Void Gate.'})
     B(ABYSS, 'usep', 'Abyss Rift', 'rift', ic('rift'), 1, 0, 'R', {
-        'utip': 'Build Abyss @Rift', 'utra': VOIDLING + ',' + WITCH, 'ures': 'RV05,RV06', 'usca': 1.0,
+        'utip': 'Build Abyss @Rift', 'utra': VOIDLING + ',' + WITCH, 'ures': 'RV05,RV06', 'usca': 0.95,
         'uabi': 'Abgs', 'ureq': '', '_text': 'Calls Voidlings and Rift Witches.'})
-    B(SIPHON, 'ugol', 'Void Siphon', 'siphon', BTN % 'BTNHauntedMine', 2, 0, 'G', {
-        'utip': 'Build Void Siphon [%s]' % (Y % 'G'), 'ureq': '', 'usca': 1.0,
+    B(SIPHON, 'ugol', 'Void Siphon', 'siphon', ic('siphon'), 2, 0, 'G', {
+        'utip': 'Build Void Siphon [%s]' % (Y % 'G'), 'ureq': '', 'usca': 0.9,
         '_text': 'Built on a gold mine. Naaru Shards drain its gold without carrying it.'})
-    B(BASTION, 'ugrv', 'Bastion of Lament', 'bastion', BTN % 'BTNBlackCitadel', 3, 0, 'B', {
-        'utip': 'Build @Bastion of Lament', 'ures': ','.join(UPGRADES), 'utra': '', 'usca': 0.5,
+    B(BASTION, 'ugrv', 'Bastion of Lament', 'bastion', ic('bastion'), 3, 0, 'B', {
+        'utip': 'Build @Bastion of Lament', 'ures': ','.join(UPGRADES), 'utra': '', 'usca': 0.95,
         'uabi': 'Abgs,Arlm', 'ureq': '', '_text': 'Researches the weapons and armor of the Void.'})
     B(BUNKER, 'uzig', 'Shadow Bunker', 'bunker', ic('bunker'), 0, 1, 'Z', {
         'utip': 'Build Shadow Bunker [%s]' % (Y % 'Z'), 'uupt': TOWER, 'uabi': 'Abgs,Arlm', 'ureq': '',
-        'usca': 0.85, '_text': 'Gives 10 food and takes in lumber. Can become a Void Bunker that shoots land and air.'})
+        'usca': 1.0, '_text': 'Gives 10 food and takes in lumber. Can become a Void Bunker that shoots land and air.'})
     B(TOWER, 'uzg1', 'Void Bunker', 'tower', ic('tower'), 0, 2, 'T', {
         'utip': 'Upgrade to Void Bunker [%s]' % (Y % 'T'), 'uabi': 'Abgs,Arlm', 'ureq': '', 'ua1m': M('vbolt2'),
-        'usca': 0.85, '_text': 'A Shadow Bunker that shoots void bolts at land and air units.'})
+        'usca': 1.0, 'ulpz': 130.0, '_text': 'A Shadow Bunker that shoots void bolts at land and air units.'})
     B(ALTAR, 'uaod', 'Altar of the Abyss', 'altar', ic('altar'), 1, 1, 'A', {
         'utip': 'Build Altar of the @Abyss', 'utra': ','.join([NHALLISH, ANOMALUS, AZEROTH, DIMENSIUS]), 'useu': '',
-        'usca': 0.95, 'uabi': 'Abgs', 'ureq': '', '_text': 'Summons and revives the heroes of the Void.'})
+        'usca': 0.9, 'uabi': 'Abgs', 'ureq': '', '_text': 'Summons and revives the heroes of the Void.'})
     B(PRISON, 'utod', 'Prison of the Tortured', 'prison', ic('prison'), 2, 1, 'P', {
-        'utip': 'Build @Prison of the Tortured', 'utra': LORD + ',' + SORC, 'ures': 'RV07,RV08', 'usca': 0.6,
+        'utip': 'Build @Prison of the Tortured', 'utra': LORD + ',' + SORC, 'ures': 'RV07,RV08', 'usca': 0.95,
         'uabi': 'Abgs', 'ureq': HALL2, '_text': 'Trains the casters of the Void.'})
-    B(DSHRINE, 'uslh', 'Dark Shrine', 'dshrine', BTN % 'BTNSpiritWalkerAdeptTraining', 3, 1, 'D', {
+    B(DSHRINE, 'uslh', 'Dark Shrine', 'dshrine', ic('dshrine'), 3, 1, 'D', {
         'utip': 'Build @Dark Shrine', 'utra': ','.join([THRASH, TERROR, GOLEM, HYDRA]), 'ures': 'RV09,RV10,RV11',
-        'usca': 0.45, 'uabi': 'Abgs', 'ureq': HALL2, '_text': 'Calls the heavy beasts and engines of the Void.'})
+        'usca': 0.9, 'uabi': 'Abgs', 'ureq': HALL2, '_text': 'Calls the heavy beasts and engines of the Void.'})
     B(SPIRE, 'ubon', 'Shatter Spire', 'spire', ic('spire'), 1, 2, 'S', {
-        'utip': 'Build Shatter @Spire', 'utra': DRAKE + ',' + NDRAGON, 'ures': 'RV12', 'usca': 0.45,
+        'utip': 'Build Shatter @Spire', 'utra': DRAKE + ',' + NDRAGON, 'ures': 'RV12', 'usca': 0.9,
         'uabi': 'Abgs', 'ureq': HALL2, '_text': 'Calls the flyers of the Void.'})
-    B(SHOP, 'utom', 'Shrine of Whispers', 'shop', BTN % 'BTNSacrificialSkull', 2, 2, 'W', {
-        'utip': 'Build Shrine of @Whispers', 'ureq': '', 'usca': 0.75, '_text': 'Sells items.'})
+    B(SHOP, 'utom', 'Shrine of Whispers', 'shop', ic('shop'), 2, 2, 'W', {
+        'utip': 'Build Shrine of @Whispers', 'ureq': '', 'usca': 0.9, '_text': 'Sells items.'})
     # (0, 2): the Vortex of Sacrifice's place; (3, 2) was under the build menu's Cancel button
     B(GATE, 'uzig', 'Void Gate', 'gate', ic('gate'), 0, 2, 'E', {
-        'utip': 'Build Void Gat@e', 'uupt': '', 'uabi': 'AVbg,AVsv', 'ufma': 0, 'upar': '', 'usca': 0.55,
+        'utip': 'Build Void Gat@e', 'uupt': '', 'uabi': 'AVbg,AVsv', 'ufma': 0, 'upar': '', 'usca': 1.0,
         'ugol': 120, 'ulum': 40, 'ubld': 35, 'uhpm': 600, 'ureq': '',
         '_text': ('A gate into the Void. Link two gates with Bind Gate: your units and your allies\' units sent '
                   'into one step out of the other. Needs no blight. A gate hit in the last 3 seconds lets no '
@@ -474,7 +480,7 @@ def _units(recs):
                    'Void Rain and Mass Rift.'})
     H(AZEROTH, 'Ulic', 'Prime Worldsoul', 'Azeroth', M('azeroth'), ic('azeroth'), 2, 'Z', 'INT',
       (18, 2.2), (15, 1.4), (24, 3.0), 'AVh1,AVh2,AVh3,AVh4', {
-          'usca': 1.15, 'utip': 'Summon A@zeroth', 'ua1m': M('vball1'), 'ua1r': 600,
+          'usca': 1.35, 'utip': 'Summon A@zeroth', 'ua1m': M('vball1'), 'ua1r': 600,
           '_text': 'Ranged caster, the world-soul taken by the Void. Burns, walks the ley lines and wakes the heart '
                    'of the world. |n|nCan learn Worldfire, Ley Line Step, Pulse of the World and Heart of Azeroth.'})
     H(DIMENSIUS, 'Udre', 'The All-Devouring', 'Dimensius', M('dimensius'), BTN % 'BTNDimensius', 3, 'D', 'STR',

@@ -2,6 +2,93 @@
 
 ## 2026-12-23
 
+### Tộc Void: 16 unit và tướng được làm đẹp
+
+Unit và tướng của Void lấy từ nhiều gói khác nhau: con chỉ có 285 tam giác, con lại hơn 20.000, màu sắc và phong cách lệch nhau. Giờ 12 con được dựng mới trên bộ xương cũ, 3 con đẹp sẵn giữ hình và thêm chi tiết, Dimensius giữ nguyên hình. Đã vào cả 12 map và sandbox. Mới kiểm tra offline, **chưa thử trong game**.
+
+**Phong cách** đi cùng 14 nhà mới, dựa vào hình ảnh và mô tả voidwalker, voidwraith, domanaar, void lord, void hound, void revenant và naaru của World of Warcraft: thân bằng bóng đêm có gân sáng, giáp men tối viền đồng, pha lê tím, dải vải màu phe.
+
+| Unit / tướng | Hình mới | Tam giác trước | Tam giác sau |
+|---|---|---|---|
+| Naaru | Từng mảnh đá cắt vát viền vàng, vân sáng đỏ, vòng rune quay sau tim | 4.928 | 7.272 |
+| Voidling | Bóng đêm lưng gù, sọ xương có sừng, vuốt dài, vòng tay đồng | 444 | 5.778 |
+| Rift Witch | Phù thủy eredar da đỏ mặc giáp Void, đội vương miện, pha lê bay bên mình | 1.668 | 10.587 |
+| Void Shade | Bóng ma trùm mũ chỉ lộ hai mắt, áo rách đầy sao | 392 | 6.244 |
+| Void Sorceress | Pháp sư eredar mặc áo choàng dài, vòng gai pha lê sau đầu, điều khiển một hố đen nhỏ | 1.668 | 11.953 |
+| Void Lord | Khổng lồ bóng đêm mặc giáp, hố đen giữa ngực, vương miện cháy lửa tím | 382 | 11.720 |
+| Void Terror | Chó săn hai đầu có vảy, chùm mắt trên cuống, gai lưng, vòng chân đồng | 2.894 | 10.858 |
+| Void Golem | Giữ khối đá; thêm tim lửa, dây sáng nối các tảng đá, pha lê, vòng rune | 9.360 | 15.648 |
+| Abyssal Hydra | Ba đầu có vảy và vương miện xương, giáp bụng có con mắt | 932 | 14.458 |
+| Void Thrasher | Giữ hình; da xanh đêm và tím, vết nứt phát sáng, pha lê trên lưng | 11.329 | 12.799 |
+| Void Drake | Rồng vảy tím, cánh là bầu trời sao | 285 | 7.340 |
+| Nether Dragon | Rồng dài có vảy, vây sao, sừng và râu | 2.764 | 12.424 |
+| Nhallish | Giữ giáp thép; thân và tay mới, sáu xúc tu có khối thay cho ảnh phẳng, lồng đèn nhốt hồn | 6.254 | 21.878 |
+| Anomalus | Thân nứt sáng, có mặt, pha lê lớn trên lưng | 3.296 | 9.112 |
+| Prime Worldsoul Azeroth | Giữ người; thêm váy bầu trời sao viền lông vàng, hai vòng sao vàng quay quanh | 17.680 | 19.428 |
+| Dimensius | Giữ nguyên hình, chỉ sửa cảnh chết | 21.836 | 21.836 |
+
+- **Texture:** 12 con dựng mới có ảnh da và lớp phát sáng tự vẽ, giáp dùng chung một ảnh. Golem, Thrasher và Azeroth giữ ảnh của gói model, được tô lại hoặc vẽ thêm cho phần mới. Khuôn mặt của Rift Witch và Void Sorceress lấy khối từ model Yrel có sẵn trong máy (cùng chủng tộc), da vẽ mới.
+- **Chân dung** của mọi con giờ nhìn thẳng vào mặt nó. **Biểu tượng** của 10 unit được vẽ từ model mới; Golem, Thrasher và bốn tướng giữ biểu tượng cũ. Vị trí nút giữ nguyên.
+- Azeroth to hơn một chút (tỉ lệ 1,15 thành 1,35), vì trước đây tướng này nhỏ hơn cả Void Sorceress.
+- Tia sáng từ tay Void Sorceress đổi từ xanh lục sang tím.
+- Giá, máu, sát thương, tầm đánh và skill không đổi.
+- **Dung lượng:** mỗi map nặng thêm khoảng 3,8 MB (Great River 60,6 thành 64,4 MB); cả 13 map 783 thành 833 MB.
+
+**Sửa cảnh chết** (tìm thấy khi rà hoạt ảnh)
+- Naaru không có cảnh chết. Giờ nó vỡ thành từng mảnh.
+- Xác của Naaru, Voidling, Void Terror, Void Lord, Void Golem và Void Thrasher đứng dang tay, vì model không có hoạt ảnh cho cái xác. Giờ xác nằm lại hoặc tan đi.
+- Cảnh chết của Voidling, Void Lord, Void Terror, Void Golem, Void Thrasher, Void Sorceress và Nether Dragon dài hơn thời gian game dành cho nó, nên bị cắt giữa chừng. Thời gian chết của từng unit giờ khớp với hoạt ảnh. Void Sorceress để lại xác, nhưng không ai dựng dậy được.
+- Nhallish biến mất ngay khi chết. Giờ bị vòng xoáy nuốt, mũ giáp rơi xuống. Void Lord cũng kết thúc bằng vòng xoáy.
+- Cảnh chết của Dimensius dài 17 giây mà game chỉ chiếu 3 giây đầu. Giờ rút còn 3,5 giây, chiếu trọn cảnh sụp vào hố đen.
+
+**Đã kiểm tra offline**
+- Mọi hoạt ảnh, chân dung và cảnh chết của 15 con vừa làm đã được xem bằng trình dựng hình riêng.
+- 213 model trong map đúng cấu trúc game đọc. Cả 13 map qua mọi bước kiểm tra.
+- So với bản có 14 nhà mới, map chỉ khác model, texture, biểu tượng, tỉ lệ Azeroth, thời gian chết và kiểu xác nói trên; script giống hệt.
+- Máy không có thư mục model và không có Pillow vẫn ra đúng các file này.
+
+**Map thử** `AIWarDebug\(12)GreatRiver_VOID12.w3x` ("[VOID TEST 12]", Handicap 90%): `-varmy` gọi đủ 16 unit và tướng ra giữa màn hình, `-vdo attack` (hoặc `spell`, `walk`, `stand`, `death`) bảo cả đội làm động tác đó.
+
+**Mã nguồn** (`_aiw_src`): `vd_clay.py` nặn thân và vẽ da, `vd_flesh.py` gắn các phần lên bộ xương cũ, `vd_mail.py` là giáp, `vd_fall.py` là cảnh chết; `vd_wraiths.py`, `vd_beasts.py`, `vd_dragons.py`, `vd_eredar.py`, `vd_naaru.py`, `vd_nhallish.py` dựng 12 con; `vd_kept.py` thêm chi tiết cho Golem, Thrasher và Azeroth.
+
+### Tộc Void: 14 nhà có model mới, làm lại từ đầu
+
+Nhà cũ của Void ghép từ nhiều gói khác nhau nên lệch phong cách, ít chi tiết (306 đến 5.122 tam giác) và trông đơn điệu. Cả 14 nhà giờ được dựng mới theo cùng một phong cách, mỗi nhà một dáng riêng. Đã vào cả 12 map và sandbox. Mới kiểm tra offline, **chưa thử trong game**.
+
+**Phong cách** dựa vào hình ảnh và mô tả Voidstorm, Voidspire, Manaforge Omega và Telogrus của World of Warcraft: đá phiến tím sẫm cuộn thành lưỡi gai, tháp bị xé đôi để lộ pha lê, vòng đồng gãy quanh hố đen, mảnh đá trôi lơ lửng. Cờ và thảm mang màu phe.
+
+| Nhà | Hình mới | Tam giác trước | Tam giác sau |
+|---|---|---|---|
+| Void-crafted Hall | Tháp thấp bị xé đôi quanh hố đen đầu tiên | 830 | 14.607 |
+| Nethershrine | Tháp cao hơn, thêm hai cánh, hai cột mắt và vòng đồng thứ hai | 746 | 19.452 |
+| The Great Rift | Hai sừng ôm một hố đen khổng lồ, hút năng lượng từ khe nứt dưới sàn | 697 | 17.590 |
+| Void Siphon | Mỏ vàng bị năm vuốt xé toạc, vàng bay từng mảnh vào hố đen | 454 | 12.230 |
+| Abyss Rift | Vết rách đầy sao giữa các khối pha lê lớn, sàn nứt đôi | 727 | 6.333 |
+| Bastion of Lament | Thanh kiếm khổng lồ khắc rune, bị xích trên bể tôi | 1.022 | 15.418 |
+| Shadow Bunker | Nụ đá năm cánh khép kín, trên đỉnh có một con mắt | 638 | 7.672 |
+| Void Bunker | Các cánh mở ra thành vuốt, giữ con mắt bắn đạn | 638 | 9.528 |
+| Altar of the Abyss | Tượng thần có sừng, không mặt, hút lễ vật từ bát vào mũ trùm | 799 | 18.019 |
+| Prison of the Tortured | Lồng xương sườn gai, nhốt một linh hồn ánh sáng bị xích | 2.095 | 14.526 |
+| Dark Shrine | Hố nuôi thú có sườn xương, cánh tay thò lên, cổng song sắt | 5.122 | 14.738 |
+| Shatter Spire | Tháp mảnh bị xé đôi, đỉnh vỡ trôi quanh một viên pha lê | 1.125 | 17.417 |
+| Void Gate | Cổng tròn có gai do hai bàn tay đá giữ | 306 | 7.211 |
+| Shrine of Whispers | Móc đá lớn treo lồng đèn có con mắt, bên dưới bày hàng | 1.369 | 10.132 |
+
+- **Chuyển động:** khi xây, từng phần trồi lên từ đất rồi hố đen sáng dần. Nethershrine, The Great Rift và Void Bunker mọc tiếp từ hình của cấp trước. Khi luyện quân hoặc nghiên cứu, vòng đồng quay nhanh hơn. Khi bị phá, tháp đổ và chìm xuống đất.
+- **Texture:** sáu ảnh vẽ riêng cho các nhà này, lớn nhất 1024 x 1024: đá, đồ trang trí, phần phát sáng, pha lê, luồng sáng, nền sao. Không dùng ảnh nào của World of Warcraft.
+- **Biểu tượng:** nút của cả 14 nhà được vẽ từ chính model mới. Vị trí nút giữ nguyên.
+- **Kích thước** ngang nhà Undead tương ứng. Giá, máu, ô đất và các chỉ số khác không đổi; chỉ điểm bắn của Void Bunker cao lên cho khớp con mắt.
+- **Dung lượng:** mỗi map nặng thêm khoảng 2,2 MB (Great River 58,4 thành 60,6 MB).
+
+**Đã kiểm tra offline**
+- 14 model đúng cấu trúc game đọc, không có lỗ hổng nhìn thấy được, đủ hoạt ảnh xây, đứng, làm việc, sập và phân rã.
+- Cả 13 map qua mọi bước kiểm tra. So với bản 6f91bc2, map chỉ khác model, texture, biểu tượng, tỉ lệ nhà và điểm bắn nói trên; script giống hệt.
+- Máy không có thư mục model và không có Pillow vẫn ra đúng các file này.
+
+**Map thử** `AIWarDebug\(12)GreatRiver_VOID12.w3x` ("[VOID TEST 12]", Handicap 90%): `-vall` đặt đủ 14 nhà quanh giữa màn hình, `-vbirth` xem chúng mọc lên, `-vwork` xem lúc làm việc, `-vdie` xem lúc sập.
+
+**Mã nguồn** (`_aiw_src`): `vd_art.py` vẽ texture, `vd_kit.py` là các bộ phận và chuyển động, `vd_build.py` ghép 14 nhà, `vd_icon.py` vẽ biểu tượng. `vd_assets.py` không còn lấy model nhà của Void từ `E:\War3\Model\Void`.
+
 ### Sửa lỗi văng game khi Highborne Magister dùng Arcane Explosion
 
 Hai lần văng game ngày 23/12 (map thử `SMALL1` và `AI1`) có cùng một nguyên nhân: **mỗi lần Highborne Magister dùng Arcane Explosion là game văng**, dù người hay máy điều khiển. Lỗi có từ bản 49683a9, trong cả 12 map và sandbox. Hai map thử đó vẫn còn lỗi.

@@ -125,8 +125,17 @@ _aiw_src/
   dm_sandbox.py      gộp như trên (dm_data, rg_data rồi pz_data) cho TestSandbox; chạy SAU ss_sandbox.py, TRƯỚC rc_sandbox.py
   vd_globals.j, vd_code.j   tộc Void (tiền tố VD_): nhận ra người chơi hay máy có Handicap 90%, nhà khởi đầu, chặt cả cây, cổng dịch chuyển, skill
   vd_data.py         mọi unit, nhà, tướng, skill, nâng cấp của Void (w3a/w3u/w3q/w3b)
-  vd_assets.py       model / texture / icon của Void: chuyển từ E:\War3\Model\Void, giữ bản đã chuyển trong assets\void\
-  vd_debug.py/.j     nối Void vào script (inject), các lệnh chat của map thử
+  vd_assets.py       model / texture / icon của Void: hiệu ứng, đạn, Dimensius chuyển từ E:\War3\Model\Void; 14 nhà, unit và
+                     tướng dựng bằng các file dưới (trên bộ xương của model cũ); giữ bản đã làm trong assets\void\
+  vd_build.py, vd_kit.py, vd_art.py, vd_icon.py
+                     14 nhà của Void: ghép từng nhà, các bộ phận và chuyển động, vẽ texture, vẽ biểu tượng từ model
+  vd_clay.py, vd_flesh.py, vd_mail.py, vd_fall.py
+                     dùng chung cho unit và tướng Void: nặn thân và vẽ da, gắn lên bộ xương cũ, giáp, cảnh chết (TIMES: giây)
+  vd_wraiths.py, vd_beasts.py, vd_dragons.py, vd_eredar.py, vd_naaru.py, vd_nhallish.py
+                     mười hai unit và tướng dựng mới
+  vd_kept.py         ánh sáng, pha lê, vòng thêm vào Void Golem, Void Thrasher, Azeroth (giữ model gốc)
+  vd_debug.py/.j     nối Void vào script (inject), các lệnh chat của map thử (-vall -vbirth -vwork -vdie: 14 nhà;
+                     -varmy -vdo attack: 16 unit và tướng)
   hb_globals.j, hb_code.j   tộc Highborne (tiền tố HB_): nhận ra người chơi hay máy có Handicap 80%, nhà khởi đầu, skill, hiệu ứng
   hb_data.py         mọi unit, nhà, tướng, skill, nâng cấp của Highborne (w3a/w3u/w3q/w3h)
   hb_assets.py       model / texture / icon của Highborne: chuyển và dựng lại, giữ bản đã làm trong assets\highborne\
@@ -217,6 +226,8 @@ python testmap.py                # (4)TestSandbox.w3x
 
 Máy chơi Void / Highborne (2026-12-23) đã được người chơi thử trong game: sảnh cho đổi Handicap của ô máy, máy xây, đào mỏ và đánh được. **Chưa thử lại trong game** ba chỗ sửa sau trận đó: hồi sinh tướng Strength đã chết, không xếp lệnh sau một nghiên cứu dài, luyện Servant quá con thứ 8.
 Arcane Explosion của Highborne Magister (2026-12-23) đã sửa model gây văng nhưng **chưa dùng lại trong game**.
+14 nhà mới của Void (2026-12-23) mới xem bằng trình dựng hình riêng, **chưa xem trong game**: ánh sáng, hoạt ảnh xây / nâng cấp / sập, chân dung, điểm bắn của Void Bunker và độ mượt khi nhiều nhà cùng trên màn hình.
+16 unit và tướng của Void (2026-12-23) cũng vậy: ánh sáng trên thân, chân dung, hạt sáng, cảnh chết và cái xác, độ mượt khi một đội quân lớn cùng trên màn hình **chưa xem trong game**.
 Việc ra lệnh trực tiếp cho unit sau pha giao tranh và hero Count of Death **chưa được test trong game đầy đủ**; build chỉ đảm bảo script qua pjass và bản dựng lại giống từng byte.
 Khối Kyrestia / Xavius (2026-12-02) cũng **chưa test trong game**: chỉ qua `jasscheck`. Các điểm dựa trên hiểu biết về engine mà chưa thử: aura Endurance âm chỉ nhắm "self" (Terrified), key `MaxUnitSpeed` trong `war3mapMisc.txt`, boss Neutral Hostile dùng skill theo lệnh từ code.
 Keleseth với bộ skill Gul'dan (2026-12-02) cũng **chưa test trong game**: chỉ qua pjass thật. Các điểm dựa trên hiểu biết về engine mà chưa thử: lúc sự kiện `SPELL_EFFECT` của Dark Ritual chạy thì mục tiêu còn sống (nếu không, code dùng máu đã lưu lúc `SPELL_CAST`), lệnh `stop` trong `SPELL_CAST` huỷ cast mà không tốn mana / hồi chiêu, Flame Strike với hiệu ứng rỗng và sát thương 0 vẫn chạy sự kiện, đổi `Ocr1` / `Ocr2` của skill chí mạng bằng `BlzSetAbilityRealLevelField` lúc bắt đầu đòn đánh có tác dụng ngay cho đòn đó (Betrayer).

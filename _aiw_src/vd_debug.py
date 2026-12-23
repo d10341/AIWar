@@ -18,8 +18,8 @@ import vd_assets
 import vw_data
 
 SRC = os.path.join(os.path.dirname(HERE), '(12)GreatRiver_6v6_AI.w3x')
-DST = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'AIWarDebug', '(12)GreatRiver_VOID10.w3x')
-NAME = '[VOID TEST 10] Great River 6v6'
+DST = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'AIWarDebug', '(12)GreatRiver_VOID12.w3x')
+NAME = '[VOID TEST 12] Great River 6v6'
 
 
 def sub1(s, old, new):
