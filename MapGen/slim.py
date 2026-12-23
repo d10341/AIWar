@@ -326,6 +326,109 @@ def slim_mdx(data, portrait_file=False):
     return out, st
 
 
+def trim_keys(data):
+    """an MDX 800 without the keys no sequence plays (between the sequences; only of tracks with keys in every sequence,
+    so that nothing falls back on them) and with fewer keys for its collision shapes, which only catch mouse clicks.
+    The Highborne Faerie Dragon came with 135,000 such keys of 213,000."""
+    if data[:4] != b'MDLX':
+        return data
+    ch = [(t, data[b:b + s]) for t, b, s in _chunks(data)]
+    d = dict(ch)
+    if struct.unpack_from('<I', d.get(b'VERS', bytes(4)), 0)[0] != 800 or b'SEQS' not in d:
+        return data
+    seqs = sorted(struct.unpack_from('<II', d[b'SEQS'], 132 * i + 80) for i in range(len(d[b'SEQS']) // 132))
+    gls = list(struct.unpack('<%dI' % (len(d.get(b'GLBS', b'')) // 4), d.get(b'GLBS', b'')))
+
+    def track(tag, raw, loose):
+        cnt, it, gs = struct.unpack_from('<IIi', raw, 4)
+        if 0 <= gs < len(gls) or cnt == 0:
+            return raw
+        rec = (len(raw) - 16) // cnt
+        rows = [raw[16 + i * rec:16 + (i + 1) * rec] for i in range(cnt)]
+        at = [struct.unpack_from('<i', r)[0] for r in rows]
+        if all(any(s <= f <= e for f in at) for s, e in seqs):
+            rows = [r for r, f in zip(rows, at) if any(s <= f <= e for s, e in seqs)]
+            raw = raw[:4] + struct.pack('<IIi', len(rows), it, gs) + b''.join(rows)
+        if loose and it == 1:                       # within a unit and two degrees
+            vs = 4 if tag == b'KGRT' else 3
+            keys = [(struct.unpack_from('<i', r)[0], struct.unpack_from('<%df' % vs, r, 4)) for r in rows]
+            keep = [not any(s <= k[0] <= e for s, e in seqs) for k in keys]
+            for s, e in seqs:
+                idx = [i for i, k in enumerate(keys) if s <= k[0] <= e]
+                if idx:
+                    _keep_linear(tag, keys, idx, .035 if tag == b'KGRT' else .01 if tag == b'KGSC' else 1.0, keep)
+            rows = [r for r, k in zip(rows, keep) if k]
+            raw = raw[:4] + struct.pack('<IIi', len(rows), it, gs) + b''.join(rows)
+        return raw
+    out = data[:4]
+    for t, body in ch:
+        if t in (b'BONE', b'HELP', b'CLID'):
+            new, p = b'', 0
+            while p < len(body):
+                inc = struct.unpack_from('<I', body, p)[0]
+                r, tracks = p + 96, b''
+                while r < p + inc:
+                    tg = body[r:r + 4]
+                    cnt, it = struct.unpack_from('<II', body, r + 4)
+                    if tg not in (b'KGTR', b'KGRT', b'KGSC'):
+                        raise ValueError('unexpected node track %r' % tg)
+                    n = 16 + cnt * (4 + 4 * (4 if tg == b'KGRT' else 3) * (1 if it < 2 else 3))
+                    tracks += track(tg, body[r:r + n], t == b'CLID')
+                    r += n
+                if r != p + inc:
+                    raise ValueError('node size mismatch')
+                tail = {b'BONE': 8, b'HELP': 0}.get(t)
+                if tail is None:
+                    tail = 4 + {0: 24, 1: 24, 2: 16, 3: 28}[struct.unpack_from('<I', body, r)[0]]
+                new += struct.pack('<I', 96 + len(tracks)) + body[p + 4:p + 96] + tracks + body[r:r + tail]
+                p = r + tail
+            body = new
+        out += t + struct.pack('<I', len(body)) + body
+    return out
+
+
+def round_mdx(data):
+    """an MDX 800 whose points, normals and texture places are rounded: to 1/4096 of the model's size (at most 1/32 of a
+    unit), 1/64 and 1/2048.  Nobody sees it, points that touch still touch, and the models pack a third smaller."""
+    if data[:4] != b'MDLX':
+        return data
+    out = bytearray(data)
+
+    def do(at, n, step):
+        v = struct.unpack_from('<%df' % n, data, at)
+        struct.pack_into('<%df' % n, out, at, *[round(x / step) * step if abs(x) < 1e6 else x for x in v])
+    for t, b, s in _chunks(data):
+        if t == b'VERS' and struct.unpack_from('<I', data, b)[0] != 800:
+            return data
+        if t != b'GEOS':
+            continue
+        spots, p, far = [], b, 0.0
+        while p < b + s:
+            end, q = p + struct.unpack_from('<I', data, p)[0], p + 4
+            for tag, size in GEO_TAGS:
+                if data[q:q + 4] != tag:
+                    raise ValueError('geoset layout')
+                n = struct.unpack_from('<I', data, q + 4)[0]
+                if size == 12:
+                    spots.append((tag, q + 8, 3 * n))
+                    if tag == b'VRTX' and n:
+                        far = max(far, max(abs(x) for x in struct.unpack_from('<%df' % (3 * n), data, q + 8) if abs(x) < 1e6))
+                q += 8 + n * size
+            q += 12
+            q += 32 + 28 * struct.unpack_from('<I', data, q + 28)[0]
+            for _ in range(struct.unpack_from('<I', data, q + 4)[0]):
+                n = struct.unpack_from('<I', data, q + 12)[0]
+                spots.append((b'UVBS', q + 16, 2 * n))
+                q += 8 + 8 * n
+            if q + 8 != end:
+                raise ValueError('geoset size')
+            p = end
+        step = min(1 / 32.0, 2.0 ** math.floor(math.log(max(far, 1e-3) / 4096.0, 2)))
+        for tag, at, n in spots:
+            do(at, n, {b'VRTX': step, b'NRMS': 1 / 64.0, b'UVBS': 1 / 2048.0}[tag])
+    return bytes(out)
+
+
 # ------------------------------------------------------------------------------------------------------ the map
 def _model_tex(data):
     out = []

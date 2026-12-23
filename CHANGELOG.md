@@ -1,5 +1,197 @@
 ﻿# Changelog
 
+## 2026-12-23
+
+### Highborne vào cả 12 map, nhà Sanctum of Artifice có model riêng, nâng cấp model mọi nhà Highborne, sandbox có hai tộc mới
+
+Đã build lại cả 12 map và `(4)TestSandbox.w3x`. Mới kiểm tra offline, chưa thử trong game.
+
+**Tộc Highborne** giờ có trong cả 12 map `(12)*_6v6_AI.w3x`: chọn ở sảnh bằng ô Handicap **80%** (Void vẫn là 90%). Chỉ người chơi dùng được, AI không chơi tộc này. Nội dung giống map thử HB6, cộng các thay đổi dưới đây.
+
+**Sanctum of Artifice có model riêng.** Trước đây nhà này dùng lại model của Arcane Forge, chỉ to hơn và ngả vàng, nên dễ lẫn. Model mới làm từ các chi tiết sẵn có của tộc:
+- Bệ đá tròn nhiều bậc, bốn trụ cong viền vàng khảm đá, ba cờ mang màu phe (cùng tấm thảm trước cửa).
+- Ở giữa là giếng năng lượng, cột sáng, viên pha lê trong ba vòng đồng xoay và vòng rune sáng trên sàn. Khi đang huấn luyện, các vòng xoay nhanh hơn.
+- Hai bệ trưng bày Arcane Construct và Crystal Bombard, hai thứ nhà này làm ra.
+- Khi xây, các trụ mọc lên từ đất rồi pha lê sáng dần. Khi bị phá, quả cầu tắt và các trụ đổ ra ngoài.
+- 34.671 tam giác. Giá, chỉ số và ô đất của nhà không đổi.
+
+**Mười nhà còn lại: khung mượt hơn, texture chi tiết hơn.** Thiết kế cũ được giữ.
+
+| Nhà | Tam giác trước | Tam giác sau |
+|---|---|---|
+| Highborne Sanctum / Spire / Palace | 12.809 | 22.565 |
+| Arcane Conclave | 4.524 | 11.581 |
+| Guard Barracks | 2.949 | 8.249 |
+| Jeweled Garden | 3.295 | 8.242 |
+| Hall of Champions | 1.172 | 5.687 |
+| Altar of the Queen | 1.904 | 5.496 |
+| Emporium | 1.869 | 5.028 |
+| Sentinel Tower | 2.116 | 4.512 |
+| Arcane Forge | 1.425 | 4.355 |
+| Font of Eternity | 316 | 1.026 |
+
+- Tháp, vòm và bồn tròn thật thay vì nhiều cạnh; tường phẳng vẫn phẳng.
+- Ảnh tường chung 256 x 128 được vẽ lại ở 1024 x 512 (`Walls`), thêm ảnh gạch lát (`Ashlar`) và đồ trang trí (`Fittings`), mỗi ảnh 512 x 512. Pha lê có mặt cắt, thảm có hoa văn, giếng có nước phép chảy.
+
+**File nhẹ hơn.** Có thêm một tộc nhưng mỗi map chỉ nặng 89,5 MB trở xuống (trước khi có Highborne: 62,5 MB; map thử HB6: 97 MB). GitHub không nhận file quá 100 MB.
+- Bỏ các keyframe không hoạt ảnh nào dùng tới (riêng Faerie Dragon: 3,2 MB còn 1,3 MB sau nén) và làm tròn tọa độ tới 1/32 đơn vị. Đã so cả 66 model Void và 60 model Highborne trước và sau: xương không lệch, điểm lệch nhiều nhất 1/64 đơn vị.
+- Texture 2048 của Void Thrasher còn 1024.
+
+**Sandbox** `(4)TestSandbox.w3x`:
+- Dãy nhà tướng có thêm **Altar of the Abyss** (Nhallish, Anomalus, Azeroth, Dimensius) và **Altar of the Queen** (Jarod Shadowsong, Lady Vashj, Dath'Remar Sunstrider, Illidan Stormrage). Ở sandbox, gọi tướng thứ hai và thứ ba không cần nâng nhà chính.
+- Menu **Heroes** có trang **Void / Highborne**; **Race bases** có căn cứ của hai tộc.
+- Chọn Handicap 90% hoặc 80% ở sảnh thì vào map có sẵn căn cứ Void hoặc Highborne. Ô Handicap của sandbox trước đây bị khóa, nay đã mở.
+- Sandbox nặng 88 MB (trước: 37 MB) vì có đủ model của hai tộc.
+
+**Mã nguồn** (`_aiw_src`, xem `BUILD.md`):
+- `hb_artifice.py` (nhà mới), `hb_build.py`, `hb_walls.py`, `pnmesh.py` (mười nhà cũ), `rc_sandbox.py` (hai tộc trong sandbox). `patch_map.py` thêm Highborne ngay sau Void.
+- Model Void đã chuyển được lưu trong `assets\void`, Highborne trong `assets\highborne`, nên máy không có thư mục tải về vẫn build ra đúng map này.
+- `install_all.py` build bốn map một lúc và nhớ file đã nén: cả 13 map mất khoảng một phút. Map vượt 100 MB bị báo lỗi.
+- `MapGen\slim.py` có thêm `trim_keys()` và `round_mdx()`.
+
+### Highborne: dựng lại model Warden, Arcane Construct và Crystal Bombard (map thử HB6)
+
+Map thử mới `AIWarDebug\(12)GreatRiver_HB6.w3x` (tên ở sảnh **[HIGHBORNE TEST 6] Great River 6v6**), có mọi thứ của HB5; HB5 đã xóa. Chưa thử trong game.
+
+Đây là ba unit ít đa giác cuối cùng của tộc, được dựng lại theo cùng cách với ba unit của HB5. Bộ xương và mọi hoạt ảnh cũ được giữ nguyên.
+
+| Unit | Tam giác trước | Tam giác sau | Texture mới |
+|---|---|---|---|
+| Highborne Warden | 685 | 36.903 | WardenA, WardenB, WardenC (1024 x 1024) |
+| Arcane Construct | 679 | 35.022 | Construct (1024), ConstructFlow (512), ConstructCore (256), ConstructRim (128) |
+| Crystal Bombard | 558 | 34.812 | Bombard (1024), BombardRunes (512), dùng chung Flow, Core và Rim của Construct |
+
+- **Warden:** thân, ủng và bao tay của Tyrande Ascended, khuôn mặt của Spellbreaker. Phần còn lại làm mới theo thiết kế cũ: mũ mặt nạ, vai giáp, giáp đùi, áo choàng viền vuốt, vành trăng với cánh lông, đuôi tóc, glaive. Có chân dung mới (21.590 tam giác), miệng cử động khi nói.
+- **Arcane Construct:** bản làm đầu tiên có mặt elf và thân đá, đã bỏ theo yêu cầu. Nay nó là một thực thể năng lượng: các luồng sáng chạy lên bốn chân, xoắn lại thành thân người rồi tỏa ra hai tay. Không có mặt, trong mũ chỉ có ánh sáng.
+  - Ánh sáng chảy dọc thân nhờ texture động.
+  - Các tấm giáp (đỏ sẫm, viền bạc, màu phe) nổi quanh người chứ không gắn vào thân. Giáo pha lê và khói phép cũ được giữ.
+  - Mô tả trong game được viết lại cho khớp, không còn nói là người đá.
+  - **Âm thanh đổi từ người đá sang phép thuật**, đều là tiếng có sẵn của game: giọng ngân của Obsidian Statue; mỗi cú vung giáo có tiếng năng lượng (DestroyerMissileLaunch), lúc chạm có tiếng phép nổ (SorceressMissileHit), trước đây đánh không có tiếng; khi chết là tiếng ngân (ObsidianAvengerDeath) rồi tiếng tan của Wisp (WispDeath), cũng là tiếng mới.
+  - Bỏ ba tiếng không hợp: máy hơi nước khi di chuyển và tiếng giáp kim loại khi bị đánh (thừa hưởng từ Siege Engine), bước chân nặng của model cũ.
+- **Crystal Bombard:** làm mới toàn bộ theo thiết kế cũ. Hai dầm chạm rune, trục năng lượng với các tấm đồng xoay quanh, cụm pha lê, ba tấm khiên lông vũ mang màu phe, bốn bánh xe là vòng rune sáng xoay ngược chiều nhau. Chớp sáng khi bắn và vụ nổ khi chết của model cũ được giữ.
+- **Áo choàng của Warden khi đánh:** MDX chỉ cho mỗi điểm một nhóm xương chia đều, nên chỗ hai bên áo tách nhau bị giật bậc. `kitbash.fitted()` chọn nhóm xương theo vị trí thật của vải trong mọi hoạt ảnh; chỗ lệch nhiều nhất giảm từ khoảng 40 xuống 17 đơn vị.
+- **Sửa hướng sáng của ba unit HB5:** khiên, kiếm, vương miện, giáp hông báo, bao vàng và bó gỗ có vài mặt nhận sáng từ phía sau. Hình dáng không đổi.
+- Mỗi geoset của model mới không quá 13.521 điểm và không model nào quá 30.573 điểm; model Xal'atath Voidflame đang chạy trong game có 16.117 và 30.689.
+- **Mã nguồn** (`_aiw_src`): thêm `hb_warden.py`, `hb_energy.py` (thân bằng luồng sáng, texture động), `hb_construct.py`, `hb_bombard.py`; `kitbash.py` ghi được texture động (TXAN), texture lặp và đổi được sự kiện âm thanh của model (`Base.event`). `hb_assets.py` dựng sáu model song song: bước tạo asset còn khoảng 45 giây, file ra giống hệt từng byte.
+- Map nặng 97 MB (HB5: 89 MB).
+
+### Highborne: dựng lại model Palace Guard, Nightsaber Rider và Servant (map thử HB5)
+
+Map thử mới `AIWarDebug\(12)GreatRiver_HB5.w3x` (tên ở sảnh **[HIGHBORNE TEST 5] Great River 6v6**), có mọi thứ của HB4; HB4 đã xóa. Chưa thử trong game.
+
+Ba unit này dùng model cổ điển ít đa giác, thua hẳn các model khác cùng tộc. Theo yêu cầu, chúng được làm lại với chi tiết thật chứ không chỉ bo tròn. Bộ xương và mọi hoạt ảnh cũ được giữ nguyên, nên cách đứng, đi, đánh, vác gỗ, vác vàng vẫn như cũ.
+
+| Unit | Tam giác trước | Tam giác sau | Texture mới (1024 x 1024) |
+|---|---|---|---|
+| Palace Guard | 962 | 25.053 | WarriorA, WarriorB |
+| Nightsaber Rider | 1.410 | 34.841 | WarriorA, WarriorB (dùng chung), RiderMount |
+| Highborne Servant | 581 | 30.690 | ServantA, ServantB |
+
+- **Nguồn của các phần** (model trong thư mục `E:\War3\Model\Highborne`):
+  - Palace Guard và người cưỡi: thân và giáp của Tyrande Ascended, khuôn mặt của Spellbreaker, tóc của Tyrande.
+  - Báo: thú cưỡi của Aszune, lông đổi sang đen, giáp đổi sang bạc và tím.
+  - Servant: thân, mặt, tóc và giáp vai của Highborne Mage.
+  - Làm mới theo thiết kế cũ: kiếm, khiên, vương miện, khố, tấm giáp hông báo, băng chân, cuốc, bao vàng, bó gỗ, tạp dề.
+- **Khuôn mặt có biểu cảm:** mắt chớp và liếc, lông mày, hàm. Unit nhăn mặt và há miệng khi đánh, đau đớn khi chết.
+- **Chân dung:** Palace Guard và Nightsaber Rider có chân dung mới (10.794 tam giác); Servant trước đây không có chân dung riêng, nay có (11.417 tam giác). Miệng cử động theo lời nói.
+- **Màu phe:** kiếm, khố, đá quý, yên và băng chân của báo; giáp vai, bao tay và tạp dề của Servant.
+- **Tay của Servant khi vác vàng:** model cũ để bàn tay phải chạm mặt ở vài hoạt ảnh; nay tay luôn nắm miệng bao.
+- Vùng bao (extents) của mọi hoạt ảnh được tính lại theo hình mới.
+- **Mã nguồn** (`_aiw_src`): `kitbash.py` (ghép phần của model này lên xương của model khác), `texatlas.py` (gộp texture), `forge.py` (dựng kiếm, khiên, đồ kim loại), `hb_remake.py`, `hb_rider.py`, `hb_servant.py`; `hb_assets._remake()` gọi chúng sau bước thu gọn, nên texture mới giữ 1024 và chân dung giữ hoạt ảnh nói.
+- Phần model Highborne nặng thêm khoảng 8 MB sau khi nén.
+
+## 2026-12-22
+
+### Highborne: sửa sau lần thử 3 (map thử HB4)
+
+Map thử mới `AIWarDebug\(12)GreatRiver_HB4.w3x` (tên ở sảnh **[HIGHBORNE TEST 4] Great River 6v6**); HB3 đã xóa. Chưa thử trong game.
+
+- **Archer đứng chữ T khi đứng yên hoặc đang đánh.**
+  - Nguyên nhân: Stand 5 và Stand Hit 1 dùng chung khung hình với Stand 1, và Attack 2 dùng chung với Attack 1. Game 1.31 tìm khóa hoạt ảnh bằng cách đi tới theo thời gian, nên hoạt ảnh nào bắt đầu bên trong một hoạt ảnh trước đó sẽ không tìm thấy khóa nào và hiện tư thế gốc. Game chọn ngẫu nhiên giữa các biến thể Stand và Attack, vì vậy lúc thì bình thường, lúc thì chữ T.
+  - Cách sửa: `mdxdown.retime()` thay cho `add_decay()`. Hàm này chép khóa của các hoạt ảnh dùng chung sang khung riêng sau khung cuối, sắp khóa của mọi track theo thời gian, và đặt Decay trên khung riêng.
+  - Kiểm tra: một bản mô phỏng cách game tìm khóa không còn thấy hoạt ảnh lỗi nào trong các model Highborne. Trước khi sửa có lỗi ở 5 hoạt ảnh của Archer, Stand 4/5 của Phoenix, và Birth của Arcane Forge (khóa không theo thứ tự).
+- **Nhà mới: Sanctum of Artifice**, ở chỗ trống của Blacksmith trong bảng xây (phím S).
+  - Lore: nơi các pháp sư Zin-Azshari đúc sức mạnh của Giếng Vĩnh Hằng vào đá và pha lê. Vai trò như Workshop của Human.
+  - Model: cả 10 model công trình của map Nightborne đã được dùng hết, nên nhà này dùng model Arcane Forge nhuộm vàng, to hơn 15%.
+  - Chỉ số: 160 vàng, 120 gỗ, 60 giây, 1200 máu. Cần Spire of Eternity và Arcane Forge.
+  - Crystal Bombard (phím B; model Star Navigator của map Nightborne): công thành bắn xa 1150 (gần nhất 250), sát thương lan, 52-64 mỗi 3,5 giây, không bắn được quân bay. 200 vàng, 70 gỗ, 3 food.
+  - Arcane Construct (phím C; model Construct của map Nightborne; cần Palace): người đá cận chiến, 850 máu, giáp 3, đánh kiểu công thành 41-50, mạnh khi đánh nhà. 220 vàng, 80 gỗ, 4 food.
+  - Thợ sửa được cả hai unit.
+  - Nghiên cứu: Starfire Crystals (Bombard thêm 2 xúc xắc sát thương, khoảng +14) và Arcane Expulsion (cần Palace; Construct đánh lan 40% sát thương trong bán kính 200).
+- **Hiệu ứng mới**, lấy từ map Nightborne (`hb_assets.MAP_FX`):
+  - Đạn của Archer và Vashj (mũi tên Nightborne), Spellbreaker (Spellblade), Arcanist (First Counselor), Sorceress (AstroProj), Dath'Remar (Magistrix), Illidan (Sentinel), Arcane Wyrm (Final Verdict), Crystal Bombard (Construct Missile).
+  - Jarod:
+    - Shadowsong Charge: biến mất trong ánh xanh, hiện ra bằng Warp In, vết vuốt sáng trên mục tiêu.
+    - Rally of the Guard: Concordance Aura.
+    - Hold the Line: Soul Discharge khi hô, Fated Path trên quân được tăng sức.
+  - Vashj:
+    - Enchanted Arrows: Dimensional Distort.
+    - Arrow Storm: đạn Warden, kèm mưa sao Cometstorm trên vùng bắn.
+  - Dath'Remar:
+    - Arcane Missiles: Starfire Volley.
+    - Brilliance of the Well: Mana Aura.
+    - Arcane Explosion: Supernova Pulse.
+  - Illidan:
+    - Arcane Torrent: Valiant Charge Royal.
+    - Ley Blink: Blink Blue / Warp In.
+    - Gift of Sargeras: Null Bomb.
+  - Warden:
+    - Shadow Step: Blink Blue / Warp In.
+    - Moonglaive Flurry: glaive tím, kèm Reaper's Claws.
+  - Arcanist:
+    - Heal đổi thành Restoring Rays (icon và hiệu ứng riêng).
+    - Arcane Infusion có vòng Focusing Band trên quân được buff.
+  - Daemonic Arrow và Boomer Scroll SD của map không được dùng: chúng cần texture Reforged mà 1.31 không có.
+  - Hiệu ứng do script tạo được giữ 1-3,5 giây (`HB_TimedFx`) rồi xóa trong `HB_Tick`.
+  - Đòn đánh cận chiến (Palace Guard, Jarod, Warden...) chưa có hiệu ứng. Muốn có phải bắt từng đòn trong trigger sát thương, dễ gây giật như trước.
+- `mdxdown.edit_tracks` đọc khung sự kiện (EVTS) dạng số có dấu: model AstroProj có khung -100.
+- Map nặng thêm khoảng 1 MB (thêm 58 file).
+
+### Giới hạn tướng: không gọi được tướng cuối cùng (sửa trong `hl_code.j`, 12 map chưa dựng lại)
+
+Tìm ra qua log map thử Highborne 2. Lỗi có từ bản chặn tướng lúc bấm lệnh (54aab41), nên có trong cả 12 map hiện tại, với mọi tộc.
+
+- Game xét yêu cầu "Free Hero Slot" sau sự kiện bấm lệnh. Script lại đóng chỗ trống ngay trong sự kiện đó, nên lệnh lấp chỗ cuối cùng luôn bị từ chối: không gọi được tướng thứ 3 dù dư vàng, và máy ở nhà chính cấp 1 không gọi được tướng đầu tiên. Nay chỗ trống chỉ đóng sau khi script xác nhận lệnh đã lấy tiền hoặc tướng đã bắt đầu luyện (`HL_DoVerify`).
+- Lệnh của máy không còn được đếm lúc bấm: máy tiêu tiền liên tục nên không xác nhận được (log: số lệnh hủy chờ của máy lên tới 67). Máy được xét lúc tướng bắt đầu luyện; tướng vượt giới hạn lúc đó đã trả tiền nên luôn bị hủy, và game hoàn tiền.
+
+### Highborne: sửa sau lần thử 2 (map thử HB3)
+
+Map thử mới `AIWarDebug\(12)GreatRiver_HB3.w3x` (tên ở sảnh **[HIGHBORNE TEST 3] Great River 6v6**), có cả bản sửa giới hạn tướng ở trên; HB2 đã xóa. Chưa thử trong game.
+
+- **Texture model Reforged** (Sorceress xám, Archer trông kỳ quái): các model mượn texture Reforged mà 1.31 không có, và bản trước thay chúng bằng texture khác của chính model, vốn có bố cục UV khác nên hình bị loạn. Vẫn giữ các model Reforged trong thư mục (theo yêu cầu không tự đổi model). Cách thay mới nằm trong `_aiw_src\rfbake.py` và bảng `REFORGED` của `hb_assets.py`, ưu tiên theo thứ tự:
+  - File cùng tên có trên đĩa: `Human_Sorceress_Main_Diffuse` và `NightElf_Tyrande_Main_Diffuse` trong thư mục Tyrande Ascended (Jarod, Vashj, Spellbreaker).
+  - Texture vẽ lại trên cùng bố cục UV, tìm bằng cách chấm điểm khoảng 540 texture trong `E:\War3\Model`: màu hai bên mỗi đường cắt UV của model phải liền nhau (khoảng 0,3 là texture đúng của model, 0,8-1 là không liên quan). Tìm được: `body.dds` của Spellbreaker cho da, mặt, áo của Sorceress và giáp vai của Archer (0,26); texture chính của Sylvanas cho tay Sorceress và giáp Queen's Champion (0,23); `Azshara_body` cho Vashj và Illidan (0,11); `RS1_ale02` của Elune cho Jarod (0,28); `nejaina_weapon` cho gậy Queen's Champion (0,16); `Azshara_Head` cho Queen's Champion (0,31).
+  - Không có texture khớp (cung, bao tên và mũi tên của Archer; đầu gậy pha lê và bao tay của Sorceress; kiếm Jarod; cánh kiếm Spellbreaker...): tô một texture mới 128 px theo đúng bố cục UV của phần đó, màu lấy từ chính model: viền kim loại, rãnh tối, mặt vát, bóng theo pháp tuyến. Tóc giữ như cũ.
+  - Áp dụng cho cả 7 model Reforged có texture thiếu: Jarod, Vashj, Illidan, Queen's Champion, Sorceress, Archer, Spellbreaker. Texture giống hệt nhau chỉ giữ một bản. Map nặng thêm khoảng 0,5 MB.
+  - Lưng áo choàng của Archer có tên tác giả model ("Innefews") vẽ sẵn trong texture; giữ nguyên.
+- **T-pose:** xác Archer đôi khi đứng chữ T. Kiểu chết của nó phân hủy dần, mà model không có hoạt ảnh Decay, nên game vẽ tư thế gốc. Sorceress, Queen's Champion, Warden và đống đổ nát của Arcane Conclave, Emporium, Font of Eternity cũng vậy. `mdxdown.add_decay()` thêm Decay Flesh/Decay Bone (công trình: Decay) lấy từ khung cuối của Death.
+
+## 2026-12-21
+
+### Giới hạn tướng: nghiên cứu bị hủy hoặc tính là tướng (sửa trong `hl_code.j`, 12 map chưa dựng lại)
+
+Tìm ra qua log map thử Highborne 1. Lỗi có từ bản chặn tướng lúc bấm lệnh (54aab41), nên có trong cả 12 map hiện tại, với mọi tộc.
+
+- Game coi mọi id viết hoa chữ đầu là tướng, kể cả nghiên cứu (`R...`) và đồ (`I...`). Vì vậy `HL_OnOrder` tính mỗi lệnh nghiên cứu là một tướng đang chờ luyện (nút tướng xám đi tới 4 phút), và khi đã đủ tướng thì hủy luôn nghiên cứu (log: Sorceress Adept Training bị hủy 3 lần, Backpack, Defend, Moonsteel Blades...). Nay chỉ id bắt đầu bằng H, O, U, E, N mới là tướng (đã soát: mọi tướng trong map đều vậy, mọi nghiên cứu bắt đầu bằng R, mọi đồ tự làm bằng I).
+- Lệnh mua tướng mà game từ chối (thiếu vàng, gỗ hoặc food) vẫn bị tính là tướng đang chờ, nên chỗ trống tướng đóng lại một lúc lâu. Nay một chút sau lệnh, script xem lệnh có lấy vàng hoặc gỗ không, hoặc tướng đã bắt đầu luyện chưa; nếu không thì bỏ đếm (`HL_Verify`). Lệnh vượt giới hạn mà game đã từ chối thì không gửi lệnh hủy nữa, để lệnh hủy không lấy mất món khác trong hàng chờ (`HL_Took`).
+
+### Tộc Highborne (map thử, chưa vào 12 map)
+
+Tộc thứ 6, chọn ở sảnh bằng **Handicap 80%** (chỉ người chơi; Handicap trả về 100% khi vào trận). Mới có trong map thử `AIWarDebug\(12)GreatRiver_HB2.w3x` (tên ở sảnh **[HIGHBORNE TEST 2] Great River 6v6**; bản 2 có bản sửa giới hạn tướng ở trên, bản 1 đã xóa), dựng bằng `_aiw_src\hb_debug.py` từ map 12 người thật, kèm lệnh thử và log của map thử Void (`-vgold`, `-vfast`, `-vsee`, `-vlvl N`, `-vunit XXXX`, `-vinfo`, `-vlog`). Chưa thử trong game, chưa có AI. `hb_debug.inject()` là phần sẽ đưa vào `patch_map.build()` khi đã thử xong.
+
+- **Model:** công trình lấy từ map Nightborne v2.02 trong `E:\War3\Model\Highborne`; lính và tướng từ thư mục Hero/Unit của gói (`_aiw_src\hb_assets.py`). Model Reforged hạ xuống định dạng 1.31 bằng `vd_assets.reforged()`, nay nhận thư mục gói khác qua tham số `pack`. Texture Reforged mà 1.31 không có được thay bằng màu (tóc bạc, da Warden...). Texture tối đa 256, bỏ hoạt ảnh chân dung thừa. Bản đã chuyển nằm trong `_aiw_src\assets\highborne\` (231 file, kèm `stamp.txt`), nên máy không có gói tải về vẫn dựng được. Map nặng thêm khoảng 17 MB (62,5 → 79,8 MB).
+- **Công trình** (nút xây đặt đúng chỗ công trình Human tương ứng): Highborne Sanctum → Spire of Eternity → Palace of Zin-Azshari, Font of Eternity (+10 food; Waters of Eternity hồi mana cho quân xung quanh), Altar of the Queen, Guard Barracks, Arcane Forge, Arcane Conclave, Hall of Champions, Jeweled Garden, Sentinel Tower → Moonfire Tower / Arcane Tower, Highborne Emporium.
+- **Lính:** Servant (thợ, xây như Human), Palace Guard, Highborne Archer, Spellbreaker, Arcanist, Sorceress, Nightsaber Rider, Highborne Warden (Shadow Step, Moonglaive Flurry), Queen's Champion (Queen's Devotion), Faerie Dragon, Arcane Wyrm (Arcane Breath sau nghiên cứu). Lính gốc night elf hồi máu cả ngày như lính Human.
+- **Tướng** (Q/W/E 3 cấp, R cấp 6):
+  - Jarod Shadowsong (STR): Shadowsong Charge (bolt choáng, Jarod tới cạnh mục tiêu), Rally of the Guard, Shadowsong Resolve, Hold the Line (giáp + 30% tốc đánh 15 giây).
+  - Lady Vashj (AGI): Enchanted Arrows, Mana Shield, Handmaiden's Grace (né đòn + tốc chạy), Arrow Storm.
+  - Dath'Remar Sunstrider (INT): Arcane Missiles, Brilliance of the Well, Arcane Explosion, Arcane Phoenix (chết thì hóa trứng).
+  - Illidan Stormrage (INT): Mana Siphon, Arcane Torrent, Ley Blink, Gift of Sargeras.
+- **Nghiên cứu:** vũ khí/giáp 3 cấp đổi icon theo cấp (RB01-RB04), huấn luyện Arcanist/Sorceress (RB05/RB06), Highborne Longbows, Highborne Vigor, Arcane Breath; dùng chung Defend, Control Magic, Magic Sentry, Backpack, Improved Lumber Harvesting, Improved Masonry.
+- **Script** `_aiw_src\hb_code.j` + `hb_globals.j`: nhận người chơi Highborne, Sanctum và 5 Servant cạnh mỏ vàng, các phép cần script ở trên. Luật thắng/thua và giới hạn tướng tính nhà chính Highborne như của Void; `hl_code.j` tính hB21 là cấp 2, hB22 là cấp 3.
+- Không dùng Tyrande Ascended trong gói: tướng Tyrande (H0TY) đã dùng model tương tự, và Tyrande không phải Highborne.
+- **Sửa sau lần thử 1:** nút luyện Servant bị xám với yêu cầu "Free Hero Slot". Game coi các id chỉ khác chữ hoa/thường là một (tên, mô tả, icon, yêu cầu trộn vào nhau), mà Servant là `hB01` còn Jarod là `HB01`; tương tự Palace Guard/Vashj, Highborne Archer/Dath'Remar, Spellbreaker/Illidan. Bốn tướng đổi id thành `HH01`-`HH04`. `hb_debug.case_clashes()` dừng build khi map có cặp id như vậy (map thật hiện không có cặp nào). Lời chào và `-vinfo` của map thử nay nhận ra người chơi Highborne.
+
 ## 2026-12-20
 
 ### Queen Azshara: model Highborne mới

@@ -14,7 +14,7 @@ Three models need work first (2026-12-20, Pillow 12.3 in the user site-packages)
   * the Void Golem icons are DDS: 64 x 64 BLPs
 The pack is untrusted data: only read here, never executed (run with python -I).
 """
-import io, os, struct, sys, glob
+import glob, hashlib, io, os, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAPGEN = os.path.join(os.path.dirname(HERE), 'MapGen')
@@ -26,6 +26,7 @@ if os.path.isdir(USER_SITE) and USER_SITE not in sys.path:
     sys.path.append(USER_SITE)
 
 PACK = r'E:\War3\Model\Void'
+VENDOR = os.path.join(HERE, 'assets', 'void')      # what files() makes, for machines without the pack
 IMP = 'war3mapImported\\Void\\'
 
 # key: (path in the pack, archive name) - the archive name is what unit data names, with .mdl
@@ -334,17 +335,18 @@ def _open_image(path):
 
 
 # --------------------------------------------------------------------------- collecting
-_index = None
+_index = {}
 
 
-def _pack_index():
-    global _index
-    if _index is None:
-        _index = {}
-        for f in glob.glob(os.path.join(PACK, '**', '*'), recursive=True):
+def _pack_index(pack=None):
+    """{file name in lower case: [paths]} of a pack folder (the Void pack unless another is given)"""
+    pack = pack or PACK
+    if pack not in _index:
+        idx = _index[pack] = {}
+        for f in glob.glob(os.path.join(pack, '**', '*'), recursive=True):
             if os.path.isfile(f):
-                _index.setdefault(os.path.basename(f).lower(), []).append(f)
-    return _index
+                idx.setdefault(os.path.basename(f).lower(), []).append(f)
+    return _index[pack]
 
 
 def _stock(path):
@@ -352,18 +354,18 @@ def _stock(path):
     return bool(gamedata.which(path))
 
 
-def _find_texture(model_file, tex):
+def _find_texture(model_file, tex, pack=None):
     """the pack file for a texture path a model names: next to the model, else in the pack, nearest first"""
     base = tex.replace('/', '\\').split('\\')[-1].lower()
     here = os.path.dirname(model_file)
     for f in (os.listdir(here) if os.path.isdir(here) else []):
         if f.lower() == base:
             return os.path.join(here, f)
-    cands = _pack_index().get(base, [])
+    cands = _pack_index(pack).get(base, [])
     if not cands:
         return None
     d = os.path.dirname(model_file)
-    while len(d) >= len(PACK):
+    while len(d) >= len(pack or PACK):
         near = [c for c in cands if os.path.dirname(c).lower().startswith(d.lower())]
         if near:
             return sorted(near, key=len)[0]
@@ -393,7 +395,7 @@ def _classic_for(t):
     return 'Textures\\Dust5A.blp'
 
 
-def _with_textures(out, src, arc, missing, skip=()):
+def _with_textures(out, src, arc, missing, skip=(), pack=None, imp=IMP):
     """the model and the pack textures it names; a texture whose path is already taken by a different file (the
     building packs ship several Textures\\VoidDemonGate.blp) goes to a path of its own and the model is pointed there"""
     d = open(src, 'rb').read()
@@ -405,14 +407,14 @@ def _with_textures(out, src, arc, missing, skip=()):
             # a Reforged-only texture (Void Thrasher's particles): the classic one of that name, or a stock look-alike
             moved[i] = _classic_for(t)
             continue
-        f = _find_texture(src, t)
+        f = _find_texture(src, t, pack)
         if f is None:
             missing.append('%s -> %s' % (os.path.basename(src), t))
             continue
         data = open(f, 'rb').read()
         path = t.replace('/', '\\')
         if out.get(path, data) != data:
-            path = IMP + 'tex\\' + os.path.splitext(os.path.basename(arc))[0] + '_' + path.split('\\')[-1]
+            path = imp + 'tex\\' + os.path.splitext(os.path.basename(arc))[0] + '_' + path.split('\\')[-1]
             moved[i] = path
         _add(out, path, data, src)
     if moved:
@@ -527,16 +529,17 @@ def fix_extents(data):
 TEX_EXT = ('.dds', '.tif', '.tga', '.png')
 
 
-def reforged(rel, name, cap, missing, imp=IMP, subst=None):
+def reforged(rel, name, cap, missing, imp=IMP, subst=None, pack=None):
     """a Reforged (900/1000) model as a classic one: popcorn emitters dropped, only the LOD 0 meshes, HD materials cut
     to their diffuse layer (the emissive map added onto it), version 800, extents from the vertices; every DDS / TIF
     texture it still uses becomes a palette BLP of at most cap x cap, named imp + name_texture.blp (rel may be an
     absolute path: other heroes use it too). subst: {texture file name in lower case: an image to use instead, or a
-    game texture path} for textures neither the pack nor the game has (Reforged-only game textures).
+    game texture path, or an archive path another conversion writes} for textures neither the pack nor the game has
+    (Reforged-only game textures). pack: the folder searched for textures (the Void pack unless given).
     -> (model bytes, {archive path: BLP bytes})"""
     from PIL import ImageChops
     import mdxdown
-    src = os.path.join(PACK, rel)
+    src = os.path.join(pack or PACK, rel)
     d0 = v1100_to_1000(open(src, 'rb').read())
     tex0 = textures(d0)
     mats = material_textures(d0)
@@ -562,14 +565,14 @@ def reforged(rel, name, cap, missing, imp=IMP, subst=None):
         if isinstance(sub, str):
             paths[i] = sub
             continue
-        f = None if sub is not None else _find_texture(src, t)
+        f = None if sub is not None else _find_texture(src, t, pack)
         if f is None and sub is None:
             if not t.replace('\\', '/').lower().startswith(('units/', 'textures/', 'doodads/')):
                 missing.append('%s -> %s' % (name, t))
             continue                # a Reforged game texture (Azeroth borrows three): the main diffuse stands in
         im = (sub if sub is not None else _open_image(f)).convert('RGBA')
         if i in emissive and sub is None:
-            fe = _find_texture(src, tex0[emissive[i]])
+            fe = _find_texture(src, tex0[emissive[i]], pack)
             if fe:
                 em = _open_image(fe).convert('RGB').resize(im.size)
                 rgb = ImageChops.add(im.convert('RGB'), em)
@@ -602,8 +605,68 @@ REFORGED = {   # key: (pack path, archive name, texture cap)
 }
 
 
+# --------------------------------------------------------------------------- vendored copy (both races)
+def _vendor_read(folder):
+    lst = os.path.join(folder, 'files.txt')
+    if not os.path.isfile(lst):
+        return None
+    out = {}
+    for line in open(lst, encoding='utf-8').read().splitlines():
+        if line:
+            out[line] = open(os.path.join(folder, *line.split('\\')), 'rb').read()
+    return out
+
+
+def _vendor_write(folder, out, stamp):
+    import shutil
+    if os.path.isdir(folder):
+        shutil.rmtree(folder)
+    for k, v in out.items():
+        p = os.path.join(folder, *k.split('\\'))
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        open(p, 'wb').write(v)
+    open(os.path.join(folder, 'files.txt'), 'w', encoding='utf-8', newline='\n').write('\n'.join(sorted(out)) + '\n')
+    open(os.path.join(folder, 'stamp.txt'), 'w', encoding='utf-8', newline='\n').write(stamp + '\n')
+
+
+def vendored(folder, stamp, make, name):
+    """the files kept in folder, made again when stamp (of the downloads and the converters; None = no downloads on
+    this machine) differs from the one they were made with"""
+    if stamp is None:
+        got = _vendor_read(folder)
+        if got is None:
+            raise SystemExit('the downloads of the %s race and their vendored copy (%s) are both missing' % (name, folder))
+        return got
+    old = os.path.join(folder, 'stamp.txt')
+    if os.path.isfile(old) and open(old, encoding='utf-8').read().strip() == stamp:
+        got = _vendor_read(folder)
+        if got:
+            return got
+    out = make()
+    _vendor_write(folder, out, stamp)
+    return out
+
+
+def _stamp():
+    h = hashlib.sha1()
+    for d, dirs, names in os.walk(PACK):
+        dirs.sort()
+        for n in sorted(names):
+            h.update(os.path.relpath(os.path.join(d, n), PACK).encode('utf-8', 'replace'))
+            h.update(open(os.path.join(d, n), 'rb').read())
+    for f in (os.path.join(HERE, 'vd_assets.py'), os.path.join(MAPGEN, 'slim.py'), os.path.join(MAPGEN, 'mdxdown.py')):
+        h.update(open(f, 'rb').read().replace(b'\r\n', b'\n'))
+    return h.hexdigest()
+
+
 def files():
-    """{archive path: bytes} of everything the Void race imports; stops on a missing texture"""
+    """{archive path: bytes} of everything the Void race imports: converted again when the pack or the converters
+    changed, else the vendored copy"""
+    return vendored(VENDOR, _stamp() if have_pack() else None, _build, 'Void')
+
+
+def _build():
+    """files() from the pack; stops on a missing texture"""
     out, missing = {}, []
     for key, (rel, name) in MODELS.items():
         src = os.path.join(PACK, rel)
@@ -653,7 +716,11 @@ def files():
             _add(out, DIS_DIR + 'DISBTNVoid_%s.blp' % key, open(dis, 'rb').read(), dis)
     if missing:
         raise SystemExit('void textures not found in the pack nor in the game:\n  ' + '\n  '.join(missing))
-    return out
+    # 2026-12-23, to leave room for a sixth race (GitHub takes no file over 100 MB): the Void Thrasher's 2048 texture at
+    # 1024, no keys that no sequence plays, points and normals rounded far below what can be seen
+    import slim
+    return {k: slim.round_mdx(slim.trim_keys(v)) if k.lower().endswith('.mdx') else
+            slim.cap_blp(v, 1024) if k.lower().endswith('.blp') else v for k, v in out.items()}
 
 
 def check(out):

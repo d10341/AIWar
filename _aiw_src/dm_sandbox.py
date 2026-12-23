@@ -5,7 +5,8 @@ player's unit lasts for ever). The 12 6v6 maps get the same through
 patch_map.py (build) and must NOT be fed to this script.
 
 usage: python -I dm_sandbox.py [map.w3x] [out.w3x]       (default: ..\\(4)TestSandbox.w3x, patched in place)
-Run it LAST, after ss_sandbox.py (build_sandbox.py does): it only moves damage triggers that exist by then."""
+Run it after ss_sandbox.py and before rc_sandbox.py (build_sandbox.py does): it only moves damage triggers that exist
+by then."""
 import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))

@@ -13,7 +13,7 @@ Tài liệu này mô tả cách các map `(12)*_6v6_AI.w3x` được tạo ra t�
 
 | Thứ cần | Chi tiết |
 |---|---|
-| Python 3 | Chỉ dùng thư viện chuẩn (`struct`, `zlib`, `bz2`, `re`...), không cần `pip install`. |
+| Python 3 | Chỉ dùng thư viện chuẩn (`struct`, `zlib`, `bz2`, `re`...), không cần `pip install`. Riêng việc **chuyển lại** model của tộc Void / Highborne từ thư mục tải về cần Pillow; không có thư mục tải về thì build dùng bản đã chuyển trong `assets\void`, `assets\highborne`. |
 | Map gốc **chưa vá** | `backup_before_aiw\`: 12 file `(12)*_6v6_AI.w3x` = MapGen + lớp AI Commander (`cm_layer`), cùng `(4)TestSandbox.w3x` (sandbox của MapGen + phần hero của `cm_layer`). Nằm trong repo, do máy có MapGen cập nhật sau mỗi lần build (`backup_original\` = map của MapGen, chưa có lớp nào). Map đã vá sẽ báo lỗi `already patched`. |
 | pjass (không bắt buộc) | Trình kiểm tra cú pháp JASS đi kèm game 1.31 (`JassHelper\pjass.exe`). Đặt biến `AIW_PJASS` hoặc để `pjass` trong PATH. Không có pjass thì script được kiểm bằng `MapGen\jasscheck.py` (bộ kiểm cú pháp + kiểu kiểu pjass, dùng `ref_131`); không có cả MapGen thì bước này bị bỏ qua. |
 | `_aiw_src\assets\` (có trong repo) | Bản sao **8 file** model/texture/icon được import vào map: `GodEmperor.mdx` (Emperor) và 7 file của Xavius (`war3mapImported\KX\*`, 2 icon `BTN/DISBTN_EyeOfShadows`). Lưu nguyên gốc (chưa `retexture`), đường dẫn bên trong = đường dẫn trong map. `kx_data.py` / `vw_data.py` đọc ở đây **trước**, nên máy nào clone repo về cũng build ra map đủ model mà không cần `Skill\` / `Model\`. |
@@ -34,6 +34,8 @@ python -I install_all.py <thư mục map gốc> [thư mục xuất]
 - `<thư mục map gốc>`: thư mục chứa các `(12)*_6v6_AI.w3x` chưa vá.
 - `[thư mục xuất]`: nơi ghi map đã vá. Mặc định là thư mục cha của `_aiw_src`, tức **ghi đè** map ở đó, nên nên chỉ định một thư mục khác.
 - Mỗi map in một dòng `OK` hoặc `FAIL`; kết thúc bằng `failed: 0` là đạt. Exit code khác 0 nếu có map lỗi.
+- Các map được build song song, tối đa 4 map một lúc (mỗi map khoảng 1,4 GB RAM). Máy ít RAM: đặt `$env:AIW_JOBS = 1` để build lần lượt. File lớn đã nén được nhớ trong `_build\packed\`, nên các map và các lần build sau không nén lại.
+- Map nào vượt 100 MB thì bị báo `TOO BIG FOR GITHUB` và tính là lỗi, vì GitHub từ chối file lớn hơn.
 - Nếu thư mục map gốc có `(4)TestSandbox.w3x` (như `backup_before_aiw\`), TestSandbox cũng được build lại qua `build_sandbox.py` (các lớp sandbox bên dưới), không cần vá tay.
 
 Build một map riêng, có thêm nhãn trước tên lobby:
@@ -63,9 +65,10 @@ python -I patch_map.py <map gốc.w3x> <map ra.w3x> "[AIW test]"
    - `dm_data.merge()` (gần cuối, 2026-12-16) — **gộp trigger sát thương**: mọi trigger của module / lớp đăng ký `EVENT_PLAYER_UNIT_DAMAGING` / `DAMAGED` cho mọi unit bằng action (khoảng 40, mỗi đòn đánh trên map mở ngần ấy luồng JASS) được gỡ khỏi hàm init của chúng (thay bằng dòng `// X is called by DMG_... (dm_data.py)`) và gọi thẳng từ vài trigger điều phối `DMG_Damaging1..` / `DMG_Damaged1..` (condition, mỗi trigger 6 hàm, đúng thứ tự `main()` đăng ký); `DMG_Init` chạy cuối `main()` bằng `ExecuteFunc`. Hàm nào không gộp được an toàn (ngủ, đọc trigger của chính nó, trigger dùng vào việc khác, đăng ký trong khối if hay sau khi bắt đầu trận) thì để nguyên và build in dòng `note: damage dispatcher: ...`. Module mới chỉ cần đăng ký kiểu cũ (`TriggerRegisterAnyUnitEventBJ` + `TriggerAddAction` ngay dòng sau, ở đầu hàm init) là được gộp tự động;
    - `rg_data.merge()` (2026-12-19) — **một vùng phủ toàn map dùng chung**: khoảng 30 module / lớp từng tự tạo mỗi cái một vùng phủ toàn map để bắt sự kiện unit vào map (`TriggerRegisterEnterRectSimple(t, GetPlayableMapRect())` hoặc `CreateRegion` + `RegionAddRect(r, bj_mapInitialPlayableArea)`). Trên map 256×256, quá khoảng 16–24 vùng như vậy làm hỏng đường đi mặt đất: quân nhảy, không tìm được đường, công nhân không đào được (đo trong game, TEST R1). Bước này đổi cả hai kiểu thành `RGN_MapRegion()`, một vùng duy nhất tạo lần đầu được gọi; chỗ nào không đổi được an toàn thì để nguyên và build in dòng `note: map-wide region: ...`. Module mới **không** tự tạo vùng phủ toàn map: dùng `RGN_MapRegion()`, hoặc viết kiểu cũ để bước này gộp;
    - `pz_data.merge()` (cuối cùng, 2026-12-20) — **không lần giữ unit nào kéo dài mãi**: mọi `call BlzPauseUnitEx(u, b)` thành `call PZ_Ex(u, b, "<tên hàm>")`, mọi `call PauseUnit(u, b)` thành `call PZ_P(u, b, "<tên hàm>")` (vẫn gọi đúng native đó, cộng một danh sách các lần giữ đang bật). `PZ_Tick` (0,5 giây, chạy từ lần giữ đầu tiên) bỏ các lần giữ của unit đã chết hay bị xoá (chết là hết bị giữ) và các lần `PauseUnit` đã được gỡ, rồi gỡ mọi lần giữ unit của người chơi (không phải boss trung lập hay hộ vệ) đã quá `PZ_MAX` = 20 giây, báo cho chủ unit tên hàm đã giữ và ghi một dòng vào `CustomMapData\AIWar\HeldUnits.txt` (40 dòng cuối). Lần giữ dài nhất trong script khoảng 6 giây. Code mới cứ gọi `BlzPauseUnitEx` / `PauseUnit` như thường (một lệnh `call` trên một dòng) là được bọc tự động; dòng nào không bọc được thì build in `note: pause guard: ...`;
+   - **hai tộc mới**, chọn ở sảnh bằng ô Handicap (chỉ người chơi, AI không dùng): `vd_debug.inject()` + `vd_data.apply()` + `vd_assets.files()` thêm **Void** (Handicap 90%), rồi `hb_debug.inject()` + `hb_data.apply()` + `hb_assets.files()` thêm **Highborne** (Handicap 80%). Chạy sau mọi bước gộp ở trên. `vd_debug.unfix_players()` bỏ cờ khóa Handicap trong `war3map.w3i`. `hb_debug.case_clashes()` dừng build nếu có hai id chỉ khác nhau chữ hoa / thường, vì game trộn dữ liệu của chúng;
    - thêm `Scripts\human.ai`, `orc.ai`, `undead.ai`, `elf.ai` từ `out\`;
    - ghi MPQ mới bằng `tools\mpqwrite.py` (giữ nguyên các file khác).
-3. **Kiểm tra** `last_war3map.j` (script vừa ghi): pjass phải báo `Parse successful`, và mọi `ExecuteFunc("X")` phải có `function X`.
+3. **Kiểm tra** script vừa ghi (`_build\scripts\<map>.j`; script của map cuối được chép ra `last_war3map.j`): pjass phải báo `Parse successful`, và mọi `ExecuteFunc("X")` phải có `function X`.
    Cả hai kiểm tra đều cần: pjass **không** bắt lỗi ExecuteFunc thiếu target, và `force` là tên kiểu dành riêng của JASS nên không được đặt làm tên biến.
 
 ## 4. Các file
@@ -74,7 +77,7 @@ python -I patch_map.py <map gốc.w3x> <map ra.w3x> "[AIW test]"
 _aiw_src/
   install_all.py     build tất cả map + kiểm tra (điểm vào chính trên máy không có MapGen); có sandbox thì build luôn
   build_one.py       MapGen\build_map.py gọi sau mỗi lần build: cm_layer -> patch_map -> kiểm tra cho 1 map
-  build_sandbox.py   TestSandbox: cm_layer (phần hero) -> vw -> lv -> kx -> bz -> gd -> dn -> ss -> dm, kiểm tra từng bước; testmap.py và
+  build_sandbox.py   TestSandbox: cm_layer (phần hero) -> vw -> lv -> kx -> bz -> gd -> dn -> ss -> dm -> rc, kiểm tra từng bước; testmap.py và
                      install_all.py gọi; nhận cả sandbox của MapGen lẫn sandbox đã có cm_layer (backup_before_aiw)
   cm_layer.py        lớp AI Commander ghi lại thành patch (cm_layer\: script.json, objects.json, nav\, sandbox_*)
   patch_map.py       vá một map (script, object data, .ai, misc)
@@ -116,7 +119,20 @@ _aiw_src/
   dm_data.py         gộp trigger sát thương thành trigger điều phối DMG_ (merge(), patch_map.build gọi sau ss_data.inject)
   rg_data.py         một vùng phủ toàn map dùng chung RGN_MapRegion (merge(), patch_map.build gọi sau dm_data.merge)
   pz_data.py         gỡ mọi lần giữ unit (BlzPauseUnitEx / PauseUnit) của người chơi đã quá 20 giây (merge(), patch_map.build gọi sau rg_data.merge)
-  dm_sandbox.py      gộp như trên (dm_data, rg_data rồi pz_data) cho TestSandbox; chạy CUỐI (sau ss_sandbox.py)
+  dm_sandbox.py      gộp như trên (dm_data, rg_data rồi pz_data) cho TestSandbox; chạy SAU ss_sandbox.py, TRƯỚC rc_sandbox.py
+  vd_globals.j, vd_code.j   tộc Void (tiền tố VD_): nhận ra người chơi Handicap 90%, nhà khởi đầu, chặt cả cây, cổng dịch chuyển, skill
+  vd_data.py         mọi unit, nhà, tướng, skill, nâng cấp của Void (w3a/w3u/w3q/w3b)
+  vd_assets.py       model / texture / icon của Void: chuyển từ E:\War3\Model\Void, giữ bản đã chuyển trong assets\void\
+  vd_debug.py/.j     nối Void vào script (inject), các lệnh chat của map thử
+  hb_globals.j, hb_code.j   tộc Highborne (tiền tố HB_): nhận ra người chơi Handicap 80%, nhà khởi đầu, skill, hiệu ứng
+  hb_data.py         mọi unit, nhà, tướng, skill, nâng cấp của Highborne (w3a/w3u/w3q/w3h)
+  hb_assets.py       model / texture / icon của Highborne: chuyển và dựng lại, giữ bản đã làm trong assets\highborne\
+  hb_debug.py        nối Highborne vào script (inject), dò id trùng chữ hoa / thường, dựng map thử AIWarDebug
+  hb_remake.py, hb_rider.py, hb_servant.py, hb_warden.py, hb_energy.py, hb_construct.py, hb_bombard.py
+                     dựng lại sáu unit Highborne ít đa giác (dùng kitbash.py, texatlas.py, forge.py, rfbake.py)
+  hb_build.py, hb_walls.py, pnmesh.py   làm mượt khung và vẽ lại texture của mười nhà Highborne
+  hb_artifice.py     model nhà Sanctum of Artifice
+  rc_sandbox.py      đưa hai tộc vào TestSandbox: hai altar trong dãy nhà tướng, căn cứ, menu; chạy CUỐI
   last_war3map.j     script đã vá của map build cuối (do build sinh ra, KHÔNG nằm trong git; để đọc/diff cục bộ)
   assets/            bản sao model/texture/icon import vào map (thay cho ..\Model, ..\Skill bị gitignore)
   vendor_assets.py   chép lại assets/ từ ..\Model và các map trong ..\Skill
@@ -176,7 +192,7 @@ python testmap.py                # (4)TestSandbox.w3x
 
 - Các khối mới trong `_aiw_src\` (Varian, cấp 20, upkeep, Kyrestia / Xavius, Racial Hero, Soul Binder, Gul'dan...) đều nằm trong `patch_map.build()`, nên build từ MapGen tự có đủ; không phải làm gì thêm.
 - `cm_layer` áp dụng bản ghi object **theo từng trường** khi MapGen đã đổi chính bản ghi đó (in `merged`), để thay đổi của cả hai bên đều còn (ví dụ `I160`: lớp đổi "rơi khi chết", MapGen đổi tooltip).
-- **TestSandbox** không đi qua lớp AIW: `testmap.py` gọi `_aiw_src\build_sandbox.py` (cm_layer → `vw` → `lv` → `kx` → `bz` → `gd` → `dn` → `ss`), rồi cũng chép sandbox vào hai thư mục backup.
+- **TestSandbox** không đi qua lớp AIW: `testmap.py` gọi `_aiw_src\build_sandbox.py` (cm_layer → `vw` → `lv` → `kx` → `bz` → `gd` → `dn` → `ss` → `dm` → `rc`), rồi cũng chép sandbox vào hai thư mục backup.
 - Chỉ ra đường dẫn khác (`build_map.py river out.w3x`) hoặc `--clean` thì backup **không** bị chép lại.
 - Đã kiểm tra (2026-12-02): build từ MapGen và `install_all.py ..\backup_before_aiw` trên cùng máy cho **12 map + TestSandbox giống từng byte**.
 

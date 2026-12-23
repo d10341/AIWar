@@ -1,7 +1,7 @@
 """Rebuild a Warcraft III map MPQ with some files replaced/added.
 build(src_map, dst_map, replace={internal_name: bytes}, delete=set())
 """
-import struct, zlib, sys, os
+import hashlib, struct, zlib, sys, os, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mpq import MPQ, hash_str, decrypt, CT
 
@@ -49,6 +49,47 @@ def pack_file(data):
         offs.append(offs[-1] + len(c))
     return struct.pack('<%dI' % (n + 1), *offs) + b''.join(chunks)
 
+# 2026-12-23: with two more races every map packs the same 100 MB of models and textures; the packed form of a large file
+# is kept by its content in _build\packed (ignored by git), so only the first map of the first build packs it
+CACHE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), '_build', 'packed')
+
+
+def packed(data):
+    if len(data) < 65536:
+        return pack_file(data) if data else b''
+    key = hashlib.sha1(b'%d|zlib 9|' % SECTOR + data).hexdigest()
+    path = os.path.join(CACHE, key[:2], key)
+    try:
+        with open(path, 'rb') as fh:
+            got = fh.read()
+        os.utime(path)                                          # prune() keeps what was used lately
+        return got
+    except OSError:
+        pass
+    got = pack_file(data)
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = '%s.%d.tmp' % (path, os.getpid())
+        with open(tmp, 'wb') as fh:
+            fh.write(got)
+        os.replace(tmp, path)
+    except OSError:
+        pass                                                    # another process just wrote it, or no room: no cache
+    return got
+
+
+def prune(days=14):
+    """forget packed files no build used for a while"""
+    old = time.time() - 86400 * days
+    for d, _, names in os.walk(CACHE):
+        for n in names:
+            try:
+                if os.path.getmtime(os.path.join(d, n)) < old:
+                    os.remove(os.path.join(d, n))
+            except OSError:
+                pass
+
+
 def build(src, dst, replace=None, delete=None):
     replace = dict(replace or {})
     delete = set(delete or ())
@@ -71,11 +112,11 @@ def build(src, dst, replace=None, delete=None):
     pos = 32
     for n in names:
         d = files[n]
-        packed = pack_file(d) if len(d) > 0 else b''
+        z = packed(d)
         flags = 0x80000200 if len(d) > 0 else 0x80000000
-        blocks.append((pos, len(packed), len(d), flags))
-        body += packed
-        pos += len(packed)
+        blocks.append((pos, len(z), len(d), flags))
+        body += z
+        pos += len(z)
     hashes = [(0xFFFFFFFF, 0xFFFFFFFF, 0xFFFF, 0xFFFF, 0xFFFFFFFF)] * hsize
     hashes = list(hashes)
     for bi, n in enumerate(names):

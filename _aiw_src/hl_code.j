@@ -13,7 +13,22 @@
 //  order is checked the moment it is given (HL_OnOrder): past the limit it is
 //  cancelled a moment later (the game gives the gold back), so no hero is
 //  trained past the limit - quick clicks had queued three (Void test 6).
-//  The Void halls (vd_data.py: uV21 Nethershrine, uV22 The Great Rift) are tier 2 and 3.
+//  The game calls every id with a capital first letter a hero's, so researches
+//  ('R...') and items ('I...') looked like heroes to HL_OnOrder: they were counted
+//  as heroes in training, or cancelled at the limit (Highborne test 1,
+//  2026-12-21). Only ids starting with H, O, U, E or N are heroes here. An order
+//  the game refuses (not enough gold or lumber) takes nothing from the player: it
+//  is not counted, and no cancel of ours goes out for it (HL_Took).
+//  A counted order does not close the slot inside the order event: the game
+//  checks the hero's requirements (RHL1) after the event, so the hero that
+//  filled the last slot was refused every time (Highborne test 2: no third
+//  hero; the AI never got its first hero at tier 1). HL_DoVerify updates the
+//  slot a moment later. Computer players' orders are not counted here: their
+//  hero orders come every two seconds, often without the gold, while they spend
+//  on other things in the same moment; they are checked at TRAIN_START, where a
+//  hero past the limit is already paid for and is always cancelled (paid = true).
+//  The Void halls (vd_data.py: uV21 Nethershrine, uV22 The Great Rift) and the Highborne halls (hb_data.py:
+//  hB21 Spire of Eternity, hB22 Palace of Zin-Azshari) are tier 2 and 3.
 //---------------------------------------------------------------------------
 function HL_Allowed takes integer p returns integer
     local group gr = CreateGroup()
@@ -27,9 +42,9 @@ function HL_Allowed takes integer p returns integer
         call GroupRemoveUnit(gr, u)
         if GetWidgetLife(u) > 0.405 then
             set id = GetUnitTypeId(u)
-            if id == 'hcas' or id == 'ofrt' or id == 'unp2' or id == 'etoe' or id == 'uV22' then
+            if id == 'hcas' or id == 'ofrt' or id == 'unp2' or id == 'etoe' or id == 'uV22' or id == 'hB22' then
                 set tier = 3
-            elseif tier < 2 and (id == 'hkee' or id == 'ostr' or id == 'unp1' or id == 'etoa' or id == 'uV21') then
+            elseif tier < 2 and (id == 'hkee' or id == 'ostr' or id == 'unp1' or id == 'etoa' or id == 'uV21' or id == 'hB21') then
                 set tier = 2
             endif
         endif
@@ -81,7 +96,8 @@ function HL_Real takes integer p, integer id returns integer
 endfunction
 
 // an altar's hero queue (HL_HT, by the altar's handle): 0 = heroes queued or training there, 1 = cancels of ours not
-// back yet as TRAIN_CANCEL, 2 = HL_Ticks of the last hero order or train event
+// back yet as TRAIN_CANCEL, 2 = HL_Ticks of the last hero order or train event, 3 = 1 when a hero started training
+// there since the last counted order
 function HL_TrainEach takes nothing returns nothing
     local unit u = GetEnumUnit()
     local integer k = GetHandleId(u)
@@ -262,14 +278,32 @@ function HL_Check takes unit u returns nothing
     endif
 endfunction
 
-// a hero ordered past the limit: cancelled a moment later - the newest item of a queue is the one a cancel takes
+// did an order take gold or lumber since the moment it was given (g, l)? A queued hero is paid at once; an order
+// the game refused (not enough gold, lumber or food, a full queue) took nothing
+function HL_Took takes unit a, integer g, integer l returns boolean
+    local player pl = GetOwningPlayer(a)
+    local boolean took = GetPlayerState(pl, PLAYER_STATE_RESOURCE_GOLD) < g or GetPlayerState(pl, PLAYER_STATE_RESOURCE_LUMBER) < l
+    set pl = null
+    return took
+endfunction
+
+// a hero ordered past the limit: cancelled a moment later - the newest item of a queue is the one a cancel takes.
+// An order the game refused queued nothing: a cancel would take another item, so none goes out
 function HL_DoCancel takes nothing returns nothing
     local integer i = 0
+    local integer k
     loop
         exitwhen i >= HL_CN
         if HL_CA[i] != null and GetWidgetLife(HL_CA[i]) > 0.405 then
-            call IssueImmediateOrderById(HL_CA[i], 851976)
-            call MsgTo(GetOwningPlayer(HL_CA[i]), "|cffff4040Hero limit:|r your town hall tier allows no more heroes (tier 1 = 1, tier 2 = 2, tier 3 = 3, dead heroes and heroes in training count). The extra hero was cancelled.")
+            if HL_Took(HL_CA[i], HL_CG[i], HL_CL[i]) then
+                call IssueImmediateOrderById(HL_CA[i], 851976)
+                call MsgTo(GetOwningPlayer(HL_CA[i]), "|cffff4040Hero limit:|r your town hall tier allows no more heroes (tier 1 = 1, tier 2 = 2, tier 3 = 3, dead heroes and heroes in training count). The extra hero was cancelled.")
+            else
+                set k = GetHandleId(HL_CA[i])
+                if LoadInteger(HL_HT, k, 1) > 0 then
+                    call SaveInteger(HL_HT, k, 1, LoadInteger(HL_HT, k, 1) - 1)
+                endif
+            endif
         endif
         set HL_CA[i] = null
         set i = i + 1
@@ -277,12 +311,19 @@ function HL_DoCancel takes nothing returns nothing
     set HL_CN = 0
 endfunction
 
-function HL_Cancel takes unit a returns nothing
+// paid: the hero is already in the queue (TRAIN_START), so the cancel always goes out; otherwise (an order past the
+// limit) it goes out only if the game took the order all the same
+function HL_Cancel takes unit a, boolean paid returns nothing
     local integer k = GetHandleId(a)
     if HL_CN < 64 then
         call SaveInteger(HL_HT, k, 1, LoadInteger(HL_HT, k, 1) + 1)
         call GroupAddUnit(HL_Altars, a)
         set HL_CA[HL_CN] = a
+        set HL_CG[HL_CN] = GetPlayerState(GetOwningPlayer(a), PLAYER_STATE_RESOURCE_GOLD)
+        if paid then
+            set HL_CG[HL_CN] = 2147483647
+        endif
+        set HL_CL[HL_CN] = GetPlayerState(GetOwningPlayer(a), PLAYER_STATE_RESOURCE_LUMBER)
         set HL_CN = HL_CN + 1
         if HL_T3 == null then
             set HL_T3 = CreateTimer()
@@ -296,6 +337,42 @@ function HL_Event takes string what, unit a, integer id returns nothing
     if HL_Debug then
         set HL_Note = what + " " + GetObjectName(id) + " at " + GetUnitName(a) + " p" + I2S(GetPlayerId(GetOwningPlayer(a))) + ": slot " + I2S(GetPlayerTechCount(GetOwningPlayer(a), 'RHL1', true)) + ", queued here " + I2S(LoadInteger(HL_HT, k, 0)) + ", our cancels due " + I2S(LoadInteger(HL_HT, k, 1))
         call ExecuteFunc(HL_NoteFn)
+    endif
+endfunction
+
+// a counted hero order, checked a moment later: refused by the game (it took no gold or lumber), it is not counted
+function HL_DoVerify takes nothing returns nothing
+    local integer i = 0
+    local integer k
+    loop
+        exitwhen i >= HL_VN
+        set k = GetHandleId(HL_VA[i])
+        if HL_VA[i] != null and not HL_Took(HL_VA[i], HL_VG[i], HL_VL[i]) and LoadInteger(HL_HT, k, 3) == 0 then
+            if LoadInteger(HL_HT, k, 0) > 0 then
+                call SaveInteger(HL_HT, k, 0, LoadInteger(HL_HT, k, 0) - 1)
+            endif
+            call HL_Event("hero order refused by the game (gold, lumber or food), not counted", HL_VA[i], HL_VId[i])
+        endif
+        if HL_VA[i] != null then
+            call HL_Update(GetPlayerId(GetOwningPlayer(HL_VA[i])))
+        endif
+        set HL_VA[i] = null
+        set i = i + 1
+    endloop
+    set HL_VN = 0
+endfunction
+
+function HL_Verify takes unit a, integer id returns nothing
+    if HL_VN < 64 then
+        set HL_VA[HL_VN] = a
+        set HL_VId[HL_VN] = id
+        set HL_VG[HL_VN] = GetPlayerState(GetOwningPlayer(a), PLAYER_STATE_RESOURCE_GOLD)
+        set HL_VL[HL_VN] = GetPlayerState(GetOwningPlayer(a), PLAYER_STATE_RESOURCE_LUMBER)
+        set HL_VN = HL_VN + 1
+        if HL_T4 == null then
+            set HL_T4 = CreateTimer()
+        endif
+        call TimerStart(HL_T4, 0.0, false, function HL_DoVerify)
     endif
 endfunction
 
@@ -334,18 +411,21 @@ endfunction
 function HL_OnOrder takes nothing returns boolean
     local unit a
     local integer id = GetIssuedOrderId()
+    local integer c = id / 0x1000000
     local integer p
     local integer k
     local integer n
     local integer q
     local integer tier
-    if HL_Probing or id < 0x01000000 or not IsUnitIdType(id, UNIT_TYPE_HERO) then
+    // a hero id starts with H, O, U, E or N (72, 79, 85, 69, 78): a research ('R...') or an item ('I...') also has a
+    // capital first letter, and IsUnitIdType called those heroes
+    if HL_Probing or not (c == 72 or c == 79 or c == 85 or c == 69 or c == 78) or not IsUnitIdType(id, UNIT_TYPE_HERO) then
         return false
     endif
     set a = GetTriggerUnit()
     set p = GetPlayerId(GetOwningPlayer(a))
-    if p >= 12 or not IsUnitType(a, UNIT_TYPE_STRUCTURE) or HL_Real(p, id) > 0 then
-        // not a player's building, or that hero is there (dead): a revive, not a new hero
+    if p >= 12 or GetPlayerController(Player(p)) != MAP_CONTROL_USER or not IsUnitType(a, UNIT_TYPE_STRUCTURE) or HL_Real(p, id) > 0 then
+        // not a human player's building, or that hero is there (dead): a revive, not a new hero
         set a = null
         return false
     endif
@@ -356,13 +436,18 @@ function HL_OnOrder takes nothing returns boolean
     call GroupAddUnit(HL_Altars, a)
     call SaveInteger(HL_HT, k, 2, HL_Ticks)
     if n + q >= tier then
-        call HL_Cancel(a)
+        // past the limit: the slot closes now, so the game itself refuses this order; a cancel goes out only if the
+        // order was taken all the same (HL_DoCancel)
+        call HL_Cancel(a, false)
         call HL_Event("hero order past the limit, cancel (heroes " + I2S(n) + ", queued " + I2S(q) + ", tier " + I2S(tier) + ")", a, id)
+        call HL_Update(p)
     else
+        // counted at once (a second click sees it), the slot updated by HL_DoVerify once the game took the order
         call SaveInteger(HL_HT, k, 0, LoadInteger(HL_HT, k, 0) + 1)
+        call SaveInteger(HL_HT, k, 3, 0)
+        call HL_Verify(a, id)
         call HL_Event("hero order (heroes " + I2S(n) + ", queued before " + I2S(q) + ", tier " + I2S(tier) + ")", a, id)
     endif
-    call HL_Update(p)
     set a = null
     return false
 endfunction
@@ -374,10 +459,11 @@ function HL_OnTrainStart takes nothing returns nothing
     if not HL_Probing and p < 12 and IsUnitIdType(GetTrainedUnitType(), UNIT_TYPE_HERO) then
         call GroupAddUnit(HL_Altars, a)
         call SaveInteger(HL_HT, k, 2, HL_Ticks)
+        call SaveInteger(HL_HT, k, 3, 1)
         if LoadInteger(HL_HT, k, 0) < 1 then
             // an order HL_OnOrder did not see (a computer player's): checked now
             if HL_Count(p) + HL_InTraining(p) >= HL_Allowed(p) then
-                call HL_Cancel(a)
+                call HL_Cancel(a, true)
             else
                 call SaveInteger(HL_HT, k, 0, 1)
             endif

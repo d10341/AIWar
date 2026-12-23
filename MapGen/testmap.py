@@ -108,6 +108,12 @@ ALTARS = [   # (house id, name, model, heroes) - the Blizzard heroes; the tavern
     ('n0T8', 'Tavern', None, ['Nngs', 'Nbrn', 'Npbm', 'Nplh', 'Nbst', 'Ntin', 'Nfir', 'Nalc']),
 ]
 HOUSE_Y = 2450.0
+HOUSE_X = [-2592.0 + 576.0 * k for k in range(10)]      # the row of hero houses, west to east
+RACE_PLACES = (4, 5)    # left free here: the altars of the Void and the Highborne (_aiw_src rc_sandbox.py)
+# the heroes of these two races: units, altars, spells and models come with rc_sandbox.py, only the menu is here
+RACE_HEROES = [('HV01', 'Nhallish'), ('HV02', 'Anomalus'), ('HV03', 'Azeroth'), ('HV04', 'Dimensius'),
+               ('HH01', 'Jarod Shadowsong'), ('HH02', 'Lady Vashj'), ('HH03', "Dath'Remar Sunstrider"),
+               ('HH04', 'Illidan Stormrage')]
 FAR_BUY = 'A0TS'     # "select unit" with an 8000 activation radius: heroes can be bought from anywhere in the sandbox
 
 
@@ -230,12 +236,12 @@ def lineup_code():
 
 
 
-MENU_MAX = 10      # buttons per dialog page: more than ~12 overflow the dialog box in 1.24
+MENU_MAX = 11      # buttons per dialog page: more than ~12 overflow the dialog box in 1.24
 
 
 def menu_code():
     # JASS: Menu_Add, SpawnOne, Menu_Show and Menu_Click from a table of pages (ESC or -menu)
-    names = dict(HEROES)
+    names = dict(HEROES + RACE_HEROES)
     pages = []                                   # [title, [(label, action)]]
 
     def page(title):
@@ -353,6 +359,8 @@ def menu_code():
     btn(sel, 'Back', 'call Menu_Show(p, %d)' % main)
     for r, rname in enumerate(('Human', 'Orc', 'Undead', 'Night Elf')):
         btn(races, '%s: town hall + 5 workers' % rname, 'call Race_Base(p, %d, true)' % r)
+    btn(races, 'Void: hall, 3 Shards, 2 Voidlings', 'call Race_Base(p, 4, true)')
+    btn(races, 'Highborne: town hall + 5 workers', 'call Race_Base(p, 5, true)')
     btn(races, 'Back', 'call Menu_Show(p, %d)' % main)
     btn(en1, 'Training Dummy x5 (0 armor)', "call SpawnDummies('n020', 5, @D0@)")
     btn(en1, 'Hero Dummy x3 (hero armor 10)', "call SpawnDummies('n021', 3, @D1@)")
@@ -385,7 +393,8 @@ def menu_code():
     btn(guard2, 'Back', 'call Menu_Show(p, %d)' % guard)
     # heroes: Blizzard ones by race pairs, custom ones by theme, at most 8 per page
     blizz = [h for h, _ in HEROES[:24]]
-    groups = [('Human / Orc', blizz[0:8]), ('Undead / Night Elf', blizz[8:16]), ('Neutral (tavern)', blizz[16:24])]
+    groups = [('Human / Orc', blizz[0:8]), ('Undead / Night Elf', blizz[8:16]),
+              ('Void / Highborne', [h for h, _ in RACE_HEROES]), ('Neutral (tavern)', blizz[16:24])]
     for (gname, _, _, ids, _) in custom_groups():
         n = (len(ids) + 7) // 8
         size = (len(ids) + n - 1) // n if n else 0
@@ -393,7 +402,7 @@ def menu_code():
             groups.append((gname + (' %s' % ('I' * (k + 1)) if n > 1 else ''), ids[k * size:(k + 1) * size]))
     for label, ids in groups:
         btn(heroes, label, 'call Menu_Show(p, %d)' % hero_page(label, ids, heroes))
-    btn(heroes, 'All %d heroes' % len(HEROES), 'call SpawnHeroes(p, 0, @LH@)')
+    btn(heroes, 'All %d heroes' % len(HEROES + RACE_HEROES), 'call SpawnHeroes(p, 0, @LH@)')
     btn(heroes, 'Back', 'call Menu_Show(p, %d)' % main)
     for title, buttons in pages:
         assert len(buttons) <= MENU_MAX, (title, len(buttons))
@@ -753,22 +762,33 @@ function Race_Base takes integer p, integer r, boolean menu returns nothing
     elseif r == 3 then
         set hall = 'etol'
         set peon = 'ewsp'
+    elseif r == 4 then
+        // the Void and the Highborne: their units and scripts come with _aiw_src rc_sandbox.py
+        set hall = 'uV20'
+        set peon = 'uV01'
+    elseif r == 5 then
+        set hall = 'hB20'
+        set peon = 'hB01'
     endif
     if menu then
         set x = 1000.0 + 560.0 * r
+        if r >= 4 then
+            // no room left on the right: next to the player's own base
+            set x = -1960.0 + 640.0 * (r - 4)
+        endif
         set y = 200.0 - p * 600.0
-        if raceHall[p * 4 + r] != null and GetWidgetLife(raceHall[p * 4 + r]) > 0.405 then
-            call Msg("You already have that base (right side of the map).")
+        if raceHall[p * 8 + r] != null and GetWidgetLife(raceHall[p * 8 + r]) > 0.405 then
+            call Msg("You already have that base.")
             if GetLocalPlayer() == Player(p) then
                 call PanCameraToTimed(x, y - 300.0, 0.5)
             endif
             return
         endif
     endif
-    if r == 2 then
+    if r == 2 or r == 4 then
         call SetBlight(Player(p), x, y, 900.0, true)
     endif
-    set raceHall[p * 4 + r] = CreateUnit(Player(p), hall, x, y, 270.0)
+    set raceHall[p * 8 + r] = CreateUnit(Player(p), hall, x, y, 270.0)
     loop
         exitwhen k >= 5
         call CreateUnit(Player(p), peon, x - 240.0 + 120.0 * k, y - 380.0, 270.0)
@@ -865,7 +885,7 @@ endfunction
 //---------------------------------------------------------------------------
 function InitHeroes takes nothing returns nothing
 ''')
-    for k, (hid, name) in enumerate(HEROES):
+    for k, (hid, name) in enumerate(HEROES + RACE_HEROES):
         A("    set heroId[%d] = '%s'\n    set heroName[%d] = \"%s\"\n" % (k, hid, k, name))
     A('''endfunction
 
@@ -886,8 +906,10 @@ function CreateShops takes nothing returns nothing
         x, y = pos[uid]
         A("    call Shop('%s', %s, %s, \"%s\")\n" % (uid, jr(x), jr(y), name))
     houses = [(a[0], a[1]) for a in ALTARS[:4]] + [(ALTARS[4][0], ALTARS[4][1])] + [(g[1], g[2]) for g in custom_groups()]
-    for k, (uid, name) in enumerate(houses):
-        A("    call Shop('%s', %s, %s, \"%s\")\n" % (uid, jr(-2240.0 + 640.0 * k), jr(HOUSE_Y), name))
+    places = [k for k in range(len(HOUSE_X)) if k not in RACE_PLACES]
+    assert len(houses) == len(places)
+    for k, (uid, name) in zip(places, houses):
+        A("    call Shop('%s', %s, %s, \"%s\")\n" % (uid, jr(HOUSE_X[k]), jr(HOUSE_Y), name))
     A('''endfunction
 
 function SetupPlayers takes nothing returns nothing
@@ -1024,7 +1046,7 @@ function config takes nothing returns nothing
     s = s.replace('@ZV_SYNC@', zv_sync if any(h[0] == zovaal.UNBOUND for h in HEROES) else '')
     for k, v in {'@MENU@': menu_code(), '@LINEUP@': lineup_code(), '@NP@': str(NPLAYERS), '@HX@': jr(HERO_X), '@HY@': jr(HERO_Y), '@EY@': jr(ENEMY_Y),
                  '@D0@': jr(DUMMY_ROWS['n020']), '@D1@': jr(DUMMY_ROWS['n021']), '@D2@': jr(DUMMY_ROWS['n022']),
-                 '@AV@': divine.AVATAR_UNIT, '@AVG@': avatars.GOLEM, '@AVR@': avatars.RAGNAROS, '@LH@': str(len(HEROES) - 1), '@NH@': str(len(HEROES))}.items():
+                 '@AV@': divine.AVATAR_UNIT, '@AVG@': avatars.GOLEM, '@AVR@': avatars.RAGNAROS, '@LH@': str(len(HEROES + RACE_HEROES) - 1), '@NH@': str(len(HEROES + RACE_HEROES))}.items():
         s = s.replace(k, v)
     return s
 

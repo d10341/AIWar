@@ -318,6 +318,219 @@ def sort_sequences(data):
     return out
 
 
+# ------------------------------------------------------------------------------------------------------ tracks
+# value size of every animated track a version-800 model holds
+TRACK_SIZE = {b'KGTR': 12, b'KGRT': 16, b'KGSC': 12, b'KGAO': 4, b'KGAC': 12, b'KMTA': 4, b'KMTF': 4, b'KTAT': 12,
+              b'KTAR': 16, b'KTAS': 12, b'KATV': 4, b'KLAS': 4, b'KLAE': 4, b'KLAC': 12, b'KLAI': 4, b'KLBI': 4,
+              b'KLBC': 12, b'KLAV': 4, b'KPEE': 4, b'KPEG': 4, b'KPLN': 4, b'KPLT': 4, b'KPEL': 4, b'KPES': 4,
+              b'KPEV': 4, b'KP2S': 4, b'KP2R': 4, b'KP2L': 4, b'KP2G': 4, b'KP2E': 4, b'KP2N': 4, b'KP2W': 4,
+              b'KP2V': 4, b'KRHA': 4, b'KRHB': 4, b'KRAL': 4, b'KRCO': 12, b'KRTX': 4, b'KRVS': 4, b'KCTR': 12,
+              b'KTTR': 12, b'KCRL': 4}
+# bytes between the node (or the item's size field) and the tracks
+_ITEM_FIXED = {b'TXAN': 0, b'GEOA': 24, b'CAMS': 116, b'ATCH': 264, b'LITE': 44, b'PREM': 284, b'PRE2': 171,
+               b'RIBB': 52}
+
+
+def _track_list(body, p, end):
+    out = []
+    while p < end:
+        tg = body[p:p + 4]
+        if tg not in TRACK_SIZE:
+            raise Unsupported('unknown track %r' % tg)
+        cnt, it = struct.unpack_from('<II', body, p + 4)
+        ln = 16 + cnt * (4 + TRACK_SIZE[tg] * (1 if it < 2 else 3))
+        out.append((tg, body[p:p + ln]))
+        p += ln
+    if p != end:
+        raise Unsupported('track sizes do not add up')
+    return out
+
+
+def _node_edit(body, p, fn):
+    inc = struct.unpack_from('<I', body, p)[0]
+    tracks = b''.join(fn(tg, raw) for tg, raw in _track_list(body, p + 96, p + inc))
+    return struct.pack('<I', 96 + len(tracks)) + body[p + 4:p + 96] + tracks, p + inc
+
+
+def edit_tracks(data, fn, events=None):
+    """a version-800 model with every animated track (bones, helpers, attachments, lights, emitters, ribbons,
+    cameras, layers, texture and geoset animations) passed through fn(tag, track bytes) -> track bytes, and every
+    event object's KEVT frames through events(frames, global sequence id) -> frames.  fn = identity gives the same
+    bytes back.  Unsupported for a layout it does not know."""
+    if struct.unpack('<I', dict(_chunks(data)).get(b'VERS', bytes(4)))[0] != 800:
+        raise Unsupported('edit_tracks needs a version-800 model')
+    out = b'MDLX'
+    for tag, body in _chunks(data):
+        nb, p = b'', 0
+        if tag == b'MTLS':
+            while p < len(body):
+                inc = struct.unpack_from('<I', body, p)[0]
+                q = p + 12
+                if body[q:q + 4] != b'LAYS':
+                    raise Unsupported('material without LAYS')
+                n = struct.unpack_from('<I', body, q + 4)[0]
+                q += 8
+                lays = b''
+                for _ in range(n):
+                    linc = struct.unpack_from('<I', body, q)[0]
+                    tr = b''.join(fn(tg, raw) for tg, raw in _track_list(body, q + 28, q + linc))
+                    lays += struct.pack('<I', 28 + len(tr)) + body[q + 4:q + 28] + tr
+                    q += linc
+                if q != p + inc:
+                    raise Unsupported('material size')
+                m = body[p + 4:p + 12] + b'LAYS' + struct.pack('<I', n) + lays
+                nb += struct.pack('<I', 4 + len(m)) + m
+                p += inc
+        elif tag in (b'TXAN', b'GEOA', b'CAMS'):
+            fixed = _ITEM_FIXED[tag]
+            while p < len(body):
+                inc = struct.unpack_from('<I', body, p)[0]
+                tr = b''.join(fn(tg, raw) for tg, raw in _track_list(body, p + 4 + fixed, p + inc))
+                nb += struct.pack('<I', 4 + fixed + len(tr)) + body[p + 4:p + 4 + fixed] + tr
+                p += inc
+        elif tag in (b'BONE', b'HELP'):
+            while p < len(body):
+                node, p = _node_edit(body, p, fn)
+                if tag == b'BONE':
+                    node += body[p:p + 8]
+                    p += 8
+                nb += node
+        elif tag in (b'ATCH', b'LITE', b'PREM', b'PRE2', b'RIBB'):
+            while p < len(body):
+                inc = struct.unpack_from('<I', body, p)[0]
+                node, q = _node_edit(body, p + 4, fn)
+                fixed = _ITEM_FIXED[tag]
+                if tag == b'LITE' and q + fixed < p + inc and body[q + fixed:q + fixed + 4] not in TRACK_SIZE:
+                    fixed += 4                          # a light downgrade() copied from 900+ keeps its shadow intensity
+                tr = b''.join(fn(tg, raw) for tg, raw in _track_list(body, q + fixed, p + inc))
+                item = node + body[q:q + fixed] + tr
+                nb += struct.pack('<I', 4 + len(item)) + item
+                p += inc
+        elif tag == b'EVTS':
+            while p < len(body):
+                node, p = _node_edit(body, p, fn)
+                if body[p:p + 4] == b'KEVT':
+                    cnt, gs = struct.unpack_from('<Ii', body, p + 4)
+                    frames = list(struct.unpack_from('<%di' % cnt, body, p + 12))     # signed: some say -100
+                    p += 12 + 4 * cnt
+                    if events is not None:
+                        frames = events(frames, gs)
+                    node += b'KEVT' + struct.pack('<Ii', len(frames), gs) + struct.pack('<%di' % len(frames), *frames)
+                nb += node
+        else:
+            nb = body
+        out += _chunk(tag, nb)
+    return out
+
+
+def _last_frame(data):
+    top = [0]
+
+    def see(tg, raw):
+        cnt, it, gs = struct.unpack_from('<IIi', raw, 4)
+        rec = 4 + TRACK_SIZE[tg] * (1 if it < 2 else 3)
+        for i in range(cnt):
+            top[0] = max(top[0], struct.unpack_from('<i', raw, 16 + i * rec)[0])
+        return raw
+
+    def ev(frames, gs):
+        if frames:
+            top[0] = max(top[0], max(frames))
+        return frames
+    edit_tracks(data, see, ev)
+    return top[0]
+
+
+def retime(data, decay=()):
+    """a version-800 model whose sequences each own their stretch of the timeline.  The 1.31 game finds a sequence's
+    keys by walking forward through each track, sequence by sequence in time order, so a sequence that starts
+    inside (or at the end of) one listed before it finds none and shows the bind pose: the Highborne Archer
+    (Reforged) stood and shot in a T-pose in its Stand 5, Stand Hit 1 and Attack 2, which share Stand 1's and
+    Attack 1's frames (test 3, 2026-12-22); Decay sequences laid over Death's last frame did the same.  Such a
+    sequence gets a copy of its keys (every track and event) after the last frame of the model.  Keys listed out of
+    time order (a Nightborne building had a Birth key after its Death ones) are sorted for the same reason.
+    decay: names (units: Decay Flesh, Decay Bone; buildings: Decay) added when the model has a Death sequence and no
+    Decay one, each holding Death's last pose on a stretch of its own (the game plays them while a corpse or ruin
+    decays; without them it showed the bind pose).  Unchanged bytes when there is nothing to do."""
+    chunks = list(_chunks(data))
+    body_of = dict(chunks)
+    if struct.unpack('<I', body_of.get(b'VERS', bytes(4)))[0] != 800:
+        raise Unsupported('retime needs a version-800 model')
+    seqs = body_of.get(b'SEQS', b'')
+    recs = [bytearray(seqs[i:i + 132]) for i in range(0, len(seqs), 132)]
+    low = [bytes(r[:80]).split(b'\0')[0].decode('latin1').lower() for r in recs]
+    iv = [struct.unpack_from('<II', r, 80) for r in recs]
+    order = sorted(range(len(recs)), key=lambda i: (iv[i], i))
+    moves, end = [], -1
+    for i in order:
+        s, e = iv[i]
+        if s <= end:
+            moves.append(i)
+        else:
+            end = max(end, e)
+    deaths = [i for i in order if low[i].startswith('death')]
+    add = list(decay) if decay and deaths and not any('decay' in n for n in low) else []
+    at = max(_last_frame(data), max(e for s, e in iv) if iv else 0) + 1000 if moves or add else 0
+    spans = []                                          # (from, to, new start, copy every key / hold the last one)
+    for i in moves:
+        s, e = iv[i]
+        spans.append((s, e, at, True))
+        struct.pack_into('<II', recs[i], 80, at, at + e - s)
+        at += e - s + 1000
+    extra = []
+    if add:
+        di = deaths[0]
+        s, e = struct.unpack_from('<II', recs[di], 80)       # after a move, Death's keys are at its new place
+        for name in add:
+            spans.append((s, e, at, False))
+            extra.append(name.encode('latin1').ljust(80, b'\0') + struct.pack('<II', at, at + 100)
+                         + bytes(recs[di][88:92]) + struct.pack('<I', 1) + bytes(recs[di][96:132]))
+            at += 1100
+
+    def fn(tg, raw):
+        cnt, it, gs = struct.unpack_from('<IIi', raw, 4)
+        if not cnt:
+            return raw
+        rec = 4 + TRACK_SIZE[tg] * (1 if it < 2 else 3)
+        keys = [raw[16 + k * rec:16 + (k + 1) * rec] for k in range(cnt)]
+        frame = lambda k: struct.unpack_from('<i', k, 0)[0]
+        new = []
+        for s, e, to, copy in (spans if gs < 0 else ()):
+            inside = [k for k in keys if s <= frame(k) <= e]
+            if copy:
+                new += [struct.pack('<i', frame(k) - s + to) + k[4:] for k in inside]
+            elif inside:                                # one key: the pose holds without interpolation
+                new.append(struct.pack('<i', to) + inside[-1][4:])
+        allk = sorted(keys + new, key=frame)            # keys out of time order are missed by the same walk
+        if allk == keys:
+            return raw
+        return raw[:4] + struct.pack('<IIi', len(allk), it, gs) + b''.join(allk)
+
+    def ev(frames, gs):
+        if gs >= 0:
+            return frames
+        new = [f - s + to for s, e, to, copy in spans if copy for f in frames if s <= f <= e]
+        return sorted(frames + new) if new else frames
+
+    d = edit_tracks(data, fn, ev)
+    out = b'MDLX'
+    for tag, body in _chunks(d):
+        if tag == b'SEQS':
+            body = b''.join(bytes(r) for r in recs) + b''.join(extra)
+        elif tag == b'GEOS' and extra:
+            geos = b''
+            for g in _parse_geosets(body, 800):
+                ext = g['ext']
+                ne = struct.unpack_from('<I', ext, 28)[0]
+                if ne == len(recs):
+                    one = ext[32 + 28 * deaths[0]:60 + 28 * deaths[0]]
+                    ext = ext[:28] + struct.pack('<I', ne + len(extra)) + ext[32:] + one * len(extra)
+                geos += _build_geoset(dict(g, ext=ext), None)
+            body = geos
+        out += _chunk(tag, body)
+    return sort_sequences(out)
+
+
 def downgrade(data, slots=8):
     """returns version-800 bytes (unchanged if the model already is 800), sequences in time order (sort_sequences).
     The SKIN weights are kept to 1/slots with clone bones (see _weighted); slots=0 averages the main bones of each

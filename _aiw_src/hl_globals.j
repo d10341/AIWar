@@ -26,3 +26,11 @@ hashtable HL_HT = InitHashtable()
 integer HL_Ticks = 0
 boolean HL_Probing = false
 string HL_NoteFn = ""
+integer array HL_CG
+integer array HL_CL
+timer HL_T4 = null
+integer HL_VN = 0
+unit array HL_VA
+integer array HL_VId
+integer array HL_VG
+integer array HL_VL

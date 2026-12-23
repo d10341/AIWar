@@ -1,6 +1,7 @@
 """Finish the Test Sandbox: AI Commander hero edits (cm_layer) -> Varian (vw) -> level 20 (lv) -> Kyrestia / Xavius (kx) -> altar / tavern heroes and armies (bz)
 -> Keleseth's Gul'dan kit (gd) -> Denathrius' Count of Death (dn) -> spells grow with the main attribute (ss)
--> the damage triggers merged into a few dispatchers (dm), each step checked like install_all.  The sandbox has no AIW layer.
+-> the damage triggers merged into a few dispatchers (dm) -> the Void and the Highborne (rc), each step checked like
+install_all.  The sandbox has no AIW layer.
 
 usage: python -I build_sandbox.py <sandbox.w3x> [out.w3x]
   <sandbox.w3x>  MapGen's own sandbox (MapGen\\testmap.py, or backup_original\\(4)TestSandbox.w3x), or the sandbox
@@ -18,12 +19,12 @@ sys.path.insert(0, os.path.join(HERE, 'tools'))
 sys.path.insert(0, HERE)
 from mpq import MPQ
 import cm_layer
-import vw_sandbox, lv_sandbox, kx_sandbox, bz_sandbox, gd_sandbox, dn_sandbox, ss_sandbox, dm_sandbox
+import vw_sandbox, lv_sandbox, kx_sandbox, bz_sandbox, gd_sandbox, dn_sandbox, ss_sandbox, dm_sandbox, rc_sandbox
 
 ROOT = os.path.dirname(HERE)
 SANDBOX = cm_layer.SANDBOX
 STEPS = [('vw', vw_sandbox), ('lv', lv_sandbox), ('kx', kx_sandbox), ('bz', bz_sandbox), ('gd', gd_sandbox),
-         ('dn', dn_sandbox), ('ss', ss_sandbox), ('dm', dm_sandbox)]
+         ('dn', dn_sandbox), ('ss', ss_sandbox), ('dm', dm_sandbox), ('rc', rc_sandbox)]
 
 
 def has_layer(path):
@@ -54,7 +55,7 @@ def build(src, dst):
     shutil.copyfile(tmp, dst + '.tmp')
     os.replace(dst + '.tmp', dst)
     os.remove(tmp)
-    print("sandbox: %s written (cm_layer + vw + lv + kx + bz + gd + dn + ss + dm)" % dst)
+    print("sandbox: %s written (cm_layer + vw + lv + kx + bz + gd + dn + ss + dm + rc)" % dst)
     return 0
 
 

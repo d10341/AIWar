@@ -422,7 +422,9 @@ def item_list(m, j):
     out.append('    set awLegendN = %d' % nleg)
     return chr(10).join(out)
 
-def build(src, dst, label=None):
+def build(src, dst, label=None, last=None):
+    """last: where the finished script goes for the check (default last_war3map.j; install_all.py builds several maps
+    side by side, each with its own)"""
     m = MPQ(src)
     j = m.read('war3map.j').decode('utf-8')
     j = patch_script(j)
@@ -495,6 +497,22 @@ def build(src, dst, label=None):
     probs = vd_assets.check(vd_files)
     if probs:
         raise SystemExit('Void model problems:\n  ' + '\n  '.join(probs[:30]))
+    # 2026-12-23: the Highborne, a 6th race picked with Handicap 80% (hb_data.py, hb_code.j, hb_assets.py; tested in
+    # AIWarDebug through hb_debug.py, which shares inject() and case_clashes() with this step)
+    import hb_debug, hb_data, hb_assets
+    j = hb_debug.inject(j)
+    (replace['war3map.w3a'], replace['war3map.w3u'], replace['war3map.w3q'], replace['war3map.w3h']) = hb_data.apply(
+        replace['war3map.w3a'], replace['war3map.w3u'], replace['war3map.w3q'], replace['war3map.w3h'])
+    replace['war3map.w3u'], replace['war3map.w3q'], _ = hl_data.apply(replace['war3map.w3u'], replace['war3map.w3q'])
+    clash = hb_debug.case_clashes(replace['war3map.w3u'], replace['war3map.w3a'], replace['war3map.w3q'],
+                                  replace.get('war3map.w3t') or m.read('war3map.w3t'), replace['war3map.w3h'])
+    if clash:
+        raise SystemExit('object ids that differ only in letter case (the game mixes their data):\n  ' + '\n  '.join(clash))
+    hb_files = hb_assets.files()
+    probs = hb_assets.check(hb_files)
+    if probs:
+        raise SystemExit('Highborne model problems:\n  ' + '\n  '.join(probs[:30]))
+    vd_files.update(hb_files)
     for k in sorted(vd_files):
         replace['war3map.imp'] = vw_data.imp_add(replace['war3map.imp'], k)
     replace.update(vd_files)
@@ -516,7 +534,7 @@ def build(src, dst, label=None):
         replace['war3map.w3i'] = w3i
     # write a temp file and rename: opening last_war3map.j with 'w' (truncate) fails with errno 22 while an
     # editor / file watcher holds it, and install_all.py rewrites it 12 times in a row
-    last = os.path.join(HERE, 'last_war3map.j')
+    last = last or os.path.join(HERE, 'last_war3map.j')
     for attempt in range(6):
         try:
             with open(last + '.tmp', 'w', encoding='utf-8', newline='') as fh:
