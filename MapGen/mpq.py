@@ -1,7 +1,7 @@
 """Minimal MPQ (v1) reader/writer for Warcraft III maps.  Standard library only.
 
 Reader  : MPQ(path).read(name) / .names()      (zlib, bzip2, PKWARE implode)
-Writer  : write_w3x(path, {name: bytes}, ...)  (zlib compressed, HM3W header)
+Writer  : write_w3x(path, {name: bytes}, ...)  (1 MB sectors of zlib or bzip2: mpqpack.py; HM3W header)
 """
 import bz2
 import os
@@ -272,10 +272,24 @@ class MPQ:
 
 
 # -------------------------------------------------------------------- writer
-def build_mpq(files, shift=3):
+def _packer():
+    """_aiw_src/tools/mpqpack.py: both archive writers store files the same way (loaded by path: that folder has a mpq.py
+    of its own)"""
+    import importlib.util
+    import sys
+    if 'mpqpack' not in sys.modules:
+        here = os.path.dirname(os.path.abspath(__file__))
+        spec = importlib.util.spec_from_file_location('mpqpack', os.path.join(os.path.dirname(here), '_aiw_src', 'tools', 'mpqpack.py'))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        sys.modules['mpqpack'] = mod
+    return sys.modules['mpqpack']
+
+
+def build_mpq(files):
     """files: ordered dict name -> bytes.  Returns the bytes of an MPQ v1 archive."""
+    pack = _packer()
     names = list(files.keys())
-    sector = 512 << shift
     body = bytearray()
     blocks = []
     for name in names:
@@ -284,22 +298,8 @@ def build_mpq(files, shift=3):
         if not data:
             blocks.append((start, 0, 0, F_EXISTS))
             continue
-        nsec = (len(data) + sector - 1) // sector
-        parts = []
-        for i in range(nsec):
-            chunk = data[i * sector:(i + 1) * sector]
-            comp = zlib.compress(chunk, 9)
-            if len(comp) + 1 < len(chunk):
-                parts.append(b'\x02' + comp)
-            else:
-                parts.append(chunk)
-        table_len = (nsec + 1) * 4
-        total = table_len + sum(len(p) for p in parts)
-        if total < len(data):
-            offs = [table_len]
-            for p in parts:
-                offs.append(offs[-1] + len(p))
-            blob = struct.pack('<%dI' % (nsec + 1), *offs) + b''.join(parts)
+        blob = pack.packed(data)
+        if len(blob) < len(data):
             blocks.append((start, len(blob), len(data), F_EXISTS | F_COMPRESS))
             body += blob
         else:
@@ -321,7 +321,7 @@ def build_mpq(files, shift=3):
     hpos = 32 + len(body)
     bpos = hpos + len(htab)
     total = bpos + len(btab)
-    hdr = struct.pack('<4sIIHHIIII', b'MPQ\x1a', 32, total, 0, shift, hpos, bpos, hsize, len(blocks))
+    hdr = struct.pack('<4sIIHHIIII', b'MPQ\x1a', 32, total, 0, pack.SHIFT, hpos, bpos, hsize, len(blocks))
     return hdr + bytes(body) + htab + btab
 
 

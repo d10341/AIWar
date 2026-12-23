@@ -370,6 +370,7 @@ class Parser:
                 pn = toks[i + 1][1]
                 ptypes.append(tn)
                 if scope is not None:
+                    self.name_taken(pn, ln)
                     scope[pn] = (tn, False, False)
                 i += 2
                 if i < len(toks) and toks[i] == ('op', ','):
@@ -383,6 +384,14 @@ class Parser:
         if rt != 'nothing' and rt not in self.env.types:
             self.error(ln, 'unknown return type %s' % rt)
         return ptypes, rt
+
+    def name_taken(self, name, ln):
+        """a variable cannot be called like a type or a function (pjass: "race already defined as type"; the game
+        refuses the whole script)"""
+        if name in self.env.types:
+            self.error(ln, 'variable %s has the name of a type' % name)
+        elif name in self.env.funcs:
+            self.error(ln, 'variable %s has the name of a function' % name)
 
     def parse_func_header(self, toks, i, ln):
         name = toks[i][1]
@@ -415,6 +424,8 @@ class Parser:
             self.error(ln, 'global %s declared twice' % name)
         elif name in self.env.funcs:
             self.error(ln, 'global %s has the same name as a function' % name)
+        elif name in self.env.types:
+            self.error(ln, 'global %s has the name of a type' % name)
         self.env.globals[name] = (tn, arr, const)
         if i < len(toks) and toks[i] == ('op', '='):
             t, p = self.expr(toks, i + 1, {}, ln)
@@ -434,6 +445,7 @@ class Parser:
             i += 1
             if name in scope:
                 self.error(ln, 'local %s redeclared' % name)
+            self.name_taken(name, ln)
             scope[name] = (tn, arr, False)
             if i < len(toks) and toks[i] == ('op', '='):
                 t, p = self.expr(toks, i + 1, scope, ln)

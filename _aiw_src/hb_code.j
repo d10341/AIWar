@@ -1,6 +1,6 @@
 //===========================================================================
 //  The Highborne (hb_data.py, hb_code.j): a sixth race picked in the lobby with Handicap 80%
-//  * HB_Detect (start of the melee init): a human player with handicap 80% is Highborne; the handicap goes back to
+//  * HB_Detect (start of the melee init): a player (human or computer) with handicap 80% is Highborne; the handicap goes back to
 //    100%
 //  * HB_StartAll (after StartingUnitsNoHero, which skips Highborne players as it skips Void players): Highborne
 //    Sanctum and 5 Servants by the nearest gold mine, like a Human start
@@ -24,7 +24,7 @@ function HB_Detect takes nothing returns nothing
         exitwhen i >= bj_MAX_PLAYERS
         set p = Player(i)
         set HB_Is[i] = false
-        if GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING and GetPlayerController(p) == MAP_CONTROL_USER then
+        if GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING and (GetPlayerController(p) == MAP_CONTROL_USER or GetPlayerController(p) == MAP_CONTROL_COMPUTER) then
             if GetPlayerHandicap(p) > 0.75 and GetPlayerHandicap(p) < 0.85 then
                 set HB_Is[i] = true
                 call SetPlayerHandicap(p, 1.0)

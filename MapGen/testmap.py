@@ -37,6 +37,7 @@ import heroes10
 import heroes11
 import heroes12
 import slim
+import squeeze
 import modelcheck
 import avatars
 import sizes
@@ -1270,11 +1271,13 @@ def main():
         modelcheck.merge(imports, guardians.files(gv), 'guardians.files(gv)')
     modelcheck.stop_on_problems(imports)      # broken / missing models and textures stop the build (modelcheck.py)
     imports = slim.slim_imports(imports, files['war3map.w3u'])     # smaller textures / models (slim.py)
-    if imports:
-        files['war3map.imp'] = objects.imp_bytes(list(imports))
-        files.update(imports)
     print('hero sizes (head height -> class target):')
     files['war3map.w3u'] = sizes.rescale_w3u(files['war3map.w3u'], imports)
+    if imports:
+        # the same art in fewer bytes; needs the final unit sizes, and a TGA changes its name (squeeze.py)
+        imports = squeeze.files(imports, squeeze.scales(files['war3map.w3u']))
+        files['war3map.imp'] = objects.imp_bytes(list(imports))
+        files.update(imports)
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     n = write_w3x(out, files, TITLE, NPLAYERS, FLAGS)
     q = MPQ(out)

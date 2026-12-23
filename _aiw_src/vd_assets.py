@@ -18,8 +18,9 @@ import glob, hashlib, io, os, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAPGEN = os.path.join(os.path.dirname(HERE), 'MapGen')
-if MAPGEN not in sys.path:
-    sys.path.append(MAPGEN)
+for _p in (HERE, MAPGEN):
+    if _p not in sys.path:
+        sys.path.append(_p)
 USER_SITE = os.path.join(os.path.expanduser('~'), 'AppData', 'Roaming', 'Python',
                          'Python%d%d' % sys.version_info[:2], 'site-packages')
 if os.path.isdir(USER_SITE) and USER_SITE not in sys.path:
@@ -28,6 +29,7 @@ if os.path.isdir(USER_SITE) and USER_SITE not in sys.path:
 PACK = r'E:\War3\Model\Void'
 VENDOR = os.path.join(HERE, 'assets', 'void')      # what files() makes, for machines without the pack
 IMP = 'war3mapImported\\Void\\'
+SHRINK = ('slim.py', 'squeeze.py', 'mdxsmall.py', 'blpsmall.py')      # part of what the vendored copies are made with
 
 # key: (path in the pack, archive name) - the archive name is what unit data names, with .mdl
 MODELS = {
@@ -290,8 +292,9 @@ def blp_encode(img, size=None):
         pos += len(L)
     offs += [0] * (16 - len(offs))
     sizes += [0] * (16 - len(sizes))
-    return (b'BLP1' + struct.pack('<6I', 1, 8, w, h, 4, 1) + struct.pack('<16I', *offs) + struct.pack('<16I', *sizes)
-            + palb + b''.join(levels))
+    import squeeze
+    return squeeze.remember(b'BLP1' + struct.pack('<6I', 1, 8, w, h, 4, 1) + struct.pack('<16I', *offs)
+                            + struct.pack('<16I', *sizes) + palb + b''.join(levels), img)
 
 
 def blp_rgba(b):
@@ -351,6 +354,8 @@ def _pack_index(pack=None):
 
 def _stock(path):
     import gamedata
+    if not gamedata.archives():
+        return True                     # no game here: these are the vendored files, checked where they were made
     return bool(gamedata.which(path))
 
 
@@ -398,7 +403,8 @@ def _classic_for(t):
 def _with_textures(out, src, arc, missing, skip=(), pack=None, imp=IMP):
     """the model and the pack textures it names; a texture whose path is already taken by a different file (the
     building packs ship several Textures\\VoidDemonGate.blp) goes to a path of its own and the model is pointed there"""
-    d = open(src, 'rb').read()
+    import mdxdown
+    d = mdxdown.mend(open(src, 'rb').read())
     moved = {}
     for i, t in enumerate(textures(d)):
         if not t or t in skip or _stock(t):
@@ -654,7 +660,7 @@ def _stamp():
         for n in sorted(names):
             h.update(os.path.relpath(os.path.join(d, n), PACK).encode('utf-8', 'replace'))
             h.update(open(os.path.join(d, n), 'rb').read())
-    for f in (os.path.join(HERE, 'vd_assets.py'), os.path.join(MAPGEN, 'slim.py'), os.path.join(MAPGEN, 'mdxdown.py')):
+    for f in [os.path.join(HERE, 'vd_assets.py')] + [os.path.join(MAPGEN, n) for n in SHRINK + ('mdxdown.py',)]:
         h.update(open(f, 'rb').read().replace(b'\r\n', b'\n'))
     return h.hexdigest()
 
@@ -671,7 +677,8 @@ def _build():
     for key, (rel, name) in MODELS.items():
         src = os.path.join(PACK, rel)
         if key == 'dimensius':
-            d = open(src, 'rb').read()
+            import mdxdown
+            d = mdxdown.mend(open(src, 'rb').read())        # three spinning parts name loops the file lacks
             _add(out, IMP + name + '.mdx', d, src)
             for t in textures(d):
                 if not t or _stock(t):
@@ -719,8 +726,20 @@ def _build():
     # 2026-12-23, to leave room for a sixth race (GitHub takes no file over 100 MB): the Void Thrasher's 2048 texture at
     # 1024, no keys that no sequence plays, points and normals rounded far below what can be seen
     import slim
-    return {k: slim.round_mdx(slim.trim_keys(v)) if k.lower().endswith('.mdx') else
-            slim.cap_blp(v, 1024) if k.lower().endswith('.blp') else v for k, v in out.items()}
+    out = {k: slim.round_mdx(slim.trim_keys(v)) if k.lower().endswith('.mdx') else
+           slim.cap_blp(v, 1024) if k.lower().endswith('.blp') else v for k, v in out.items()}
+    import vd_data
+    return smaller(out, vd_data)
+
+
+def smaller(out, data):
+    """the art of a race stored in fewer bytes (squeeze.py); data: vd_data or hb_data, whose units say how large each model
+    is shown"""
+    import squeeze
+    import w3o
+    units = {'_order': []}
+    data._units(units)
+    return squeeze.files(out, squeeze.scales(w3o.write(units)))
 
 
 def check(out):

@@ -2,6 +2,78 @@
 
 ## 2026-12-23
 
+### Sửa lỗi văng game khi Highborne Magister dùng Arcane Explosion
+
+Hai lần văng game ngày 23/12 (map thử `SMALL1` và `AI1`) có cùng một nguyên nhân: **mỗi lần Highborne Magister dùng Arcane Explosion là game văng**, dù người hay máy điều khiển. Lỗi có từ bản 49683a9, trong cả 12 map và sandbox. Hai map thử đó vẫn còn lỗi.
+
+- Model hiệu ứng của skill (Supernova Pulse, lấy từ map Nightborne) bị ghi sai sẵn trong file tải về: phần ánh sáng khai dài 144 byte nhưng thật ra dài 208 byte. Game đọc nhầm phần còn lại của model rồi văng.
+- Rà cả 212 model trong map: còn ba model ghi sai kiểu khác, chưa gây văng (chân dung Highborne Azshara, đạn của Arcane Construct, Dimensius). Cả bốn đã được sửa, hình dáng giữ nguyên.
+- Mỗi lần build giờ kiểm tra từng model đúng theo cách game đọc (`MapGen\mdxstrict.py`) và dừng nếu model hỏng. Lỗi nào sửa được thì `mdxdown.mend` tự sửa.
+- Chưa dùng lại skill này trong game sau khi sửa.
+
+### Map nhẹ đi một phần ba, chất lượng hình giữ nguyên
+
+| | Trước | Sau |
+|---|---|---|
+| Great River (map nặng nhất) | 89,5 MB | 58,4 MB |
+| Cả 13 map | 1.159 MB | 755 MB |
+| Hai thư mục backup | 964 MB | 590 MB |
+
+- **Nén:** file trong map được nén theo khối 1 MB thay vì 4 KB; mỗi khối dùng zlib hoặc bzip2, cái nào nhỏ hơn.
+- **Model:** bỏ các mốc hoạt ảnh thừa (hai mốc bên cạnh đã cho ra đúng vị trí đó) và làm tròn số lẻ. Số tam giác, xương và hoạt ảnh giữ nguyên. Đo mọi hoạt ảnh của 212 model: điểm lệch nhiều nhất bằng 0,37% chiều cao của model.
+- **Texture:** giữ nguyên độ phân giải, lưu ở mức nén vừa đủ. Những texture trước đây bị giảm còn 256 màu được làm lại từ ảnh gốc đủ màu. Vì vậy Dimensius đổi màu nhẹ: thân và giáp giờ giống ảnh gốc hơn trước.
+- Người chơi đã chạy map nén `(4)TestSandbox_SMALL1.w3x` trong 1.31 và thấy hoạt động tốt.
+- Máy khác vẫn chỉ cần Python: SkyIslands và sandbox build trên một bản sao không có game, thư mục model và Pillow ra giống từng byte.
+
+### Máy chơi được tộc Void và Highborne, đã vào cả 12 map
+
+Người chơi đã thử bằng map thử `AIWarDebug\(12)GreatRiver_AI1.w3x` ngày 23/12 và thấy máy hoạt động tốt. Log xác nhận sảnh cho đổi Handicap của máy.
+
+**Cách chọn:** ở sảnh, đặt ô Handicap của máy thành **90%** (Void) hoặc **80%** (Highborne), giống như người chơi. Vào trận, Handicap trở lại 100%. Máy để tộc Random vẫn chỉ ra bốn tộc cũ.
+
+**Sửa sau trận thử** (chưa thử lại trong game)
+- Tướng hệ Strength của máy chết rồi thì không bao giờ được hồi sinh: phần thưởng và đồ cộng Strength làm máu của tướng đã chết nhích lên trên 0, nên máy tưởng tướng còn sống. Lỗi này cũng có ở tướng huyền thoại mà máy bốn tộc cũ thuê. Giờ tướng nhận phần Strength đó sau khi sống lại.
+- Khi một nhà đang nghiên cứu lâu, máy tưởng nhà đó đã rảnh và xếp thêm lệnh phía sau, nên tiền bị giữ trong hàng chờ.
+- Máy Highborne ngừng luyện Servant ở con thứ 8, nên thiếu gỗ.
+
+**Máy làm gì**
+- **Kinh tế:** 5 thợ một mỏ, số còn lại lấy gỗ (Voidling nuốt cả cây). Tự xây nhà food, sửa nhà, dựng lại nhà bị phá.
+- **Mỏ mới:** mỏ thứ hai từ phút 5:30 (Insane) hoặc phút 9 (Normal), mỏ thứ ba từ phút 11 hoặc 18. Easy ở yên một mỏ cho tới khi mỏ sắp cạn. Quân dọn quái ở mỏ trước; thợ ở mỏ xa chạy về khi địch tới và quay lại khi yên.
+- **Quân:** mỗi trận chọn một trong ba kiểu.
+  - Void: Rift Witch và thầy phép, thú của Dark Shrine, hoặc quân bay.
+  - Highborne: Spellbreaker, Arcanist và máy pha lê, kỵ binh Nightsaber, hoặc quân bay.
+- **Tướng:** một tướng của tộc, một tướng huyền thoại thuê như các máy khác (Normal trở lên), rồi thêm tướng khi nhà chính lên cấp. Tự học skill, dùng skill và hồi sinh.
+- **Nâng cấp:** nhà chính tới cấp 3, vũ khí, giáp và nâng cấp riêng của những loại lính đang có.
+- **Khe nứt của Void:** khi quân đánh xa nhà, một Void Shade mở khe nứt ở đó để lính mới đi thẳng từ Void Gate tới.
+- **Đánh nhau:** vẫn do AI Commander chỉ huy như mọi máy khác (gộp quân, đánh theo đợt, nghi binh, rút lui, mua đồ).
+
+**Sức quân trong mô phỏng** (food của quân, chưa tính thợ)
+
+| Tộc, cấp máy | Phút 5 | Phút 8 | Phút 10 | Nhà chính cấp 2 / cấp 3 |
+|---|---|---|---|---|
+| Void, Insane | 41 | 68–72 | 93–97 | 4:49 / 8:30–8:50 |
+| Void, Normal | 25 | 40 | 43–45 | 6:00 / 10:45–11:30 |
+| Void, Easy | 25 | 27 | 35 | 8:20 / sau phút 12 |
+| Highborne, Insane | 36–38 | 63–67 | 80–84 | 4:22 / 8:00 |
+| Highborne, Normal | 19 | 30–33 | 37–38 | 5:44 / 10:50 |
+| Highborne, Easy | 17 | 27 | 32 | 8:20 / sau phút 12 |
+
+**Sửa kèm theo:** Voidling giờ nhận ra cây của Frozen Crown và vài loại cây khác. Trước đây trên map đó Voidling không nuốt được cả cây, kể cả khi người chơi điều khiển.
+
+**Đã kiểm tra offline**
+- Script qua `jasscheck` và pjass. Cả 13 map đã build lại và qua mọi bước kiểm tra.
+- Mô phỏng (script thật của map chạy trong một bản game thu nhỏ viết bằng Python): 48 ván trên đủ 12 map, mỗi tộc hai vị trí xuất phát, ván nào cũng mở được mỏ mới. Thêm các ván xấu: bị đánh vào mỏ, cháy nhà food, mất nhà chính, bị quấy sớm; máy đều gượng dậy.
+- Lượt tính nặng nhất dùng khoảng 52.000 trong 300.000 phép tính game cho phép một luồng.
+
+**Mã nguồn** (`_aiw_src`, xem `BUILD.md`): `ra_code.j`, `ra_globals.j`, `ra_data.py` (kinh tế, nhà, lính, tướng), `ra_debug.j`, `ra_debug.py` (map thử); `gen_ai.py` sinh thêm `out\void.ai` và `out\highborne.ai` (phần quân).
+
+### Máy không cài game cũng build được
+
+Từ ngày 20/12, `install_all.py` đọc vài bảng dữ liệu gốc từ thư mục game 1.24, nên máy khác clone repo về sẽ dừng giữa chừng nếu không có game ở `E:\War3\Warcraft-3\Warcraft-3`.
+- 15 bảng cần dùng giờ có bản sao trong `_aiw_src\ref_124` (1,8 MB). `MapGen\gamedata.py` đọc bản sao khi không có game; máy có game vẫn đọc từ game và tự cập nhật bản sao mỗi lần build.
+- Không map nào thay đổi: cả 13 map build lại giống từng byte.
+- Đã thử trên một bản clone không có game, không có thư mục model và không có Pillow: SkyIslands và sandbox ra giống từng byte.
+
 ### Highborne vào cả 12 map, nhà Sanctum of Artifice có model riêng, nâng cấp model mọi nhà Highborne, sandbox có hai tộc mới
 
 Đã build lại cả 12 map và `(4)TestSandbox.w3x`. Mới kiểm tra offline, chưa thử trong game.

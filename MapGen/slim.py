@@ -1,8 +1,8 @@
 """Make the imported assets of a map smaller (build step, the files on disk are never touched).
 
-Measured on Great River (2026-11-24): 55 MB stored = textures 28.5 MB + models 25.8 MB + everything else 1 MB.  The MPQ
-is already zlib 9; bzip2 packs these files worse, larger sectors hit a Storm bug (sector size must stay 4096) and the
-game archives use no single-unit files, so the archive format is left alone.  Instead:
+Measured on Great River (2026-11-24): 55 MB stored = textures 28.5 MB + models 25.8 MB + everything else 1 MB.
+(2026-12-23: what this step leaves is stored smaller without a visible change by squeeze.py, and the archive has 1 MB
+sectors of zlib or bzip2 now - _aiw_src/tools/mpqpack.py; 1.31 reads them.)  Here:
 
 Textures  the largest mipmap levels are dropped: a BLP that is bigger than its cap becomes its own next mipmap level -
           the stored smaller levels are reused byte for byte (no re-encoding, no extra JPEG loss).  Caps: TEX_CAP for the

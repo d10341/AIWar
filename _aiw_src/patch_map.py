@@ -34,6 +34,10 @@ def patch_script(j):
     # tell the AI about a recruited legendary hero so it takes it along
     j = sub1(j, '    set h = CreateUnit(Player(p), id, spawnX[p], spawnY[p], 270.0)\n',
              '    set h = CreateUnit(Player(p), id, spawnX[p], spawnY[p], 270.0)\n    call CommandAI(Player(p), 7006, id)\n')
+    # a hired hero is dead when the game says so: Strength from a relic raised the life of a fallen one, and he was
+    # never revived (2026-12-23; the relics now wait until he is back)
+    j = sub1(j, '                    if GetWidgetLife(h) > 0.405 then\n                        set chDeadT[sl] = 0.0\n',
+             '                    if GetWidgetLife(h) > 0.405 and not IsUnitType(h, UNIT_TYPE_DEAD) then\n                        set chDeadT[sl] = 0.0\n')
     # the old army code is never used: drop its path-finding timers
     j = sub1(j, '    call ExecuteFunc("Nav_Creeps")\n', '')
     j = sub1(j, '    call TimerStart(CreateTimer(), 0.04, true, function Nav_Work)\n', '')
@@ -456,7 +460,9 @@ def build(src, dst, label=None, last=None):
     replace['war3map.w3a'], replace['war3map.w3h'] = bz_data.apply(replace['war3map.w3a'], replace['war3map.w3h'])
     # 2026-12-20: every hero an altar trains or a Hall sells requires the hero slot RHL1, which hl_code.j opens and
     # closes, so the game greys the hero buttons out at the limit (hl_data.py)
-    import hl_data
+    import hl_data                  # puts MapGen on the path
+    import gamedata
+    gamedata.keep = True            # the game's tables read from here on stay in ref_124 for machines without the game
     w3q = replace.get('war3map.w3q') or (m.read('war3map.w3q') if 'war3map.w3q' in m.listfile() else None)
     replace['war3map.w3u'], replace['war3map.w3q'], _ = hl_data.apply(replace['war3map.w3u'], w3q)
     # hero spells grow with the main attribute (ss_data.py) - last, so it sees every ability the layers above made
@@ -512,6 +518,10 @@ def build(src, dst, label=None, last=None):
     probs = hb_assets.check(hb_files)
     if probs:
         raise SystemExit('Highborne model problems:\n  ' + '\n  '.join(probs[:30]))
+    # 2026-12-23: computers can play both new races (Handicap 90% / 80% on their slot): the economy manager in the map
+    # script (ra_code.j, ra_data.py) and Scripts\\void.ai / highborne.ai for the army (gen_ai.py)
+    import ra_data
+    j = ra_data.inject(j, replace['war3map.w3u'], replace['war3map.w3q'])
     vd_files.update(hb_files)
     for k in sorted(vd_files):
         replace['war3map.imp'] = vw_data.imp_add(replace['war3map.imp'], k)
@@ -523,7 +533,7 @@ def build(src, dst, label=None, last=None):
         replace[vw_data.MODEL_ARC] = vw_data.model_bytes()
     else:
         print('note: %s is missing - the Emperor keeps the model of his base unit' % vw_data.MODEL_SRC)
-    for r in ('human', 'orc', 'undead', 'elf'):
+    for r in ('human', 'orc', 'undead', 'elf', 'void', 'highborne'):
         replace['Scripts\\%s.ai' % r] = open(os.path.join(HERE, 'out', r + '.ai'), 'rb').read()
     if label:
         w3i = replace.get('war3map.w3i') or m.read('war3map.w3i')

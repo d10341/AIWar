@@ -100,7 +100,9 @@ function LV_RHEach takes nothing returns nothing
         // removed from the game
         call GroupRemoveUnit(LV_RH, u)
         call FlushChildHashtable(LV_HT, key)
-    else
+    elseif not IsUnitType(u, UNIT_TYPE_DEAD) then
+        // (2026-12-23: Strength given to a fallen hero raised his life above 0, so the computer took him for alive and
+        // never revived him; he now gets what is due when he is back)
         set d = GetPlayerState(GetOwningPlayer(u), PLAYER_STATE_RESOURCE_FOOD_USED) / 5 - LoadInteger(LV_HT, key, 2)
         if d != 0 then
             call LV_AddMain(u, d)

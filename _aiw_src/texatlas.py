@@ -392,5 +392,7 @@ def blp(img, used, dither=True):
         pos += len(L)
     offs += [0] * (16 - len(offs))
     sizes += [0] * (16 - len(sizes))
-    return (b'BLP1' + struct.pack('<6I', 1, 8, w, h, 4, 1) + struct.pack('<16I', *offs) + struct.pack('<16I', *sizes)
-            + bytes(v for i in range(256) for v in (pal[3 * i + 2], pal[3 * i + 1], pal[3 * i], 0)) + b''.join(levels))
+    import squeeze
+    return squeeze.remember(b'BLP1' + struct.pack('<6I', 1, 8, w, h, 4, 1) + struct.pack('<16I', *offs) + struct.pack('<16I', *sizes)
+                            + bytes(v for i in range(256) for v in (pal[3 * i + 2], pal[3 * i + 1], pal[3 * i], 0))
+                            + b''.join(levels), img.convert('RGBA'))

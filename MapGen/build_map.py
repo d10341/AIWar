@@ -39,6 +39,7 @@ import guardians
 import halls
 import objects
 import slim
+import squeeze
 import modelcheck
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -231,12 +232,14 @@ def main():
     # a tree's hit points are its lumber (stock 50), so every tree type on the map gets TREE_LUMBER hit points
     files['war3map.w3b'] = struct.pack('<i', 2) + objects._table(
         [(tid, None, [('bhps', 2, TREE_LUMBER)]) for tid in sorted(set(tr[0] for tr in lay.trees))]) + objects._table([])
-    if imports:
-        files['war3map.imp'] = imp_bytes(list(imports))
-        files.update(imports)
     # every custom hero scaled to the head height of the Blizzard heroes of its body type (sizes.py)
     files['war3map.w3u'] = sizes.rescale_w3u(files['war3map.w3u'], imports, log=lambda *a: None)
     files['war3map.w3u'] = halls.rebutton_w3u(files['war3map.w3u'], loaded)      # buttons by place in the hall
+    if imports:
+        # the same art in fewer bytes; needs the final unit sizes, and a TGA changes its name (squeeze.py)
+        imports = squeeze.files(imports, squeeze.scales(files['war3map.w3u']))
+        files['war3map.imp'] = imp_bytes(list(imports))
+        files.update(imports)
     os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
     n = write_w3x(OUT, files, cfg['title'], 12, FLAGS)
     print('wrote %s  (%.2f MB, %.1fs)' % (os.path.abspath(OUT), n / 1048576.0, time.time() - t0))

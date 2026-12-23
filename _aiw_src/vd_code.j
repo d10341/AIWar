@@ -1,6 +1,6 @@
 //===========================================================================
 //  The Void (vd_data.py, vd_code.j): a fifth race picked in the lobby with Handicap 90%
-//  * VD_Detect (start of the melee init): a human player with handicap 90% is Void; the handicap goes back to 100%
+//  * VD_Detect (start of the melee init): a player (human or computer) with handicap 90% is Void; the handicap goes back to 100%
 //  * VD_StartAll (after StartingUnitsNoHero, which skips Void players): Void-crafted Hall, Void Siphon on the
 //    nearest mine, 3 Naaru Shards, 1 Voidling, blight
 //  * Voidlings eat a whole tree: the tree they chop turns into a Crystalsong Tree; when it is gone they carry it
@@ -40,7 +40,7 @@ function VD_Built takes unit u returns boolean
 endfunction
 
 function VD_Alive takes unit u returns boolean
-    return u != null and GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405
+    return u != null and GetUnitTypeId(u) != 0 and GetWidgetLife(u) > 0.405 and not IsUnitType(u, UNIT_TYPE_DEAD)
 endfunction
 
 // the colour of a player's Void Teleport effects (the pack has purple and eight colours)
@@ -105,7 +105,7 @@ function VD_Detect takes nothing returns nothing
         exitwhen i >= bj_MAX_PLAYERS
         set p = Player(i)
         set VD_Is[i] = false
-        if GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING and GetPlayerController(p) == MAP_CONTROL_USER then
+        if GetPlayerSlotState(p) == PLAYER_SLOT_STATE_PLAYING and (GetPlayerController(p) == MAP_CONTROL_USER or GetPlayerController(p) == MAP_CONTROL_COMPUTER) then
             if GetPlayerHandicap(p) > 0.85 and GetPlayerHandicap(p) < 0.95 then
                 set VD_Is[i] = true
                 call SetPlayerHandicap(p, 1.0)
@@ -189,7 +189,14 @@ function VD_IsTree takes integer id returns boolean
     if id == 'LTlt' or id == 'VTlt' or id == 'FTtw' or id == 'NTtw' or id == 'WTst' or id == 'ATtr' then
         return true
     endif
-    return id == 'BTtw' or id == 'CTtr' or id == 'ZTtw' or id == 'YTft' or id == 'YTct' or id == 'YTwt' or id == 'LTtc' or id == 'DTsh' or id == 'KTtw' or id == 'OTtw'
+    if id == 'BTtw' or id == 'CTtr' or id == 'ZTtw' or id == 'YTft' or id == 'YTct' or id == 'YTwt' or id == 'YTst' or id == 'LTtc' or id == 'DTsh' or id == 'KTtw' or id == 'OTtw' then
+        return true
+    endif
+    // Icecrown (Frozen Crown), Outland, ruins, and the canopy trees
+    if id == 'ITtw' or id == 'WTtw' or id == 'JTct' or id == 'JTtw' or id == 'GTsh' then
+        return true
+    endif
+    return id == 'ATtc' or id == 'BTtc' or id == 'CTtc' or id == 'NTtc' or id == 'ZTtc' or id == 'ITtc'
 endfunction
 
 function VD_PickTree takes nothing returns nothing

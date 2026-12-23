@@ -92,6 +92,8 @@ def build(src, dst):
     rd = lambda n: m.read(n) if n in names else None
     old = w3o.parse(rd('war3map.w3u'))
     far_buy = next(x[2] for x in old['n0T4']['mods'] if x[0] == 'uabi')
+    import gamedata
+    gamedata.keep = True            # the game's tables read from here on stay in ref_124 for machines without the game
     a, u, q, b = vd_data.apply(rd('war3map.w3a'), rd('war3map.w3u'), rd('war3map.w3q'), rd('war3map.w3b'))
     a, u, q, h = hb_data.apply(a, u, q, rd('war3map.w3h'))
     u = houses(u, far_buy)

@@ -1433,7 +1433,8 @@ function AZ_Stats takes unit u, integer s, integer a, integer n returns nothing
     if not IsUnitType(u, UNIT_TYPE_HERO) then
         return
     endif
-    if ds != 0 then
+    // Strength raises the life even of a fallen hero (scripts then take him for alive): he gets it when he is back
+    if ds < 0 or (ds > 0 and not IsUnitType(u, UNIT_TYPE_DEAD)) then
         call SetHeroStr(u, GetHeroStr(u, false) + ds, true)
         call SaveInteger(AZ_HT, id, 20, s)
     endif

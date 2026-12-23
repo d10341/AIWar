@@ -279,6 +279,8 @@ def _from_map(out, missing, src, arc_name):
     if not d:
         missing.append('map model ' + src)
         return
+    import mdxdown
+    d = mdxdown.mend(d)         # before anything walks it: Supernova Pulse and the Construct missile are written wrong
     paths = {}
     for i, t in enumerate(VA.textures(d)):
         if not t or VA._stock(t):
@@ -323,7 +325,8 @@ def _classic(out, missing):
                            (os.path.splitext(src)[0] + '_Portrait.mdx', IMP + name + '_portrait.mdx')):
             if not os.path.isfile(model):
                 continue
-            d = open(model, 'rb').read()
+            import mdxdown
+            d = mdxdown.mend(open(model, 'rb').read())
             paths = {}
             for i, t in enumerate(VA.textures(d)):
                 if not t or VA._stock(t):
@@ -583,7 +586,9 @@ def _build():
     _slim(out)
     _remake(out)
     import slim
-    return {k: slim.round_mdx(slim.trim_keys(v)) if k.lower().endswith('.mdx') else v for k, v in out.items()}
+    out = {k: slim.round_mdx(slim.trim_keys(v)) if k.lower().endswith('.mdx') else v for k, v in out.items()}
+    import hb_data
+    return VA.smaller(out, hb_data)
 
 
 # --------------------------------------------------------------------------- vendored copy
@@ -604,7 +609,7 @@ def _stamp():
     for f in _sources():
         h.update(os.path.basename(f).encode())
         h.update(open(f, 'rb').read())
-    for f in ('hb_assets.py', 'vd_assets.py', 'rfbake.py', os.path.join('tools', 'mdxdown.py'), 'slim.py',
+    for f in VA.SHRINK + ('hb_assets.py', 'vd_assets.py', 'rfbake.py', 'mdxdown.py',
               'kitbash.py', 'texatlas.py', 'forge.py', 'hb_remake.py', 'hb_rider.py', 'hb_servant.py', 'hb_warden.py', 'hb_energy.py',
               'hb_construct.py', 'hb_bombard.py', 'pnmesh.py', 'hb_walls.py', 'hb_build.py', 'hb_artifice.py'):
         p = os.path.join(HERE, f)

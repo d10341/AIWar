@@ -8,6 +8,7 @@ Supported: models whose materials are plain SD layers (no HD shader set).  Chang
         parents and PIVT move up to match).  Without this a vertex with 2% on a second bone moved 50% with it.
   BPOS, FAFX, CORN chunks are dropped (CORN only when it would not shift node ids - else the model is refused)
   SEQS  listed in time order, the per-sequence extents of every geoset moved to match (sort_sequences)
+  LITE  drop the shadow intensity (mend, which also puts right what authors and exporters left broken)
 Everything else is copied byte for byte.
 """
 import math
@@ -19,10 +20,14 @@ class Unsupported(Exception):
 
 
 def _chunks(b):
+    """(tag, body) of every chunk.  A size that runs past the end of the file means the walk has lost its way: it used
+    to be cut to the file and written back so, which broke a broken effect further (Supernova Pulse, see mend)."""
     pos = 4
     while pos + 8 <= len(b):
         tag = b[pos:pos + 4]
         size = struct.unpack_from('<I', b, pos + 4)[0]
+        if pos + 8 + size > len(b):
+            raise Unsupported('chunk %r at byte %d ends past the file (sizes that do not add up?)' % (tag, pos))
         yield tag, b[pos + 8:pos + 8 + size]
         pos += 8 + size
 
@@ -580,4 +585,140 @@ def downgrade(data, slots=8):
             out += _chunk(tag, b''.join(piv[:nb] + [piv[p] for p in clones] + piv[nb:]))
         else:
             out += _chunk(tag, body)
-    return sort_sequences(out)
+    return mend(sort_sequences(out))
+
+
+# ------------------------------------------------------------------------------------------------------ mending
+def _mend_sizes(data):
+    """tracks that stand behind the end of their light, emitter ... (its size and the chunk's leave them out) taken in"""
+    out, p, grown = [], 4, False
+    while p + 8 <= len(data):
+        tag, n = data[p:p + 4], struct.unpack_from('<I', data, p + 4)[0]
+        if tag in TRACK_SIZE and out:
+            it = struct.unpack_from('<I', data, p + 8)[0]
+            ln = 16 + n * (4 + TRACK_SIZE[tag] * (1 if it < 2 else 3))
+            owner, body = out[-1]
+            if owner not in _ITEM_FIXED or p + ln > len(data):
+                raise Unsupported('track %r outside of its chunk' % tag)
+            q = last = 0
+            while q < len(body):
+                last = q
+                q += struct.unpack_from('<I', body, q)[0]
+            struct.pack_into('<I', body, last, struct.unpack_from('<I', body, last)[0] + ln)
+            body += data[p:p + ln]
+            p, grown = p + ln, True
+            continue
+        if p + 8 + n > len(data):
+            raise Unsupported('chunk %r at byte %d ends past the file' % (tag, p))
+        out.append((tag, bytearray(data[p + 8:p + 8 + n])))
+        p += 8 + n
+    return b'MDLX' + b''.join(_chunk(t, bytes(b)) for t, b in out) if grown else data
+
+
+def _mend_lights(data):
+    """lights without the shadow intensity (4 bytes in front of their tracks) that Reforged writes"""
+    out = b'MDLX'
+    for tag, body in _chunks(data):
+        if tag == b'LITE':
+            nb, p = b'', 0
+            while p < len(body):
+                inc = struct.unpack_from('<I', body, p)[0]
+                q = p + 4 + struct.unpack_from('<I', body, p + 4)[0] + _ITEM_FIXED[tag]
+                item = body[p:p + inc]
+                if q + 4 <= p + inc and body[q:q + 4] not in TRACK_SIZE:
+                    item = struct.pack('<I', inc - 4) + body[p + 4:q] + body[q + 4:p + inc]
+                nb += item
+                p += inc
+            body = nb
+        out += _chunk(tag, body)
+    return out
+
+
+def _mend_loops(data):
+    """a global sequence of its own, as long as the last key, for every one that tracks name and the model lacks"""
+    ch = dict(_chunks(data))
+    have = len(ch.get(b'GLBS', b'')) // 4
+    last = {}
+
+    def see(tg, raw):
+        cnt, it, gs = struct.unpack_from('<IIi', raw, 4)
+        if gs >= have and cnt:
+            rec = 4 + TRACK_SIZE[tg] * (1 if it < 2 else 3)
+            last[gs] = max(last.get(gs, 0), struct.unpack_from('<i', raw, 16 + (cnt - 1) * rec)[0])
+        return raw
+
+    def see_ev(frames, gs):
+        if gs >= have and frames:
+            last[gs] = max(last.get(gs, 0), max(frames))
+        return frames
+    edit_tracks(data, see, see_ev)
+    if not last:
+        return data
+    if any(v <= 0 for v in last.values()):
+        raise Unsupported('a missing global sequence without a length')
+    num = {gs: have + k for k, gs in enumerate(sorted(last))}
+    d = edit_tracks(data, lambda tg, raw: raw[:12] + struct.pack('<i', num[struct.unpack_from('<i', raw, 12)[0]]) + raw[16:]
+                    if struct.unpack_from('<i', raw, 12)[0] in num else raw)
+    more = struct.pack('<%dI' % len(last), *[last[gs] for gs in sorted(last)])
+    out, done = b'MDLX', False
+    for tag, body in _chunks(d):
+        if tag == b'GLBS':
+            body, done = body + more, True
+        elif not done and tag not in (b'VERS', b'MODL', b'SEQS'):
+            out, done = out + _chunk(b'GLBS', more), True
+        out += _chunk(tag, body)
+    return out
+
+
+def _mend_ids(data):
+    """node ids without gaps (0 .. nodes - 1): parents, vertex groups and pivots follow"""
+    ch = dict(_chunks(data))
+    ids = [struct.unpack_from('<i', ch[t], o + 84)[0] for t in NODE_CHUNKS if t in ch for o in _node_offsets(t, ch[t])]
+    if sorted(ids) == list(range(len(ids))):
+        return data
+    if len(set(ids)) != len(ids):
+        raise Unsupported('a node id given twice')
+    new = {old: k for k, old in enumerate(sorted(ids))}
+    out = b'MDLX'
+    for tag, body in _chunks(data):
+        if tag in NODE_CHUNKS:
+            b = bytearray(body)
+            for o in _node_offsets(tag, body):
+                oid, par = struct.unpack_from('<ii', b, o + 84)
+                if par >= 0 and par not in new:
+                    raise Unsupported('node %d hangs under node %d, which does not exist' % (oid, par))
+                struct.pack_into('<ii', b, o + 84, new[oid], new.get(par, -1))
+            body = bytes(b)
+        elif tag == b'PIVT':
+            piv = [body[i:i + 12] for i in range(0, len(body), 12)]
+            if max(new) >= len(piv):
+                raise Unsupported('a node without a pivot')
+            body = b''.join(piv[old] for old in sorted(new))
+        elif tag == b'GEOS':
+            nb = b''
+            for g in _parse_geosets(body, 800):
+                mats = [new[m] for m in _mats(g)]
+                g['parts'][b'MATS'] = (len(mats), struct.pack('<%dI' % len(mats), *mats))
+                nb += _build_geoset(g, None)
+            body = nb
+        out += _chunk(tag, body)
+    return out
+
+
+def mend(data):
+    """a version-800 model with the slips its author or exporter left in it put right; the same bytes when there are
+    none.  The first one crashed the game, twice on 2026-12-23: casting the Highborne Magister's Arcane Explosion loads
+    Supernova Pulse, whose light is written 64 bytes too short, so the game took the light's brightness keys for the
+    next parts of the model and looked for a parent node numbered at random (184D770 in Warcraft III.exe 1.31.1).
+      sizes   tracks behind the end of their light or emitter are taken in (Supernova Pulse)
+      lights  the 4 bytes of shadow intensity Reforged adds are dropped (the portrait of Highborne Azshara)
+      loops   a global sequence that tracks name and the model lacks is added (three spinning parts of Dimensius)
+      ids     a gap in the node ids is closed (the missile of the Arcane Construct)"""
+    if data[:4] != b'MDLX':
+        raise Unsupported('not an MDX file')
+    d = _mend_sizes(data)
+    if struct.unpack('<I', dict(_chunks(d)).get(b'VERS', bytes(4)))[0] != 800:
+        return data
+    for step in (_mend_lights, _mend_loops, _mend_ids):
+        d = step(d)
+    return d

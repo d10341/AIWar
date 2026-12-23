@@ -13,7 +13,7 @@ Tài liệu này mô tả cách các map `(12)*_6v6_AI.w3x` được tạo ra t�
 
 | Thứ cần | Chi tiết |
 |---|---|
-| Python 3 | Chỉ dùng thư viện chuẩn (`struct`, `zlib`, `bz2`, `re`...), không cần `pip install`. Riêng việc **chuyển lại** model của tộc Void / Highborne từ thư mục tải về cần Pillow; không có thư mục tải về thì build dùng bản đã chuyển trong `assets\void`, `assets\highborne`. |
+| Python 3 | Chỉ dùng thư viện chuẩn (`struct`, `zlib`, `bz2`, `re`...), không cần `pip install`. Riêng việc **chuyển lại** model của tộc Void / Highborne từ thư mục tải về cần Pillow; không có thư mục tải về thì build dùng bản đã chuyển trong `assets\void`, `assets\highborne`. `MapGen\` cũng dùng Pillow để lưu texture gọn hơn (`squeeze.py`); thiếu Pillow thì texture giữ nguyên và map to hơn. |
 | Map gốc **chưa vá** | `backup_before_aiw\`: 12 file `(12)*_6v6_AI.w3x` = MapGen + lớp AI Commander (`cm_layer`), cùng `(4)TestSandbox.w3x` (sandbox của MapGen + phần hero của `cm_layer`). Nằm trong repo, do máy có MapGen cập nhật sau mỗi lần build (`backup_original\` = map của MapGen, chưa có lớp nào). Map đã vá sẽ báo lỗi `already patched`. |
 | pjass (không bắt buộc) | Trình kiểm tra cú pháp JASS đi kèm game 1.31 (`JassHelper\pjass.exe`). Đặt biến `AIW_PJASS` hoặc để `pjass` trong PATH. Không có pjass thì script được kiểm bằng `MapGen\jasscheck.py` (bộ kiểm cú pháp + kiểu kiểu pjass, dùng `ref_131`); không có cả MapGen thì bước này bị bỏ qua. |
 | `_aiw_src\assets\` (có trong repo) | Bản sao **8 file** model/texture/icon được import vào map: `GodEmperor.mdx` (Emperor) và 7 file của Xavius (`war3mapImported\KX\*`, 2 icon `BTN/DISBTN_EyeOfShadows`). Lưu nguyên gốc (chưa `retexture`), đường dẫn bên trong = đường dẫn trong map. `kx_data.py` / `vw_data.py` đọc ở đây **trước**, nên máy nào clone repo về cũng build ra map đủ model mà không cần `Skill\` / `Model\`. |
@@ -21,6 +21,7 @@ Tài liệu này mô tả cách các map `(12)*_6v6_AI.w3x` được tạo ra t�
 | `Model\Emperor of Mankind\GodEmperor.mdx` (không bắt buộc) | Model của Emperor (thư mục `\Model` bị gitignore). Chỉ dùng khi `assets\` thiếu file, hoặc để chạy `vendor_assets.py`. |
 
 Đổi / thêm model: đặt file tải về vào `Model\` / `Skill\`, sửa `vw_data.py` / `kx_data.FILES` nếu là file mới, chạy `python -I vendor_assets.py` (chép lại vào `assets\`), rồi build và commit cả `assets\`. Nếu thiếu cả `assets\` lẫn `Skill\`/`Model\` thì build chỉ in `note: ... missing` và map dùng model có sẵn của game — đừng commit map build ra kiểu đó.
+| Game 1.24 (không bắt buộc) | Vài bước (ô tướng `hl_data.py`, tộc Void và Highborne) đọc bảng dữ liệu gốc của game. 15 bảng cần dùng có bản sao trong `_aiw_src\ref_124`; máy có game (`GAME` trong `MapGen\gamedata.py`) đọc từ game và tự cập nhật bản sao này khi build, máy không có game đọc bản sao. |
 | Game 1.31 CASC (không bắt buộc) | Chỉ cần nếu muốn lấy lại file tham chiếu `ref_131` bằng `tools\casc.py`. Các file này đã có sẵn trong repo. |
 
 ## 2. Chạy nhanh
@@ -34,14 +35,14 @@ python -I install_all.py <thư mục map gốc> [thư mục xuất]
 - `<thư mục map gốc>`: thư mục chứa các `(12)*_6v6_AI.w3x` chưa vá.
 - `[thư mục xuất]`: nơi ghi map đã vá. Mặc định là thư mục cha của `_aiw_src`, tức **ghi đè** map ở đó, nên nên chỉ định một thư mục khác.
 - Mỗi map in một dòng `OK` hoặc `FAIL`; kết thúc bằng `failed: 0` là đạt. Exit code khác 0 nếu có map lỗi.
-- Các map được build song song, tối đa 4 map một lúc (mỗi map khoảng 1,4 GB RAM). Máy ít RAM: đặt `$env:AIW_JOBS = 1` để build lần lượt. File lớn đã nén được nhớ trong `_build\packed\`, nên các map và các lần build sau không nén lại.
+- Các map được build song song, tối đa 4 map một lúc (mỗi map khoảng 1,4 GB RAM). Máy ít RAM: đặt `$env:AIW_JOBS = 1` để build lần lượt. File lớn đã nén được nhớ trong `_build\packed\`, nên các map và các lần build sau không nén lại. Từ 2026-12-23 mỗi map khoảng 58 MB.
 - Map nào vượt 100 MB thì bị báo `TOO BIG FOR GITHUB` và tính là lỗi, vì GitHub từ chối file lớn hơn.
 - Nếu thư mục map gốc có `(4)TestSandbox.w3x` (như `backup_before_aiw\`), TestSandbox cũng được build lại qua `build_sandbox.py` (các lớp sandbox bên dưới), không cần vá tay.
 
 Build một map riêng, có thêm nhãn trước tên lobby:
 
 ```powershell
-python -I gen_ai.py                       # tạo out\human.ai, orc.ai, undead.ai, elf.ai
+python -I gen_ai.py                       # tạo out\human.ai, orc.ai, undead.ai, elf.ai, void.ai, highborne.ai
 python -I patch_map.py <map gốc.w3x> <map ra.w3x> "[AIW test]"
 ```
 
@@ -51,6 +52,7 @@ python -I patch_map.py <map gốc.w3x> <map ra.w3x> "[AIW test]"
 
 1. **`gen_ai.py`** — sinh `out\<race>.ai` (human/orc/undead/elf) từ AI chủng tộc gốc của Blizzard 1.31 (`ref_131\*_ai.txt`, `common.ai`).
    Giữ build order và skill hero của Blizzard; thay luồng tấn công bằng `AIW_Attack` (nghe lệnh commander qua `CommandAI`) và thêm `AIW_Extra` (farm trước supply, thêm nhà sản xuất, quân tăng theo thời gian và tiền).
+   Void và Highborne không có AI gốc: `void.ai` / `highborne.ai` chỉ gồm phần quân này, còn thợ, nhà, lính, tướng do `ra_code.j` trong script của map điều khiển.
 2. **`patch_map.build()`** cho từng map:
    - đọc MPQ bằng `tools\mpq.py`, lấy `war3map.j`;
    - `patch_script()` chèn vào script của map: `aw_globals.j` + `dn_globals.j` + `vw_globals.j` (biến global), `aw_code.j` (AW team commander), `hl_code.j` (giới hạn hero theo cấp town hall), `dn_code.j` (spell Denathrius), `vw_code.j` (Varian: Regal Presence + khảo nghiệm Emperor of Mankind); sửa các điểm nối bằng thay chuỗi có kiểm tra (`sub1` — mỗi anchor phải xuất hiện đúng 1 lần, nếu không sẽ dừng);
@@ -65,9 +67,10 @@ python -I patch_map.py <map gốc.w3x> <map ra.w3x> "[AIW test]"
    - `dm_data.merge()` (gần cuối, 2026-12-16) — **gộp trigger sát thương**: mọi trigger của module / lớp đăng ký `EVENT_PLAYER_UNIT_DAMAGING` / `DAMAGED` cho mọi unit bằng action (khoảng 40, mỗi đòn đánh trên map mở ngần ấy luồng JASS) được gỡ khỏi hàm init của chúng (thay bằng dòng `// X is called by DMG_... (dm_data.py)`) và gọi thẳng từ vài trigger điều phối `DMG_Damaging1..` / `DMG_Damaged1..` (condition, mỗi trigger 6 hàm, đúng thứ tự `main()` đăng ký); `DMG_Init` chạy cuối `main()` bằng `ExecuteFunc`. Hàm nào không gộp được an toàn (ngủ, đọc trigger của chính nó, trigger dùng vào việc khác, đăng ký trong khối if hay sau khi bắt đầu trận) thì để nguyên và build in dòng `note: damage dispatcher: ...`. Module mới chỉ cần đăng ký kiểu cũ (`TriggerRegisterAnyUnitEventBJ` + `TriggerAddAction` ngay dòng sau, ở đầu hàm init) là được gộp tự động;
    - `rg_data.merge()` (2026-12-19) — **một vùng phủ toàn map dùng chung**: khoảng 30 module / lớp từng tự tạo mỗi cái một vùng phủ toàn map để bắt sự kiện unit vào map (`TriggerRegisterEnterRectSimple(t, GetPlayableMapRect())` hoặc `CreateRegion` + `RegionAddRect(r, bj_mapInitialPlayableArea)`). Trên map 256×256, quá khoảng 16–24 vùng như vậy làm hỏng đường đi mặt đất: quân nhảy, không tìm được đường, công nhân không đào được (đo trong game, TEST R1). Bước này đổi cả hai kiểu thành `RGN_MapRegion()`, một vùng duy nhất tạo lần đầu được gọi; chỗ nào không đổi được an toàn thì để nguyên và build in dòng `note: map-wide region: ...`. Module mới **không** tự tạo vùng phủ toàn map: dùng `RGN_MapRegion()`, hoặc viết kiểu cũ để bước này gộp;
    - `pz_data.merge()` (cuối cùng, 2026-12-20) — **không lần giữ unit nào kéo dài mãi**: mọi `call BlzPauseUnitEx(u, b)` thành `call PZ_Ex(u, b, "<tên hàm>")`, mọi `call PauseUnit(u, b)` thành `call PZ_P(u, b, "<tên hàm>")` (vẫn gọi đúng native đó, cộng một danh sách các lần giữ đang bật). `PZ_Tick` (0,5 giây, chạy từ lần giữ đầu tiên) bỏ các lần giữ của unit đã chết hay bị xoá (chết là hết bị giữ) và các lần `PauseUnit` đã được gỡ, rồi gỡ mọi lần giữ unit của người chơi (không phải boss trung lập hay hộ vệ) đã quá `PZ_MAX` = 20 giây, báo cho chủ unit tên hàm đã giữ và ghi một dòng vào `CustomMapData\AIWar\HeldUnits.txt` (40 dòng cuối). Lần giữ dài nhất trong script khoảng 6 giây. Code mới cứ gọi `BlzPauseUnitEx` / `PauseUnit` như thường (một lệnh `call` trên một dòng) là được bọc tự động; dòng nào không bọc được thì build in `note: pause guard: ...`;
-   - **hai tộc mới**, chọn ở sảnh bằng ô Handicap (chỉ người chơi, AI không dùng): `vd_debug.inject()` + `vd_data.apply()` + `vd_assets.files()` thêm **Void** (Handicap 90%), rồi `hb_debug.inject()` + `hb_data.apply()` + `hb_assets.files()` thêm **Highborne** (Handicap 80%). Chạy sau mọi bước gộp ở trên. `vd_debug.unfix_players()` bỏ cờ khóa Handicap trong `war3map.w3i`. `hb_debug.case_clashes()` dừng build nếu có hai id chỉ khác nhau chữ hoa / thường, vì game trộn dữ liệu của chúng;
-   - thêm `Scripts\human.ai`, `orc.ai`, `undead.ai`, `elf.ai` từ `out\`;
-   - ghi MPQ mới bằng `tools\mpqwrite.py` (giữ nguyên các file khác).
+   - **hai tộc mới**, chọn ở sảnh bằng ô Handicap (người chơi lẫn máy): `vd_debug.inject()` + `vd_data.apply()` + `vd_assets.files()` thêm **Void** (Handicap 90%), rồi `hb_debug.inject()` + `hb_data.apply()` + `hb_assets.files()` thêm **Highborne** (Handicap 80%). Chạy sau mọi bước gộp ở trên. `vd_debug.unfix_players()` bỏ cờ khóa Handicap trong `war3map.w3i`. `hb_debug.case_clashes()` dừng build nếu có hai id chỉ khác nhau chữ hoa / thường, vì game trộn dữ liệu của chúng;
+   - `ra_data.inject()` — **máy chơi Void / Highborne**: chèn `ra_globals.j` + `ra_code.j` cùng bảng giá, yêu cầu, thời gian xây lấy từ dữ liệu thật của hai tộc; thay `MeleeStartingAI` bằng `RA_StartAI`; thêm tám tướng của hai tộc vào bảng skill `CH_`. Bảng không khớp dữ liệu (thiếu nhà, sai yêu cầu) thì build dừng và in lý do;
+   - thêm `Scripts\human.ai`, `orc.ai`, `undead.ai`, `elf.ai`, `void.ai`, `highborne.ai` từ `out\`;
+   - ghi MPQ mới bằng `tools\mpqwrite.py` (giữ nguyên các file khác). File được nén theo khối 1 MB, mỗi khối dùng zlib hoặc bzip2, cái nào nhỏ hơn (`tools\mpqpack.py`, `MapGen\mpq.py` dùng chung). Game 1.31 đọc được (người chơi đã thử 2026-12-23).
 3. **Kiểm tra** script vừa ghi (`_build\scripts\<map>.j`; script của map cuối được chép ra `last_war3map.j`): pjass phải báo `Parse successful`, và mọi `ExecuteFunc("X")` phải có `function X`.
    Cả hai kiểm tra đều cần: pjass **không** bắt lỗi ExecuteFunc thiếu target, và `force` là tên kiểu dành riêng của JASS nên không được đặt làm tên biến.
 
@@ -120,11 +123,11 @@ _aiw_src/
   rg_data.py         một vùng phủ toàn map dùng chung RGN_MapRegion (merge(), patch_map.build gọi sau dm_data.merge)
   pz_data.py         gỡ mọi lần giữ unit (BlzPauseUnitEx / PauseUnit) của người chơi đã quá 20 giây (merge(), patch_map.build gọi sau rg_data.merge)
   dm_sandbox.py      gộp như trên (dm_data, rg_data rồi pz_data) cho TestSandbox; chạy SAU ss_sandbox.py, TRƯỚC rc_sandbox.py
-  vd_globals.j, vd_code.j   tộc Void (tiền tố VD_): nhận ra người chơi Handicap 90%, nhà khởi đầu, chặt cả cây, cổng dịch chuyển, skill
+  vd_globals.j, vd_code.j   tộc Void (tiền tố VD_): nhận ra người chơi hay máy có Handicap 90%, nhà khởi đầu, chặt cả cây, cổng dịch chuyển, skill
   vd_data.py         mọi unit, nhà, tướng, skill, nâng cấp của Void (w3a/w3u/w3q/w3b)
   vd_assets.py       model / texture / icon của Void: chuyển từ E:\War3\Model\Void, giữ bản đã chuyển trong assets\void\
   vd_debug.py/.j     nối Void vào script (inject), các lệnh chat của map thử
-  hb_globals.j, hb_code.j   tộc Highborne (tiền tố HB_): nhận ra người chơi Handicap 80%, nhà khởi đầu, skill, hiệu ứng
+  hb_globals.j, hb_code.j   tộc Highborne (tiền tố HB_): nhận ra người chơi hay máy có Handicap 80%, nhà khởi đầu, skill, hiệu ứng
   hb_data.py         mọi unit, nhà, tướng, skill, nâng cấp của Highborne (w3a/w3u/w3q/w3h)
   hb_assets.py       model / texture / icon của Highborne: chuyển và dựng lại, giữ bản đã làm trong assets\highborne\
   hb_debug.py        nối Highborne vào script (inject), dò id trùng chữ hoa / thường, dựng map thử AIWarDebug
@@ -132,23 +135,35 @@ _aiw_src/
                      dựng lại sáu unit Highborne ít đa giác (dùng kitbash.py, texatlas.py, forge.py, rfbake.py)
   hb_build.py, hb_walls.py, pnmesh.py   làm mượt khung và vẽ lại texture của mười nhà Highborne
   hb_artifice.py     model nhà Sanctum of Artifice
+  ra_globals.j, ra_code.j   máy chơi Void / Highborne (tiền tố RA_): thợ, nhà, mỏ mới, lính, nâng cấp, tướng, khe nứt
+  ra_data.py         bảng của ra_code.j: ROWS (mọi thứ máy mua), MIX (tỉ lệ lính của ba kiểu quân), HEROES (skill tướng)
+  ra_debug.py/.j     dựng map thử [AI TEST]: log của máy hai tộc này, lệnh -vgo -vai -vpause
   rc_sandbox.py      đưa hai tộc vào TestSandbox: hai altar trong dãy nhà tướng, căn cứ, menu; chạy CUỐI
   last_war3map.j     script đã vá của map build cuối (do build sinh ra, KHÔNG nằm trong git; để đọc/diff cục bộ)
   assets/            bản sao model/texture/icon import vào map (thay cho ..\Model, ..\Skill bị gitignore)
   vendor_assets.py   chép lại assets/ từ ..\Model và các map trong ..\Skill
   ref_131/           file tham chiếu Blizzard 1.31 (common.j, Blizzard.j, common.ai, *_ai.txt)
-  tools/             mpq.py (đọc), mpqwrite.py (ghi), w3a.py, w3o.py (w3u/w3t lossless), w3t.py, casc.py
+  ref_124/           15 bảng dữ liệu gốc của game 1.24 mà các bước build đọc (máy có game tự cập nhật)
+  tools/             mpq.py (đọc), mpqwrite.py (ghi), mpqpack.py (nén file trong map), w3a.py, w3o.py (w3u/w3t lossless), w3t.py, casc.py
 ```
 
 ## 4b. Mang sang máy khác
 
-Chỉ cần `git clone` repo: `_aiw_src\` (kèm `assets\`), `MapGen\`, `backup_before_aiw\` và `backup_original\` đều nằm trong git, không cần zip hay thư mục bản sao nào. Máy mới chạy lệnh ở mục 2 là build được (12 map + TestSandbox).
+Chỉ cần `git clone` repo: `_aiw_src\` (kèm `assets\`), `MapGen\`, `backup_before_aiw\` và `backup_original\` đều nằm trong git, không cần zip hay thư mục bản sao nào. Máy mới chạy lệnh ở mục 2 là build được (12 map + TestSandbox), không cần cài game, thư mục model hay Pillow.
 
 Máy không có thư mục model không chạy được `MapGen\` (thiếu model của các tướng), nên chỉ sửa được những gì nằm trong `_aiw_src\`. Muốn đổi thứ do MapGen sinh ra (địa hình, mỏ, tướng trong `heroes*.py`, item...) thì sửa và build trên máy có MapGen, commit cả hai thư mục backup, rồi máy khác `git pull`.
 
 ## 5. Sửa đổi thường gặp
 
 - **Đổi hành vi AI** (build order, quân, thời điểm giao tranh): sửa `gen_ai.py` (phần `.ai`) hoặc `aw_code.j` (commander), rồi chạy lại `install_all.py`.
+- **Chỉnh máy chơi Void / Highborne**: kế hoạch xây và mốc thời gian ở `RA_PlanVoid` / `RA_PlanHigh`, mục tiêu quân theo cấp máy ở `RA_Target`, số mỏ ở `RA_Mines` (đều trong `ra_code.j`); tỉ lệ lính và skill tướng ở `MIX` / `HEROES` trong `ra_data.py`. Thêm lính, nhà hay nâng cấp cho hai tộc thì thêm một dòng vào `ROWS` (nhà sản xuất phải đứng trước). Thử bằng map có log:
+
+  ```powershell
+  python -I patch_map.py "..\backup_before_aiw\(12)GreatRiver_6v6_AI.w3x" "<thư mục nháp>\GreatRiver_AI.w3x"
+  python -I ra_debug.py "<thư mục nháp>\GreatRiver_AI.w3x" "..\..\AIWarDebug\(12)GreatRiver_AI2.w3x" 2
+  ```
+
+  Log nằm trong `CustomMapData\AIWarAI\logN.txt`: mỗi 30 giây một báo cáo cho từng máy (vàng, gỗ, food, việc của từng thợ, tướng, quân), cùng mọi lần bị từ chối xây hay luyện.
 - **Quy tắc tướng thường:** Q/W/E tối đa 3 cấp, R 1 cấp. Đổi skill của tướng nào thì kiểm tra cả bảng AI `chAb/chLvMax/chLvReq` (ví dụ `patch_lichking()`).
 - **Bảng skill AI của Yrel** (kit kiểu Taric trong MapGen) được sửa bởi `patch_yrel()` trong `patch_map.py`; đổi skill của Yrel thì sửa cả chỗ này.
 - **Đổi hero / skill**: theo mẫu Denathrius — object data trong `dn_data.py`, logic trong `dn_code.j`, nối vào script bằng `patch_denathrius()` trong `patch_map.py`. Giữ nguyên id ability để `uhab` của hero và bảng AI (`chOrd/chKind`) vẫn đúng.
@@ -188,6 +203,8 @@ python testmap.py                # (4)TestSandbox.w3x
 - `python build_map.py <variant> --clean`: chỉ ghi map gốc của MapGen.
 - **Thiếu file hero thì build dừng** (từ 2026-12-04): trước đây module hero thiếu model bị bỏ ra khỏi map mà không báo gì. Giờ `build_map.py` / `testmap.py` in ra các file thiếu rồi dừng; thêm `--allow-missing` nếu thật sự muốn build mà thiếu những hero đó.
 - **Kiểm tra model** (`MapGen\modelcheck.py`, chạy trước bước slim): MDX phải là bản 800, chỉ số material / texture / geoset phải hợp lệ, không có texture rỗng mà vẫn được dùng, mọi đường dẫn texture phải được import hoặc có sẵn trong game. BLP phải có alpha bits hợp lệ (paletted 0/1/4/8, JPEG 0..8), kích thước lũy thừa 2 và mipmap nằm trong file. Hai module import cùng một tên file mà nội dung khác nhau cũng làm build dừng.
+- **Model phải đúng cấu trúc** (`MapGen\mdxstrict.py`, từ 2026-12-23, `modelcheck.py` gọi cho mọi model): mọi kích thước phải khớp từng byte, mọi số thứ tự (node cha, texture, material, geoset, global sequence, xương) phải trỏ tới thứ có thật. Game không kiểm tra những điều này mà đọc bừa rồi văng, như skill Arcane Explosion của Magister. `mdxdown.mend()` sửa được bốn kiểu lỗi: track nằm ngoài ánh sáng / emitter của nó, ánh sáng kiểu Reforged, thiếu global sequence, số node bị hở. Kiểm tra map đã build: `python -I mdxstrict.py <map>...`.
+- **Lưu model và texture gọn hơn** (`MapGen\squeeze.py`, từ 2026-12-23, bước cuối của art): `mdxsmall.py` bỏ mốc hoạt ảnh thừa và làm tròn số lẻ (mức cho phép 0,12 đơn vị trên map, chân dung ít hơn; đo trên mọi hoạt ảnh của 212 model, điểm lệch nhiều nhất bằng 0,37% chiều cao model); `blpsmall.py` lưu mỗi mức mipmap thành JPEG vừa đủ chất lượng (từ 45 dB so với texture đang có; texture 256 màu do bộ chuyển đổi tạo ra thì làm lại từ ảnh gốc đủ màu, phải giống ảnh gốc hơn bản cũ). Kết quả được nhớ theo nội dung trong `MapGen\_cache\squeeze` (lần đầu mất khoảng hai phút). Art của Void, Highborne và Azshara Highborne được lưu gọn ngay trong `assets\`, nên máy khác không cần Pillow.
 - File gốc của Queen Azshara (model, texture, icon, hiệu ứng DD pack, Spell Marker) được chép vào `_aiw_src\assets\azshara\` mỗi lần build, nên máy mất thư mục tải về vẫn build được hero này. Dạng Highborne (model Reforged "Highborn Azshara", từ 2026-12-20) thì được lưu bản **đã chuyển sang 1.31** trong `_aiw_src\assets\azshara\highborne\` (kèm `stamp.txt`); build chỉ chuyển lại (cần Pillow) khi model tải về hoặc `vd_assets.py` / `mdxdown.py` thay đổi.
 
 - Các khối mới trong `_aiw_src\` (Varian, cấp 20, upkeep, Kyrestia / Xavius, Racial Hero, Soul Binder, Gul'dan...) đều nằm trong `patch_map.build()`, nên build từ MapGen tự có đủ; không phải làm gì thêm.
@@ -198,6 +215,8 @@ python testmap.py                # (4)TestSandbox.w3x
 
 ## 7. Chưa kiểm chứng
 
+Máy chơi Void / Highborne (2026-12-23) đã được người chơi thử trong game: sảnh cho đổi Handicap của ô máy, máy xây, đào mỏ và đánh được. **Chưa thử lại trong game** ba chỗ sửa sau trận đó: hồi sinh tướng Strength đã chết, không xếp lệnh sau một nghiên cứu dài, luyện Servant quá con thứ 8.
+Arcane Explosion của Highborne Magister (2026-12-23) đã sửa model gây văng nhưng **chưa dùng lại trong game**.
 Việc ra lệnh trực tiếp cho unit sau pha giao tranh và hero Count of Death **chưa được test trong game đầy đủ**; build chỉ đảm bảo script qua pjass và bản dựng lại giống từng byte.
 Khối Kyrestia / Xavius (2026-12-02) cũng **chưa test trong game**: chỉ qua `jasscheck`. Các điểm dựa trên hiểu biết về engine mà chưa thử: aura Endurance âm chỉ nhắm "self" (Terrified), key `MaxUnitSpeed` trong `war3mapMisc.txt`, boss Neutral Hostile dùng skill theo lệnh từ code.
 Keleseth với bộ skill Gul'dan (2026-12-02) cũng **chưa test trong game**: chỉ qua pjass thật. Các điểm dựa trên hiểu biết về engine mà chưa thử: lúc sự kiện `SPELL_EFFECT` của Dark Ritual chạy thì mục tiêu còn sống (nếu không, code dùng máu đã lưu lúc `SPELL_CAST`), lệnh `stop` trong `SPELL_CAST` huỷ cast mà không tốn mana / hồi chiêu, Flame Strike với hiệu ứng rỗng và sát thương 0 vẫn chạy sự kiện, đổi `Ocr1` / `Ocr2` của skill chí mạng bằng `BlzSetAbilityRealLevelField` lúc bắt đầu đòn đánh có tác dụng ngay cho đòn đó (Betrayer).

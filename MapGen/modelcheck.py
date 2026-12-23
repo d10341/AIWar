@@ -4,12 +4,15 @@ invisible in the sandbox and nothing in the build noticed).
 check(imports) -> list of problems; build_map.py and testmap.py stop the build when it is not empty.
   MDX   'MDLX' + version 800; every layer's texture id and every geoset's material id in range; faces, vertex groups
         and bone lists of each geoset in range (_geoset_problems); no texture of the list may be empty and
-        non-replaceable, used or not; every used texture path must be imported or be a game file (gamedata).
+        non-replaceable, used or not; every used texture path must be imported or be a game file (gamedata);
+        every size adds up and every node, texture or sequence number points at something (mdxstrict.py).
   BLP   BLP1 alpha bits 0 / 1 / 4 / 8 (JPEG: 0..8); power-of-two size; every mipmap inside the file.
 merge(imports, new, who) replaces imports.update(): the same archive name twice with different bytes is an error
 (update() used to overwrite silently).
 """
 import struct
+
+import mdxstrict
 
 B1 = chr(92)
 
@@ -47,6 +50,9 @@ def mdx_problems(name, d, have):
     out = []
     if d[:4] != b'MDLX':
         return ['%s: not an MDX file' % name]
+    broken = mdxstrict.problems(d)
+    if broken:
+        return ['%s: %s' % (name, x) for x in broken]
     texs, mats, geos = [], [], []
     for tag, body in _chunks(d):
         if tag == b'VERS':
