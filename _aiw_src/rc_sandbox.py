@@ -30,7 +30,7 @@ VOID_HEROES = [vd_data.NHALLISH, vd_data.ANOMALUS, vd_data.AZEROTH, vd_data.DIME
 # house id, name, model, scale, heroes, x and y (testmap.py HOUSE_X[4], HOUSE_X[5], HOUSE_Y)
 HOUSES = [
     ('n0T9', 'Altar of the Abyss', vd_assets.model_path('altar'), 0.9, VOID_HEROES, -288.0, 2450.0),
-    ('n0TA', 'Altar of the Queen', hb_assets.model_path('altar'), 1.0, hb_data.HEROES, 288.0, 2450.0),
+    ('n0TA', 'Altar of the Queen', hb_assets.model_path('altar'), 0.86, hb_data.HEROES, 288.0, 2450.0),
 ]
 
 

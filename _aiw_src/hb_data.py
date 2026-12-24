@@ -335,20 +335,22 @@ def _units(recs):
 
     # ---- buildings: the Human build menu (Town Hall 0,0 / Barracks 1,0 / Lumber Mill 2,0 / Farm 0,1 / Altar 1,1 /
     # Arcane Sanctum 2,1 / Workshop 3,1 / Scout Tower 0,2 / Gryphon Aviary 1,2 / Arcane Vault 2,2)
-    B = lambda nid, base, name, mk, icon, x, y, key, tip, f: _unit(recs, nid, base, name, M(mk), icon, x, y, key, tip, f)
-    hall = {'utra': SERVANT, 'ures': pack, 'uabi': 'Abdl,Argl', 'usca': 0.8}
-    B(HALL1, 'htow', 'Highborne Sanctum', 'hall', I('hall1'), 0, 0, 'H', 'Build @Highborne Sanctum', dict(hall, **{
+    # their models (hb_halls.py) have one look per unit type: no animation names for a tier; they take 2.8 seconds to fall
+    B = lambda nid, base, name, mk, icon, x, y, key, tip, f: _unit(recs, nid, base, name, M(mk), icon, x, y, key, tip,
+                                                                   f if mk == 'artifice' else dict({'udtm': 2.8}, **f))
+    hall = {'utra': SERVANT, 'ures': pack, 'uabi': 'Abdl,Argl', 'usca': 0.9}
+    B(HALL1, 'htow', 'Highborne Sanctum', 'hall1', I('hall1'), 0, 0, 'H', 'Build @Highborne Sanctum', dict(hall, **{
         'uupt': HALL2, 'udep': HALL2 + ',' + HALL3, 'ureq': '',
         '_text': 'The heart of a Highborne base. Trains Servants and takes in gold and lumber.'}))
-    B(HALL2, 'hkee', 'Spire of Eternity', 'hall', I('hall2'), 0, 2, 'U', '@Upgrade to Spire of Eternity', dict(hall, **{
-        'uupt': HALL3, 'udep': HALL3, 'ureq': '', '_text': 'The second tier of the Highborne.'}))
-    B(HALL3, 'hcas', 'Palace of Zin-Azshari', 'hall', I('hall3'), 0, 2, 'U', '@Upgrade to Palace of Zin-Azshari',
-      dict(hall, **{'uupt': '', 'ureq': ALTAR, '_text': 'The third tier of the Highborne, the palace of the queen.'}))
+    B(HALL2, 'hkee', 'Spire of Eternity', 'hall2', I('hall2'), 0, 2, 'U', '@Upgrade to Spire of Eternity', dict(hall, **{
+        'uani': '', 'uupt': HALL3, 'udep': HALL3, 'ureq': '', '_text': 'The second tier of the Highborne.'}))
+    B(HALL3, 'hcas', 'Palace of Zin-Azshari', 'hall3', I('hall3'), 0, 2, 'U', '@Upgrade to Palace of Zin-Azshari',
+      dict(hall, **{'uani': '', 'uupt': '', 'ureq': ALTAR, '_text': 'The third tier of the Highborne, the palace of the queen.'}))
     B(BARRACKS, 'hbar', 'Guard Barracks', 'barracks', I('barracks'), 1, 0, 'B', 'Build Guard @Barracks', {
-        'utra': ','.join([GUARD, ARCHER, BREAKER]), 'ures': 'Rhde,%s,Rhss' % BOWS, 'ureq': '',
+        'utra': ','.join([GUARD, ARCHER, BREAKER]), 'ures': 'Rhde,%s,Rhss' % BOWS, 'usca': 0.78, 'ureq': '',
         '_text': 'Trains Palace Guards, Highborne Archers and Spellbreakers.'})
     B(FORGE, 'hlum', 'Arcane Forge', 'forge', I('forge'), 2, 0, 'F', 'Build Arcane @Forge', {
-        'ures': ','.join(['Rhlh', 'Rhac', MELEE, RANGED, PLATE, SILK]), 'ureq': '',
+        'ures': ','.join(['Rhlh', 'Rhac', MELEE, RANGED, PLATE, SILK]), 'usca': 0.9, 'ureq': '',
         '_text': 'Takes in lumber and forges the weapons and armor of the Highborne.'})
     # the Blacksmith's place (3,0), with a model of its own (hb_artifice.py: all ten buildings of the Nightborne map
     # have their roles already, and the Arcane Forge in gold was too easily taken for the Arcane Forge)
@@ -360,29 +362,29 @@ def _units(recs):
                  'Bombards and Arcane Constructs.'})
     B(FONT, 'hhou', 'Font of Eternity', 'font', I('font'), 0, 1, 'E', 'Build Font of @Eternity', {
         'uabi': 'Abds,ABmw', 'ufma': 10, 'ugol': 180, 'ulum': 40, 'ubld': 50, 'uhpm': 600, 'umpm': 250, 'umpi': 100,
-        'umpr': 1.0, 'usca': 1.0, 'ureq': '',
+        'umpr': 1.0, 'usca': 0.95, 'ureq': '',
         '_text': 'A font fed by the Well of Eternity. Gives 10 food and pours its mana into friendly units nearby.'})
     B(ALTAR, 'halt', 'Altar of the Queen', 'altar', I('altar'), 1, 1, 'A', 'Build @Altar of the Queen', {
-        'utra': ','.join(HEROES), 'usca': 1.0, 'ureq': '', '_text': 'Summons and revives the heroes of the Highborne.'})
+        'utra': ','.join(HEROES), 'usca': 0.86, 'ureq': '', '_text': 'Summons and revives the heroes of the Highborne.'})
     B(CONCLAVE, 'hars', 'Arcane Conclave', 'conclave', I('conclave'), 2, 1, 'R', 'Build A@rcane Conclave', {
-        'utra': SORC + ',' + ARCANIST, 'ures': ','.join([SORC_TRAIN, ARC_TRAIN, 'Rhse']), 'usca': 1.0, 'ureq': HALL2,
+        'utra': SORC + ',' + ARCANIST, 'ures': ','.join([SORC_TRAIN, ARC_TRAIN, 'Rhse']), 'usca': 0.9, 'ureq': HALL2,
         '_text': 'Trains the Sorceresses and Arcanists of the Highborne.'})
     B(CHAMPIONS, 'harm', 'Hall of Champions', 'champions', I('champions'), 3, 1, 'C', 'Build Hall of @Champions', {
-        'utra': ','.join([RIDER, WARDEN, CHAMPION]), 'ures': VIGOR, 'usca': 1.0, 'ureq': HALL2 + ',' + FORGE,
+        'utra': ','.join([RIDER, WARDEN, CHAMPION]), 'ures': VIGOR, 'usca': 0.88, 'ureq': HALL2 + ',' + FORGE,
         '_text': "Trains Nightsaber Riders, Highborne Wardens and the Queen's Champions."})
     B(GARDEN, 'hgra', 'Jeweled Garden', 'garden', I('garden'), 1, 2, 'G', 'Build Jeweled @Garden', {
-        'utra': FAERIE + ',' + WYRM, 'ures': BREATH, 'usca': 0.9, 'ureq': HALL2 + ',' + FORGE,
+        'utra': FAERIE + ',' + WYRM, 'ures': BREATH, 'usca': 0.88, 'ureq': HALL2 + ',' + FORGE,
         '_text': 'Calls Faerie Dragons and Arcane Wyrms.'})
     B(TOWER, 'hwtw', 'Sentinel Tower', 'tower', I('tower'), 0, 2, 'T', 'Build Sentinel @Tower', {
         'uupt': MTOWER + ',' + ATOWER, 'usca': 1.0, 'ureq': '',
         '_text': 'A watch tower. Can become a Moonfire Tower or an Arcane Tower.'})
-    B(MTOWER, 'hgtw', 'Moonfire Tower', 'tower', I('tower2'), 0, 2, 'M', 'Upgrade to @Moonfire Tower', {
-        'usca': 1.0, 'ureq': FORGE, 'ua1m': M('towermis'), '_text': 'A tower that shoots land and air units.'})
-    B(ATOWER, 'hatw', 'Arcane Tower', 'tower', I('tower3'), 2, 2, 'A', 'Upgrade to @Arcane Tower', {
-        'usca': 1.0, 'ureq': '', 'ua1m': M('towermis'),
+    B(MTOWER, 'hgtw', 'Moonfire Tower', 'tower2', I('tower2'), 0, 2, 'M', 'Upgrade to @Moonfire Tower', {
+        'uani': '', 'ulpz': 237.0, 'usca': 1.0, 'ureq': FORGE, 'ua1m': M('towermis'), '_text': 'A tower that shoots land and air units.'})
+    B(ATOWER, 'hatw', 'Arcane Tower', 'tower3', I('tower3'), 2, 2, 'A', 'Upgrade to @Arcane Tower', {
+        'uani': '', 'ulpz': 196.0, 'usca': 1.0, 'ureq': '', 'ua1m': M('towermis'),
         '_text': 'A tower that burns the mana of the units it hits and reveals the unseen.'})
     B(SHOP, 'hvlt', 'Highborne Emporium', 'shop', I('shop'), 2, 2, 'M', 'Build Highborne E@mporium', {
-        'usca': 1.0, 'ureq': '', '_text': 'Sells items.'})
+        'usca': 0.9, 'ureq': '', '_text': 'Sells items.'})
 
     # ---- heroes
     hero_base = {'ureq': '', 'urq1': HALL2, 'urq2': HALL3, 'urqc': 3, 'upru': 1}

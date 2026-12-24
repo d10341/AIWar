@@ -2,9 +2,11 @@
 
 files() -> {archive path: bytes}; model_path(key) / icon_path(key) are the paths unit data writes.
 
-Sources, the user's downloads (untrusted data: only read, never executed - run with python -I):
-  * the Nightborne v2.02 map (E:\\War3\\Model\\Highborne\\Map): the 10 buildings, the tower missile, the texture they
-    share and the Nightborne icons
+The buildings are made here (hb_halls.py, hb_kit.py, hb_art.py, hb_statue.py; the Sanctum of Artifice: hb_artifice.py),
+with buttons drawn from them (vd_icon.py). The rest comes from the user's downloads (untrusted data: only read, never
+executed - run with python -I):
+  * the Nightborne v2.02 map (E:\\War3\\Model\\Highborne\\Map): the tower missile, the siege units, spell art and icons. Its
+    ten buildings stood here until 2026-12-24 (user: more beautiful, more polygons and texture, new shapes welcome)
   * E:\\War3\\Model\\Highborne\\Hero and \\Unit: the heroes and units. Classic (v800) models are copied with their
     textures (moved under war3mapImported\\Highborne, so no import of the map is replaced); Reforged ones go through
     vd_assets.reforged (LOD 0, diffuse layer, v800). The Reforged-only game textures they borrow (1.31 has none)
@@ -31,31 +33,29 @@ ICON_DIR = 'ReplaceableTextures\\CommandButtons\\'
 TEX_CAP = 256
 DIS_DIR = 'ReplaceableTextures\\CommandButtonsDisabled\\'
 
-# key: (model in the Nightborne map, archive name)
+# key (of hb_halls.MAKERS): archive name
 BUILDINGS = {
-    'hall': ('Nightborne - Main.mdx', 'Sanctum'),
-    'font': ('Nightborne - Generator.mdx', 'FontOfEternity'),
-    'altar': ('Nightborne - Altar.mdx', 'AltarOfTheQueen'),
-    'barracks': ('Nightborne - Barracks.mdx', 'GuardBarracks'),
-    'forge': ('Nightborne - Arcane Creator.mdx', 'ArcaneForge'),
-    'conclave': ('Nightborne - Cathedral.mdx', 'ArcaneConclave'),
-    'garden': ('Nightborne - SacredWoodplace.mdx', 'JeweledGarden'),
-    'champions': ('Nightborne - Enlightment.mdx', 'HallOfChampions'),
-    'tower': ('Nightborne - Tower.mdx', 'SentinelTower'),
-    'shop': ('Nightborne - Discovery Core.mdx', 'Emporium'),
-    'towermis': ('Nightborne - TowerArcMissile.mdx', 'TowerMissile'),
+    'hall1': 'Sanctum', 'hall2': 'SpireOfEternity', 'hall3': 'PalaceOfZinAzshari', 'font': 'FontOfEternity',
+    'altar': 'AltarOfTheQueen', 'barracks': 'GuardBarracks', 'forge': 'ArcaneForge', 'conclave': 'ArcaneConclave',
+    'garden': 'JeweledGarden', 'champions': 'HallOfChampions', 'tower': 'SentinelTower', 'tower2': 'MoonfireTower',
+    'tower3': 'ArcaneTower', 'shop': 'Emporium',
 }
-# the one building with a model of its own (hb_artifice.py); it stands on the skeleton of the Hall of Champions
+# Queen Azshara as the Highborne knew her (azshara.py): hb_statue.py carves the statue on the altar after her
+QUEEN = os.path.join(HERE, 'assets', 'azshara', 'highborne', 'AzsharaHB.mdx')
+# the building in the empty Blacksmith place of the build menu (hb_artifice.py). It stands on the skeleton of the map's Hall
+# of Champions, which _remake takes out again
 ARTIFICE = 'SanctumOfArtifice'
-# key: (unit model in the Nightborne map, archive name) - the map's own siege units (test 3, 2026-12-22: the Sanctum
-# of Artifice, the building in the empty Blacksmith place of the build menu)
+BONES = ('Nightborne - Enlightment.mdx', 'OldHallOfChampions')
+# key: (model in the Nightborne map, archive name) - what the towers shoot, and the map's own siege units (test 3, 2026-12-22:
+# trained at the Sanctum of Artifice)
 MAP_UNITS = {
+    'towermis': ('Nightborne - TowerArcMissile.mdx', 'TowerMissile'),
     'construct': ('Nightborne - Construct.mdx', 'ArcaneConstruct'),
     'bombard': ('Nightborne - CrystalWagonV2.mdx', 'CrystalBombard'),
 }
 # key: spell or missile art of the Nightborne map (Nightborne - <name>.mdx), for hb_data through fx_path(key).
 # User 2026-12-22: grander effects, the Highborne nobler than the common night elves - the stock night elf arrows,
-# blink and aura art gave way to the arcane art of the map the buildings come from. The one-shot ones (caster,
+# blink and aura art gave way to the arcane art of that map. The one-shot ones (caster,
 # target and script art) are those whose sequence does not loop; Daemonic Arrow and Boomer Scroll SD were left out
 # for their Reforged-only (_hd.w3mod) textures, which 1.31 does not have.
 MAP_FX = {
@@ -68,11 +68,9 @@ MAP_FX = {
     'cometstorm': 'Cometstorm', 'rays': 'Restoring Rays 2', 'fated': 'Fated Path Buff', 'band': 'Focusing Band',
     'concordance': 'Concordance Aura', 'mana_aura': 'ManaAura', 'nullbomb': 'NullBomb',
 }
-# units whose death type decays but whose models have no Decay sequence (buildings: every one of BUILDINGS but the
-# missile): mdxdown.retime gives them one on frames of its own, else the corpse or ruin stood in the bind pose
+# units whose death type decays but whose models have no Decay sequence: mdxdown.retime gives them one on frames of its own,
+# else the corpse stood in the bind pose
 DECAY_UNITS = ('sorceress', 'archer', 'champion', 'warden', 'bombard')
-# a texture no game and no map has: the closest stock one
-BUILDING_TEX = {'textures\\fountainoflifeblood.blp': 'Textures\\FountainOfLife.blp'}
 
 # key: (pack path, archive name) - classic models, with their portrait when the pack has one
 CLASSIC = {
@@ -176,13 +174,8 @@ WARDEN = 'Warden'
 WARDEN_SKIN = r'Unit\Highborne Warden\LN.blp'
 WARDEN_GAME = 'Units\\NightElf\\HeroWarden\\HeroWarden'
 
-# key: icon in the Nightborne map (BTNNightborne - <name>.blp)
+# key: icon in the Nightborne map (BTNNightborne - <name>.blp); the buildings have buttons of their own (_remake)
 MAP_ICONS = {
-    # buildings
-    'hall1': 'T1Spire', 'hall2': 'T2Spire', 'hall3': 'T3Spire', 'font': 'NightCrystal', 'altar': 'AltarOfTwilight',
-    'barracks': 'EstateOfBattlement', 'forge': 'ArcaneCreator', 'conclave': 'MysticCath', 'garden': 'Park',
-    'champions': 'Enlightment', 'tower': 'NightTower', 'tower2': "Tower'sUpgrade", 'tower3': 'Mastercrafted Core',
-    'shop': 'DiscoveryCore',
     # units and heroes
     'servant': 'Leyweaver', 'guard': 'Arcblade', 'spellbreaker': 'Warpcaster', 'arcanist': 'Magistrix',
     'rider': 'Manasaber Rider', 'warden': 'Dusk Shroud', 'vashj': 'Scryer', 'mage': 'Archivist',
@@ -228,7 +221,9 @@ def fx_path(key):
 
 def model_path(key):
     """the path unit data writes for a model (with .mdl)"""
-    for table in (BUILDINGS, MAP_UNITS, CLASSIC, REFORGED):
+    if key in BUILDINGS:
+        return IMP + BUILDINGS[key] + '.mdl'
+    for table in (MAP_UNITS, CLASSIC, REFORGED):
         if key in table:
             return IMP + table[key][1] + '.mdl'
     if key in ('warden', 'artifice'):
@@ -285,9 +280,6 @@ def _from_map(out, missing, src, arc_name):
     for i, t in enumerate(VA.textures(d)):
         if not t or VA._stock(t):
             continue
-        if t.lower() in BUILDING_TEX:
-            paths[i] = BUILDING_TEX[t.lower()]
-            continue
         try:
             data = m.read(t)
         except KeyError:
@@ -303,9 +295,9 @@ def _from_map(out, missing, src, arc_name):
     VA._add(out, IMP + arc_name + '.mdx', d, src)
 
 
-def _buildings(out, missing):
+def _nightborne(out, missing):
     m = _map()
-    for key, (src, name) in list(BUILDINGS.items()) + list(MAP_UNITS.items()):
+    for src, name in [BONES] + list(MAP_UNITS.values()):
         _from_map(out, missing, src, name)
     for key in MAP_FX:
         _from_map(out, missing, 'Nightborne - %s.mdx' % MAP_FX[key], _fx_name(key))
@@ -425,12 +417,12 @@ def _warden(out, missing):
 
 def _retime(out):
     """every model through mdxdown.retime: a sequence that shares frames with an earlier one (the Archer's Stand 5,
-    Stand Hit 1 and Attack 2, the Phoenix's Stand 4 and 5) gets frames of its own, and DECAY_UNITS and the buildings
-    get Decay sequences - the game showed the bind pose (a T-pose) for both"""
+    Stand Hit 1 and Attack 2, the Phoenix's Stand 4 and 5) gets frames of its own, and DECAY_UNITS and the skeleton
+    of the Sanctum of Artifice get Decay sequences - the game showed the bind pose (a T-pose) for both"""
     import mdxdown
-    decay = {}
-    for key in [k for k in BUILDINGS if k != 'towermis'] + list(DECAY_UNITS):
-        decay[(model_path(key)[:-4] + '.mdx').lower()] = ('Decay',) if key in BUILDINGS else ('Decay Flesh', 'Decay Bone')
+    decay = {(IMP + BONES[1] + '.mdx').lower(): ('Decay',)}
+    for key in DECAY_UNITS:
+        decay[(model_path(key)[:-4] + '.mdx').lower()] = ('Decay Flesh', 'Decay Bone')
     for arc in [k for k in out if k.lower().endswith('.mdx')]:
         try:
             out[arc] = mdxdown.retime(out[arc], decay.get(arc.lower(), ()))
@@ -495,15 +487,25 @@ def _used_textures(d):
 
 
 def _remake_job(job):
-    """one part of _remake that needs none of the others, in a process of its own: ([models], {texture path: BLP})"""
+    """one part of _remake in a process of its own: ([models], {texture path: BLP}); a button: its two pictures as BLPs"""
     import texatlas as TA
     kind, a = job[0], job[1:]
-    if kind == 'walls':                                         # what the buildings wear
+    if kind == 'button':
+        import hb_halls as H
+        import vd_icon
+        key, d, pics = a
+        vd_icon.VIEW.update(H.VIEW)
+        look = {t: VA.blp_rgba(b) for t, b in pics.items()}
+        return [VA.blp_encode(im, (64, 64)) for im in vd_icon.button(H.ICON % key, d, look)], {}
+    if kind == 'building':
+        import hb_halls as H
+        return [H.building(a[0], figures=a[1])], {}
+    if kind == 'page':                                          # what the buildings wear
+        import hb_art
+        got, rest = [(None, hb_art.page(a[0]))], []
+    elif kind == 'walls':
         import hb_build as B
-        got, rest = [(None, B.pictures(VA.blp_rgba(a[0])))], []
-    elif kind == 'buildings':
-        import hb_build as B
-        got, rest = [], [B.rebuild(k, d)[0].write(1) for k, d in a[0]]
+        got, rest = [(None, B.pictures())], []
     elif kind == 'warriors':                                      # the guard; the rider wears the same body
         import hb_remake as H
         import hb_rider as R
@@ -529,33 +531,44 @@ def _remake_job(job):
 
 
 def _remake(out):
-    """the buildings with rounder frames and finer walls (hb_build), the Sanctum of Artifice (hb_artifice), and
+    """the buildings (hb_halls), the Sanctum of Artifice (hb_artifice), and
     the pack's low-poly units (REMADE: 581 to 1410 triangles; the Warden 685, the Construct 679, the Bombard 558)
     rebuilt with real detail - bodies, living faces, armour and tools from the pack's Reforged models, or made here
     (hb_remake, hb_rider, hb_servant, hb_warden, hb_construct, hb_bombard) - on their own old skeletons: sequences,
     events, gore and collision stay as they were. Comes after _slim: the new textures stay at 1024, the portraits keep
     their talk"""
     from concurrent.futures import ProcessPoolExecutor
+    import hb_art
     g, r, s = (IMP + CLASSIC[k][1] for k in REMADE)
     w, c, b = IMP + WARDEN, IMP + MAP_UNITS['construct'][1], IMP + MAP_UNITS['bombard'][1]
-    halls = [k for k in BUILDINGS if k != 'towermis']
-    house = {k: IMP + BUILDINGS[k][1] + '.mdx' for k in halls}
-    walls = next(out[p] for p in VA.textures(out[house['hall']]) if p.lower().endswith('mainbuildingtexture.blp'))
-    skeleton = out[house['champions']]
-    mine = [n + q + '.mdx' for n in (g, r, s, w, c, b) for q in ('', '_portrait') if n + q + '.mdx' in out] + list(house.values())
-    old = {t.lower() for m in mine for t in VA.textures(out[m]) if t}
+    house = {k: IMP + n + '.mdx' for k, n in BUILDINGS.items()}
+    bones = IMP + BONES[1] + '.mdx'
+    mine = [n + q + '.mdx' for n in (g, r, s, w, c, b) for q in ('', '_portrait') if n + q + '.mdx' in out]
+    old = {t.lower() for m in mine + [bones] for t in VA.textures(out[m]) if t}
+    skeleton = out.pop(bones)
     face = out[g + '_portrait.mdx']
-    jobs = [('warriors', out[g + '.mdx'], out[r + '.mdx'], face), ('servant', out[s + '.mdx'], face),
-            ('warden', out[w + '.mdx'], out[w + '_portrait.mdx']), ('construct', out[c + '.mdx']), ('bombard', out[b + '.mdx']),
-            ('walls', walls), ('buildings', [(k, out[house[k]]) for k in halls])]
-    names = [(g + '.mdx', r + '.mdx', g + '_portrait.mdx', r + '_portrait.mdx'), (s + '.mdx', s + '_portrait.mdx'),
-             (w + '.mdx', w + '_portrait.mdx'), (c + '.mdx',), (b + '.mdx',), (), tuple(house[k] for k in halls)]
+    jobs = [((g + '.mdx', r + '.mdx', g + '_portrait.mdx', r + '_portrait.mdx'), ('warriors', out[g + '.mdx'], out[r + '.mdx'], face)),
+            ((s + '.mdx', s + '_portrait.mdx'), ('servant', out[s + '.mdx'], face)),
+            ((w + '.mdx', w + '_portrait.mdx'), ('warden', out[w + '.mdx'], out[w + '_portrait.mdx'])),
+            ((c + '.mdx',), ('construct', out[c + '.mdx'])), ((b + '.mdx',), ('bombard', out[b + '.mdx'])), ((), ('walls',))]
+    jobs += [((), ('page', n)) for n in hb_art.PAGES]
+    figures = {'altar': {'queen': open(QUEEN, 'rb').read()}}
+    jobs += [((house[k],), ('building', k, figures.get(k))) for k in house if k != 'champions']
     tex = {}
-    with ProcessPoolExecutor(len(jobs)) as pool:                # side by side: 100 seconds one after another
-        for n, (models, pics) in zip(names, pool.map(_remake_job, jobs)):
-            assert len(n) == len(models)
-            out.update(zip(n, models))
+    with ProcessPoolExecutor(12) as pool:                       # side by side: minutes one after another
+        def take(names, job):
+            models, pics = job.result()
+            assert len(names) == len(models)
+            out.update(zip(names, models))
             tex.update(pics)
+        run = [(n, pool.submit(_remake_job, j)) for n, j in jobs]
+        take(*run.pop(0))                                       # the rider's nightsaber guards the Hall of Champions, in marble
+        run.append(((house['champions'],), pool.submit(_remake_job, ('building', 'champions', {'saber': out[r + '.mdx']}))))
+        for q in run:
+            take(*q)
+        wears = lambda k: {t: tex[t] for t in VA.textures(out[house[k]]) if t in tex}
+        for k, q in [(k, pool.submit(_remake_job, ('button', k, out[house[k]], wears(k)))) for k in house]:
+            take((icon_path(k), DIS_DIR + 'DISBTNHighborne_%s.blp' % k), q)
     import hb_artifice                                          # shows parts of the finished Construct and Bombard
     import texatlas as TA
     mine.append(IMP + ARTIFICE + '.mdx')
@@ -575,7 +588,7 @@ def _remake(out):
 
 def _build():
     out, missing = {}, []
-    _buildings(out, missing)
+    _nightborne(out, missing)
     _classic(out, missing)
     _reforged(out, missing)
     _warden(out, missing)
@@ -601,7 +614,7 @@ def _sources():
     import hb_remake, hb_servant
     fs += [os.path.join(PACK, r) for r in hb_remake.SRC.values()] + [os.path.join(PACK, hb_servant.FILES % 'Mage_Main')]
     fs += [TYRANDE_MAIN[1], os.path.join(PACK, HUNTRESS_MAIN[1])]
-    return fs
+    return fs + [QUEEN]
 
 
 def _stamp():
@@ -611,7 +624,8 @@ def _stamp():
         h.update(open(f, 'rb').read())
     for f in VA.SHRINK + ('hb_assets.py', 'vd_assets.py', 'rfbake.py', 'mdxdown.py',
               'kitbash.py', 'texatlas.py', 'forge.py', 'hb_remake.py', 'hb_rider.py', 'hb_servant.py', 'hb_warden.py', 'hb_energy.py',
-              'hb_construct.py', 'hb_bombard.py', 'pnmesh.py', 'hb_walls.py', 'hb_build.py', 'hb_artifice.py'):
+              'hb_construct.py', 'hb_bombard.py', 'pnmesh.py', 'hb_walls.py', 'hb_build.py', 'hb_artifice.py', 'hb_art.py',
+              'hb_kit.py', 'hb_halls.py', 'hb_statue.py', 'vd_kit.py', 'vd_icon.py'):
         p = os.path.join(HERE, f)
         if not os.path.isfile(p):
             p = os.path.join(MAPGEN, os.path.basename(f))

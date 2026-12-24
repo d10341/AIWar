@@ -1,7 +1,8 @@
 """The Highborne in the war3map.j of the 12-player maps (inject, used by patch_map.build), the search for ids that differ
 only in letter case (case_clashes, used by patch_map.build and rc_sandbox.py), and the [HIGHBORNE TEST] map: a finished
 12-player map - it has the Void and the Highborne since 2026-12-23 - with the test commands and log of vd_debug.j
-(-vgold, -vfast, -vsee, -vlvl N, -vunit XXXX, -vinfo, -vlog).
+(-vgold, -vfast, -vsee, -vlvl N, -vunit XXXX, -vinfo, -vlog); its commands that show a race (-vall, -varmy and what they
+play: -vbirth, -vwork, -vdie, -vdo) show the Highborne here.
 
 usage (from _aiw_src):  python -I hb_debug.py [finished map.w3x] [dst.w3x]
 To test a change of the race, make the finished map first:  python -I patch_map.py ..\\backup_before_aiw\\<map> <out.w3x>
@@ -21,7 +22,25 @@ SRC = os.path.join(os.path.dirname(HERE), '(12)GreatRiver_6v6_AI.w3x')
 DST = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'AIWarDebug', '(12)GreatRiver_HB7.w3x')
 NAME = '[HIGHBORNE TEST 7] Great River 6v6'
 
+# what -vall and -varmy show, in rows of five and of four
+BUILDINGS = 'hB20 hB21 hB22 hB23 hB24 hB26 hB25 hB27 hB29 hB28 hB30 hB33 hB32 hB31 hB34'.split()
+ARMY = ['hB%02d' % i for i in range(1, 16)] + ['HH%02d' % i for i in range(1, 5)]
+
 sub1 = vd_debug.sub1
+
+
+def shown(j):
+    """the commands of vd_debug.j that show the race of the Void show the Highborne"""
+    for made, plays, ids in (('VD_ShowAll', 'VD_ShowPlay', BUILDINGS), ('VD_ShowArmy', 'VD_ShowDo', ARMY)):
+        a = j.index('function %s takes' % made)
+        old = re.search(r'local string ids = "(\w+)"', j[a:]).group(1)
+        j = sub1(j, 'local string ids = "%s"' % old, 'local string ids = "%s"' % ''.join(ids))
+        for name in (made, plays):
+            a = j.index('function %s takes' % name)
+            b = j.index('endfunction', a)
+            j = j[:a] + sub1(j[a:b], 'exitwhen i >= %d' % (len(old) // 4), 'exitwhen i >= %d' % len(ids)) + j[b:]
+    j = sub1(j, '"all buildings of the Void; ', '"all buildings of the Highborne; ')
+    return sub1(j, '"every unit and hero of the Void; ', '"every unit and hero of the Highborne; ')
 
 
 def inject(j):
@@ -96,13 +115,14 @@ def build(src=SRC, dst=DST):
     j = m.read('war3map.j').decode('utf-8')
     old = re.search(r'call SetMapName\("([^"]+)"\)', j).group(1)
     assert 'function HB_Init takes' in j, 'not a finished map: the Highborne are missing'
-    j = vd_debug.inject(j)          # the test commands and log (the map already has the Void)
+    j = shown(vd_debug.inject(j))   # the test commands and log (the map already has the Void)
     # the test map's greeting and -vinfo know the Highborne
     nl = '\r\n' if '\r\n' in j[:5000] else '\n'
     j = sub1(j, '            else' + nl + '                call VD_Say(p, "[VOID TEST] You are NOT the Void - set your '
              'Handicap to 90% in the lobby to play it.")' + nl,
              '            elseif HB_Is[i] then' + nl + '                call VD_Say(p, "[HIGHBORNE TEST] You are the '
-             'Highborne. Chat: -vgold  -vfast  -vlvl 10  -vunit HH01  -vsee  -vinfo  -vlog")' + nl + '            else' + nl
+             'Highborne. Chat: -vall (every building)  -vbirth  -vwork  -vdie  -varmy (every unit and hero)  -vdo attack  '
+             '-vgold  -vfast  -vlvl 10  -vunit HH01  -vsee  -vinfo")' + nl + '            else' + nl
              + '                call VD_Say(p, "[TEST] Handicap 90% = the Void, 80% = the Highborne (set it in the '
              'lobby).")' + nl)
     j = sub1(j, '        else' + nl + '            call VD_Say(p, "You are NOT the Void (set Handicap 90% in the lobby).")'

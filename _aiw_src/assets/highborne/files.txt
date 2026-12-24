@@ -152,6 +152,7 @@ war3mapImported\Highborne\ArcanePhoenix.mdx
 war3mapImported\Highborne\ArcanePhoenixEgg.mdx
 war3mapImported\Highborne\ArcanePhoenixEgg_Wildone_Highborne_Summon_PhoenixEgg_Main_Diffuse.blp
 war3mapImported\Highborne\ArcanePhoenixEgg_Wildone_Highborne_Summon_Phoenix_Main_Diffuse.blp
+war3mapImported\Highborne\ArcaneTower.mdx
 war3mapImported\Highborne\ArcaneWyrm.mdx
 war3mapImported\Highborne\ArcaneWyrm_emeralddragon.blp
 war3mapImported\Highborne\Arcanist.mdx
@@ -215,7 +216,17 @@ war3mapImported\Highborne\Fittings.blp
 war3mapImported\Highborne\FocusingBand.blp
 war3mapImported\Highborne\FontOfEternity.mdx
 war3mapImported\Highborne\GuardBarracks.mdx
+war3mapImported\Highborne\HallGem.blp
+war3mapImported\Highborne\HallLeaf.blp
+war3mapImported\Highborne\HallLight.blp
 war3mapImported\Highborne\HallOfChampions.mdx
+war3mapImported\Highborne\HallRoof.blp
+war3mapImported\Highborne\HallStone.blp
+war3mapImported\Highborne\HallTrim.blp
+war3mapImported\Highborne\HallTrimGlow.blp
+war3mapImported\Highborne\HallWater.blp
+war3mapImported\Highborne\HallWork.blp
+war3mapImported\Highborne\HallWorkGlow.blp
 war3mapImported\Highborne\Illidan.mdx
 war3mapImported\Highborne\Illidan_Illidan_Young_Cloth_Diffuse.blp
 war3mapImported\Highborne\Illidan_Illidan_Young_Head_Diffuse.blp
@@ -240,6 +251,7 @@ war3mapImported\Highborne\Jarod_NightElf_Maiev_Weapon_Diffuse.blp
 war3mapImported\Highborne\Jarod_Silvermoon_Archway_Diffuse.blp
 war3mapImported\Highborne\JeweledGarden.mdx
 war3mapImported\Highborne\Mana.blp
+war3mapImported\Highborne\MoonfireTower.mdx
 war3mapImported\Highborne\NBSentinel.blp
 war3mapImported\Highborne\NBShield.blp
 war3mapImported\Highborne\NBSpellbreaker.blp
@@ -248,6 +260,7 @@ war3mapImported\Highborne\NightsaberRider.mdx
 war3mapImported\Highborne\NightsaberRider_portrait.mdx
 war3mapImported\Highborne\PalaceGuard.mdx
 war3mapImported\Highborne\PalaceGuard_portrait.mdx
+war3mapImported\Highborne\PalaceOfZinAzshari.mdx
 war3mapImported\Highborne\PsionicGlow.blp
 war3mapImported\Highborne\PurpTornado.blp
 war3mapImported\Highborne\QueensChampion.mdx
@@ -299,6 +312,7 @@ war3mapImported\Highborne\Spellbreaker_hair.blp
 war3mapImported\Highborne\Spellbreaker_helm.blp
 war3mapImported\Highborne\Spellbreaker_shoulders diff.blp
 war3mapImported\Highborne\Spellbreaker_skirt copia.blp
+war3mapImported\Highborne\SpireOfEternity.mdx
 war3mapImported\Highborne\TowerMissile.mdx
 war3mapImported\Highborne\Vashj.mdx
 war3mapImported\Highborne\Vashj_Human_ArcherBloodElf_Weapon_Diffuse.blp
@@ -309,7 +323,6 @@ war3mapImported\Highborne\Vashj_VashjHighborn_Main_Diffuse.blp
 war3mapImported\Highborne\Vashj_VashjHighborn_Skirt_Diffuse.blp
 war3mapImported\Highborne\Vashj_VashjHighborn_Weapon_Diffuse.blp
 war3mapImported\Highborne\VoiletGlaive.blp
-war3mapImported\Highborne\Walls.blp
 war3mapImported\Highborne\Warden.mdx
 war3mapImported\Highborne\WardenA.blp
 war3mapImported\Highborne\WardenB.blp

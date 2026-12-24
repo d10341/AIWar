@@ -1,5 +1,45 @@
 ﻿# Changelog
 
+## 2026-12-24
+
+### Tộc Highborne: mười nhà cũ được làm lại từ đầu, mỗi cấp một hình riêng
+
+Mười nhà lấy từ map Nightborne có tông xám nâu, ít điểm nhấn; ba cấp nhà chính dùng chung một hình, ba loại tháp cũng vậy. Giờ chúng được dựng mới thành 14 hình cùng một phong cách, mỗi nhà một dáng riêng. Sanctum of Artifice giữ nguyên. Đã vào cả 12 map và sandbox. Mới kiểm tra offline, **chưa thử trong game**.
+
+**Phong cách** dựa vào hình ảnh và mô tả Zin-Azshari, Suramar, Nighthold và Nazjatar của World of Warcraft: cẩm thạch ngà viền vàng, mái vòm lợp vảy lam tím, vòm nhọn trên cột đầu sen, trăng vàng, kính màu hắt ánh sáng của Giếng Vĩnh Hằng, hồ nước, tử đằng và cây bách. Cờ và thảm mang màu phe.
+
+| Nhà | Hình mới | Tam giác trước | Tam giác sau |
+|---|---|---|---|
+| Highborne Sanctum | Điện tròn mái vòm lớn sau hàng cột, bốn chòi nhỏ quanh sân | 22.565 | 19.319 |
+| Spire of Eternity | Ngọn tháp xoắn vươn lên từ mái vòm, bốn chòi thành bốn tháp nhỏ, pha lê bay quanh | 22.565 | 32.773 |
+| Palace of Zin-Azshari | Thêm hai cánh, trăng vàng sau mái vòm, nước đổ từ sân, cột sáng từ đỉnh tháp | 22.565 | 36.449 |
+| Font of Eternity | Đài sen cẩm thạch chứa nước Giếng, trăng vàng giữ viên pha lê | 1.026 | 4.144 |
+| Altar of the Queen | Tượng Azshara giữa hồ, sau lưng là trăng lớn và vòng ký tự, quanh sân có cột và rèm | 5.496 | 14.163 |
+| Guard Barracks | Ba dãy nhà quanh sân tập, cổng giữa hai tháp tròn | 8.249 | 9.070 |
+| Arcane Forge | Lò mái vòm rực lửa, ống khói cao, đe và chiếc búa tự nện | 4.355 | 8.832 |
+| Arcane Conclave | Thánh đường mái nhọn có cửa sổ hoa hồng, bốn tháp, quả cầu sao trên nóc | 11.581 | 12.026 |
+| Hall of Champions | Sân đấu tròn giữa nửa vòng cột, cổng mái vòm, hai tượng nightsaber cẩm thạch | 5.687 | 13.054 |
+| Jeweled Garden | Cây tử đằng cổ thụ treo ngọc, hồ sen, ổ trứng rồng | 8.242 | 9.669 |
+| Highborne Emporium | Chợ tròn dưới hai tầng lều sọc, bốn quầy hàng, một tấm thảm bay chở hàng | 5.028 | 8.030 |
+| Sentinel Tower | Tháp tròn có chòi canh mái vòm | 4.512 | 5.641 |
+| Moonfire Tower | Trăng vàng ôm viên nguyệt thạch cháy sáng | 4.512 | 6.969 |
+| Arcane Tower | Lồng gân vàng xoắn quanh khối pha lê tím | 4.512 | 7.905 |
+
+- **Chuyển động:** khi xây, một vòng ký tự hiện trên đất rồi từng phần trồi lên. Nhà chính và tháp cấp sau mọc tiếp từ đúng hình của cấp trước. Khi luyện quân hoặc nghiên cứu, các vòng vàng quay nhanh hơn, búa của Arcane Forge nện lên đe, sàn đấu của Hall of Champions sáng vòng ký tự. Viên đá trên tháp lóe lên khi bắn. Khi bị phá, nhà đổ và chìm xuống đất.
+- **Texture:** mười ảnh vẽ riêng, lớn nhất 1024 x 1024: cẩm thạch, mái vảy, viền vàng, kính màu, hoa lá, nước, pha lê và phần phát sáng. Không dùng ảnh nào của World of Warcraft. Tượng Azshara lấy đầu, vương miện và tay từ model Azshara Highborne đang có trong map, áo choàng dựng mới.
+- **Biểu tượng:** nút của cả 14 nhà được vẽ từ chính model mới. Vị trí nút giữ nguyên.
+- **Kích thước** ngang hoặc nhỉnh hơn nhà Human tương ứng, vẫn nằm trong ô đất cũ; nhà chính cấp 2 và 3 cao hơn Castle vì có tháp nhọn. Giá, máu, sát thương và ô đất không đổi; chỉ điểm bắn của Moonfire Tower và Arcane Tower cao lên cho khớp viên đá.
+- **Dung lượng:** mỗi map nặng thêm khoảng 2,9 MB (Great River 64,4 thành 67,3 MB); cả 13 map 833 thành 870 MB.
+
+**Đã kiểm tra offline**
+- 14 model đúng cấu trúc game đọc, đủ hoạt ảnh xây, đứng, làm việc, sập và phân rã; tháp có thêm hoạt ảnh bắn.
+- Cả 13 map qua mọi bước kiểm tra. So với bản b421130, map chỉ khác model, texture, biểu tượng, tỉ lệ nhà, thời gian sập (2,8 giây) và điểm bắn nói trên; script giống hệt.
+- Máy không có thư mục model và không có Pillow vẫn ra đúng các file này.
+
+**Map thử** `AIWarDebug\(12)GreatRiver_HB7.w3x` ("[HIGHBORNE TEST 7]", Handicap 80%): `-vall` đặt đủ 15 nhà quanh giữa màn hình, `-vbirth` xem chúng mọc lên, `-vwork` xem lúc làm việc, `-vdie` xem lúc sập; `-varmy` gọi đủ unit và tướng Highborne, `-vdo attack` bảo cả đội đánh.
+
+**Mã nguồn** (`_aiw_src`): `hb_halls.py` ghép 14 hình, `hb_kit.py` là các bộ phận (cột, vòm, mái, trăng, cây, nước), `hb_art.py` vẽ texture, `hb_statue.py` làm tượng; chuyển động và biểu tượng dùng chung `vd_kit.py`, `vd_icon.py` với nhà Void. `hb_assets.py` không còn lấy mười nhà này từ map Nightborne, `hb_build.py` chỉ còn phần dùng chung với Sanctum of Artifice.
+
 ## 2026-12-23
 
 ### Tộc Void: 16 unit và tướng được làm đẹp

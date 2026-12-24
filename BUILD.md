@@ -140,9 +140,13 @@ _aiw_src/
   hb_data.py         mọi unit, nhà, tướng, skill, nâng cấp của Highborne (w3a/w3u/w3q/w3h)
   hb_assets.py       model / texture / icon của Highborne: chuyển và dựng lại, giữ bản đã làm trong assets\highborne\
   hb_debug.py        nối Highborne vào script (inject), dò id trùng chữ hoa / thường, dựng map thử AIWarDebug
+                     (các lệnh -vall, -varmy của vd_debug.j hiện tộc Highborne ở map này)
   hb_remake.py, hb_rider.py, hb_servant.py, hb_warden.py, hb_energy.py, hb_construct.py, hb_bombard.py
                      dựng lại sáu unit Highborne ít đa giác (dùng kitbash.py, texatlas.py, forge.py, rfbake.py)
-  hb_build.py, hb_walls.py, pnmesh.py   làm mượt khung và vẽ lại texture của mười nhà Highborne
+  hb_halls.py, hb_kit.py, hb_art.py, hb_statue.py
+                     mười nhà Highborne (14 hình): ghép từng nhà, các bộ phận, vẽ texture, tượng (chuyển động và
+                     biểu tượng dùng chung vd_kit.py, vd_icon.py)
+  hb_build.py, hb_walls.py, pnmesh.py   tường gạch, pha lê và cách vẽ bề mặt dùng chung cho nhà Highborne
   hb_artifice.py     model nhà Sanctum of Artifice
   ra_globals.j, ra_code.j   máy chơi Void / Highborne (tiền tố RA_): thợ, nhà, mỏ mới, lính, nâng cấp, tướng, khe nứt
   ra_data.py         bảng của ra_code.j: ROWS (mọi thứ máy mua), MIX (tỉ lệ lính của ba kiểu quân), HEROES (skill tướng)
