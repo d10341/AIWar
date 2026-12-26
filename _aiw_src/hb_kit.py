@@ -264,8 +264,8 @@ def flight(k, X, r0, r1, z0, z1, half, n, W, wall=7.0, post='ball', carpet=0.0):
             k.put('stone', K.flat([X(x, y, z) for x, z in prof], [(x / 128.0, -z / 128.0) for x, z in prof], W, way(X, 0, nn)))
         ends = K.flat([X(r0 + 6, y0, z0 - 5), X(r0 + 6, y1, z0 - 5), X(r0 + 6, y1, z0 + dz * .6 + 3), X(r0 + 6, y0, z0 + dz * .6 + 3)], [(0, 0), (.06, 0), (.06, -.08), (0, -.08)], W, way(X, 1, 0))
         k.put('stone', ends)
-        rows = [[X(x, y, z) for y in (y0 - s * 1.0, y1 + s * 1.0)] for x, z in prof[:5]]
-        k.put('trim', K.flat_strip(rows, [[A.uv('gold', i * .09, v) for v in (.08, .92)] for i in range(5)], W, None))
+        rows = [[X(x, y, z) for y in (y0 - s * 1.0, y1 + s * 1.0)] for x, z in prof[1:5]]
+        k.put('trim', K.flat_strip(rows, [[A.uv('gold', i * .09, v) for v in (.08, .92)] for i in range(1, 5)], W, None))
         m = (y0 + y1) / 2.0
         gild(k, [X(r0 + 5, m, z0 + dz * .6 + 4), X(r0 - 1, m, z0 + dz + 5), X(r1 + dx * .4, m, z1 + 5), X(r1 - 4, m, z1 + 5)], wall * .30, W, n=6, form=RIDGE)
         if post:

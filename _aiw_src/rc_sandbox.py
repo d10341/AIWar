@@ -1,9 +1,10 @@
-"""Put the two races of _aiw_src - the Void (vd_data.py, vd_code.j, vd_assets.py) and the Highborne (hb_data.py,
-hb_code.j, hb_assets.py) - into (4)TestSandbox.w3x (2026-12-23, user: the new hero halls were missing there):
-  * their altars stand in the row of hero houses, at the two places testmap.py leaves free (RACE_PLACES); each hero is
+"""Put the five races of _aiw_src - the Void (vd_data.py, vd_code.j, vd_assets.py), the Highborne (hb_*), the Naga (ng_*,
+since 2026-12-24), the Nerubians (nb_*) and the High Elves (he_*, both since 2026-12-26) - into (4)TestSandbox.w3x
+(2026-12-23, user: the new hero halls were missing there):
+  * their altars stand in the row of hero houses, at the places testmap.py leaves free (RACE_PLACES); each hero is
     hired there like in the other houses, without the hall tier a second and third hero needs in a real game
-  * Handicap 90% / 80% in the lobby starts with a Void / Highborne base, and the menu has both under "Race bases" and
-    "Heroes" (testmap.py: Race_Base r = 4 / 5, RACE_HEROES)
+  * Handicap 90% / 80% / 70% / 60% / 50% in the lobby starts with a Void / Highborne / Naga / Nerubian / High Elf base,
+    and the menu has all five under "Race bases" and "Heroes" (testmap.py: Race_Base r = 4 to 8, RACE_HEROES)
 The 12 6v6 maps get the races through patch_map.py (build) and must NOT be fed to this script.
 
 usage: python -I rc_sandbox.py [map.w3x] [out.w3x]       (default: ..\\(4)TestSandbox.w3x, patched in place)
@@ -21,38 +22,66 @@ import mpqwrite
 import w3o
 import vd_assets, vd_data, vd_debug
 import hb_assets, hb_data, hb_debug
+import ng_assets, ng_data
+import nb_assets, nb_data
+import he_assets, he_data
 import vw_data
 from install_all import check
 
 DEFAULT = os.path.join(os.path.dirname(HERE), '(4)TestSandbox.w3x')
 sub1 = vd_debug.sub1
 VOID_HEROES = [vd_data.NHALLISH, vd_data.ANOMALUS, vd_data.AZEROTH, vd_data.DIMENSIUS]
-# house id, name, model, scale, heroes, x and y (testmap.py HOUSE_X[4], HOUSE_X[5], HOUSE_Y)
+NAGA_HEROES = [ng_data.VASHJ, ng_data.AZSHARA, ng_data.WAVERIDER, ng_data.NAJENTUS]
+# house id, name, model, scale, heroes, x and y (testmap.py HOUSE_X[4..8], HOUSE_Y)
 HOUSES = [
-    ('n0T9', 'Altar of the Abyss', vd_assets.model_path('altar'), 0.9, VOID_HEROES, -288.0, 2450.0),
-    ('n0TA', 'Altar of the Queen', hb_assets.model_path('altar'), 0.86, hb_data.HEROES, 288.0, 2450.0),
+    ('n0T9', 'Altar of the Abyss', vd_assets.model_path('altar'), 0.9, VOID_HEROES, -896.0, 2450.0),
+    ('n0TA', 'Altar of the Queen', hb_assets.model_path('altar'), 0.86, hb_data.HEROES, -448.0, 2450.0),
+    ('n0TB', 'Altar of the Depths', ng_assets.model_path('altar'), 1.0, NAGA_HEROES, 0.0, 2450.0),
+    ('n0TC', 'Altar of Azjol', nb_assets.model_path('altar'), 1.0, nb_data.HEROES, 448.0, 2450.0),
+    ('n0TD', 'Altar of Dawn', he_assets.model_path('altar'), 1.0, he_data.HEROES, 896.0, 2450.0),
 ]
 
 
 def inject(j):
-    """the two race scripts into the sandbox script (it has no melee start, no hero limit and no AIW layer)"""
+    """the five race scripts into the sandbox script (it has no melee start, no hero limit and no AIW layer)"""
     rd = lambda n: open(os.path.join(HERE, n), encoding='utf-8').read().replace('\r\n', '\n')
-    # the real maps' start points: only VD_StartAll / HB_StartAll read them, which the sandbox never calls
-    glob = (rd('vd_globals.j').strip('\n') + '\n' + rd('hb_globals.j').strip('\n') + '\nreal array spawnX\nreal array spawnY').split('\n')
+    # the real maps' start points: only VD_StartAll, HB_StartAll and so on read them, which the sandbox never calls
+    glob = '\n'.join([rd(n + '_globals.j').strip('\n') for n in ('vd', 'hb', 'ng', 'nb', 'he')]
+                     + ['real array spawnX', 'real array spawnY']).split('\n')
     g = re.search(r'^globals[ \t]*\n', j, re.M)
     j = j[:g.end()] + '\n'.join('    ' + x if x.strip() else x for x in glob) + '\n' + j[g.end():]
     i = j.index('function main takes nothing returns nothing')
-    j = j[:i] + rd('vd_code.j') + '\n' + rd('hb_code.j') + '\n' + j[i:]
-    # Handicap 90% = the Void, 80% = the Highborne: read before the start bases are made
+    # the sandbox has no hero limit (hl_code.j): a Slavemaster may hold as many slaves as with the greatest hall
+    allowed = 'function HL_Allowed takes integer p returns integer\n    return 3\nendfunction\n'
+    # the Egg Sacs of the Nerubians ask whether an order was paid for (hl_code.j HL_Took)
+    hl = rd('hl_code.j')
+    k = hl.index('function HL_Took takes')
+    allowed += hl[k:hl.index('endfunction', k)] + 'endfunction\n'
+    j = (j[:i] + rd('vd_code.j') + '\n' + rd('hb_code.j') + '\n' + allowed + ng_data.code(rd('ng_code.j')) + '\n'
+         + nb_data.code(rd('nb_code.j')) + '\n' + he_data.code(rd('he_code.j')) + '\n' + j[i:])
+    # Handicap 90% = the Void, 80% the Highborne, 70% the Naga, 60% the Nerubians, 50% the High Elves: read before the
+    # start bases are made
     j = sub1(j, '    call InitHeroes()\n    call SetupPlayers()\n',
-             '    call InitHeroes()\n    call ExecuteFunc("VD_Detect")\n    call ExecuteFunc("HB_Detect")\n    call SetupPlayers()\n')
+             '    call InitHeroes()\n' + ''.join('    call ExecuteFunc("%s_Detect")\n' % x for x in ('VD', 'HB', 'NG', 'NB', 'HE'))
+             + '    call SetupPlayers()\n')
     j = sub1(j, 'function Race_Of takes player pl returns integer\n    local race r = GetPlayerRace(pl)\n',
              'function Race_Of takes player pl returns integer\n    local race r = GetPlayerRace(pl)\n'
-             '    if VD_Is[GetPlayerId(pl)] then\n        return 4\n    elseif HB_Is[GetPlayerId(pl)] then\n        return 5\n    endif\n')
-    # two of a Void base's five workers are Voidlings (they eat the trees)
+             '    if VD_Is[GetPlayerId(pl)] then\n        return 4\n'
+             + ''.join('    elseif %s_Is[GetPlayerId(pl)] then\n        return %d\n' % x for x in (('HB', 5), ('NG', 6), ('NB', 7), ('HE', 8)))
+             + '    endif\n')
+    # two of a Void base's five workers are Voidlings (they eat the trees), two of a Nerubian one are Brood Tenders
     old = '        call CreateUnit(Player(p), peon, x - 240.0 + 120.0 * k, y - 380.0, 270.0)\n'
     j = sub1(j, old, "        if r == 4 and k >= 3 then\n            call GroupAddUnit(VD_Voidlings, CreateUnit(Player(p), '%s', "
-             "x - 240.0 + 120.0 * k, y - 380.0, 270.0))\n        else\n    %s        endif\n" % (vd_data.VOIDLING, old))
+             "x - 240.0 + 120.0 * k, y - 380.0, 270.0))\n        elseif r == 7 and k >= 3 then\n            call CreateUnit(Player(p), '%s', "
+             "x - 240.0 + 120.0 * k, y - 380.0, 270.0)\n        else\n    %s        endif\n" % (vd_data.VOIDLING, nb_data.TENDER, old))
+    # whoever has a Naga base sees the clock of the tide, also when the base came from the menu
+    j = sub1(j, "        set hall = 'nG20'\n",
+             "        set hall = 'nG20'\n        set NG_Is[p] = true\n        if NG_On and GetLocalPlayer() == Player(p) then\n"
+             '            call TimerDialogDisplay(NG_Dlg, true)\n        endif\n')
+    # a base from the menu makes its player one of the race: the last eggs of the Nerubians, two Engineers for the elves
+    j = sub1(j, "        set hall = 'nN20'\n", "        set hall = 'nN20'\n        set NB_Is[p] = true\n")
+    j = sub1(j, "        set hall = 'hE20'\n", "        set hall = 'hE20'\n        set HE_Is[p] = true\n"
+             "        call SetPlayerTechMaxAllowed(Player(p), 'hE02', 2)\n")
     # their altars in the row of hero houses
     a = j.index('function CreateShops takes nothing returns nothing')
     b = j.index('endfunction', a)
@@ -60,13 +89,14 @@ def inject(j):
     # altar heroes: Racial Hero (A4R0, + main attribute with food)
     j = sub1(j, "    return id == 'Edem' or id == 'Ekee' or id == 'Emoo' or id == 'Ewar'",
              "    return id == 'Edem' or id == 'Ekee' or id == 'Emoo' or id == 'Ewar'"
-             + ''.join(" or id == '%s'" % h for h in VOID_HEROES + hb_data.HEROES))
-    return sub1(j, '    call ExecuteFunc("DMG_Init")\n',
-                '    call ExecuteFunc("DMG_Init")\n    call ExecuteFunc("VD_Init")\n    call ExecuteFunc("HB_Init")\n')
+             + ''.join(" or id == '%s'" % h for h in VOID_HEROES + hb_data.HEROES + NAGA_HEROES + nb_data.HEROES + he_data.HEROES))
+    # (HE_Go: the elven heroes of the houses have their Blessing and spells also when no player is a High Elf)
+    return sub1(j, '    call ExecuteFunc("DMG_Init")\n', '    call ExecuteFunc("DMG_Init")\n'
+                + ''.join('    call ExecuteFunc("%s")\n' % x for x in ('VD_Init', 'HB_Init', 'NG_Init', 'NB_Init', 'HE_Init', 'HE_Go')))
 
 
 def houses(w3u_bytes, far_buy):
-    """the two altars as hero houses (testmap.py house_units), and heroes that need no hall"""
+    """the five altars as hero houses (testmap.py house_units), and heroes that need no hall"""
     u = w3o.parse(w3u_bytes)
     for hid, name, model, scale, heroes, _, _ in HOUSES:
         assert hid not in u, hid
@@ -96,11 +126,17 @@ def build(src, dst):
     gamedata.keep = True            # the game's tables read from here on stay in ref_124 for machines without the game
     a, u, q, b = vd_data.apply(rd('war3map.w3a'), rd('war3map.w3u'), rd('war3map.w3q'), rd('war3map.w3b'))
     a, u, q, h = hb_data.apply(a, u, q, rd('war3map.w3h'))
+    a, u, q, h, t = ng_data.apply(a, u, q, h, rd('war3map.w3t'))
+    a, u, q, h, t = nb_data.apply(a, u, q, h, t)
+    a, u, q, h, t = he_data.apply(a, u, q, h, t)
     u = houses(u, far_buy)
-    clash = hb_debug.case_clashes(u, a, q, rd('war3map.w3t'), h)
+    clash = hb_debug.case_clashes(u, a, q, t, h)
     assert not clash, clash                                     # ids that differ only in letter case mix their data
     files = dict(vd_assets.files())
     files.update(hb_assets.files())
+    files.update(ng_assets.files())
+    files.update(nb_assets.files())
+    files.update(he_assets.files())
     probs = vd_assets.check(files)
     if probs:
         raise SystemExit('race model problems:\n  ' + '\n  '.join(probs[:30]))
@@ -108,7 +144,7 @@ def build(src, dst):
     for k in sorted(files):
         imp = vw_data.imp_add(imp, k)
     replace = {'war3map.j': j.replace('\n', nl).encode('utf-8'), 'war3map.w3a': a, 'war3map.w3u': u, 'war3map.w3q': q,
-               'war3map.w3b': b, 'war3map.w3h': h, 'war3map.imp': imp, 'war3map.w3i': vd_debug.unfix_players(rd('war3map.w3i'))}
+               'war3map.w3b': b, 'war3map.w3h': h, 'war3map.w3t': t, 'war3map.imp': imp, 'war3map.w3i': vd_debug.unfix_players(rd('war3map.w3i'))}
     replace.update(files)
     last = os.path.join(HERE, 'last_sandbox.j')
     with open(last + '.tmp', 'w', encoding='utf-8', newline='') as fh:
@@ -119,7 +155,7 @@ def build(src, dst):
     m.f.close()
     os.replace(tmp, dst)
     ok, missing, pj = check(last)
-    print('%-28s %s  %d bytes  %s  missing=%s  (Void + Highborne, %d files)' % (
+    print('%-28s %s  %d bytes  %s  missing=%s  (Void, Highborne, Naga, Nerubians, High Elves: %d files)' % (
         os.path.basename(dst), 'OK' if ok and not missing else 'FAIL', size, pj, missing, len(files)))
     return 0 if ok and not missing else 1
 

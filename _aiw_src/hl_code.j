@@ -28,7 +28,9 @@
 //  on other things in the same moment; they are checked at TRAIN_START, where a
 //  hero past the limit is already paid for and is always cancelled (paid = true).
 //  The Void halls (vd_data.py: uV21 Nethershrine, uV22 The Great Rift) and the Highborne halls (hb_data.py:
-//  hB21 Spire of Eternity, hB22 Palace of Zin-Azshari) are tier 2 and 3.
+//  hB21 Spire of Eternity, hB22 Palace of Zin-Azshari) are tier 2 and 3; so are the Naga ones (ng_data.py: nG21
+//  Queen's Court, nG22 The Eternal Palace) and those of the Nerubians (nb_data.py: nN21 Spider Hold, nN22 Throne of the
+//  Spider King).
 //---------------------------------------------------------------------------
 function HL_Allowed takes integer p returns integer
     local group gr = CreateGroup()
@@ -42,9 +44,9 @@ function HL_Allowed takes integer p returns integer
         call GroupRemoveUnit(gr, u)
         if GetWidgetLife(u) > 0.405 then
             set id = GetUnitTypeId(u)
-            if id == 'hcas' or id == 'ofrt' or id == 'unp2' or id == 'etoe' or id == 'uV22' or id == 'hB22' then
+            if id == 'hcas' or id == 'ofrt' or id == 'unp2' or id == 'etoe' or id == 'uV22' or id == 'hB22' or id == 'nG22' or id == 'nN22' or id == 'hE22' then
                 set tier = 3
-            elseif tier < 2 and (id == 'hkee' or id == 'ostr' or id == 'unp1' or id == 'etoa' or id == 'uV21' or id == 'hB21') then
+            elseif tier < 2 and (id == 'hkee' or id == 'ostr' or id == 'unp1' or id == 'etoa' or id == 'uV21' or id == 'hB21' or id == 'nG21' or id == 'nN21' or id == 'hE21') then
                 set tier = 2
             endif
         endif

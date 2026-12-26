@@ -1,5 +1,194 @@
 ﻿# Changelog
 
+## 2026-12-26
+
+### Naga dùng model của map Reforged; thêm hai tộc Nerubian (Handicap 60%) và High Elf (Handicap 50%)
+
+Nguồn là map "Playable Nerubian – High Elf – Naga races (Reforged HD only)" trên Hive và các model trong thư mục Naga. Từ đó lấy hình các unit, tướng, nhà của Nerubian và High Elf, biểu tượng, cách đánh và chiến thuật của ba tộc. Tên tướng mới, lời mô tả, phần lớn script và các hiệu ứng là của map này. Số liệu được chỉnh lại cho ngang các tộc đang có.
+
+Chọn tộc ở sảnh bằng ô Handicap, cho người chơi lẫn ô máy: Void **90%**, Highborne **80%**, Naga **70%**, Nerubian **60%**, High Elf **50%**. Đã vào cả 12 map và sandbox. Mới kiểm tra offline, **chưa thử trong game**.
+
+#### Naga (70%): đánh theo con nước
+
+- **Thủy triều.** Mọi nhà Naga làm ngập đất quanh nó. Biển rút 90 giây rồi dâng 60 giây, có đồng hồ trên màn hình. Trong vùng ngập, quân Naga chạy nhanh hơn 10% và hồi 1,5 máu mỗi giây; lúc triều cường là 20% và 3 máu. Triều cường làm chậm địch và dìm nhà địch. Mỗi Coral Bed cho 10 vàng ngọc trai khi biển rút.
+- **Water Disguise.** Mọi lính mặt đất và tướng nằm xuống trong nước là biến mất và hồi máu, để phục kích. Myrmidon, Snap Dragon và Royal Guard còn lặn mà đi được (Submerge), đòn đầu thêm 35 sát thương.
+- **Nô lệ.** Slavemaster xiềng địch hoặc quái dưới nửa máu, chúng theo phe mình luôn. Mỗi cấp nhà chính cho giữ 2 con.
+- **Đem biển ra trận** bằng Tide Pool của Siren, Tidestone của nhà chính cấp 3, Statue of Azshara và Bubble Blockade.
+
+| Nhà | Công dụng | Cần |
+|---|---|---|
+| Temple of Tides, Queen's Court, The Eternal Palace | Nhà chính ba cấp; cấp 3 có Tidestone of Golganneth | cấp 3 cần Altar |
+| Coral Bed | 10 food, ngọc trai khi triều rút | |
+| Spawning Grounds | Myrmidon, Snap Dragon, Royal Guard | |
+| Slave Pens | Mur'gul Reaver, Slavemaster; nhận gỗ | |
+| Altar of the Depths | Bốn tướng. Dựng lại mới: tượng Azshara cầm trượng trước cổng nước, hai rắn biển cuộn quanh cổng, Tidestone lơ lửng trên đỉnh | |
+| Steamvault | Vũ khí, giáp, sức bền của nhà | |
+| Shrine of Azshara | Siren, Mind Flayer, Coral Gardener | cấp 2 |
+| Deepcoil Hatchery | Dragon Turtle, Couatl, Sharkray | cấp 2, Slave Pens |
+| Tidal Guardian, Voltscale Guardian | Tháp; cấp sau phóng điện nảy 3 mục tiêu và thấy tàng hình | Steamvault cho cấp sau |
+| Statue of Azshara | Ngập rất rộng, hồi mana, thấy tàng hình | cấp 2 |
+| Drowned Market | Cửa hàng: thuốc, orb, Staff of Bubbles | |
+
+| Lính Naga | Vai trò |
+|---|---|
+| Mur'gul Slave | Thợ, đi được qua nước sâu |
+| Mur'gul Reaver | Cận chiến rẻ, cắm mắt canh Tentacle Spy |
+| Naga Myrmidon (cấp 2) | Lính chính, quăng lưới, lặn |
+| Snap Dragon | Phun độc làm chậm, bắn được không quân, lặn |
+| Naga Royal Guard (cấp 3, tối đa 2) | Sóng nghiền, đòn choáng, gọi Sea Elemental |
+| Naga Slavemaster (cấp 2) | Xiềng địch, quất roi cho quân mình đánh nhanh |
+| Naga Siren | Ký sinh, giáp băng, mạch nước, Tide Pool |
+| Mind Flayer | Làm loạn trí, chiếm quyền điều khiển |
+| Coral Gardener | Bong bóng che chắn, khiên điện, sinh vật nuốt phép |
+| Dragon Turtle | Công thành, nuốt lính |
+| Couatl | Rắn bay, xóa phép |
+| Sharkray (cấp 3) | Săn không quân |
+
+| Tướng Naga | Q | W | E | R |
+|---|---|---|---|---|
+| Lady Vashj (Agility) | Forked Lightning | Static Charge | Frost Arrows | Tempest of Serpentshrine |
+| Queen Azshara (Intelligence) | Ocean Healing | Touch of N'Zoth | Summon Watery Minion | Judgment of the Queen |
+| Shayra Starfin, Naga Waverider (Strength) | Bubble Blast | Retribution | Abnegation Aura | Aqua Dash |
+| Naj'entus (Strength) | Impaling Spine | Needle Spines | Tidal Burst | Tidal Shield |
+
+#### Nerubian (60%): bầy đàn nở từ trứng
+
+- **Egg Sac.** Không nhà nào huấn luyện lính. Mỗi Egg Sac nở ra một chiến binh rồi mất. Nhà chính đẻ trứng miễn phí (40 giây một quả), Brood Tender đẻ thêm với giá 35 vàng ở bất cứ đâu. Cả đội quân có thể nở cùng lúc ngay trước nhà địch. Các nhà chỉ dạy bầy những dạng lính mới.
+- **Brood Tender** đào vàng (ba con một mỏ), đẻ trứng, chữa thương và chui đường hầm về tổ.
+- **Dominion.** Một Tender ở trong nhà thì nhà đó bắn được và đẻ trứng. Tộc này không có tháp.
+- **Trapdoor Spider.** Thợ chôn nhện dưới đất; địch đi qua thì nó nhảy lên làm choáng và giữ chân.
+- **Deep Tunnel.** Chui vào một hầm thì ra ở hầm được đánh dấu là lối ra.
+- **Không có nhà food:** trần food tăng bằng nghiên cứu Food Reserve ở Silk Works.
+
+| Nhà | Công dụng | Cần |
+|---|---|---|
+| Spider Nest, Spider Hold, Throne of the Spider King | Nhà chính ba cấp, 25 food, tự đẻ trứng | cấp 3 cần Altar |
+| Webbed Gold Mine | Đặt lên mỏ vàng | |
+| Altar of Azjol | Bốn tướng | |
+| Silk Works | Nhận gỗ, Food Reserve, càng, nọc, vỏ | |
+| Warrior Chambers | Mở Warrior, Webspinner | |
+| Deep Tunnel | Đường hầm, mở Jormungar | |
+| Webbed Mausoleum | Mở Carrion Fly, Bloodfang Glider, Acid Scarab | cấp 2 |
+| Hall of Seers | Mở Seer, Scarab Scholar | cấp 2 |
+| Beast Warren | Mở Broodmother, Swarm Behemoth | cấp 2, Warrior Chambers |
+| Vault of Relics | Cửa hàng | |
+
+| Lính Nerubian | Vai trò |
+|---|---|
+| Scarab Laborer | Thợ gỗ và xây nhà |
+| Brood Tender | Đào vàng, đẻ trứng, chữa thương |
+| Nerubian Warrior | Cận chiến rẻ, học lao tới |
+| Nerubian Webspinner | Bắn xa, tơ giữ chân |
+| Jormungar (cấp 2) | Pháo binh, không làm đau quân mình |
+| Carrion Fly | Hai con một trứng, săn không quân |
+| Scarab Scholar | Chữa thương, giải phép, thúc quân |
+| Nerubian Seer | Cấy ấu trùng, nhìn xa, nhốt linh hồn |
+| Broodmother (cấp 2) | Đứng đỡ đòn, làm yếu địch quanh mình |
+| Bloodfang Glider (cấp 2) | Bay, gây chảy máu |
+| Acid Scarab (cấp 3) | Công thành từ trên không |
+| Swarm Behemoth (cấp 3) | Thú lớn, chết thì nhện con bò ra |
+
+| Tướng Nerubian | Q | W | E | R |
+|---|---|---|---|---|
+| Akh'zerat, Scarab Devourer (Strength) | Gaping Wound | Blood Hunger | Carrion Feast | Ravenous Form |
+| Neth'ira, Brood Queen (Intelligence) | Host | Royal Clutch | Molt | Sea of Bile |
+| Zir'kahn, Grand Vizier (Intelligence) | Silken Pull | Mind-Eater Aura | Grave Frost | Heart of the Web |
+| Ysk'ara, Frostspinner (Agility) | Rime Breath | Ice Web | Chilling Venom | Whiteout |
+
+#### High Elf (50%): mạnh khi có mặt trời
+
+- **Blessing of the Sun.** Ban ngày lính elf thêm 15% máu và chịu ít hơn 12% sát thương. Ban đêm chỉ giữ được phúc lành khi đứng gần nguồn sáng.
+- **Nguồn sáng** do mình đem tới: Captive Sun của nhà chính cấp 2 (gọi tới bất cứ chỗ nào mình đang thấy), Sunstone mua ở cửa hàng, golem và tháp trữ nắng, phép Carry the Light của Priest.
+- **Light Meld.** Archer, Farstrider, Lynx Rider và Spellblade tàng hình được dưới nắng.
+- **Engineer**, tối đa hai người: mang gỗ gấp ba, là chỗ trả gỗ di động, và chỉ họ xây được tháp cùng rào phép.
+- **Sun Fury Tower** bắn mạnh gấp 2,5 lần vào ban ngày và gọi được một Sunlancer.
+
+| Nhà | Công dụng | Cần |
+|---|---|---|
+| Hall, Keep, Palace of the Sun | Nhà chính ba cấp; từ cấp 2 gọi Captive Sun | cấp 3 cần Altar |
+| Golden Vineyard | 8 food | |
+| Altar of Dawn | Bốn tướng | |
+| Sunguard Garrison | Swordsman, Archer, Farstrider, Lynx Rider | |
+| Goldenwood Mill | Nhận gỗ, rìu, tường | |
+| Sunsteel Forge | Vũ khí, giáp | |
+| Arcane Atelier | Ballista, Sunstone Golem, Spellblade | cấp 2, Forge |
+| Sanctum of the Sun | Priest, Adept, Spellbreaker | cấp 2 |
+| Hawk Spire | Sunhawk, Mana Wyrm | cấp 2, Mill |
+| Botanist's Garden | Cửa hàng, bán Sunstone | |
+| Guard Spire, Sky Fury Spire, Sun Fury Tower, Magic Barricade | Engineer xây: tháp bắn đất, tháp bắn không, tháp mặt trời, rào phép | Mill hoặc Forge |
+
+| Lính High Elf | Vai trò |
+|---|---|
+| Elven Artisan, Sunstone Engineer | Thợ, kỹ sư |
+| Silvermoon Swordsman | Cận chiến, giơ khiên chống tên và phép |
+| Silvermoon Archer | Bắn xa rẻ |
+| Farstrider (cấp 2) | Bắn xa khỏe hơn, gọi chim ưng |
+| Lynx Rider (cấp 2) | Kỵ binh nhanh, chí mạng |
+| Thalassian Ballista | Công thành |
+| Spellblade | Săn từng mục tiêu: giảm kháng phép, làm chậm, trói |
+| Sunstone Golem (cấp 3) | Đỡ đòn, phá nhà, cho ánh sáng |
+| Sunwell Priest | Hồi máu, giải phép, Carry the Light |
+| Arcane Adept | Làm chậm, tàng hình, biến cừu |
+| Silvermoon Spellbreaker | Miễn phép, cướp phép |
+| Sunhawk | Không quân, xích mục tiêu bay, làm chói tháp địch |
+| Mana Wyrm (cấp 3) | Không quân, mana đỡ đòn thay máu |
+
+| Tướng High Elf | Q | W | E | R |
+|---|---|---|---|---|
+| Ilvaren Emberlight, Pyromancer (Intelligence) | Fire Wall | Sunfire Elemental | Mantle of Flame | Sun Ray |
+| Daruun Brightedge, Sword Master (Strength) | Rush | Sandstorm | Fatal Strike | Swordstorm |
+| Quelorian Frostquill, Arcane Mage (Intelligence) | Frost Eruption | Arcane Disruption | Algid Aura | Arcane Phoenix |
+| Lysara Dawnfeather, Ranger Captain (Agility) | Nature's Blessing | Sunfire Arrows | Watcher's Aura | Multishot |
+
+Mọi tướng của ba tộc theo luật chung: Q/W/E 3 cấp, R 1 cấp.
+
+#### Model
+
+- Model Reforged (HD) được đổi sang dạng bản 1.31 đọc được. Chi tiết của các lớp nổi, bóng, kim loại và phát sáng được vẽ gộp vào một texture; số tam giác giảm mà giữ hình và khớp xương; phần màu phe được giữ. Unit và tướng 1.400 đến 19.100 tam giác, nhà 760 đến 36.900.
+- **Những gì map đó không có.** Nó mượn nhiều thứ thẳng từ bản game Reforged, máy này không có, nên các phần đó được ghép hoặc vẽ lại ở đây:
+  - Myrmidon, Slavemaster, Royal Guard dựng từ "Hero Naga Royal Guard" của VictorZ; Naj'entus và Coral Gardener từ "Naga lord" của Mr Ogre man; Siren và Lady Vashj từ "Queen Azshara" của Varendis.
+  - Snap Dragon và Dragon Turtle dựng từ con thằn lằn sấm trong map "Deadlands" có sẵn trên máy, thêm vây, mai và gai. Mur'gul dựng trên bộ xương của game với đầu lấy từ "Naga lord".
+  - Priest và Pyromancer dựng từ thân pháp sư trong map, Adept từ Spellbreaker, tướng Ranger từ Archer, Sunhawk từ phượng hoàng.
+  - Texture của kiếm sĩ, cung thủ và phần lớn bề mặt nhà High Elf được vẽ mới trên hình của map.
+- 14 nhà Naga giữ như bản trước, trừ Altar.
+
+#### Máy chơi
+
+Máy chơi được cả ba tộc, mỗi tộc ba kiểu quân, ba mức Easy / Normal / Insane.
+- **Naga** gọi nước tới chỗ đánh, xiềng địch yếu, lặn khi còn ít máu, phục kích.
+- **Nerubian** cho Tender vào nhà để đẻ trứng và bắn trả, chôn nhện ở lối vào, cấy ấu trùng. Trong 9 phút đầu quân của nó bị giữ ngang tầm các tộc khác, vì tộc này không phải chờ xây trại lính.
+- **High Elf** có hai kỹ sư lo tháp, gọi Captive Sun xuống chỗ đánh khi trời tối, thúc Priest đặt ánh sáng lên quân, làm chói tháp địch.
+
+#### Sandbox
+
+Năm altar của năm tộc mới đứng trong dãy nhà tướng. Menu có căn cứ của cả năm tộc và trang tướng riêng cho từng tộc. Căn cứ Nerubian và High Elf gọi từ menu nằm ở phía nam sân tập.
+
+#### Dung lượng
+
+Chín tộc làm map vượt mức 100 MB mà GitHub nhận, nên có thêm bước lưu gọn cuối cùng (`tight.py`): texture ở mức chi tiết mà màn hình không hiện được thì nén mạnh hơn, model bỏ số lẻ nhỏ hơn một điểm ảnh, vị trí cây làm tròn tới 1/16 đơn vị (không cây nào đổi ô chặn đường). So ảnh trước và sau không thấy khác. Mỗi map giờ khoảng 97 MiB, trước khi có ba tộc này là 64 MiB. Giới hạn là 100 MiB, nên muốn thêm một tộc nữa thì phải giảm texture trước.
+
+#### Sửa kèm
+
+- **Cổng của nhà Highborne** (nhà chính, Guard Barracks, Arcane Conclave, Hall of Champions): cánh cửa nằm trùng mặt với tường nên nhấp nháy hoặc bị che. Đã tách ra, giờ thấy rõ cửa.
+
+#### Đã kiểm tra offline
+
+- Script của 13 map và 9 file AI đều qua trình biên dịch; mọi model của ba tộc đúng cấu trúc game đọc, không thiếu texture hay biểu tượng nào.
+- Chạy thử từng phép và từng luật riêng của ba tộc trong trình mô phỏng: đúng như mô tả, không để sót hiệu ứng hay đối tượng nào.
+- Ván mô phỏng máy chơi cả năm tộc mới, có cả lúc bị đánh vào nhà, mất hết thợ, mất nhà, tướng gục: không lệnh nào bị từ chối, script không lỗi, sức quân các tộc ngang nhau ở cùng thời điểm.
+
+**Map thử** trong `AIWarDebug`, tộc đã chọn sẵn cho một máy địch; đặt Handicap cho mình để chơi tộc đó:
+
+| Map | Tộc | Lệnh riêng | Log |
+|---|---|---|---|
+| `(12)GreatRiver_NG2.w3x` | Naga (70%) | `-vtide` đổi con nước | `CustomMapData\AIWarNaga` |
+| `(12)GreatRiver_NB1.w3x` | Nerubian (60%) | `-vegg` đẻ trứng ngay | `CustomMapData\AIWarNerubians` |
+| `(12)GreatRiver_HE1.w3x` | High Elf (50%) | `-vnight` đổi ngày đêm | `CustomMapData\AIWarHighElves` |
+
+Lệnh chung: `-vall` đặt đủ nhà (`-vbirth`, `-vwork`, `-vdie` xem hoạt ảnh), `-varmy` gọi đủ unit và tướng (`-vdo attack` bảo cả đội đánh), `-vgold`, `-vfast`, `-vlvl 10`, `-vsee`, `-vgo` và `-vai` để xem máy.
+
+**Mã nguồn** (`_aiw_src`, xem `BUILD.md`): mỗi tộc có `xx_code.j` (luật chơi và phép), `xx_data.py` (số liệu), `xx_assets.py` (hình), với `xx` là `ng`, `nb`, `he`; các file `rf_*.py` đổi model Reforged; máy chơi nằm trong `ra_code.j` và `ra_data.py`. Model đã đổi được lưu trong `assets\naga`, `assets\nerubian`, `assets\highelf`, nên máy khác không cần thư mục tải về vẫn build được.
+
 ## 2026-12-24
 
 ### Tộc Highborne: mười nhà cũ được làm lại từ đầu, mỗi cấp một hình riêng

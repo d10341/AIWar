@@ -1,13 +1,17 @@
 //===========================================================================
-//  Computer players of the Void and the Highborne (ra_code.j; the tables come from ra_data.py)
-//  Blizzard's AI scripts know the stock halls, workers and buildings by name, so these two races get their economy
+//  Computer players of the Void, the Highborne, the Naga and the Nerubians (ra_code.j; the tables come from ra_data.py)
+//  Blizzard's AI scripts know the stock halls, workers and buildings by name, so these races get their economy
 //  from here: one player's turn every quarter second, each player about once a second.
-//  * RA_StartAI (in place of MeleeStartingAI): the stock races as before; Void / Highborne computers start the small
-//    void.ai / highborne.ai (gen_ai.py: hero and army only, no workers and no buildings) and this module
-//  * a turn: count everything once (RA_CountAll), then the race's plan (RA_PlanVoid / RA_PlanHigh) from the top. A step
+//  * RA_StartAI (in place of MeleeStartingAI): the stock races as before; computers of the new races start the small
+//    void.ai / highborne.ai / naga.ai / nerubian.ai (gen_ai.py: hero and army only, no workers and no buildings) and this
+//    module. RA_Race: 1 the Void, 2 the Highborne, 3 the Naga, 4 the Nerubians
+//  * a turn: count everything once (RA_CountAll), then the race's plan (RA_PlanVoid / High / Naga / Nerub) from the top. A step
 //    it cannot pay yet keeps its price back and the steps below only get what is left, so the important things come first
-//  * workers: RA_Workers (gold 5 to a mine, lumber, builders), RA_WoodStep (the Voidlings that eat trees)
-//  * heroes: RA_HeroTick learns, casts (the CH_ table, rows 27-34) and revives them
+//  * workers: RA_Workers (gold 5 to a mine, lumber, builders), RA_WoodStep (the Voidlings that eat trees), RA_Tenders (the
+//    Brood Tenders of the Nerubians: three to a mine, the others into their buildings)
+//  * heroes: RA_HeroTick learns, casts (the CH_ table, rows 27-42) and revives them
+//  * the spells of the units the game's own AI does not cast: RA_Spells, for the Naga RA_NagaMagic, for the Nerubians
+//    RA_NerubMagic
 //  * the army itself is moved by the team commander (AW_...) like every other computer's; RA_Clear takes it to the
 //    creeps on a gold mine the player wants while the commander has nothing for it
 //===========================================================================
@@ -34,6 +38,16 @@ endfunction
 
 function RA_Has takes integer id returns boolean
     return RA_D[LoadInteger(RA_HT, 1, id)] > 0
+endfunction
+
+// a building that stands on a gold mine
+function RA_OnMine takes integer id returns boolean
+    return id == 'uV23' or id == 'nN23'
+endfunction
+
+// does the race dig its gold from a building on the mine (else from a hall beside it)?
+function RA_Digs takes integer p returns boolean
+    return RA_Race[p] == 1 or RA_Race[p] == 4
 endfunction
 
 //---------------------------------------------------------------------------  tables
@@ -85,7 +99,7 @@ function RA_Ours takes unit u returns boolean
     return p < 12 and RA_Race[p] > 0
 endfunction
 
-// a building was begun: its builder's errand is over (a Naaru is free at once, a Servant stays until it stands)
+// a building was begun: its builder's errand is over (a Naaru is free at once, a Servant or a Slave stays until it stands)
 function RA_OnBegun takes nothing returns nothing
     local unit u = GetConstructingStructure()
     local integer p = GetPlayerId(GetOwningPlayer(u))
@@ -117,8 +131,8 @@ function RA_OnBegun takes nothing returns nothing
                 call SaveInteger(RA_HT, GetHandleId(RA_PdU[best]), 1, 0)
             endif
             set RA_PdU[best] = null
-            set RA_Bad[p * 128 + k] = 0
-            set RA_Spt[p * 128 + k] = 0
+            set RA_Bad[p * 256 + k] = 0
+            set RA_Spt[p * 256 + k] = 0
         endif
         call SaveReal(RA_HT, h, 10, RA_T)
         if RA_Debug then
@@ -135,7 +149,7 @@ function RA_OnBuilt takes nothing returns nothing
         call GroupRemoveUnit(RA_Cons, u)
         set w = LoadUnitHandle(RA_HT, GetHandleId(u), 8)
         if w != null and LoadInteger(RA_HT, GetHandleId(w), 1) == 3 then
-            // its Servant is free (a Naaru has long been at something else)
+            // its builder is free (a Naaru has long been at something else)
             call SaveInteger(RA_HT, GetHandleId(w), 1, 0)
         endif
         if RA_Debug then
@@ -166,8 +180,13 @@ function RA_OnMade takes nothing returns nothing
 endfunction
 
 function RA_OnTrained takes nothing returns nothing
-    if RA_Ours(GetTriggerUnit()) then
-        call SaveInteger(RA_HT, GetHandleId(GetTriggerUnit()), 4, 0)
+    if RA_Ours(GetTrainedUnit()) then
+        if GetUnitTypeId(GetTriggerUnit()) == 'nN25' or GetUnitTypeId(GetTriggerUnit()) == 0 then
+            // (an Egg Sac is gone when it has hatched)
+            call FlushChildHashtable(RA_HT, GetHandleId(GetTriggerUnit()))
+        else
+            call SaveInteger(RA_HT, GetHandleId(GetTriggerUnit()), 4, 0)
+        endif
         call FlushChildHashtable(RA_HT, GetHandleId(GetTrainedUnit()))
     endif
 endfunction
@@ -187,7 +206,7 @@ endfunction
 //---------------------------------------------------------------------------  counting
 // an order the game did not carry out: three in a row and the type waits a while
 function RA_Refused takes integer p, integer k, string why returns nothing
-    local integer z = p * 128 + k
+    local integer z = p * 256 + k
     set RA_Bad[z] = RA_Bad[z] + 1
     if RA_Debug then
         call RA_Log(p, GetObjectName(RA_Id[k]) + " " + why + " (" + I2S(RA_Bad[z]) + "), gold " + I2S(GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_GOLD)) + " lumber " + I2S(GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_LUMBER)) + " food " + I2S(GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_FOOD_USED)) + "/" + I2S(GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_FOOD_CAP)))
@@ -230,7 +249,12 @@ function RA_CountBuilding takes integer p, unit u, integer k, integer h returns 
     elseif b > 0 then
         set RA_C[b] = RA_C[b] + 1
         if RA_Kd[b] == 6 then
-            set RA_Techs = RA_Techs + 1
+            if RA_Fm[b] > 0 then
+                // a Food Reserve
+                set RA_Soon = RA_Soon + RA_Fm[b]
+            else
+                set RA_Techs = RA_Techs + 1
+            endif
         endif
     endif
     set RA_C[c] = RA_C[c] + 1
@@ -255,9 +279,9 @@ function RA_CountBuilding takes integer p, unit u, integer k, integer h returns 
         set RA_BB[RA_BN] = b
         set RA_BN = RA_BN + 1
         if b == 0 then
-            // idle: by class, and from 128 on by the very type
+            // idle: by class, and from 256 on by the very type
             set RA_Idle[c] = RA_Idle[c] + 1
-            set RA_Idle[k + 128] = RA_Idle[k + 128] + 1
+            set RA_Idle[k + 256] = RA_Idle[k + 256] + 1
         endif
     endif
 endfunction
@@ -276,11 +300,13 @@ function RA_CountAll takes integer p returns nothing
         set RA_C[i] = 0
         set RA_D[i] = 0
         set RA_Idle[i] = 0
-        set RA_Idle[i + 128] = 0
+        set RA_Idle[i + 256] = 0
         if RA_Kd[i] == 6 then
             set RA_C[i] = GetPlayerTechCount(Player(p), RA_Id[i], true)
             set RA_D[i] = RA_C[i]
-            set RA_Techs = RA_Techs + RA_C[i]
+            if RA_Fm[i] == 0 then
+                set RA_Techs = RA_Techs + RA_C[i]
+            endif
         endif
         set i = i + 1
     endloop
@@ -325,10 +351,15 @@ function RA_CountAll takes integer p returns nothing
                             set RA_WN = RA_WN + 1
                         endif
                     else
+                        if GetUnitTypeId(u) == 'nN02' and not IsUnitInGroup(u, RA_Work) then
+                            // a Brood Tender is no soldier
+                            call GroupAddUnit(RA_Work, u)
+                            call RemoveGuardPosition(u)
+                        endif
                         if not IsUnitInGroup(u, RA_Work) then
                             set RA_ArmyF = RA_ArmyF + RA_Fd[k]
                         endif
-                        if GetUnitTypeId(u) == 'uV02' and RA_VN < 80 then
+                        if (GetUnitTypeId(u) == 'uV02' or GetUnitTypeId(u) == 'nN02') and RA_VN < 80 then
                             set RA_VU[RA_VN] = u
                             set RA_VN = RA_VN + 1
                         endif
@@ -355,7 +386,7 @@ function RA_PendCheck takes integer p returns nothing
         exitwhen j > p * 4 + 3
         if RA_PdU[j] != null then
             set k = RA_PdK[j]
-            set z = p * 128 + k
+            set z = p * 256 + k
             set o = GetUnitCurrentOrder(RA_PdU[j])
             set why = null
             if not RA_Alive(RA_PdU[j]) then
@@ -368,7 +399,7 @@ function RA_PendCheck takes integer p returns nothing
                 set why = "was given up by the builder"
             endif
             if why != null then
-                if (RA_Gt[k] > 0 or RA_Id[k] == 'uV23') and CM_Dist(RA_PdX[j], RA_PdY[j], RA_HX[p], RA_HY[p]) > 2500.0 then
+                if (RA_Gt[k] > 0 or RA_OnMine(RA_Id[k])) and CM_Dist(RA_PdX[j], RA_PdY[j], RA_HX[p], RA_HY[p]) > 2500.0 then
                     // a new mine nobody gets to: the next one
                     set RA_XD[p] = CM_Dist(RA_PdX[j], RA_PdY[j], RA_HX[p], RA_HY[p]) + 1.0
                     if RA_Gt[k] > 0 then
@@ -466,7 +497,7 @@ function RA_SpotOk takes integer p, integer k, real x, real y returns boolean
             if q > 0 then
                 set t = I2R(RA_Sz[q])
             endif
-            if RA_Tight[p * 128 + k] then
+            if RA_Tight[p * 256 + k] then
                 set t = t - 32.0
             elseif s >= 128.0 or t >= 128.0 then
                 set t = t + 32.0
@@ -480,6 +511,14 @@ function RA_SpotOk takes integer p, integer k, real x, real y returns boolean
     return ok
 endfunction
 
+// the High Elves' Engineers raise the towers and nothing else: RA_Hands 0 = any other worker, 1 = an Engineer, 2 = whoever
+function RA_Fits takes integer i returns boolean
+    if GetUnitTypeId(RA_WU[i]) == 'hE02' then
+        return RA_Hands != 0
+    endif
+    return RA_Hands != 1
+endfunction
+
 // a worker to spare for a building at (x, y): an idle one, else from the lumber, else from the gold
 function RA_Builder takes real x, real y returns integer
     local integer i = 0
@@ -488,7 +527,7 @@ function RA_Builder takes real x, real y returns integer
     local real d
     loop
         exitwhen i >= RA_WN
-        if RA_WJ[i] < 3 and not IsUnitHidden(RA_WU[i]) then
+        if RA_WJ[i] < 3 and not IsUnitHidden(RA_WU[i]) and RA_Fits(i) then
             set d = CM_Dist(GetUnitX(RA_WU[i]), GetUnitY(RA_WU[i]), x, y)
             if RA_WJ[i] == 1 then
                 set d = d + 4000.0
@@ -544,13 +583,17 @@ function RA_Send takes integer p, integer k, integer i, real x, real y, unit m, 
 endfunction
 
 function RA_Build takes integer p, integer k returns boolean
-    local integer z = p * 128 + k
+    local integer z = p * 256 + k
     local integer c = RA_Spt[z]
     local integer i
     if RA_PN > RA_L or RA_Tries >= 8 then
         return false
     endif
+    if RA_Id[k] >= 'hE32' and RA_Id[k] <= 'hE37' then
+        set RA_Hands = 1
+    endif
     set i = RA_Builder(RA_HX[p], RA_HY[p])
+    set RA_Hands = 0
     if i < 0 then
         return false
     endif
@@ -611,7 +654,7 @@ endfunction
 function RA_Free takes integer k, boolean exact returns integer
     local integer i = 0
     // (counted by class - the first of a line of halls - or, for the next hall, by the type itself)
-    if (exact and RA_Idle[k + 128] == 0) or (not exact and RA_Idle[k] == 0) then
+    if (exact and RA_Idle[k + 256] == 0) or (not exact and RA_Idle[k] == 0) then
         return -1
     endif
     loop
@@ -652,7 +695,7 @@ function RA_Make takes integer p, integer k returns boolean
     endif
     set RA_BB[i] = k
     set RA_Idle[RA_Cl[RA_BK[i]]] = RA_Idle[RA_Cl[RA_BK[i]]] - 1
-    set RA_Idle[RA_BK[i] + 128] = RA_Idle[RA_BK[i] + 128] - 1
+    set RA_Idle[RA_BK[i] + 256] = RA_Idle[RA_BK[i] + 256] - 1
     set RA_FoodU = RA_FoodU + RA_Fd[k]
     return true
 endfunction
@@ -669,7 +712,7 @@ function RA_Want takes integer id, integer n returns nothing
     local integer g
     local integer l
     local integer more
-    if k == 0 or RA_C[k] >= n or RA_T < RA_Blk[RA_P * 128 + k] or not RA_Ready(k) then
+    if k == 0 or RA_C[k] >= n or RA_T < RA_Blk[RA_P * 256 + k] or not RA_Ready(k) then
         return
     endif
     if RA_Kd[k] != 4 and RA_Free(RA_Mk[k], RA_Kd[k] == 5) < 0 and RA_Gt[k] == 0 then
@@ -679,7 +722,7 @@ function RA_Want takes integer id, integer n returns nothing
     if RA_Fd[k] > 0 and RA_FoodU + RA_Fd[k] > RA_FoodC then
         return
     endif
-    if RA_Kd[k] == 6 and (RA_Save or RA_Techs * 8 > RA_ArmyF + 8 * RA_L) then
+    if RA_Kd[k] == 6 and RA_Fm[k] == 0 and (RA_Save or RA_Techs * 8 > RA_ArmyF + 8 * RA_L) then
         return
     endif
     loop
@@ -709,15 +752,15 @@ function RA_Want takes integer id, integer n returns nothing
         set RA_Go = RA_Go - g
         set RA_Lu = RA_Lu - l
         set RA_C[k] = RA_C[k] + 1
-        if RA_Kd[k] == 6 then
+        if RA_Kd[k] == 6 and RA_Fm[k] == 0 then
             set RA_Techs = RA_Techs + 1
         endif
         exitwhen RA_Kd[k] >= 4
     endloop
 endfunction
 
-// food ahead of need: another supply building (id) when the cap, with what is being built, is short of what the
-// player's buildings can train and the gold can pay in about a minute
+// food ahead of need: another supply building (id; the Nerubians' is a research, one level at a time) when the cap, with
+// what is being built, is short of what the player's buildings can train and the gold can pay in about a minute
 function RA_Supply takes integer id returns nothing
     local integer i = 0
     local integer need = 2 + RA_L
@@ -744,6 +787,10 @@ function RA_Supply takes integer id returns nothing
         // the first hero
         set need = need + 3
         set most = most + 3
+    elseif RA_Kd[RA_K(id)] == 6 then
+        // (a research starts later than a worker builds)
+        set need = need + 6 * RA_L
+        set most = most + 6 * RA_L
     endif
     set need = RA_FoodU + IMinBJ(need, most)
     if need > 300 then
@@ -775,7 +822,7 @@ function RA_Recruit takes integer p, integer want returns nothing
         loop
             exitwhen i >= n
             set k = RA_MixK[m + i]
-            if k > 0 and RA_Idle[RA_Mk[k]] > 0 and RA_T >= RA_Blk[p * 128 + k] and RA_Ready(k) then
+            if k > 0 and RA_Idle[RA_Mk[k]] > 0 and RA_T >= RA_Blk[p * 256 + k] and RA_Ready(k) then
                 set s = I2R((RA_C[k] + 1) * RA_Fd[k]) / I2R(RA_MixW[m + i])
                 // short of lumber alone: take what needs less of it
                 if s < bs and not (RA_Lm[k] > 0 and RA_Lu < RA_Lm[k] and RA_Go >= RA_Gd[k] + 100) then
@@ -798,7 +845,7 @@ function RA_Recruit takes integer p, integer want returns nothing
 endfunction
 
 //---------------------------------------------------------------------------  workers
-// the player's gold: the Void's finished siphons, the mines next to the Highborne's finished halls
+// the player's gold: the Void's finished siphons, the mines next to the finished halls of the others
 function RA_Unsafe takes integer p, unit m returns boolean
     local integer h = GetHandleId(m)
     if CM_Dist(GetUnitX(m), GetUnitY(m), RA_HX[p], RA_HY[p]) < 2500.0 then
@@ -826,9 +873,9 @@ function RA_FindMines takes integer p returns nothing
     loop
         exitwhen i >= RA_BN
         set m = null
-        if RA_Race[p] == 1 then
+        if RA_Digs(p) then
             // (an empty one falls down by itself, so a standing one has gold)
-            if GetUnitTypeId(RA_BU[i]) == 'uV23' then
+            if RA_OnMine(GetUnitTypeId(RA_BU[i])) then
                 set m = RA_BU[i]
             endif
         elseif RA_Gt[RA_BK[i]] > 0 then
@@ -855,7 +902,7 @@ function RA_FindMines takes integer p returns nothing
                 endif
             endif
         endif
-        if m != null and GetUnitTypeId(m) != 0 and (RA_Race[p] == 1 or GetResourceAmount(m) > 0) and RA_MN < 8 then
+        if m != null and GetUnitTypeId(m) != 0 and (RA_Digs(p) or GetResourceAmount(m) > 0) and RA_MN < 8 then
             if RA_Unsafe(p, m) then
                 set RA_MD = RA_MD + 1
             else
@@ -963,7 +1010,7 @@ function RA_Workers takes integer p returns nothing
             set j = 0
             loop
                 exitwhen j >= RA_KN or ok
-                if RA_Race[p] == 2 and LoadUnitHandle(RA_HT, GetHandleId(RA_KU[j]), 8) == u then
+                if RA_Race[p] != 1 and LoadUnitHandle(RA_HT, GetHandleId(RA_KU[j]), 8) == u then
                     set ok = true
                 endif
                 set j = j + 1
@@ -1020,11 +1067,11 @@ function RA_Workers takes integer p returns nothing
                 exitwhen m >= RA_MN or RA_MW[m] < 5
                 set m = m + 1
             endloop
-            if m < RA_MN then
+            if m < RA_MN and RA_Race[p] != 4 and GetUnitTypeId(u) != 'hE02' then
                 set RA_WJ[i] = 1
                 set RA_MW[m] = RA_MW[m] + 1
                 call RA_ToMine(p, u, RA_MU[m])
-            elseif RA_WJ[i] == 0 and RA_Race[p] == 2 then
+            elseif RA_WJ[i] == 0 and RA_Race[p] != 1 then
                 set RA_WJ[i] = 2
                 call SaveInteger(RA_HT, GetHandleId(u), 1, 2)
                 call RA_ToTree(u)
@@ -1093,6 +1140,132 @@ function RA_WoodStep takes integer p returns nothing
     endloop
 endfunction
 
+// the Brood Tenders (RA_VU): three dig at each mine, one more goes into the hall and, later, into the other buildings she
+// can rule from. Jobs (key 1): 1 digging, 7 on the way into a building. Runs after RA_Workers (RA_Dig)
+function RA_Tenders takes integer p returns nothing
+    local integer i = 0
+    local integer j
+    local integer h
+    local integer m
+    local integer job
+    local real since
+    local unit u
+    loop
+        exitwhen i >= RA_VN
+        set u = RA_VU[i]
+        set h = GetHandleId(u)
+        set job = LoadInteger(RA_HT, h, 1)
+        set since = RA_T - LoadReal(RA_HT, h, 3)
+        if IsUnitLoaded(u) then
+            call SaveInteger(RA_HT, h, 1, 0)
+        elseif job == 1 then
+            set m = 0
+            loop
+                exitwhen m >= RA_MN or RA_MU[m] == LoadUnitHandle(RA_HT, h, 2)
+                set m = m + 1
+            endloop
+            if m >= RA_MN or RA_MW[m] >= 3 then
+                call SaveInteger(RA_HT, h, 1, 0)
+                if m >= RA_MN and since > 2.0 and CM_Dist(GetUnitX(u), GetUnitY(u), RA_HX[p], RA_HY[p]) > 1500.0 then
+                    // that mine is empty, lost or not safe
+                    call IssuePointOrder(u, "move", RA_HX[p], RA_HY[p] - 300.0)
+                endif
+            else
+                set RA_MW[m] = RA_MW[m] + 1
+                if GetUnitCurrentOrder(u) == 0 and since > 3.0 and (RA_Dig[p] == 0 or since > 25.0 or CM_Dist(GetUnitX(u), GetUnitY(u), GetUnitX(RA_MU[m]), GetUnitY(RA_MU[m])) > 420.0) then
+                    call RA_Thrash(p, u)
+                    call SaveInteger(RA_HT, h, 15, LoadInteger(RA_HT, h, 15) + 1)
+                    call RA_ToMine(p, u, RA_MU[m])
+                endif
+            endif
+        elseif job == 7 and since > 12.0 then
+            // she did not get in
+            call SaveInteger(RA_HT, h, 1, 0)
+            call SaveReal(RA_HT, h, 21, RA_T + 30.0)
+        endif
+        set i = i + 1
+    endloop
+    set i = 0
+    loop
+        exitwhen i >= RA_VN
+        set u = RA_VU[i]
+        set h = GetHandleId(u)
+        if not IsUnitLoaded(u) and LoadInteger(RA_HT, h, 1) == 0 then
+            set m = 0
+            loop
+                exitwhen m >= RA_MN or RA_MW[m] < 3
+                set m = m + 1
+            endloop
+            if m < RA_MN then
+                set RA_MW[m] = RA_MW[m] + 1
+                call RA_ToMine(p, u, RA_MU[m])
+            elseif RA_T >= LoadReal(RA_HT, h, 21) and CM_Dist(GetUnitX(u), GetUnitY(u), RA_HX[p], RA_HY[p]) < 2500.0 then
+                // a building nobody rules from; one that has just been asked is left alone
+                set j = 0
+                loop
+                    exitwhen j >= RA_BN
+                    if NB_Rules(GetUnitTypeId(RA_BU[j])) and NB_Ruler(RA_BU[j]) == null and RA_T >= LoadReal(RA_HT, GetHandleId(RA_BU[j]), 21) then
+                        call SaveReal(RA_HT, GetHandleId(RA_BU[j]), 21, RA_T + 14.0)
+                        call SaveInteger(RA_HT, h, 1, 7)
+                        call SaveReal(RA_HT, h, 3, RA_T)
+                        call IssueTargetOrderById(u, 851971, RA_BU[j])
+                        set j = RA_BN
+                    endif
+                    set j = j + 1
+                endloop
+            endif
+        endif
+        set i = i + 1
+    endloop
+    set u = null
+endfunction
+
+// Egg Sacs for gold: as many free ones as the gold can fill (a Tender of the player has to be alive)
+function RA_Sacs takes integer p, integer food returns nothing
+    local integer k = RA_K('nN25')
+    local integer n = RA_Idle[k]
+    local integer want = IMinBJ(3 + RA_L, 1 + RA_Go / 220)
+    local integer price = NB_Price(Player(p))
+    if RA_VN == 0 or RA_FoodU >= food or RA_FoodU + 2 > RA_FoodC then
+        return
+    endif
+    loop
+        exitwhen n >= want or RA_Go < price + 125
+        exitwhen NB_Hoard(Player(p), 1) == 0
+        call SetPlayerState(Player(p), PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_GOLD) - price)
+        set RA_Go = RA_Go - price
+        set n = n + 1
+    endloop
+endfunction
+
+// Trapdoor Spiders on the ways into the base: now and then a Laborer buries one
+function RA_Bury takes integer p returns nothing
+    local integer i = 0
+    local real a
+    local real d
+    local real x
+    local real y
+    if RA_L == 0 or RA_T < RA_TrapT[p] or not RA_Has('nN26') then
+        return
+    endif
+    set RA_TrapT[p] = RA_T + 45.0 - 10.0 * I2R(RA_L)
+    loop
+        exitwhen i >= RA_WN
+        if RA_WJ[i] == 2 and not IsUnitHidden(RA_WU[i]) and BlzGetUnitAbilityCooldownRemaining(RA_WU[i], 'AQtr') <= 0.0 and CM_Dist(GetUnitX(RA_WU[i]), GetUnitY(RA_WU[i]), RA_HX[p], RA_HY[p]) < 2200.0 then
+            // where the enemies come from: the side of the middle of the map
+            set a = Atan2(-RA_HY[p], -RA_HX[p]) + GetRandomReal(-0.8, 0.8)
+            set d = GetRandomReal(1000.0, 1700.0)
+            set x = RA_HX[p] + d * Cos(a)
+            set y = RA_HY[p] + d * Sin(a)
+            if not IsTerrainPathable(x, y, PATHING_TYPE_WALKABILITY) and IssuePointOrder(RA_WU[i], "stasistrap", x, y) then
+                call SaveReal(RA_HT, GetHandleId(RA_WU[i]), 3, RA_T)
+            endif
+            return
+        endif
+        set i = i + 1
+    endloop
+endfunction
+
 // a damaged building at peace gets a worker to mend it (one at a time, two for an Insane player)
 function RA_Mend takes integer p returns nothing
     local integer i = 0
@@ -1114,10 +1287,13 @@ function RA_Mend takes integer p returns nothing
     loop
         exitwhen i >= RA_BN or busy > RA_L / 2
         set b = RA_BU[i]
-        if GetWidgetLife(b) < 0.8 * GetUnitState(b, UNIT_STATE_MAX_LIFE) and RA_T >= LoadReal(RA_HT, GetHandleId(b), 11) then
+        // (an Egg Sac mends itself, and hatches soon)
+        if GetUnitTypeId(b) != 'nN25' and GetWidgetLife(b) < 0.8 * GetUnitState(b, UNIT_STATE_MAX_LIFE) and RA_T >= LoadReal(RA_HT, GetHandleId(b), 11) then
             call SaveReal(RA_HT, GetHandleId(b), 11, RA_T + 25.0)
             if CM_EnemyPow(TeamOf(p), GetUnitX(b), GetUnitY(b), 1400.0) <= 0.0 then
+                set RA_Hands = 2
                 set w = RA_Builder(GetUnitX(b), GetUnitY(b))
+                set RA_Hands = 0
                 if w >= 0 and RA_WJ[w] != 4 then
                     set RA_WJ[w] = 4
                     call SaveInteger(RA_HT, GetHandleId(RA_WU[w]), 1, 4)
@@ -1137,7 +1313,7 @@ function RA_Mend takes integer p returns nothing
     set b = null
 endfunction
 
-// Highborne buildings somebody has to raise: when the walls stop growing a Servant goes (back) to them
+// buildings somebody has to raise (not the Void's): when the walls stop growing a worker goes (back) to them
 function RA_Sites takes integer p returns nothing
     local integer i = 0
     local integer h
@@ -1153,7 +1329,9 @@ function RA_Sites takes integer p returns nothing
                 set b = LoadUnitHandle(RA_HT, h, 8)
                 if not RA_Alive(b) then
                     set b = null
+                    set RA_Hands = 2
                     set w = RA_Builder(GetUnitX(u), GetUnitY(u))
+                    set RA_Hands = 0
                     if w >= 0 then
                         set b = RA_WU[w]
                         set RA_WJ[w] = 3
@@ -1164,7 +1342,7 @@ function RA_Sites takes integer p returns nothing
                     call SaveInteger(RA_HT, GetHandleId(b), 1, 3)
                     call IssueTargetOrder(b, "repair", u)
                     if RA_Debug then
-                        call RA_Log(p, "sends a Servant to " + GetUnitName(u))
+                        call RA_Log(p, "sends a worker to " + GetUnitName(u))
                     endif
                 endif
             endif
@@ -1208,7 +1386,7 @@ function RA_Taken takes integer p, unit m returns boolean
     local unit u
     loop
         exitwhen j > p * 4 + 3
-        if RA_PdU[j] != null and (RA_Gt[RA_PdK[j]] > 0 or RA_Id[RA_PdK[j]] == 'uV23') and CM_Dist(RA_PdX[j], RA_PdY[j], GetUnitX(m), GetUnitY(m)) < 1500.0 then
+        if RA_PdU[j] != null and (RA_Gt[RA_PdK[j]] > 0 or RA_OnMine(RA_Id[RA_PdK[j]])) and CM_Dist(RA_PdX[j], RA_PdY[j], GetUnitX(m), GetUnitY(m)) < 1500.0 then
             return true
         endif
         set j = j + 1
@@ -1221,7 +1399,7 @@ function RA_Taken takes integer p, unit m returns boolean
         if GetPlayerId(GetOwningPlayer(u)) < 12 and IsUnitType(u, UNIT_TYPE_STRUCTURE) and GetWidgetLife(u) > 0.405 then
             // (an own tower or supply building near it does no harm)
             set id = GetUnitTypeId(u)
-            if GetOwningPlayer(u) != Player(p) or id == 'uV23' or RA_Gt[RA_K(id)] > 0 then
+            if GetOwningPlayer(u) != Player(p) or RA_OnMine(id) or RA_Gt[RA_K(id)] > 0 then
                 set taken = true
             endif
         endif
@@ -1289,7 +1467,7 @@ function RA_Clear takes integer p, real camp returns nothing
     call GroupClear(RA_G2)
 endfunction
 
-// another gold mine: the Void raises a siphon on it, the Highborne a hall beside it
+// another gold mine: the Void and the Nerubians build on it, the others raise a hall beside it
 function RA_Grow takes integer p, integer mines returns nothing
     local integer k = RA_K('uV23')
     local integer i = 0
@@ -1303,10 +1481,16 @@ function RA_Grow takes integer p, integer mines returns nothing
     local real camp
     if RA_Race[p] == 2 then
         set k = RA_K('hB20')
+    elseif RA_Race[p] == 3 then
+        set k = RA_K('nG20')
+    elseif RA_Race[p] == 5 then
+        set k = RA_K('hE20')
+    elseif RA_Race[p] == 4 then
+        set k = RA_K('nN23')
     endif
     // what is being built already counts
     set i = RA_C[k] - RA_D[k]
-    if RA_MN + RA_MD + i >= mines or RA_T < RA_Blk[p * 128 + k] then
+    if RA_MN + RA_MD + i >= mines or RA_T < RA_Blk[p * 256 + k] then
         return
     endif
     set m = RA_XM[p]
@@ -1406,7 +1590,7 @@ function RA_Grow takes integer p, integer mines returns nothing
         endif
     endif
     if w >= 0 then
-        if RA_Race[p] == 1 then
+        if RA_Digs(p) then
             if RA_Send(p, k, w, x, y, m, 0) then
                 set RA_XM[p] = null
                 set RA_XT[p] = RA_T + 10.0
@@ -1662,6 +1846,541 @@ function RA_Spells takes integer p returns nothing
     set near = null
 endfunction
 
+// The Naga's units and Queen Azshara: the sea called up where they fight, bubbles and shields for friends, an Old One
+// against the spells of a hero, minds held, enemies lifted, netted, shackled; the Tidestone where the army (or the base)
+// is hard pressed. A unit looks round every four seconds, a few of them each turn
+function RA_NagaMagic takes integer p returns nothing
+    local player me = Player(p)
+    local unit u
+    local unit v
+    local unit near
+    local unit big
+    local unit weak
+    local unit mind
+    local unit hurt
+    local integer id
+    local integer h
+    local integer foes
+    local integer auto
+    local integer looks = 0
+    local integer st = GetPlayerTechCount(me, 'RG05', true)
+    local integer ft = GetPlayerTechCount(me, 'RG06', true)
+    local integer gt = GetPlayerTechCount(me, 'RG14', true)
+    local boolean nets = GetPlayerTechCount(me, 'RG08', true) > 0
+    local boolean lash = GetPlayerTechCount(me, 'RG09', true) > 0
+    local boolean deep = GetPlayerTechCount(me, 'RG18', true) > 0
+    local boolean wash = GetPlayerTechCount(me, 'RG19', true) > 0
+    local boolean chain = NG_SlavesOf(me) < 2 * HL_Allowed(p)
+    local boolean ready
+    local boolean plain
+    local real mana
+    local real x
+    local real y
+    local real d
+    local real nd
+    local real bl
+    local real wl
+    local real ml
+    local real hl
+    call GroupEnumUnitsOfPlayer(RA_G, me, null)
+    loop
+        set u = FirstOfGroup(RA_G)
+        exitwhen u == null or looks >= 12
+        call GroupRemoveUnit(RA_G, u)
+        set id = GetUnitTypeId(u)
+        set h = GetHandleId(u)
+        // the spells that cast themselves (one a unit: the last switched on)
+        set auto = LoadInteger(RA_HT, h, 16)
+        if id == 'nG06' then
+            if st > 0 and auto < 2 then
+                call SaveInteger(RA_HT, h, 16, 2)
+                call IssueImmediateOrder(u, "frostarmoron")
+            elseif auto == 0 then
+                call SaveInteger(RA_HT, h, 16, 1)
+                call IssueImmediateOrder(u, "parasiteon")
+            endif
+        elseif auto == 0 then
+            if id == 'nG03' then
+                call SaveInteger(RA_HT, h, 16, 1)
+                call IssueImmediateOrder(u, "innerfireon")
+            elseif id == 'nG07' and ft > 0 then
+                call SaveInteger(RA_HT, h, 16, 1)
+                call IssueImmediateOrder(u, "curseon")
+            elseif id == 'nG08' and lash then
+                call SaveInteger(RA_HT, h, 16, 1)
+                call IssueImmediateOrder(u, "bloodluston")
+            elseif id == 'nG11' and wash then
+                call SaveInteger(RA_HT, h, 16, 1)
+                call IssueImmediateOrder(u, "autodispelon")
+            endif
+        endif
+        if id == 'nG08' and not LoadBoolean(RA_HT, h, 20) and RA_T >= LoadReal(RA_HT, h, 19) then
+            // the game's own AI would try the shackles on units that are not weakened, be stopped (NG_OnChannel) and do
+            // nothing else: the spell is locked but for the seconds after an order below
+            call SaveBoolean(RA_HT, h, 20, true)
+            call BlzUnitDisableAbility(u, 'AGsh', true, false)
+        endif
+        set ready = false
+        set mana = GetUnitState(u, UNIT_STATE_MANA)
+        if ((id < 'nG03' or id > 'nG22') and id != 'HG02') or GetWidgetLife(u) <= 0.405 or RA_T < LoadReal(RA_HT, h, 19) then
+            // nothing to cast, or it has just looked
+        elseif id == 'nG22' then
+            set ready = BlzGetUnitAbilityCooldownRemaining(u, 'AGgt') <= 0.0
+        elseif not CM_Free(u) then
+            // busy with an order of the commander
+        elseif id == 'HG02' then
+            set ready = GetUnitAbilityLevel(u, 'AGa1') > 0 and mana >= 110.0 and BlzGetUnitAbilityCooldownRemaining(u, 'AGa1') <= 0.0
+        elseif id == 'nG03' then
+            set ready = (gt >= 1 and mana >= 100.0 and BlzGetUnitAbilityCooldownRemaining(u, 'AGes') <= 0.0) or (gt >= 2 and mana >= 200.0 and BlzGetUnitAbilityCooldownRemaining(u, 'AGse') <= 0.0)
+        elseif id == 'nG04' then
+            set ready = nets and BlzGetUnitAbilityCooldownRemaining(u, 'AGen') <= 0.0
+        elseif id == 'nG06' then
+            set ready = mana >= 75.0
+        elseif id == 'nG07' then
+            set ready = ft >= 2 and mana >= 80.0 and GetUnitCurrentOrder(u) != NG_OrdHold and BlzGetUnitAbilityCooldownRemaining(u, 'AGhy') <= 0.0
+        elseif id == 'nG08' then
+            set ready = chain and mana >= 120.0 and BlzGetUnitAbilityCooldownRemaining(u, 'AGsh') <= 0.0
+        elseif id == 'nG09' then
+            set ready = (mana >= 100.0 and BlzGetUnitAbilityCooldownRemaining(u, 'AGcw') <= 0.0) or (deep and mana >= 150.0 and BlzGetUnitAbilityCooldownRemaining(u, 'AGel') <= 0.0)
+        endif
+        if ready then
+            set looks = looks + 1
+            call SaveReal(RA_HT, h, 19, RA_T + 4.0)
+            set x = GetUnitX(u)
+            set y = GetUnitY(u)
+            if id == 'nG22' then
+                // where the army fights far from home, else on a raid of the base
+                set x = RA_HX[p]
+                set y = RA_HY[p]
+                set foes = 0
+                if awGrp[p] >= 0 and awGSt[awGrp[p]] == 2 then
+                    set foes = BZ_Foes(me, awGCX[awGrp[p]], awGCY[awGrp[p]], 900.0)
+                endif
+                if foes < 4 then
+                    set foes = BZ_Foes(me, x, y, 1500.0)
+                endif
+                if foes >= 4 then
+                    // on the one in the middle of the list: among them, not at the edge
+                    set v = BZ_A[foes / 2]
+                    if IssuePointOrder(u, "volcano", GetUnitX(v), GetUnitY(v)) and RA_Debug then
+                        call RA_Log(p, "the Tidestone against " + I2S(foes) + " enemies at " + I2S(R2I(GetUnitX(v))) + "," + I2S(R2I(GetUnitY(v))))
+                    endif
+                endif
+            else
+                // near the nearest enemy, big the greatest, weak one for the shackles, mind one to hold, hurt the friend worst off
+                set near = null
+                set big = null
+                set weak = null
+                set mind = null
+                set hurt = null
+                set foes = 0
+                set nd = 1000000.0
+                set bl = 0.0
+                set wl = 0.0
+                set ml = 1.0
+                set hl = 0.7
+                call GroupEnumUnitsInRange(RA_G2, x, y, 800.0, null)
+                loop
+                    set v = FirstOfGroup(RA_G2)
+                    exitwhen v == null
+                    call GroupRemoveUnit(RA_G2, v)
+                    if GetWidgetLife(v) > 0.405 and not IsUnitType(v, UNIT_TYPE_STRUCTURE) and GetUnitAbilityLevel(v, 'Aloc') == 0 and not IsUnitHidden(v) then
+                        if IsUnitEnemy(v, me) then
+                            if GetOwningPlayer(v) != Player(PLAYER_NEUTRAL_PASSIVE) and IsUnitVisible(v, me) then
+                                set foes = foes + 1
+                                set d = CM_Dist(x, y, GetUnitX(v), GetUnitY(v))
+                                if d < nd then
+                                    set nd = d
+                                    set near = v
+                                endif
+                                set plain = not IsUnitType(v, UNIT_TYPE_MAGIC_IMMUNE) and not IsUnitType(v, UNIT_TYPE_MECHANICAL)
+                                set d = I2R(GetUnitLevel(v))
+                                if IsUnitType(v, UNIT_TYPE_HERO) then
+                                    set d = d + 100.0
+                                endif
+                                if d > bl and plain then
+                                    set bl = d
+                                    set big = v
+                                endif
+                                if plain and d <= 5.0 and not IsUnitType(v, UNIT_TYPE_PEON) then
+                                    if d > ml then
+                                        set ml = d
+                                        set mind = v
+                                    endif
+                                    if d > wl and not IsUnitType(v, UNIT_TYPE_SUMMONED) and GetWidgetLife(v) < 0.48 * GetUnitState(v, UNIT_STATE_MAX_LIFE) then
+                                        set wl = d
+                                        set weak = v
+                                    endif
+                                endif
+                            endif
+                        elseif IsUnitAlly(v, me) and GetWidgetLife(v) < hl * GetUnitState(v, UNIT_STATE_MAX_LIFE) then
+                            set hl = GetWidgetLife(v) / GetUnitState(v, UNIT_STATE_MAX_LIFE)
+                            set hurt = v
+                        endif
+                    endif
+                endloop
+                if near == null then
+                    // no fight here
+                elseif id == 'HG02' then
+                    if hurt != null then
+                        call IssuePointOrder(u, "rainoffire", GetUnitX(hurt), GetUnitY(hurt))
+                    endif
+                elseif id == 'nG03' then
+                    if gt >= 2 and bl >= 100.0 and mana >= 200.0 and RA_T >= RA_EyeT[p] and BlzGetUnitAbilityCooldownRemaining(u, 'AGse') <= 0.0 then
+                        // half way to the hero whose spells it is to eat; one a player at a time
+                        if IssuePointOrder(u, "stasistrap", (x + GetUnitX(big)) * 0.5, (y + GetUnitY(big)) * 0.5) then
+                            set RA_EyeT[p] = RA_T + 14.0
+                        endif
+                    elseif hurt != null and BlzGetUnitAbilityCooldownRemaining(u, 'AGes') <= 0.0 and mana >= 100.0 then
+                        call IssueTargetOrder(u, "antimagicshell", hurt)
+                    endif
+                elseif id == 'nG04' then
+                    if IsUnitType(near, UNIT_TYPE_FLYING) then
+                        call IssueTargetOrder(u, "ensnare", near)
+                    elseif bl >= 100.0 then
+                        call IssueTargetOrder(u, "ensnare", big)
+                    endif
+                elseif id == 'nG06' then
+                    if GetUnitAbilityLevel(u, 'BHG1') == 0 and foes >= 2 and RA_T >= RA_PoolT[p] and BlzGetUnitAbilityCooldownRemaining(u, 'AGtp') <= 0.0 then
+                        // half way to the enemy: both sides stand in it
+                        if IssuePointOrder(u, "rainofchaos", (x + GetUnitX(near)) * 0.5, (y + GetUnitY(near)) * 0.5) then
+                            set RA_PoolT[p] = RA_T + 6.0
+                        endif
+                    elseif st >= 2 and big != null and foes >= 3 and mana >= 100.0 and not IsUnitType(big, UNIT_TYPE_FLYING) and BlzGetUnitAbilityCooldownRemaining(u, 'AGgy') <= 0.0 then
+                        call IssueTargetOrder(u, "cyclone", big)
+                    elseif st >= 1 and mind != null and GetUnitAbilityLevel(mind, 'BNpa') == 0 then
+                        // (her Ice Armor casts itself then, the parasites do not)
+                        call IssueTargetOrder(u, "parasite", mind)
+                    endif
+                elseif id == 'nG07' then
+                    if mind != null and foes >= 2 then
+                        call IssueTargetOrder(u, "doom", mind)
+                    endif
+                elseif id == 'nG08' then
+                    if weak != null then
+                        call SaveBoolean(RA_HT, h, 20, false)
+                        call BlzUnitDisableAbility(u, 'AGsh', false, false)
+                        if IssueTargetOrder(u, "charm", weak) then
+                            // one at a time: the next turn counts again
+                            set chain = false
+                        endif
+                    endif
+                elseif id == 'nG09' then
+                    if deep and mana >= 150.0 and BlzGetUnitAbilityCooldownRemaining(u, 'AGel') <= 0.0 then
+                        call IssueImmediateOrder(u, "waterelemental")
+                    elseif foes >= 2 and nd <= 600.0 and BlzGetUnitAbilityCooldownRemaining(u, 'AGcw') <= 0.0 then
+                        call IssuePointOrder(u, "carrionswarm", GetUnitX(near), GetUnitY(near))
+                    endif
+                endif
+            endif
+        endif
+    endloop
+    call GroupClear(RA_G)
+    set me = null
+    set u = null
+    set v = null
+    set near = null
+    set big = null
+    set weak = null
+    set mind = null
+    set hurt = null
+endfunction
+
+// what is around a unit: RA_Foes enemies, RA_Near the nearest (RA_NearD away), RA_Big the greatest that a spell can hold
+// (RA_BigL: its level, heroes + 100), RA_Hurt the friend worst off, if below 70% (not the unit itself)
+function RA_Look takes player me, unit u, real r returns nothing
+    local unit v
+    local real d
+    local real hl = 0.7
+    set RA_Near = null
+    set RA_Big = null
+    set RA_Hurt = null
+    set RA_Foes = 0
+    set RA_NearD = 1000000.0
+    set RA_BigL = 0.0
+    call GroupEnumUnitsInRange(RA_G2, GetUnitX(u), GetUnitY(u), r, null)
+    loop
+        set v = FirstOfGroup(RA_G2)
+        exitwhen v == null
+        call GroupRemoveUnit(RA_G2, v)
+        if GetWidgetLife(v) > 0.405 and v != u and not IsUnitType(v, UNIT_TYPE_STRUCTURE) and GetUnitAbilityLevel(v, 'Aloc') == 0 and not IsUnitHidden(v) then
+            if IsUnitEnemy(v, me) then
+                if GetOwningPlayer(v) != Player(PLAYER_NEUTRAL_PASSIVE) and IsUnitVisible(v, me) then
+                    set RA_Foes = RA_Foes + 1
+                    set d = CM_Dist(GetUnitX(u), GetUnitY(u), GetUnitX(v), GetUnitY(v))
+                    if d < RA_NearD then
+                        set RA_NearD = d
+                        set RA_Near = v
+                    endif
+                    if not IsUnitType(v, UNIT_TYPE_MAGIC_IMMUNE) and not IsUnitType(v, UNIT_TYPE_MECHANICAL) then
+                        set d = I2R(GetUnitLevel(v))
+                        if IsUnitType(v, UNIT_TYPE_HERO) then
+                            set d = d + 100.0
+                        endif
+                        if d > RA_BigL then
+                            set RA_BigL = d
+                            set RA_Big = v
+                        endif
+                    endif
+                endif
+            elseif IsUnitAlly(v, me) and not IsUnitType(v, UNIT_TYPE_MECHANICAL) and GetWidgetLife(v) < hl * GetUnitState(v, UNIT_STATE_MAX_LIFE) then
+                set hl = GetWidgetLife(v) / GetUnitState(v, UNIT_STATE_MAX_LIFE)
+                set RA_Hurt = v
+            endif
+        endif
+    endloop
+endfunction
+
+// The Nerubians' units: Warriors that rush, Tenders that feed the wounded, souls shut in silk, bile poured out, hisses; the
+// Grand Vizier pulls friends out of a fight and enemy heroes into it
+function RA_NerubMagic takes integer p returns nothing
+    local player me = Player(p)
+    local unit u
+    local integer id
+    local integer h
+    local integer auto
+    local integer looks = 0
+    local boolean rush = GetPlayerTechCount(me, 'RQ08', true) > 0
+    local boolean gush = GetPlayerTechCount(me, 'RQ13', true) > 0
+    local integer seer = GetPlayerTechCount(me, 'RQ15', true)
+    local integer wise = GetPlayerTechCount(me, 'RQ14', true)
+    local boolean ready
+    local real mana
+    call GroupEnumUnitsOfPlayer(RA_G, me, null)
+    loop
+        set u = FirstOfGroup(RA_G)
+        exitwhen u == null or looks >= 12
+        call GroupRemoveUnit(RA_G, u)
+        set id = GetUnitTypeId(u)
+        if ((id >= 'nN02' and id <= 'nN11') or id == 'HN03') and GetWidgetLife(u) > 0.405 and not IsUnitHidden(u) then
+            set h = GetHandleId(u)
+            // the spells that cast themselves (one a unit: the last switched on); once they know how, every second Scholar
+            // quickens instead of healing
+            set auto = LoadInteger(RA_HT, h, 16)
+            if id == 'nN08' and auto == 0 then
+                call SaveInteger(RA_HT, h, 16, 1)
+                call IssueImmediateOrder(u, "parasiteon")
+            elseif id == 'nN07' and auto < 2 and wise >= 2 and ModuloInteger(h, 2) == 0 then
+                call SaveInteger(RA_HT, h, 16, 2)
+                call IssueImmediateOrder(u, "bloodluston")
+            elseif id == 'nN07' and auto == 0 then
+                call SaveInteger(RA_HT, h, 16, 1)
+                call IssueImmediateOrder(u, "healon")
+            endif
+            set mana = GetUnitState(u, UNIT_STATE_MANA)
+            set ready = false
+            if RA_T < LoadReal(RA_HT, h, 19) or not CM_Free(u) then
+                // it has just looked, or is busy with an order of the commander
+            elseif id == 'nN02' then
+                set ready = mana >= 50.0 and BlzGetUnitAbilityCooldownRemaining(u, 'AQnc') <= 0.0
+            elseif id == 'nN03' then
+                set ready = rush and BlzGetUnitAbilityCooldownRemaining(u, 'AQru') <= 0.0
+            elseif id == 'nN08' then
+                set ready = seer >= 2 and mana >= 110.0 and BlzGetUnitAbilityCooldownRemaining(u, 'AQpr') <= 0.0
+            elseif id == 'nN09' then
+                set ready = BlzGetUnitAbilityCooldownRemaining(u, 'AQhs') <= 0.0
+            elseif id == 'nN11' then
+                set ready = gush and BlzGetUnitAbilityCooldownRemaining(u, 'AQgu') <= 0.0
+            elseif id == 'HN03' then
+                set ready = GetUnitAbilityLevel(u, 'AQv1') > 0 and mana >= 85.0 and BlzGetUnitAbilityCooldownRemaining(u, 'AQv1') <= 0.0
+            endif
+            if ready then
+                set looks = looks + 1
+                call SaveReal(RA_HT, h, 19, RA_T + 3.0)
+                call RA_Look(me, u, 800.0)
+                if id == 'nN02' then
+                    if RA_Hurt != null and CM_Dist(GetUnitX(u), GetUnitY(u), GetUnitX(RA_Hurt), GetUnitY(RA_Hurt)) < 700.0 and GetUnitAbilityLevel(RA_Hurt, 'BHQA') == 0 then
+                        call IssueTargetOrder(u, "rejuvination", RA_Hurt)
+                    endif
+                elseif RA_Near == null then
+                    // no fight here
+                elseif id == 'HN03' then
+                    if RA_Hurt != null and GetWidgetLife(RA_Hurt) < 0.45 * GetUnitState(RA_Hurt, UNIT_STATE_MAX_LIFE) and not IsUnitType(RA_Hurt, UNIT_TYPE_PEON) then
+                        call IssueTargetOrder(u, "spiritlink", RA_Hurt)
+                    elseif RA_BigL >= 100.0 and CM_Dist(GetUnitX(u), GetUnitY(u), GetUnitX(RA_Big), GetUnitY(RA_Big)) > 300.0 then
+                        call IssueTargetOrder(u, "spiritlink", RA_Big)
+                    endif
+                elseif id == 'nN03' then
+                    if RA_NearD > 220.0 and not IsUnitType(RA_Near, UNIT_TYPE_FLYING) then
+                        call IssueImmediateOrder(u, "berserk")
+                        call IssueTargetOrder(u, "attack", RA_Near)
+                    endif
+                elseif id == 'nN08' then
+                    if RA_Big != null and (RA_BigL >= 100.0 or RA_BigL >= 4.0) and GetUnitAbilityLevel(RA_Big, 'BHQ1') == 0 then
+                        call IssueTargetOrder(u, "soulburn", RA_Big)
+                    endif
+                elseif id == 'nN09' then
+                    if RA_Foes >= 2 and RA_NearD < 350.0 then
+                        call IssueImmediateOrder(u, "taunt")
+                    endif
+                elseif RA_Foes >= 2 and not IsUnitType(RA_Near, UNIT_TYPE_FLYING) then
+                    call IssuePointOrder(u, "acidbomb", GetUnitX(RA_Near), GetUnitY(RA_Near))
+                endif
+            endif
+        endif
+    endloop
+    call GroupClear(RA_G)
+    set me = null
+    set u = null
+endfunction
+
+// The High Elves: a Captive Sun where the army fights or the base is raided, a Sunlancer from a tower that is attacked; the
+// units' own spells: suppression and chains, hawks, shackles for what flies, glare for towers, shields up against arrows
+function RA_ElfMagic takes integer p returns nothing
+    local player me = Player(p)
+    local unit u
+    local unit v
+    local integer id
+    local integer h
+    local integer auto
+    local integer foes
+    local integer looks = 0
+    local integer light = GetPlayerTechCount(me, 'RZ17', true)
+    local integer chain = GetPlayerTechCount(me, 'RZ16', true)
+    local boolean hawk = GetPlayerTechCount(me, 'RZ09', true) > 0
+    local boolean glare = GetPlayerTechCount(me, 'RZ20', true) > 0
+    local boolean shield = GetPlayerTechCount(me, 'RZ05', true) > 0
+    local boolean touch = GetPlayerTechCount(me, 'RZ19', true) > 0
+    local boolean ready
+    local real mana
+    local real d
+    local real nd
+    call GroupEnumUnitsOfPlayer(RA_G, me, null)
+    loop
+        set u = FirstOfGroup(RA_G)
+        exitwhen u == null or looks >= 12
+        call GroupRemoveUnit(RA_G, u)
+        set id = GetUnitTypeId(u)
+        if ((id >= 'hE03' and id <= 'hE14') or id == 'hE20' or id == 'hE21' or id == 'hE22' or id == 'hE36') and GetWidgetLife(u) > 0.405 and not IsUnitHidden(u) then
+            set h = GetHandleId(u)
+            // the spells that cast themselves (one a unit: the last switched on); once they know how, every second Priest
+            // carries the light instead of healing
+            set auto = LoadInteger(RA_HT, h, 16)
+            if id == 'hE10' and auto < 2 and light >= 2 and ModuloInteger(h, 2) == 0 then
+                call SaveInteger(RA_HT, h, 16, 2)
+                call IssueImmediateOrder(u, "innerfireon")
+            elseif auto == 0 then
+                if id == 'hE10' then
+                    call SaveInteger(RA_HT, h, 16, 1)
+                    call IssueImmediateOrder(u, "healon")
+                elseif id == 'hE11' then
+                    call SaveInteger(RA_HT, h, 16, 1)
+                    call IssueImmediateOrder(u, "slowon")
+                elseif id == 'hE12' then
+                    call SaveInteger(RA_HT, h, 16, 1)
+                    call IssueImmediateOrder(u, "spellstealon")
+                elseif id == 'hE08' then
+                    call SaveInteger(RA_HT, h, 16, 1)
+                    call IssueImmediateOrder(u, "curseon")
+                elseif id == 'hE14' and touch then
+                    call SaveInteger(RA_HT, h, 16, 1)
+                    call IssueImmediateOrder(u, "replenishmanaon")
+                endif
+            endif
+            set mana = GetUnitState(u, UNIT_STATE_MANA)
+            set ready = false
+            if RA_T < LoadReal(RA_HT, h, 19) then
+                // it has just looked
+            elseif id >= 'hE20' and id <= 'hE22' then
+                set ready = RA_Tier >= 2 and BlzGetUnitAbilityCooldownRemaining(u, 'AZev') <= 0.0
+            elseif id == 'hE36' then
+                set ready = BlzGetUnitAbilityCooldownRemaining(u, 'AZsl') <= 0.0
+            elseif not CM_Free(u) then
+                // busy with an order of the commander
+            elseif id == 'hE03' then
+                set ready = shield
+            elseif id == 'hE05' then
+                set ready = hawk and BlzGetUnitAbilityCooldownRemaining(u, 'AZhk') <= 0.0
+            elseif id == 'hE08' then
+                set ready = chain >= 2 and mana >= 100.0 and BlzGetUnitAbilityCooldownRemaining(u, 'AZbi') <= 0.0
+            elseif id == 'hE13' then
+                set ready = (mana >= 75.0 and BlzGetUnitAbilityCooldownRemaining(u, 'AZsh') <= 0.0) or (glare and mana >= 100.0 and BlzGetUnitAbilityCooldownRemaining(u, 'AZbs') <= 0.0)
+            endif
+            if ready then
+                set looks = looks + 1
+                call SaveReal(RA_HT, h, 19, RA_T + 3.0)
+                if id >= 'hE20' and id <= 'hE22' then
+                    // where the army fights far from home, else on a raid of the base
+                    set foes = 0
+                    if awGrp[p] >= 0 and awGSt[awGrp[p]] == 2 then
+                        set foes = BZ_Foes(me, awGCX[awGrp[p]], awGCY[awGrp[p]], 900.0)
+                    endif
+                    if foes < 4 then
+                        set foes = BZ_Foes(me, RA_HX[p], RA_HY[p], 1500.0)
+                    endif
+                    if foes >= 4 then
+                        set v = BZ_A[foes / 2]
+                        if IsUnitVisible(v, me) and IssuePointOrder(u, "rainoffire", GetUnitX(v), GetUnitY(v)) and RA_Debug then
+                            call RA_Log(p, "evokes the sun against " + I2S(foes) + " enemies at " + I2S(R2I(GetUnitX(v))) + "," + I2S(R2I(GetUnitY(v))))
+                        endif
+                    endif
+                elseif id == 'hE36' then
+                    if BZ_Foes(me, GetUnitX(u), GetUnitY(u), 800.0) >= 3 then
+                        call IssueImmediateOrder(u, "waterelemental")
+                    endif
+                elseif id == 'hE13' then
+                    // the best enemy that flies, else a tower
+                    set v = null
+                    set nd = 0.0
+                    set foes = BZ_Foes(me, GetUnitX(u), GetUnitY(u), 700.0)
+                    loop
+                        exitwhen foes <= 0
+                        set foes = foes - 1
+                        if IsUnitType(BZ_A[foes], UNIT_TYPE_FLYING) and IsUnitVisible(BZ_A[foes], me) and not IsUnitType(BZ_A[foes], UNIT_TYPE_MAGIC_IMMUNE) and GetUnitAbilityLevel(BZ_A[foes], 'BHZ8') == 0 then
+                            set d = I2R(GetUnitLevel(BZ_A[foes])) + 1.0
+                            if d > nd then
+                                set nd = d
+                                set v = BZ_A[foes]
+                            endif
+                        endif
+                    endloop
+                    if v != null and mana >= 75.0 and BlzGetUnitAbilityCooldownRemaining(u, 'AZsh') <= 0.0 then
+                        call IssueTargetOrder(u, "magicleash", v)
+                    elseif glare and mana >= 100.0 and RA_T >= RA_EyeT[p] then
+                        call GroupEnumUnitsInRange(RA_G2, GetUnitX(u), GetUnitY(u), 800.0, null)
+                        loop
+                            set v = FirstOfGroup(RA_G2)
+                            exitwhen v == null
+                            call GroupRemoveUnit(RA_G2, v)
+                            if GetWidgetLife(v) > 0.405 and IsUnitType(v, UNIT_TYPE_STRUCTURE) and IsUnitEnemy(v, me) and IsUnitType(v, UNIT_TYPE_ATTACKS_FLYING) then
+                                if IssuePointOrder(u, "cloudoffog", GetUnitX(v), GetUnitY(v)) then
+                                    set RA_EyeT[p] = RA_T + 12.0
+                                endif
+                                call GroupClear(RA_G2)
+                                exitwhen true
+                            endif
+                        endloop
+                    endif
+                else
+                    call RA_Look(me, u, 800.0)
+                    if id == 'hE03' then
+                        // shields up on the way through arrows, down in the melee
+                        if RA_Near != null and RA_NearD > 260.0 and IsUnitType(RA_Near, UNIT_TYPE_RANGED_ATTACKER) then
+                            if auto == 0 then
+                                call SaveInteger(RA_HT, h, 16, 1)
+                                call IssueImmediateOrder(u, "defend")
+                            endif
+                        elseif auto != 0 then
+                            call SaveInteger(RA_HT, h, 16, 0)
+                            call IssueImmediateOrder(u, "undefend")
+                        endif
+                    elseif RA_Near == null then
+                        // no fight here
+                    elseif id == 'hE05' then
+                        call IssueImmediateOrder(u, "summonwareagle")
+                    elseif RA_Big != null and RA_BigL < 100.0 and RA_BigL >= 3.0 and not IsUnitType(RA_Big, UNIT_TYPE_FLYING) and GetUnitAbilityLevel(RA_Big, 'BHZ8') == 0 then
+                        call IssueTargetOrder(u, "magicleash", RA_Big)
+                    endif
+                endif
+            endif
+        endif
+    endloop
+    call GroupClear(RA_G)
+    set me = null
+    set u = null
+    set v = null
+endfunction
+
 //---------------------------------------------------------------------------  the plans
 // the food the player goes for: like AIW_Extra of the stock races (gen_ai.py)
 function RA_Target takes nothing returns integer
@@ -1679,8 +2398,8 @@ function RA_Target takes nothing returns integer
         endif
     else
         // (an easy computer of the old races has about 4 * minutes - 10 food of army)
-        // (the Highborne feed more workers)
-        set t = 6 + 5 * RA_Race[RA_P] + R2I(m * 3.0)
+        // (all but the Void feed more workers)
+        set t = 6 + 5 * IMinBJ(2, RA_Race[RA_P]) + R2I(m * 3.0)
         if t > 150 then
             set t = 150
         endif
@@ -1998,6 +2717,504 @@ function RA_PlanHigh takes nothing returns nothing
     endif
 endfunction
 
+// The Naga: an economy like the Highborne's; the food comes from Coral Beds, which also bring gold at every ebb. Mur'gul
+// Reavers and Snap Dragons open for all three armies: 0 the queen's court (myrmidons, sirens, flayers and gardeners), 1 the
+// chained host (slaves under the whip, shackled creeps), 2 the beasts of the deep. Two Royal Guards join any of them
+function RA_PlanNaga takes nothing returns nothing
+    local integer p = RA_P
+    local integer s = RA_St[p]
+    local real m = RA_T / 60.0
+    local integer mines = RA_Mines()
+    local integer n = RA_MN
+    local integer f = RA_FoodU
+    local integer hall = 0
+    local integer w
+    if n < 1 then
+        set n = 1
+    elseif n > mines then
+        set n = mines
+    endif
+    // Slaves: five to a mine, the rest cut wood
+    set w = 5 * n + IMinBJ(5 + RA_L + R2I(m / 1.5), 7 + RA_L + 3 * n)
+    if RA_Lu > 800 and RA_Go < 1500 then
+        set w = IMaxBJ(5 * n + 3, IMinBJ(w, RA_Num('nG01')))
+    elseif RA_L >= 1 and RA_Lu < 200 and RA_Go > 600 then
+        set w = w + 3
+    endif
+    call RA_Want('nG20', 1)
+    call RA_Want('nG01', 6)
+    call RA_Want('nG26', 1)
+    // a Slave is busy for as long as a building takes, so the first ones go up one after the other
+    if RA_Num('nG01') >= 6 or m >= 1.0 then
+        call RA_Supply('nG23')
+    endif
+    if RA_Num('nG01') >= 7 or m >= 1.0 then
+        call RA_Want('nG25', 1)
+    endif
+    if RA_MN == 0 then
+        call RA_Grow(p, 1)
+    endif
+    if RA_Tier == 1 and m >= RA_By(6.0, 3.0, 2.0) and f >= 14 then
+        set hall = 'nG21'
+    elseif RA_Tier == 2 and m >= RA_By(15.0, 8.0, 5.2) and f >= 30 then
+        set hall = 'nG22'
+    endif
+    call RA_HallWork('nG01', 5 * n + 4, w, hall)
+    call RA_Heroes(p, 'nG26', 'HG01')
+    call RA_Want('nG02', 2)
+    if RA_Num('nG02') >= 1 or m >= 2.0 then
+        call RA_Want('nG24', 1)
+    endif
+    if s == 1 then
+        call RA_Want('nG02', 3 + RA_L)
+    else
+        call RA_Want('nG05', 1 + RA_L)
+        if RA_Tier == 1 then
+            // the great ones come with the second hall
+            call RA_Want('nG02', 2 + RA_L)
+        endif
+    endif
+    if f >= 18 or m >= 3.0 then
+        call RA_Want('nG27', 1)
+    endif
+    if RA_Tier >= 2 then
+        if s == 2 then
+            call RA_Want('nG29', 1)
+            if f >= 45 then
+                call RA_Want('nG28', 1)
+            endif
+        else
+            call RA_Want('nG28', 1)
+            if s == 0 then
+                call RA_Want('nG04', 2)
+            endif
+        endif
+        if s == 1 then
+            // the whip that drives the slaves on
+            call RA_Want('nG08', 1)
+            call RA_Want('RG09', 1)
+        elseif f >= 36 then
+            // the Coral Gardeners need a market
+            call RA_Want('nG32', 1)
+        endif
+        if RA_Tier >= 3 and f >= 50 then
+            // no more than two of them
+            call RA_Want('nG09', 2)
+        endif
+        if f >= 50 then
+            // the queen's likeness: far more flooded land round the base
+            call RA_Want('nG33', 1)
+        endif
+        if f >= 40 then
+            call RA_Want('RG10', RA_Tier - 1)
+        endif
+        call RA_Want('RG12', RA_Tier - 1)
+    endif
+    // technologies
+    if f >= 24 then
+        if s != 1 then
+            call RA_Want('RG01', RA_Tier)
+        endif
+        if s != 0 then
+            call RA_Want('RG02', RA_Tier)
+        endif
+        if s == 1 then
+            call RA_Want('RG04', RA_Tier)
+        else
+            call RA_Want('RG03', RA_Tier)
+        endif
+    endif
+    if RA_Num('nG02') + RA_Num('nG04') >= 5 then
+        call RA_Want('RG11', 1)
+    endif
+    if RA_Num('nG04') + RA_Num('nG05') + RA_Num('nG09') >= 3 then
+        call RA_Want('RG07', 1)
+    endif
+    if RA_L >= 1 and RA_Num('nG04') >= 3 then
+        call RA_Want('RG08', 1)
+    endif
+    if RA_Num('nG08') >= 1 then
+        call RA_Want('RG09', 1)
+    endif
+    if RA_Num('nG09') >= 1 then
+        call RA_Want('RG18', 1)
+    endif
+    if RA_Num('nG06') >= 1 then
+        call RA_Want('RG05', RA_Tier - 1)
+    endif
+    if RA_Num('nG07') >= 1 then
+        call RA_Want('RG06', RA_Tier - 1)
+    endif
+    if RA_Num('nG03') >= 1 then
+        call RA_Want('RG14', RA_Tier - 1)
+    endif
+    if RA_Num('nG05') + RA_Num('nG10') >= 4 then
+        call RA_Want('RG15', 1)
+    endif
+    if RA_Num('nG03') + RA_Num('nG10') >= 3 then
+        call RA_Want('RG16', 1)
+    endif
+    if RA_Num('nG12') >= 1 then
+        call RA_Want('RG17', 1)
+    endif
+    if RA_Num('nG11') >= 2 then
+        call RA_Want('RG19', 1)
+    endif
+    if f >= 80 then
+        call RA_Want('RG13', RA_Tier)
+    endif
+    // towers (each floods the land round it, too), more gold
+    if m >= RA_By(12.0, 7.0, 5.0) then
+        call RA_Want('nG30', 2)
+        call RA_Want('nG31', 1)
+    endif
+    if RA_MN > 0 then
+        call RA_Grow(p, mines)
+    endif
+    call RA_Recruit(p, RA_Target())
+    if RA_Go > 500 and RA_L >= 1 then
+        if f >= 22 then
+            if s == 1 then
+                call RA_Want('nG25', 2)
+            else
+                call RA_Want('nG24', 2)
+            endif
+        endif
+        if RA_Tier >= 2 and f >= 60 then
+            if s == 0 then
+                call RA_Want('nG28', RA_L)
+            elseif s == 1 then
+                call RA_Want('nG25', RA_L + 1)
+            else
+                call RA_Want('nG29', RA_L + 1)
+            endif
+        endif
+        if RA_Tier >= 3 and f >= 90 then
+            call RA_Want('nG29', 1)
+        endif
+        if m >= RA_By(20.0, 12.0, 9.0) then
+            call RA_Want('nG30', 2 + 2 * RA_L)
+            call RA_Want('nG31', 1 + 2 * RA_L)
+        endif
+    endif
+endfunction
+
+// The Nerubians: Laborers cut wood and build, Tenders dig (three to a mine), food is a research of the Silk Works, and every
+// fighter hatches out of an Egg Sac (RA_Sacs), so the army grows as fast as the gold comes in. Warriors and Webspinners open
+// for all three armies: 0 the host of the kingdom (warriors, seers, scholars, worms), 1 the beasts of the Warren, 2 the
+// winged ones of the Mausoleum
+function RA_PlanNerub takes nothing returns nothing
+    local integer p = RA_P
+    local integer s = RA_St[p]
+    local real m = RA_T / 60.0
+    local integer mines = RA_Mines()
+    local integer n = RA_MN
+    local integer f = RA_FoodU
+    local integer hall = 0
+    local integer w
+    local integer food = RA_Target()
+    if n < 1 then
+        set n = 1
+    elseif n > mines then
+        set n = mines
+    endif
+    // (a brood needs no barracks: in the first minutes it is held to about what the other races can field)
+    if m < 9.0 then
+        set food = IMinBJ(food, R2I(4.0 + 11.0 * m))
+    endif
+    set w = IMinBJ(5 + RA_L + R2I(m / 1.5), 7 + RA_L + 2 * n)
+    if RA_Lu > 700 and RA_Go < 1500 then
+        set w = IMaxBJ(4, IMinBJ(w, RA_Num('nN01')))
+    elseif RA_L >= 1 and RA_Lu < 150 and RA_Go > 500 then
+        set w = w + 3
+    endif
+    call RA_Want('nN20', 1)
+    call RA_Want('nN02', 3)
+    call RA_Want('nN01', 5)
+    call RA_Want('nN24', 1)
+    call RA_Want('nN26', 1)
+    call RA_Supply('RQ05')
+    if RA_Num('nN01') >= 5 or m >= 1.0 then
+        call RA_Want('nN27', 1)
+    endif
+    if RA_MN == 0 then
+        call RA_Grow(p, 1)
+    endif
+    if RA_Tier == 1 and m >= RA_By(6.0, 3.0, 2.0) and f >= 14 then
+        set hall = 'nN21'
+    elseif RA_Tier == 2 and m >= RA_By(15.0, 8.0, 5.2) and f >= 30 then
+        set hall = 'nN22'
+    endif
+    // (a Tender more for the hall, two for an Insane player's other buildings)
+    if m >= RA_By(1000.0, 4.0, 3.0) then
+        call RA_Want('nN02', 3 * n + RA_L)
+    else
+        call RA_Want('nN02', 3 * n)
+    endif
+    call RA_HallWork('nN01', IMinBJ(w, 7), w, hall)
+    call RA_Heroes(p, 'nN24', 'HN01')
+    call RA_Sacs(p, food)
+    call RA_Want('nN03', 2 + RA_L)
+    call RA_Want('nN04', 2)
+    if RA_Tier >= 2 then
+        if s == 0 then
+            call RA_Want('nN29', 1)
+            call RA_Want('nN32', 1)
+            if f >= 50 then
+                call RA_Want('nN30', 1)
+            endif
+        elseif s == 1 then
+            call RA_Want('nN30', 1)
+            call RA_Want('nN32', 1)
+            if f >= 60 then
+                call RA_Want('nN29', 1)
+            endif
+        else
+            call RA_Want('nN28', 1)
+            if f >= 60 then
+                call RA_Want('nN29', 1)
+            endif
+        endif
+        call RA_Want('RQ16', 1)
+        if f >= 40 then
+            call RA_Want('RQ06', RA_Tier - 1)
+        endif
+        if f >= 50 then
+            // one for the food, one for the shells and claws
+            call RA_Want('nN26', 2)
+        endif
+    endif
+    // technologies
+    if f >= 24 then
+        if s != 2 then
+            call RA_Want('RQ01', RA_Tier)
+            call RA_Want('RQ03', RA_Tier)
+        endif
+        call RA_Want('RQ02', RA_Tier)
+        if s == 2 then
+            call RA_Want('RQ04', RA_Tier)
+        endif
+    endif
+    if RA_Num('nN03') >= 4 then
+        call RA_Want('RQ08', 1)
+    endif
+    if RA_Num('nN04') >= 3 then
+        call RA_Want('RQ09', 1)
+        call RA_Want('RQ07', 1)
+    endif
+    if RA_Num('nN05') >= 2 then
+        call RA_Want('RQ10', 1)
+    endif
+    if RA_Num('nN08') >= 1 then
+        call RA_Want('RQ15', RA_Tier - 1)
+    endif
+    if RA_Num('nN07') >= 1 then
+        call RA_Want('RQ14', RA_Tier - 1)
+    endif
+    if RA_Num('nN08') >= 3 then
+        call RA_Want('RQ17', 1)
+    endif
+    if RA_Num('nN09') >= 2 then
+        call RA_Want('RQ19', 1)
+    endif
+    if RA_Num('nN12') >= 1 then
+        call RA_Want('RQ18', 1)
+    endif
+    if RA_Num('nN10') >= 2 then
+        call RA_Want('RQ12', 1)
+    endif
+    if RA_Num('nN11') >= 1 then
+        call RA_Want('RQ13', 1)
+    endif
+    if RA_L >= 1 and RA_Num('nN06') >= 3 then
+        call RA_Want('RQ11', 1)
+    endif
+    if RA_MN > 0 then
+        call RA_Grow(p, mines)
+    endif
+    call RA_Recruit(p, food)
+    if RA_Go > 500 and RA_L >= 1 and RA_Tier >= 2 and f >= 70 then
+        // money to spare: what the other armies hatch from, too
+        call RA_Want('nN30', 1)
+        call RA_Want('nN29', 1)
+        call RA_Want('nN32', 1)
+        if RA_Tier >= 3 then
+            call RA_Want('nN28', 1)
+        endif
+    endif
+endfunction
+
+// The High Elves: an economy like the Highborne's, with two Engineers for the lumber and the towers. Swordsmen and Archers open
+// for all three armies: 0 the Sunguard (swordsmen, archers, priests and adepts, then ballistae and golems), 1 the hunt
+// (Farstriders, Lynx Riders and Spellblades), 2 the sky (Sunhawks and Mana Wyrms)
+function RA_PlanElves takes nothing returns nothing
+    local integer p = RA_P
+    local integer s = RA_St[p]
+    local real m = RA_T / 60.0
+    local integer mines = RA_Mines()
+    local integer n = RA_MN
+    local integer f = RA_FoodU
+    local integer hall = 0
+    local integer w
+    if n < 1 then
+        set n = 1
+    elseif n > mines then
+        set n = mines
+    endif
+    // Artisans: five to a mine, the rest cut wood beside the Engineers
+    set w = 5 * n + IMinBJ(4 + RA_L + R2I(m / 1.7), 5 + RA_L + 3 * n)
+    if RA_Lu > 800 and RA_Go < 1500 then
+        set w = IMaxBJ(5 * n + 2, IMinBJ(w, RA_Num('hE01')))
+    elseif RA_L >= 1 and RA_Lu < 200 and RA_Go > 600 then
+        set w = w + 3
+    endif
+    call RA_Want('hE20', 1)
+    call RA_Want('hE01', 6)
+    call RA_Want('hE24', 1)
+    // an Artisan is busy for as long as a building takes, so the first ones go up one after the other
+    if RA_Num('hE01') >= 6 or m >= 1.0 then
+        call RA_Supply('hE23')
+    endif
+    if RA_Num('hE01') >= 7 or m >= 1.0 then
+        call RA_Want('hE25', 1)
+    endif
+    if RA_MN == 0 then
+        call RA_Grow(p, 1)
+    endif
+    if RA_Num('hE01') >= 8 then
+        call RA_Want('hE02', 1)
+    endif
+    if RA_Tier == 1 and m >= RA_By(6.0, 3.0, 2.0) and f >= 14 then
+        set hall = 'hE21'
+    elseif RA_Tier == 2 and m >= RA_By(15.0, 8.0, 5.2) and f >= 30 then
+        set hall = 'hE22'
+    endif
+    call RA_HallWork('hE01', 5 * n + 3, w, hall)
+    call RA_Heroes(p, 'hE24', 'HZ01')
+    call RA_Want('hE03', 2)
+    call RA_Want('hE26', 1)
+    call RA_Want('hE04', 2 + RA_L)
+    if f >= 20 or m >= 3.0 then
+        call RA_Want('hE27', 1)
+    endif
+    if f >= 26 then
+        call RA_Want('hE02', 2)
+    endif
+    if RA_Tier >= 2 then
+        if s == 0 then
+            call RA_Want('hE29', 1)
+            if f >= 45 then
+                call RA_Want('hE28', 1)
+            endif
+        elseif s == 1 then
+            call RA_Want('hE05', 2)
+            call RA_Want('hE28', 1)
+            if f >= 55 then
+                call RA_Want('hE29', 1)
+            endif
+        else
+            call RA_Want('hE30', 1)
+            if f >= 55 then
+                call RA_Want('hE29', 1)
+            endif
+        endif
+    endif
+    // technologies
+    if f >= 24 then
+        if s != 0 or RA_Num('hE04') >= 4 then
+            call RA_Want('RZ02', RA_Tier)
+        endif
+        if s != 2 then
+            call RA_Want('RZ01', RA_Tier)
+        endif
+        if s == 0 then
+            call RA_Want('RZ03', RA_Tier)
+        else
+            call RA_Want('RZ04', RA_Tier)
+        endif
+        if RA_Tier >= 2 then
+            call RA_Want('RZ10', RA_Tier - 1)
+        endif
+    endif
+    if RA_Num('hE04') + RA_Num('hE05') >= 4 then
+        call RA_Want('RZ07', 1)
+        call RA_Want('RZ08', 1)
+    endif
+    if RA_Num('hE05') >= 2 then
+        call RA_Want('RZ09', 1)
+    endif
+    if RA_Num('hE06') >= 2 then
+        call RA_Want('RZ06', 1)
+    endif
+    if RA_L >= 1 and RA_Num('hE03') >= 5 then
+        call RA_Want('RZ05', 1)
+    endif
+    if RA_Num('hE08') >= 1 then
+        call RA_Want('RZ16', RA_Tier - 1)
+    endif
+    if RA_Num('hE10') >= 1 then
+        call RA_Want('RZ17', RA_Tier - 1)
+    endif
+    if RA_Num('hE11') >= 1 then
+        call RA_Want('RZ18', RA_Tier - 1)
+    endif
+    if RA_Num('hE07') >= 2 then
+        call RA_Want('RZ12', 1)
+    endif
+    if RA_Num('hE07') + RA_Num('hE09') >= 3 then
+        call RA_Want('RZ15', 1)
+    endif
+    if RA_Num('hE09') >= 1 then
+        call RA_Want('RZ14', 1)
+    endif
+    if RA_Num('hE09') + RA_Num('hE36') >= 2 then
+        call RA_Want('RZ13', 1)
+    endif
+    if RA_Num('hE13') >= 3 then
+        call RA_Want('RZ20', 1)
+    endif
+    if RA_Num('hE14') >= 2 then
+        call RA_Want('RZ19', 1)
+    endif
+    if f >= 80 then
+        call RA_Want('RZ11', RA_Tier)
+    endif
+    // towers (the work of the Engineers), more gold
+    if m >= RA_By(12.0, 7.0, 5.0) then
+        call RA_Want('hE32', 2)
+        call RA_Want('hE36', 1)
+    endif
+    if RA_MN > 0 then
+        call RA_Grow(p, mines)
+    endif
+    call RA_Recruit(p, RA_Target())
+    if RA_Go > 500 and RA_L >= 1 then
+        if f >= 22 then
+            call RA_Want('hE25', 2)
+        endif
+        if RA_Tier >= 2 and f >= 60 then
+            if s == 0 then
+                call RA_Want('hE29', RA_L)
+                call RA_Want('hE28', RA_L)
+            elseif s == 1 then
+                call RA_Want('hE25', RA_L + 1)
+                call RA_Want('hE28', RA_L)
+            else
+                call RA_Want('hE30', RA_L + 1)
+            endif
+        endif
+        if RA_Tier >= 3 and f >= 90 then
+            call RA_Want('hE28', 1)
+        endif
+        if m >= RA_By(20.0, 12.0, 9.0) then
+            call RA_Want('hE32', 2 + RA_L)
+            call RA_Want('hE33', 1 + RA_L)
+            call RA_Want('hE36', 1 + RA_L)
+            call RA_Want('hE34', 1)
+        endif
+    endif
+endfunction
+
 //---------------------------------------------------------------------------  turns
 function RA_Turn takes nothing returns nothing
     local integer p = RA_P
@@ -2015,8 +3232,14 @@ function RA_Turn takes nothing returns nothing
         exitwhen i >= RA_HN
         if RA_Race[p] == 1 then
             set RA_Hr[p * 4 + RA_HK[i] - RA_K('HV01')] = RA_HU[i]
-        else
+        elseif RA_Race[p] == 2 then
             set RA_Hr[p * 4 + RA_HK[i] - RA_K('HH01')] = RA_HU[i]
+        elseif RA_Race[p] == 4 then
+            set RA_Hr[p * 4 + RA_HK[i] - RA_K('HN01')] = RA_HU[i]
+        elseif RA_Race[p] == 5 then
+            set RA_Hr[p * 4 + RA_HK[i] - RA_K('HZ01')] = RA_HU[i]
+        else
+            set RA_Hr[p * 4 + RA_HK[i] - RA_K('HG01')] = RA_HU[i]
         endif
         set i = i + 1
     endloop
@@ -2025,8 +3248,14 @@ function RA_Turn takes nothing returns nothing
     set RA_Step = 3
     if RA_Race[p] == 1 then
         call RA_PlanVoid()
-    else
+    elseif RA_Race[p] == 2 then
         call RA_PlanHigh()
+    elseif RA_Race[p] == 4 then
+        call RA_PlanNerub()
+    elseif RA_Race[p] == 5 then
+        call RA_PlanElves()
+    else
+        call RA_PlanNaga()
     endif
     set RA_Step = 4
     call RA_Workers(p)
@@ -2035,6 +3264,10 @@ function RA_Turn takes nothing returns nothing
         call RA_WoodStep(p)
     else
         call RA_Sites(p)
+        if RA_Race[p] == 4 then
+            call RA_Tenders(p)
+            call RA_Bury(p)
+        endif
     endif
     set RA_Step = 6
     call RA_Mend(p)
@@ -2047,7 +3280,13 @@ function RA_Fight takes nothing returns nothing
         call RA_Rifts(RA_P)
     endif
     set RA_Step = 8
-    if ModuloInteger(RA_Beat[RA_P], 2) == 1 then
+    if RA_Race[RA_P] == 3 then
+        call RA_NagaMagic(RA_P)
+    elseif RA_Race[RA_P] == 4 then
+        call RA_NerubMagic(RA_P)
+    elseif RA_Race[RA_P] == 5 then
+        call RA_ElfMagic(RA_P)
+    elseif ModuloInteger(RA_Beat[RA_P], 2) == 1 then
         call RA_Spells(RA_P)
     endif
     set RA_Step = 9
@@ -2112,7 +3351,7 @@ function RA_Begin takes integer p, integer kin returns nothing
         set m = FirstOfGroup(RA_G)
         exitwhen m == null
         call GroupRemoveUnit(RA_G, m)
-        if GetUnitTypeId(m) == 'ngol' or GetUnitTypeId(m) == 'uV23' then
+        if GetUnitTypeId(m) == 'ngol' or RA_OnMine(GetUnitTypeId(m)) then
             set d = CM_Dist(GetUnitX(m), GetUnitY(m), spawnX[p], spawnY[p])
             if d < bd then
                 set bd = d
@@ -2132,6 +3371,12 @@ function RA_Begin takes integer p, integer kin returns nothing
     if RA_Debug then
         if kin == 1 then
             call RA_Log(p, "is the Void, level " + I2S(RA_Lv[p]) + ", style " + I2S(RA_St[p]))
+        elseif kin == 3 then
+            call RA_Log(p, "is the Naga, level " + I2S(RA_Lv[p]) + ", style " + I2S(RA_St[p]))
+        elseif kin == 4 then
+            call RA_Log(p, "is the Nerubians, level " + I2S(RA_Lv[p]) + ", style " + I2S(RA_St[p]))
+        elseif kin == 5 then
+            call RA_Log(p, "is the High Elves, level " + I2S(RA_Lv[p]) + ", style " + I2S(RA_St[p]))
         else
             call RA_Log(p, "is the Highborne, level " + I2S(RA_Lv[p]) + ", style " + I2S(RA_St[p]))
         endif
@@ -2171,7 +3416,7 @@ function RA_Init takes nothing returns nothing
     call TimerStart(CreateTimer(), 0.75, true, function RA_HeroTick)
 endfunction
 
-// Blizzard's MeleeStartingAI, plus the Void and the Highborne
+// Blizzard's MeleeStartingAI, plus the new races
 function RA_StartAI takes nothing returns nothing
     local integer index = 0
     local player indexPlayer
@@ -2181,11 +3426,20 @@ function RA_StartAI takes nothing returns nothing
         set indexPlayer = Player(index)
         if GetPlayerSlotState(indexPlayer) == PLAYER_SLOT_STATE_PLAYING and GetPlayerController(indexPlayer) == MAP_CONTROL_COMPUTER then
             set indexRace = GetPlayerRace(indexPlayer)
-            if index < 12 and (VD_Is[index] or HB_Is[index]) then
+            if index < 12 and (VD_Is[index] or HB_Is[index] or NG_Is[index] or NB_Is[index] or HE_Is[index]) then
                 call RA_Init()
                 if VD_Is[index] then
                     call RA_Begin(index, 1)
                     call StartMeleeAI(indexPlayer, "void.ai")
+                elseif NG_Is[index] then
+                    call RA_Begin(index, 3)
+                    call StartMeleeAI(indexPlayer, "naga.ai")
+                elseif NB_Is[index] then
+                    call RA_Begin(index, 4)
+                    call StartMeleeAI(indexPlayer, "nerubian.ai")
+                elseif HE_Is[index] then
+                    call RA_Begin(index, 5)
+                    call StartMeleeAI(indexPlayer, "highelf.ai")
                 else
                     call RA_Begin(index, 2)
                     call StartMeleeAI(indexPlayer, "highborne.ai")

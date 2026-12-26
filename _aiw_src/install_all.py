@@ -76,9 +76,12 @@ def main(src_dir, out_dir):
     if not maps:
         sys.exit('no (12)*_6v6_AI.w3x maps in ' + src_dir)
     # the races' vendored files are made here, once, before several maps read them
-    import vd_assets, hb_assets, mpqwrite
+    import vd_assets, hb_assets, ng_assets, nb_assets, he_assets, mpqwrite
     vd_assets.files()
     hb_assets.files()
+    ng_assets.files()
+    nb_assets.files()
+    he_assets.files()
     mpqwrite.prune()
     scripts = os.path.join(os.path.dirname(HERE), '_build', 'scripts')
     os.makedirs(scripts, exist_ok=True)

@@ -197,7 +197,7 @@ def palace(tier):
     wings = (3, 4, 11, 12) if three else ()
     H.bays(k, circle(80, 16, 11.25), 34, 108, d, [0 if i in (15,) + wings else 1 for i in range(16)])
     H.course(k, 'stone', [polar(80, a)[:2] for a in (-11.25, 11.25)], [(0, 34, None), (0, 150, None)], d, closed=False)
-    H.portal(k, at((78.4, 0, 34)), 19, 66, d, 5)
+    H.portal(k, at((79.4, 0, 34)), 19, 66, d, 4.4)       # (the picture stands before the wall, which is 78.5 away here)
     ring = part(k, 'Colonnade', (0, 0, 34), *how('up', .22, .40), high=110, late=.36)
     c = {ring: 1.0}
     path = arc(108, 33.75, 326.25, 13)
@@ -573,7 +573,7 @@ def barracks():
         p = box(-80, y0, 46, y1)
         H.bays(k, p, z, z + 54, W, (0, 0, 0, 4) if s > 0 else (0, 4, 0, 0))
         H.course(k, 'stone', [(46, y0), (46, y1), (-80, y1)] if s > 0 else [(-80, y0), (46, y0), (46, y1)], [(0, z, None), (0, z + 54, None)], W, closed=False)
-        H.portal(k, at((46, 113 * s, z)), 13, 38, W, 3.5, frame=2.8, n=16)
+        H.portal(k, at((46.9, 113 * s, z)), 13, 38, W, 3.0, frame=2.8, n=16)
         H.entablature(k, p, z + 54, W, 6, inside=4, cap=2.0)
         r = {part(k, 'WingRoof' + n, (-14, 113 * s, 74), 'down', .42, .52, high=50, late=.22, far=80): 1.0}
         H.gable(k, at((0, 113 * s, 0)), 29, 46, -84, 74, 34, r, 5.5, (True, False))
@@ -796,7 +796,7 @@ def conclave():
     H.course(k, 'stone', [(112, -46), (112, 46)], [(0, z, None), (0, z + 86, None)], N, closed=False)
     H.course(k, 'stone', [(-126, 46), (-126, -46)], [(0, z, None), (0, z + 86, None)], N, closed=False)
     H.entablature(k, p, z + 86, N, 8, inside=4)
-    H.portal(k, at((112, 0, z)), 21, 70, N, 7, frame=4.4)
+    H.portal(k, at((112.9, 0, z)), 21, 70, N, 6.4, frame=4.4)
     for s in (1, -1):
         flag(k, 'Banner%s' % ('L' if s > 0 else 'R'), at((114, 34 * s, z + 80)), 16, 52, N)
     R_ = {part(k, 'Roof', (-8, 0, 110), 'down', .40, .54, high=90, late=.26, far=90): 1.0}
@@ -898,7 +898,7 @@ def champions(saber):
     G = {part(k, 'Gate', (-138, 0, z), 'up', .34, .52, high=130, late=.28): 1.0}
     p = box(-166, -36, -108, 36, 8)
     H.course(k, 'stone', p, [(2, z - 2, None), (2, z + 6, None), (0, z + 8, None), (0, z + 106, None)], G)
-    H.portal(k, at((-108, 0, z)), 22, 80, G, 6, frame=4.6)
+    H.portal(k, at((-107.1, 0, z)), 22, 80, G, 5.4, frame=4.6)
     H.entablature(k, p, z + 104, G, 9, inside=8)
     H.bays(k, circle(31, 8, 22.5, (-137, 0)), z + 114, z + 140, G)
     H.entablature(k, circle(31.6, 16, 0, (-137, 0)), z + 140, G, 6, region='panel', cap=1.8, inside=5)

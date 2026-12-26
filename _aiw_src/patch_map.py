@@ -518,11 +518,66 @@ def build(src, dst, label=None, last=None):
     probs = hb_assets.check(hb_files)
     if probs:
         raise SystemExit('Highborne model problems:\n  ' + '\n  '.join(probs[:30]))
-    # 2026-12-23: computers can play both new races (Handicap 90% / 80% on their slot): the economy manager in the map
-    # script (ra_code.j, ra_data.py) and Scripts\\void.ai / highborne.ai for the army (gen_ai.py)
+    # 2026-12-24: the Naga, a 7th race picked with Handicap 70% (ng_data.py, ng_code.j, ng_assets.py; tested in
+    # AIWarDebug through ng_debug.py, which shares inject() with this step)
+    import ng_debug, ng_data, ng_assets
+    j = ng_debug.inject(j)
+    (replace['war3map.w3a'], replace['war3map.w3u'], replace['war3map.w3q'], replace['war3map.w3h'],
+     replace['war3map.w3t']) = ng_data.apply(
+        replace['war3map.w3a'], replace['war3map.w3u'], replace['war3map.w3q'], replace['war3map.w3h'],
+        replace.get('war3map.w3t') or m.read('war3map.w3t'))
+    replace['war3map.w3u'], replace['war3map.w3q'], _ = hl_data.apply(replace['war3map.w3u'], replace['war3map.w3q'])
+    clash = hb_debug.case_clashes(replace['war3map.w3u'], replace['war3map.w3a'], replace['war3map.w3q'],
+                                  replace.get('war3map.w3t') or m.read('war3map.w3t'), replace['war3map.w3h'])
+    if clash:
+        raise SystemExit('object ids that differ only in letter case (the game mixes their data):\n  ' + '\n  '.join(clash))
+    ng_files = ng_assets.files()
+    probs = ng_assets.check(ng_files)
+    if probs:
+        raise SystemExit('Naga model problems:\n  ' + '\n  '.join(probs[:30]))
+    # 2026-12-25: the Nerubians, an 8th race picked with Handicap 60% (nb_data.py, nb_code.j, nb_assets.py; tested in
+    # AIWarDebug through nb_debug.py, which shares inject() with this step)
+    import nb_debug, nb_data, nb_assets
+    j = nb_debug.inject(j)
+    (replace['war3map.w3a'], replace['war3map.w3u'], replace['war3map.w3q'], replace['war3map.w3h'],
+     replace['war3map.w3t']) = nb_data.apply(
+        replace['war3map.w3a'], replace['war3map.w3u'], replace['war3map.w3q'], replace['war3map.w3h'],
+        replace['war3map.w3t'])
+    replace['war3map.w3u'], replace['war3map.w3q'], _ = hl_data.apply(replace['war3map.w3u'], replace['war3map.w3q'])
+    clash = hb_debug.case_clashes(replace['war3map.w3u'], replace['war3map.w3a'], replace['war3map.w3q'],
+                                  replace['war3map.w3t'], replace['war3map.w3h'])
+    if clash:
+        raise SystemExit('object ids that differ only in letter case (the game mixes their data):\n  ' + '\n  '.join(clash))
+    nb_files = nb_assets.files()
+    probs = nb_assets.check(nb_files)
+    if probs:
+        raise SystemExit('Nerubian model problems:\n  ' + '\n  '.join(probs[:30]))
+    # 2026-12-26: the High Elves, a 9th race picked with Handicap 50% (he_data.py, he_code.j, he_assets.py; tested in
+    # AIWarDebug through he_debug.py, which shares inject() with this step)
+    import he_debug, he_data, he_assets
+    j = he_debug.inject(j)
+    (replace['war3map.w3a'], replace['war3map.w3u'], replace['war3map.w3q'], replace['war3map.w3h'],
+     replace['war3map.w3t']) = he_data.apply(
+        replace['war3map.w3a'], replace['war3map.w3u'], replace['war3map.w3q'], replace['war3map.w3h'],
+        replace['war3map.w3t'])
+    replace['war3map.w3u'], replace['war3map.w3q'], _ = hl_data.apply(replace['war3map.w3u'], replace['war3map.w3q'])
+    clash = hb_debug.case_clashes(replace['war3map.w3u'], replace['war3map.w3a'], replace['war3map.w3q'],
+                                  replace['war3map.w3t'], replace['war3map.w3h'])
+    if clash:
+        raise SystemExit('object ids that differ only in letter case (the game mixes their data):\n  ' + '\n  '.join(clash))
+    he_files = he_assets.files()
+    probs = he_assets.check(he_files)
+    if probs:
+        raise SystemExit('High Elf model problems:\n  ' + '\n  '.join(probs[:30]))
+    # 2026-12-23: computers can play the new races (Handicap 90% / 80% / 70% / 60% / 50% on their slot): the economy manager
+    # in the map script (ra_code.j, ra_data.py) and Scripts\\void.ai / highborne.ai / naga.ai / nerubian.ai / highelf.ai for
+    # the army (gen_ai.py)
     import ra_data
     j = ra_data.inject(j, replace['war3map.w3u'], replace['war3map.w3q'])
     vd_files.update(hb_files)
+    vd_files.update(ng_files)
+    vd_files.update(nb_files)
+    vd_files.update(he_files)
     for k in sorted(vd_files):
         replace['war3map.imp'] = vw_data.imp_add(replace['war3map.imp'], k)
     replace.update(vd_files)
@@ -533,7 +588,7 @@ def build(src, dst, label=None, last=None):
         replace[vw_data.MODEL_ARC] = vw_data.model_bytes()
     else:
         print('note: %s is missing - the Emperor keeps the model of his base unit' % vw_data.MODEL_SRC)
-    for r in ('human', 'orc', 'undead', 'elf', 'void', 'highborne'):
+    for r in ('human', 'orc', 'undead', 'elf', 'void', 'highborne', 'naga', 'nerubian', 'highelf'):
         replace['Scripts\\%s.ai' % r] = open(os.path.join(HERE, 'out', r + '.ai'), 'rb').read()
     if label:
         w3i = replace.get('war3map.w3i') or m.read('war3map.w3i')
@@ -555,7 +610,9 @@ def build(src, dst, label=None, last=None):
             if attempt == 5:
                 raise
             time.sleep(0.5)
-    return mpqwrite.build(src, dst, replace)
+    # 2026-12-25: nine races are more than the 100 MB GitHub takes: the art is stored a little tighter in the map (tight.py)
+    import tight
+    return mpqwrite.build(src, dst, tight.into(m, replace, replace['war3map.w3u']))
 
 if __name__ == '__main__':
     print(build(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None))

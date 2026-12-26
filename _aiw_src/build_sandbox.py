@@ -1,6 +1,6 @@
 """Finish the Test Sandbox: AI Commander hero edits (cm_layer) -> Varian (vw) -> level 20 (lv) -> Kyrestia / Xavius (kx) -> altar / tavern heroes and armies (bz)
 -> Keleseth's Gul'dan kit (gd) -> Denathrius' Count of Death (dn) -> spells grow with the main attribute (ss)
--> the damage triggers merged into a few dispatchers (dm) -> the Void and the Highborne (rc), each step checked like
+-> the damage triggers merged into a few dispatchers (dm) -> the five new races (rc), each step checked like
 install_all.  The sandbox has no AIW layer.
 
 usage: python -I build_sandbox.py <sandbox.w3x> [out.w3x]
@@ -52,6 +52,12 @@ def build(src, dst):
         if step.build(tmp, tmp):
             print('sandbox step %s failed' % name)
             return 1
+    import tight, mpqwrite                                # the art stored a little tighter, as in the big maps (tight.py)
+    m = MPQ(tmp)
+    small = tight.into(m, {}, m.read('war3map.w3u'))
+    m.f.close()
+    mpqwrite.build(tmp, tmp + '.small', small)
+    os.replace(tmp + '.small', tmp)
     shutil.copyfile(tmp, dst + '.tmp')
     os.replace(dst + '.tmp', dst)
     os.remove(tmp)

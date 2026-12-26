@@ -1,4 +1,4 @@
-// computer players of the Void and the Highborne (ra_code.j, ra_data.py)
+// computer players of the Void, the Highborne, the Naga, the Nerubians and the High Elves (ra_code.j, ra_data.py)
 hashtable RA_HT = InitHashtable()
 group RA_G = CreateGroup()
 group RA_G2 = CreateGroup()
@@ -58,6 +58,7 @@ unit array RA_KU
 integer RA_WN = 0
 unit array RA_WU
 integer array RA_WJ
+integer RA_Hands = 0
 integer RA_VN = 0
 unit array RA_VU
 integer RA_HN = 0
@@ -112,3 +113,12 @@ real array RA_ClrT
 real array RA_SlotT
 unit array RA_Hr
 real array RA_HrT
+real array RA_PoolT
+real array RA_EyeT
+real array RA_TrapT
+unit RA_Near = null
+unit RA_Big = null
+unit RA_Hurt = null
+integer RA_Foes = 0
+real RA_NearD = 0.0
+real RA_BigL = 0.0

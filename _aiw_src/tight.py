@@ -1,0 +1,454 @@
+"""The very last step before a map is packed (2026-12-25): with nine races in it a map no longer fits into the 100 MB GitHub
+takes, so the art that is already stored small (MapGen\\squeeze.py) is stored a little tighter still:
+
+  pictures   from 256 x 256 up: every level as a JPEG that is GOALS dB close to today's. The finest level of a big picture
+             is only seen when the camera sits in the unit's face, so it gets the least; what the map view shows keeps 42
+             to 45 dB (nobody sees a difference above 40)
+             2026-12-26: a level that is finer than the screen can show gets less still (FINER; how fine a picture is on the
+             map is measured on the models that wear it), and a level that even a portrait cannot show is left out (TOO_FINE)
+  models     no part of a unit may move by more than MOVE units on the map (a pixel is about 1.2 units at the usual
+             distance; half of it where a unit stands still), portraits stay as they are; points, normals and picture places
+             are rounded (POINT, NORMAL), the boxes that catch mouse clicks no longer wobble with the breath of the unit
+  trees      their places to 1/16 of a unit, sizes to 1/128 (war3map.doo)
+
+Only the map gets these: the vendored art of the races and MapGen's own maps keep their files. Results lie in
+_build\\tight by content, so only the first map of the first build pays (about a minute).
+
+A machine without Pillow cannot make the pictures: it takes them from the maps of the last build in the repo, which
+INDEX (path, sha1 before, sha1 after) lets it recognize.
+
+    files = tight.files(files, w3u)         {archive path: bytes} -> the same with smaller pictures and models
+    replace = tight.into(m, replace, w3u)   the same for a map that is about to be written: m (tools\\mpq.MPQ) with `replace`
+"""
+import glob
+import hashlib
+import json
+import math
+import os
+import struct
+import sys
+import time
+import zlib
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+MAPGEN = os.path.join(ROOT, 'MapGen')
+CACHE = os.path.join(ROOT, '_build', 'tight')
+INDEX = os.path.join(HERE, 'assets', 'tight.txt')
+GOALS = ((1024, (36, 39, 42, 44)), (512, (37, 40, 43, 45)), (256, (38, 41, 44, 45)))
+# (points of the picture on one unit of the map, dB that are enough there). The usual view shows about 0.6 points a unit, the
+# closest zoom 1.5, a portrait 3 to 4
+FINER = ((4.0, 33.0), (2.4, 35.0), (1.6, 38.0))
+TOO_FINE = 6.0
+MOVE, KEYS = 0.4, 3.0           # the keys of the animations are rounded to a KEYSth of MOVE
+POINT, NORMAL = 1 / 16.0, 1 / 24.0
+VERSION = 3
+WHERE = ('war3mapimported\\', 'textures\\')
+
+
+def _paths():
+    for p in (os.path.join(HERE, 'tools'), MAPGEN):       # both have a module mpq: ours first
+        if p not in sys.path:
+            sys.path.append(p)
+
+
+def _pillow():
+    _paths()
+    import squeeze
+    return squeeze._pillow()
+
+
+def _picture(data, fine=None):
+    """a BLP1 with every level at the quality GOALS asks for, or less where the map cannot show it (fine: its points on
+    one unit of the map, None when it is not known)"""
+    import blpsmall as B
+    now = B.pictures(data)
+    if not now:
+        return data
+    goals = next(g for side, g in GOALS if max(now[0].size) >= side)
+    goals = [goals[min(k, 3)] for k in range(len(now))]
+    info = list(struct.unpack_from('<6I', data, 4))
+    if fine:
+        while fine >= TOO_FINE and len(now) > 3 and min(now[0].size) >= 64 and [n * 2 for n in now[1].size] == list(now[0].size):
+            now, goals, fine = now[1:], goals[:-1], fine / 2.0
+            info[2], info[3] = now[0].size
+        goals = [min([g] + [dB for n, dB in FINER if fine / 2.0 ** k >= n]) for k, g in enumerate(goals)]
+    q = [B._enough(im, goals[k], max(38.0, goals[k])) for k, im in enumerate(now)]
+    new = B._pack(tuple(info), now, q)
+    back = B.pictures(new)
+    if not back or [x.size for x in back] != [x.size for x in now]:
+        return data
+    return new
+
+
+def _rounded(uv):
+    """what mdxsmall does to points, normals and picture places, a little coarser"""
+    def go(geos, fine):
+        far = max([max(map(abs, struct.unpack('<%df' % (3 * g[b'VRTX'][0]), g[b'VRTX'][1])), default=0) for g in geos] or [0])
+        step = min(POINT, 2.0 ** math.floor(math.log(max(far, 1e-3) / 2048.0, 2)))
+
+        def f(b, s):
+            n = len(b) // 4
+            return struct.pack('<%df' % n, *[round(x / s) * s + 0.0 if abs(x) < 1e6 else x for x in struct.unpack('<%df' % n, b)])
+        for g in geos:
+            g[b'VRTX'] = (g[b'VRTX'][0], f(g[b'VRTX'][1], step))
+            g[b'NRMS'] = (g[b'NRMS'][0], f(g[b'NRMS'][1], NORMAL))
+            g['uv'] = [f(u, uv) for u in g['uv']]
+    return go
+
+
+def _still(data):
+    """the shapes that catch mouse clicks: one key a sequence for each track of theirs (they still ride on their bones)"""
+    import mdxsmall as S
+    ch = S._chunks(data)
+    d = dict((t, c) for t, c in ch)
+    c, seqs = d.get(b'CLID'), d.get(b'SEQS', b'')
+    if not c or not seqs:
+        return data
+    spans = [struct.unpack_from('<II', seqs, 132 * i + 80) for i in range(len(seqs) // 132)]
+    out = []
+    for p, n, e, q in S._entries(b'CLID', c):
+        o, node = n + 96, [c[n:n + 96]]
+        while o < e:
+            tag, (count, kind, loop) = c[o:o + 4], struct.unpack_from('<IIi', c, o + 4)
+            size = {b'KGTR': 12, b'KGRT': 16, b'KGSC': 12}.get(tag)
+            if size is None:
+                return data
+            step = 4 + size * (3 if kind > 1 else 1)
+            keys = [c[o + 16 + k * step:o + 16 + (k + 1) * step] for k in range(count)]
+            o += 16 + count * step
+            if loop < 0 and count > len(spans):
+                pick = []
+                for s, t in spans:
+                    inside = [k for k in keys if s <= struct.unpack_from('<I', k)[0] <= t]
+                    if inside:
+                        pick.append(struct.pack('<I', s) + inside[0][4:4 + size])
+                keys, kind, size = sorted(pick, key=lambda k: struct.unpack_from('<I', k)[0]), 0, size
+            if keys:
+                node.append(tag + struct.pack('<IIi', len(keys), kind, loop) + b''.join(keys))
+        node = b''.join(node)
+        out.append(struct.pack('<I', len(node)) + node[4:] + c[e:q])
+    for x in ch:
+        if x[0] == b'CLID':
+            x[1] = b''.join(out)
+    return data[:4] + b''.join(t + struct.pack('<I', len(c)) + c for t, c in ch)
+
+
+def _model(data, scale, uv):
+    """an MDX whose parts move by up to MOVE units on the map less exactly"""
+    import mdxsmall
+    import mdxstrict
+    import squeeze
+    mdxsmall._round_geometry = _rounded(uv)
+    top = mdxsmall.height(data)
+    err = min(MOVE / scale, max(squeeze.PART, MOVE / squeeze.ERROR * squeeze.PART * .8) * top)
+    new = mdxsmall.shrink(_still(data), err, err / KEYS)
+    if mdxstrict.problems(new) and not mdxstrict.problems(data):
+        return data
+    return new
+
+
+def _trees(data):
+    """war3map.doo with places, turns and sizes that pack well: no tree crosses a line of the grid it blocks"""
+    if data[:4] != b'W3do' or struct.unpack_from('<I', data, 4)[0] != 8:
+        return data
+    n, p, rows = struct.unpack_from('<I', data, 12)[0], 16, []
+    for _ in range(n):
+        q = p + 42
+        sets = struct.unpack_from('<i', data, q)[0]
+        q += 4
+        for _ in range(sets):
+            q += 4 + 8 * struct.unpack_from('<I', data, q)[0]
+        rows.append((p, q + 4))
+        p = q + 4
+    seen = {}
+    for a, b in rows:
+        r = data[a + 20:a + 24]
+        seen[r] = seen.get(r, 0) + 1
+
+    def place(v):
+        w = round(v * 16.0) / 16.0
+        return w if math.floor(w / 16.0) == math.floor(v / 16.0) else v
+    out = [data[:16]]
+    for a, b in rows:
+        x, y, z, r, i, j, k = struct.unpack_from('<7f', data, a + 8)
+        if seen[data[a + 20:a + 24]] < 3:
+            r = round(r * 256.0) / 256.0
+        out.append(data[a:a + 8] + struct.pack('<7f', place(x), place(y), round(z * 4.0) / 4.0, r, *[round(s * 128.0) / 128.0 if s > .1 else s for s in (i, j, k)])
+                   + data[a + 36:b])
+    return b''.join(out) + data[p:]
+
+
+def _job(job):
+    path, kind, data, arg = job
+    _paths()
+    new = _trees(data) if kind == 'trees' else _picture(data, arg) if kind == 'picture' else _model(data, *arg)
+    if len(zlib.compress(new, 9)) > len(zlib.compress(data, 9)) * .97:
+        new = data
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = '%s.%d.tmp' % (path, os.getpid())
+    with open(tmp, 'wb') as fh:
+        fh.write(new)
+    os.replace(tmp, path)
+    return new
+
+
+# ------------------------------------------------------------------------------- how fine a picture is on the map
+def _worn(job):
+    """{picture: its points on one unit of the map if it were 1 x 1, at the most stretched tenth of the skin; 0 = drawn by
+    an emitter or a ribbon} of a model shown at `scale`"""
+    path, data, scale = job
+    _paths()
+    import mdxsmall as S
+    d = dict((t, c) for t, c in S._chunks(data))
+    tex = d.get(b'TEXS', b'')
+    names = [tex[i + 4:i + 264].split(bytes(1))[0].decode('latin1').lower().replace('/', '\\') for i in range(0, len(tex) - 267, 268)]
+    mats, c, p = [], d.get(b'MTLS', b''), 0
+    while p < len(c):
+        q, layers = p + 20, []
+        for _ in range(struct.unpack_from('<I', c, p + 16)[0]):
+            size, _, _, tid, move, uv = struct.unpack_from('<6I', c, q)
+            layers.append((tid, uv))
+            q += size
+        mats.append(layers)
+        p += struct.unpack_from('<I', c, p)[0]
+    out = {}
+    for tag, at in ((b'PRE2', 155), (b'RIBB', 44)):             # where an emitter names its picture, a ribbon its material
+        c, p = d.get(tag, b''), 0
+        while p < len(c):
+            n = p + 4 + struct.unpack_from('<I', c, p + 4)[0]
+            i = struct.unpack_from('<I', c, n + at)[0]
+            for tid in ([i] if tag == b'PRE2' else [t for t, _ in mats[i]] if i < len(mats) else []):
+                if tid < len(names):
+                    out[names[tid]] = 0.0
+            p += struct.unpack_from('<I', c, p)[0]
+    parts = {}
+    for g in S.geosets(d.get(b'GEOS', b'')):
+        v = struct.unpack('<%df' % (3 * g[b'VRTX'][0]), g[b'VRTX'][1])
+        ix = struct.unpack('<%dH' % g[b'PVTX'][0], g[b'PVTX'][1])
+        for tid, k in (mats[g['mat']] if g['mat'] < len(mats) else []):
+            if tid >= len(names) or not g['uv']:
+                continue
+            u = g['uv'][min(k, len(g['uv']) - 1)]
+            u = struct.unpack('<%df' % (len(u) // 4), u)
+            got = parts.setdefault(names[tid], [])
+            for i in range(0, len(ix) - 2, 3):
+                a, b, e = ix[i:i + 3]
+                x = [v[3 * b + j] - v[3 * a + j] for j in range(3)]
+                y = [v[3 * e + j] - v[3 * a + j] for j in range(3)]
+                area = math.sqrt((x[1] * y[2] - x[2] * y[1]) ** 2 + (x[2] * y[0] - x[0] * y[2]) ** 2 + (x[0] * y[1] - x[1] * y[0]) ** 2) * scale * scale
+                on = abs((u[2 * b] - u[2 * a]) * (u[2 * e + 1] - u[2 * a + 1]) - (u[2 * e] - u[2 * a]) * (u[2 * b + 1] - u[2 * a + 1]))
+                if area > 1e-4 and on > 1e-7:                   # less is one flat colour
+                    got.append((on / area, area))
+    for t, got in parts.items():
+        if out.get(t) == 0.0 or not got:
+            continue
+        got.sort()
+        left = .1 * sum(a for _, a in got)
+        for f, a in got:
+            left -= a
+            if left <= 0:
+                break
+        out[t] = math.sqrt(f)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = '%s.%d.tmp' % (path, os.getpid())
+    with open(tmp, 'w') as fh:
+        json.dump(out, fh)
+    os.replace(tmp, path)
+    return out
+
+
+def fineness(got, scale, workers):
+    """{picture path in small letters: points of its finest level on one unit of the map} for every picture whose models are
+    all known; not in it: pictures no model of the map wears, and those of emitters"""
+    from concurrent.futures import ProcessPoolExecutor
+    worn, jobs = [], []
+    for k, data in got.items():
+        if not k.lower().endswith('.mdx') or data[:4] != b'MDLX' or struct.unpack_from('<I', data, 12)[0] != 800:
+            continue
+        s = round(max(scale.get(k.lower(), 1.0), .05), 4)
+        key = hashlib.sha1(('worn|1|%s|' % s).encode() + data).hexdigest()
+        path = os.path.join(CACHE, key[:2], key + '.json')
+        if os.path.isfile(path):
+            with open(path) as fh:
+                worn.append(json.load(fh))
+        else:
+            jobs.append((path, data, s))
+    if jobs:
+        with ProcessPoolExecutor(workers) as pool:
+            worn += pool.map(_worn, sorted(jobs, key=lambda j: -len(j[1])))
+    out, low = {}, {k.lower(): k for k in got}
+    for w in worn:
+        for t, f in w.items():
+            if t in low and got[low[t]][:4] == b'BLP1':
+                x, y = struct.unpack_from('<II', got[low[t]], 12)
+                out[t] = min(out.get(t, 1e9), f * math.sqrt(x * y))
+    return {t: f for t, f in out.items() if f > 0}
+
+
+def _kind(name, data):
+    n = name.lower().replace('/', '\\')
+    if n == 'war3map.doo':
+        return 'trees'
+    if not n.startswith(WHERE):
+        return None
+    if n.endswith('.blp') and data[:4] == b'BLP1' and max(struct.unpack_from('<II', data, 12)) >= GOALS[-1][0]:
+        return 'picture'
+    if n.endswith('.mdx') and data[:4] == b'MDLX' and not n.endswith('_portrait.mdx') and len(data) > 60000:
+        return 'model'
+    return None
+
+
+def _from_maps(want):
+    """{path: (sha1 before, data)} of what this machine cannot make -> {path: bytes} out of the maps of the last build"""
+    from mpq import MPQ
+    known = {}
+    if os.path.isfile(INDEX):
+        with open(INDEX, encoding='utf-8') as fh:
+            known = {(a, p.rstrip('\n')): b for a, b, p in (ln.split(' ', 2) for ln in fh if ln.count(' ') >= 2)}
+    out = {}
+    for path in sorted(glob.glob(os.path.join(ROOT, '(*)*.w3x'))):
+        left = [k for k in want if k not in out and (want[k], k) in known]
+        if not left:
+            break
+        try:
+            m = MPQ(path)
+        except Exception:
+            continue
+        for k in left:
+            if m.find(k) is not None:
+                d = m.read(k)
+                if hashlib.sha1(d).hexdigest() == known[want[k], k]:
+                    out[k] = d
+    return out
+
+
+class _Turn:
+    """one build at a time makes what is missing (install_all builds several maps side by side); the others wait and find it"""
+    path = os.path.join(CACHE, 'busy')
+
+    def __enter__(self):
+        os.makedirs(CACHE, exist_ok=True)
+        while True:
+            try:
+                os.close(os.open(self.path, os.O_CREAT | os.O_EXCL))
+                return self
+            except (FileExistsError, PermissionError):
+                try:
+                    if time.time() - os.path.getmtime(self.path) > 900:         # left by a build that was stopped
+                        os.remove(self.path)
+                        continue
+                except OSError:
+                    pass
+                time.sleep(.5)
+
+    def __exit__(self, *_):
+        try:
+            os.remove(self.path)
+        except OSError:
+            pass
+
+
+def files(got, w3u, log=print, workers=None):
+    """got: {archive path: bytes} of a whole map; w3u: its unit data (how large each model is shown)"""
+    _paths()
+    import squeeze
+    workers = workers or max(1, min(12, (os.cpu_count() or 4) - 6))
+    scale = squeeze.scales(w3u)
+    pillow = _pillow()
+    fine = fineness(got, scale, workers) if pillow else {}
+    low = {k.lower(): k for k in got}
+    out, jobs, names, sums, lack = dict(got), [], [], {}, {}
+    for k, data in got.items():
+        kind = _kind(k, data)
+        if not kind:
+            continue
+        arg = None
+        if kind == 'model':
+            side = max([max(struct.unpack_from('<II', got[low[t]], 12)) for _, t in squeeze._textures(data) if t in low and got[low[t]][:4] == b'BLP1'] or [256])
+            arg = (round(max(scale.get(k.lower(), 1.0), .05), 4), 1 / 2048.0 if side > 512 else 1 / 1024.0)
+        elif kind == 'picture' and k.lower() in fine:
+            arg = round(fine[k.lower()], 1)
+        old = hashlib.sha1(data).hexdigest()
+        key = hashlib.sha1(('%s|%d|%s|' % (kind, VERSION, {'model': (MOVE, KEYS, POINT, NORMAL), 'picture': (GOALS, FINER, TOO_FINE)}.get(kind)) + '%s|' % (arg,)).encode()
+                           + data).hexdigest()
+        path = os.path.join(CACHE, key[:2], key)
+        sums[k] = old
+        if os.path.isfile(path):
+            with open(path, 'rb') as fh:
+                out[k] = fh.read()
+        elif kind == 'picture' and not pillow:
+            lack[k] = old
+        else:
+            names.append(k)
+            jobs.append((path, kind, data, arg))
+    if jobs:
+        from concurrent.futures import ProcessPoolExecutor
+        order = sorted(range(len(jobs)), key=lambda i: -len(jobs[i][2]) * (1 if jobs[i][1] == 'model' else 3))
+        with _Turn():
+            for i in [i for i in order if os.path.isfile(jobs[i][0])]:          # another map's build just made it
+                with open(jobs[i][0], 'rb') as fh:
+                    out[names[i]] = fh.read()
+                order.remove(i)
+            if order:
+                with ProcessPoolExecutor(workers) as pool:
+                    for i, new in zip(order, pool.map(_job, [jobs[i] for i in order])):
+                        out[names[i]] = new
+    if lack:
+        out.update(_from_maps(lack))
+    if jobs or lack:
+        log('tight: %d files, %d made now%s: %.2f MB -> %.2f MB raw' % (
+            len(sums), len(jobs), ', %d pictures left as they are (no Pillow)' % sum(1 for k in lack if out[k] is got[k]) if lack else '',
+            sum(len(got[k]) for k in sums) / 1e6, sum(len(out[k]) for k in sums) / 1e6))
+    return out
+
+
+def into(m, replace, w3u):
+    """replace ({archive path: bytes} for mpqwrite.build) with the smaller form of everything the finished map holds"""
+    whole = {n: m.read(n) for n in m.listfile() if n not in replace}
+    whole.update(replace)
+    small = files(whole, w3u)
+    if _pillow():
+        index(whole, small)
+    return dict(replace, **{n: small[n] for n in small if small[n] != whole[n]})
+
+
+def index(got, small):
+    """keeps what became what (INDEX), for machines without Pillow"""
+    rows = {k: '%s %s %s' % (hashlib.sha1(got[k]).hexdigest(), hashlib.sha1(small[k]).hexdigest(), k)
+            for k in got if k.lower().endswith('.blp') and small[k] != got[k]}
+    with _Turn():
+        try:
+            with open(INDEX, encoding='utf-8') as fh:
+                old = fh.read()
+        except OSError:
+            old = ''
+        keep = {ln.split(' ', 2)[2]: ln for ln in old.splitlines() if ln.count(' ') >= 2}
+        for k in got:
+            keep.pop(k, None)
+        text = '\n'.join(sorted(list(keep.values()) + list(rows.values()), key=lambda r: r.split(' ', 2)[2])) + '\n'
+        if text != old:
+            with open(INDEX, 'w', encoding='utf-8', newline='\n') as fh:
+                fh.write(text)
+
+
+if __name__ == '__main__':
+    # tight.py MAP.w3x [OUT.w3x]: what it saves on a finished map
+    _paths()
+    sys.path.append('C:/Users/Admin/AppData/Roaming/Python/Python314/site-packages')
+    from mpq import MPQ
+    import mpqpack
+    m = MPQ(sys.argv[1])
+    all_ = {n: m.read(n) for n in m.listfile()}
+    new = files(all_, all_['war3map.w3u'])
+    kinds = {}
+    for k in all_:
+        t = _kind(k, all_[k])
+        if t:
+            a, b = kinds.get(t, (0, 0))
+            kinds[t] = (a + len(mpqpack.packed(all_[k])), b + len(mpqpack.packed(new[k])))
+    for t, (a, b) in kinds.items():
+        print('%-8s %.2f MB -> %.2f MB packed' % (t, a / 1048576, b / 1048576))
+    if len(sys.argv) > 2:
+        import mpqwrite
+        print(mpqwrite.build(sys.argv[1], sys.argv[2], {k: new[k] for k in new if new[k] != all_[k]}))

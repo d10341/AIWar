@@ -8,9 +8,10 @@ The Blizzard build orders / hero skills are kept. What changes:
   * AIW_Extra runs after the stock build order: farms ahead of supply, more production
     buildings and an army that grows with time and money instead of a fixed size
 
-The Void and the Highborne (NEW_RACES) have no Blizzard script to start from, and common.ai knows neither their halls nor
-their workers. Their void.ai / highborne.ai hold only the army part above (AIW_Attack and its commands); workers,
-buildings, research, heroes and units are run from the map script (ra_code.j).
+The Void, the Highborne, the Naga, the Nerubians and the High Elves (NEW_RACES) have no Blizzard script to start from, and
+common.ai knows neither their halls nor their workers. Their void.ai / highborne.ai / naga.ai / nerubian.ai / highelf.ai hold
+only the army part above (AIW_Attack and its commands); workers, buildings, research, heroes and units are run from the map
+script (ra_code.j).
 """
 import os, re, sys
 
@@ -618,7 +619,7 @@ INIT_TAIL = r'''
     call AIW_AddArmy(hero_id3)
 '''
 
-# the Void and the Highborne: their heroes and fighting units (id, food). The Void's Voidlings are missing on purpose:
+# the new races: their heroes and fighting units (id, food). The Void's Voidlings are missing on purpose:
 # they eat trees, and the attack captain would take them along
 NEW_RACES = {
     'void': (('HV01', 'HV02', 'HV03', 'HV04'),
@@ -627,6 +628,15 @@ NEW_RACES = {
     'highborne': (('HH01', 'HH02', 'HH03', 'HH04'),
                   (('hB02', 2), ('hB03', 2), ('hB04', 3), ('hB05', 2), ('hB06', 2), ('hB07', 3), ('hB08', 3), ('hB09', 5),
                    ('hB10', 2), ('hB11', 5), ('hB14', 4), ('hB15', 3))),
+    'naga': (('HG01', 'HG02', 'HG03', 'HG04'),
+             (('nG02', 2), ('nG03', 3), ('nG04', 4), ('nG05', 3), ('nG06', 2), ('nG07', 2), ('nG08', 3), ('nG09', 8), ('nG10', 5),
+              ('nG11', 3), ('nG12', 4))),
+    'nerubian': (('HN01', 'HN02', 'HN03', 'HN04'),
+                 (('nN03', 2), ('nN04', 3), ('nN05', 3), ('nN06', 1), ('nN07', 2), ('nN08', 2), ('nN09', 5), ('nN10', 3), ('nN11', 5),
+                  ('nN12', 5))),
+    'highelf': (('HZ01', 'HZ02', 'HZ03', 'HZ04'),
+                (('hE03', 2), ('hE04', 2), ('hE05', 3), ('hE06', 3), ('hE07', 3), ('hE08', 3), ('hE09', 5), ('hE10', 2), ('hE11', 2),
+                 ('hE12', 3), ('hE13', 3), ('hE14', 4))),
 }
 
 NEW_MAIN = r'''

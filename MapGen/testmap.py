@@ -109,12 +109,18 @@ ALTARS = [   # (house id, name, model, heroes) - the Blizzard heroes; the tavern
     ('n0T8', 'Tavern', None, ['Nngs', 'Nbrn', 'Npbm', 'Nplh', 'Nbst', 'Ntin', 'Nfir', 'Nalc']),
 ]
 HOUSE_Y = 2450.0
-HOUSE_X = [-2592.0 + 576.0 * k for k in range(10)]      # the row of hero houses, west to east
-RACE_PLACES = (4, 5)    # left free here: the altars of the Void and the Highborne (_aiw_src rc_sandbox.py)
-# the heroes of these two races: units, altars, spells and models come with rc_sandbox.py, only the menu is here
+HOUSE_X = [-2688.0 + 448.0 * k for k in range(13)]      # the row of hero houses, west to east
+RACE_PLACES = (4, 5, 6, 7, 8)   # left free here: the altars of the five new races (_aiw_src rc_sandbox.py)
+# the heroes of these five races: units, altars, spells and models come with rc_sandbox.py, only the menu is here
+NEW_RACES = ('Void', 'Highborne', 'Naga', 'Nerubians', 'High Elves')
 RACE_HEROES = [('HV01', 'Nhallish'), ('HV02', 'Anomalus'), ('HV03', 'Azeroth'), ('HV04', 'Dimensius'),
                ('HH01', 'Jarod Shadowsong'), ('HH02', 'Lady Vashj'), ('HH03', "Dath'Remar Sunstrider"),
-               ('HH04', 'Illidan Stormrage')]
+               ('HH04', 'Illidan Stormrage'),
+               ('HG01', 'Lady Vashj (naga)'), ('HG02', 'Queen Azshara (naga)'), ('HG03', 'Shayra Starfin'),
+               ('HG04', "Naj'entus"),
+               ('HN01', "Akh'zerat"), ('HN02', "Neth'ira"), ('HN03', "Zir'kahn"), ('HN04', "Ysk'ara"),
+               ('HZ01', 'Ilvaren Emberlight'), ('HZ02', 'Daruun Brightedge'), ('HZ03', 'Quelorian Frostquill'),
+               ('HZ04', 'Lysara Dawnfeather')]
 FAR_BUY = 'A0TS'     # "select unit" with an 8000 activation radius: heroes can be bought from anywhere in the sandbox
 
 
@@ -362,6 +368,9 @@ def menu_code():
         btn(races, '%s: town hall + 5 workers' % rname, 'call Race_Base(p, %d, true)' % r)
     btn(races, 'Void: hall, 3 Shards, 2 Voidlings', 'call Race_Base(p, 4, true)')
     btn(races, 'Highborne: town hall + 5 workers', 'call Race_Base(p, 5, true)')
+    btn(races, "Naga: town hall + 5 Mur'gul Slaves", 'call Race_Base(p, 6, true)')
+    btn(races, 'Nerubians: nest, 3 Laborers, 2 Tenders', 'call Race_Base(p, 7, true)')
+    btn(races, 'High Elves: town hall + 5 Artisans', 'call Race_Base(p, 8, true)')
     btn(races, 'Back', 'call Menu_Show(p, %d)' % main)
     btn(en1, 'Training Dummy x5 (0 armor)', "call SpawnDummies('n020', 5, @D0@)")
     btn(en1, 'Hero Dummy x3 (hero armor 10)', "call SpawnDummies('n021', 3, @D1@)")
@@ -394,8 +403,12 @@ def menu_code():
     btn(guard2, 'Back', 'call Menu_Show(p, %d)' % guard)
     # heroes: Blizzard ones by race pairs, custom ones by theme, at most 8 per page
     blizz = [h for h, _ in HEROES[:24]]
-    groups = [('Human / Orc', blizz[0:8]), ('Undead / Night Elf', blizz[8:16]),
-              ('Void / Highborne', [h for h, _ in RACE_HEROES]), ('Neutral (tavern)', blizz[16:24])]
+    groups = [('Human / Orc', blizz[0:8]), ('Undead / Night Elf', blizz[8:16]), ('Neutral (tavern)', blizz[16:24])]
+    new_races = page('Heroes of the new races')
+    btn(heroes, 'New races (Void to High Elves)...', 'call Menu_Show(p, %d)' % new_races)
+    for k, label in enumerate(NEW_RACES):
+        btn(new_races, label, 'call Menu_Show(p, %d)' % hero_page(label, [h for h, _ in RACE_HEROES[k * 4:k * 4 + 4]], new_races))
+    btn(new_races, 'Back', 'call Menu_Show(p, %d)' % heroes)
     for (gname, _, _, ids, _) in custom_groups():
         n = (len(ids) + 7) // 8
         size = (len(ids) + n - 1) // n if n else 0
@@ -764,21 +777,34 @@ function Race_Base takes integer p, integer r, boolean menu returns nothing
         set hall = 'etol'
         set peon = 'ewsp'
     elseif r == 4 then
-        // the Void and the Highborne: their units and scripts come with _aiw_src rc_sandbox.py
+        // the five new races: their units and scripts come with _aiw_src rc_sandbox.py
         set hall = 'uV20'
         set peon = 'uV01'
     elseif r == 5 then
         set hall = 'hB20'
         set peon = 'hB01'
+    elseif r == 6 then
+        set hall = 'nG20'
+        set peon = 'nG01'
+    elseif r == 7 then
+        set hall = 'nN20'
+        set peon = 'nN01'
+    elseif r == 8 then
+        set hall = 'hE20'
+        set peon = 'hE01'
     endif
     if menu then
         set x = 1000.0 + 560.0 * r
-        if r >= 4 then
-            // no room left on the right: next to the player's own base
-            set x = -1960.0 + 640.0 * (r - 4)
-        endif
         set y = 200.0 - p * 600.0
-        if raceHall[p * 8 + r] != null and GetWidgetLife(raceHall[p * 8 + r]) > 0.405 then
+        if r >= 7 then
+            // no room left beside the heroes: south of the arena, two places for each player
+            set x = -2750.0 + 1400.0 * p + 700.0 * (r - 7)
+            set y = -2700.0
+        elseif r >= 4 then
+            // no room left on the right: next to the player's own base
+            set x = -2040.0 + 560.0 * (r - 4)
+        endif
+        if raceHall[p * 16 + r] != null and GetWidgetLife(raceHall[p * 16 + r]) > 0.405 then
             call Msg("You already have that base.")
             if GetLocalPlayer() == Player(p) then
                 call PanCameraToTimed(x, y - 300.0, 0.5)
@@ -789,7 +815,7 @@ function Race_Base takes integer p, integer r, boolean menu returns nothing
     if r == 2 or r == 4 then
         call SetBlight(Player(p), x, y, 900.0, true)
     endif
-    set raceHall[p * 8 + r] = CreateUnit(Player(p), hall, x, y, 270.0)
+    set raceHall[p * 16 + r] = CreateUnit(Player(p), hall, x, y, 270.0)
     loop
         exitwhen k >= 5
         call CreateUnit(Player(p), peon, x - 240.0 + 120.0 * k, y - 380.0, 270.0)

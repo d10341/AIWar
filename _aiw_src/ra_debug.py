@@ -1,6 +1,8 @@
 """The [AI TEST] map: a finished 12-player map with the test commands and log of vd_debug.j, plus ra_debug.j for the
-computers of the Void and the Highborne (ra_code.j). When no computer got one of them in the lobby (Handicap 90 / 80),
-the map gives them to the first two enemy computers. The log is CustomMapData\\AIWarAI\\logN.txt.
+computers of the new races (ra_code.j). When no computer got one of them in the lobby (their Handicaps), the map gives
+them to the first enemy computers (RAD_Most of them, the first gets race RAD_First of RA_Race, the next the race after
+it). The log is CustomMapData\\AIWarAI\\logN.txt. ng_debug.py and nb_debug.py put the same into the test maps of their
+races.
 
 usage (from _aiw_src):  python -I ra_debug.py <finished map.w3x> <dst.w3x> [number of the test]
 The finished map comes from  python -I patch_map.py ..\\backup_before_aiw\\<map> <out.w3x>
@@ -25,23 +27,26 @@ integer array RAD_W
 integer array RAD_S
 boolean RAD_Show = false
 boolean RAD_Pause = false
-boolean RAD_Forced = false'''
+boolean RAD_Forced = false
+integer RAD_Most = 3
+integer RAD_First = 1
+integer RAD_Kins = 5'''
 
 
-def inject(j):
+def inject(j, most=4, first=1):
     assert 'function RA_StartAI takes' in j, 'not a finished map: the computers of the new races are missing'
     j = vd_debug.inject(j)
     nl = '\r\n' if '\r\n' in j[:5000] else '\n'
     g = re.search(r'^globals[ \t]*\r?\n', j, re.M)
-    j = j[:g.end()] + nl.join('    ' + x for x in GLOBALS.split('\n')) + nl + j[g.end():]
+    j = j[:g.end()] + nl.join('    ' + x for x in GLOBALS.replace('RAD_Most = 3', 'RAD_Most = %d' % most)
+                                 .replace('RAD_First = 1', 'RAD_First = %d' % first).split('\n')) + nl + j[g.end():]
     code = open(os.path.join(HERE, 'ra_debug.j'), encoding='utf-8').read().replace('\r\n', '\n')
     i = j.index('function main takes nothing returns nothing')
     j = j[:i] + code.replace('\n', nl) + nl + j[i:]
     j = sub1(j, 'boolean RA_Debug = false', 'boolean RA_Debug = true')
     j = sub1(j, 'string RA_NoteFn = ""', 'string RA_NoteFn = "RAD_Note"')
-    j = sub1(j, '    call ExecuteFunc("VD_Detect")' + nl + '    call ExecuteFunc("HB_Detect")' + nl,
-             '    call ExecuteFunc("RAD_Before")' + nl + '    call ExecuteFunc("VD_Detect")' + nl
-             + '    call ExecuteFunc("HB_Detect")' + nl + '    call ExecuteFunc("RAD_Force")' + nl)
+    detect = ''.join('    call ExecuteFunc("%s_Detect")' % x + nl for x in ('VD', 'HB', 'NG', 'NB'))
+    j = sub1(j, detect, '    call ExecuteFunc("RAD_Before")' + nl + detect + '    call ExecuteFunc("RAD_Force")' + nl)
     j = sub1(j, '    call ExecuteFunc("VD_DebugInit")' + nl,
              '    call ExecuteFunc("VD_DebugInit")' + nl + '    call ExecuteFunc("RAD_Init")' + nl)
     j = sub1(j, 'call PreloadGenEnd("AIWarVoid\\\\log"', 'call PreloadGenEnd("AIWarAI\\\\log"')

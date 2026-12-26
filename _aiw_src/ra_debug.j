@@ -1,5 +1,5 @@
 //===========================================================================
-//  [AI TEST] map only (ra_debug.py): the computers of the Void and the Highborne write down what they do in
+//  [AI TEST] and the test maps of the later races only (ra_debug.py): the computers of the new races write down what they do in
 //  CustomMapData\AIWarAI\logN.txt. Chat: -vgo (camera to the next of them)  -vai (how they do)  -vpause (their
 //  Blizzard AI script off / on, the map's own part goes on)
 //===========================================================================
@@ -11,6 +11,40 @@ function RAD_Line takes string s returns nothing
     call VD_Log(s)
     if RAD_Show then
         call DisplayTimedTextToPlayer(GetLocalPlayer(), 0.0, 0.0, 20.0, "|cffffcc00" + s + "|r")
+    endif
+endfunction
+
+// the races as RA_Race numbers them
+function RAD_Kin takes integer r returns string
+    if r == 1 then
+        return "the Void"
+    elseif r == 2 then
+        return "the Highborne"
+    elseif r == 3 then
+        return "the Naga"
+    elseif r == 4 then
+        return "the Nerubians"
+    elseif r == 5 then
+        return "the High Elves"
+    endif
+    return "none of the new races"
+endfunction
+
+function RAD_IsNew takes integer i returns boolean
+    return VD_Is[i] or HB_Is[i] or NG_Is[i] or NB_Is[i] or HE_Is[i]
+endfunction
+
+function RAD_Give takes integer i, integer r returns nothing
+    if r == 1 then
+        set VD_Is[i] = true
+    elseif r == 2 then
+        set HB_Is[i] = true
+    elseif r == 3 then
+        set NG_Is[i] = true
+    elseif r == 5 then
+        set HE_Is[i] = true
+    else
+        set NB_Is[i] = true
     endif
 endfunction
 
@@ -35,7 +69,7 @@ function RAD_IsComp takes integer i returns boolean
     return GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING and GetPlayerController(Player(i)) == MAP_CONTROL_COMPUTER
 endfunction
 
-// no computer got one of the new races in the lobby: two of them do here, enemies of the first human first
+// no computer got one of the new races in the lobby: RAD_Most of them do here, enemies of the first human first
 function RAD_Force takes nothing returns nothing
     local integer i = 0
     local integer pass = 0
@@ -44,7 +78,7 @@ function RAD_Force takes nothing returns nothing
     loop
         exitwhen i > 11
         if RAD_IsComp(i) then
-            if VD_Is[i] or HB_Is[i] then
+            if RAD_IsNew(i) then
                 call VD_Log("the lobby's Handicap chose the computers of the new races")
                 return
             endif
@@ -57,13 +91,9 @@ function RAD_Force takes nothing returns nothing
         exitwhen pass > 1
         set i = 0
         loop
-            exitwhen i > 11 or n > 1
-            if RAD_IsComp(i) and not VD_Is[i] and not HB_Is[i] and (pass == 1 or GetPlayerTeam(Player(i)) != team) then
-                if n == 0 then
-                    set VD_Is[i] = true
-                else
-                    set HB_Is[i] = true
-                endif
+            exitwhen i > 11 or n >= RAD_Most
+            if RAD_IsComp(i) and not RAD_IsNew(i) and (pass == 1 or GetPlayerTeam(Player(i)) != team) then
+                call RAD_Give(i, ModuloInteger(RAD_First - 1 + n, RAD_Kins) + 1)
                 set n = n + 1
             endif
             set i = i + 1
@@ -71,7 +101,7 @@ function RAD_Force takes nothing returns nothing
         set pass = pass + 1
     endloop
     set RAD_Forced = true
-    call VD_Log("no computer with Handicap 90 or 80: this test map gave the new races to " + I2S(n) + " computer(s)")
+    call VD_Log("no computer with a new race's Handicap: this test map gave the new races to " + I2S(n) + " computer(s)")
 endfunction
 
 function RAD_Order takes unit u returns string
@@ -127,7 +157,7 @@ function RAD_One takes nothing returns nothing
         endif
         set i = i + 1
     endloop
-    call RAD_Line(q + "workers " + I2S(RA_WN) + ": free " + I2S(n[0]) + " gold " + I2S(n[1]) + " lumber " + I2S(n[2]) + " build " + I2S(n[3]) + " mend " + I2S(n[4]) + " fleeing " + I2S(n[5]) + " walking to a new mine " + I2S(n[6]) + "; Voidlings " + I2S(RA_VN) + " (" + I2S(k) + " eat trees)")
+    call RAD_Line(q + "workers " + I2S(RA_WN) + ": free " + I2S(n[0]) + " gold " + I2S(n[1]) + " lumber " + I2S(n[2]) + " build " + I2S(n[3]) + " mend " + I2S(n[4]) + " fleeing " + I2S(n[5]) + " walking to a new mine " + I2S(n[6]) + "; Voidlings or Tenders " + I2S(RA_VN) + " (" + I2S(k) + " at work)")
     if s != "" then
         call RAD_Line(q + "miners (order/distance):" + s)
     endif
@@ -213,11 +243,7 @@ function RAD_OnChat takes nothing returns nothing
             if GetLocalPlayer() == q then
                 call PanCameraToTimed(RA_HX[RAD_Go], RA_HY[RAD_Go], 0.0)
             endif
-            if RA_Race[RAD_Go] == 1 then
-                call VD_Say(q, "P" + I2S(RAD_Go) + " " + GetPlayerName(Player(RAD_Go)) + ": the Void")
-            else
-                call VD_Say(q, "P" + I2S(RAD_Go) + " " + GetPlayerName(Player(RAD_Go)) + ": the Highborne")
-            endif
+            call VD_Say(q, "P" + I2S(RAD_Go) + " " + GetPlayerName(Player(RAD_Go)) + ": " + RAD_Kin(RA_Race[RAD_Go]))
         else
             call VD_Say(q, "no computer plays one of the new races")
         endif
@@ -246,15 +272,13 @@ function RAD_Hello takes nothing returns nothing
     local string s = "[AI TEST] Computers of the new races:"
     loop
         exitwhen i > 11
-        if RA_Race[i] == 1 then
-            set s = s + "  " + GetPlayerName(Player(i)) + " (P" + I2S(i) + ") the Void"
-        elseif RA_Race[i] == 2 then
-            set s = s + "  " + GetPlayerName(Player(i)) + " (P" + I2S(i) + ") the Highborne"
+        if RA_Race[i] > 0 then
+            set s = s + "  " + GetPlayerName(Player(i)) + " (P" + I2S(i) + ") " + RAD_Kin(RA_Race[i])
         endif
         set i = i + 1
     endloop
     if RAD_Forced then
-        set s = s + "  (no computer had Handicap 90 or 80, so the map chose them)"
+        set s = s + "  (no computer had the Handicap of a new race, so the map chose)"
     endif
     call VD_Log(s)
     call DisplayTimedTextToPlayer(GetLocalPlayer(), 0.0, 0.0, 40.0, "|cffb080ff" + s + "|r")
