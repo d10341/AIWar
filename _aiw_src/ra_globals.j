@@ -122,3 +122,27 @@ unit RA_Hurt = null
 integer RA_Foes = 0
 real RA_NearD = 0.0
 real RA_BigL = 0.0
+integer RA_FN = 0
+real RA_FX = 0.0
+real RA_FY = 0.0
+unit RA_FU = null
+group RA_GF = CreateGroup()
+real array RA_SpX
+real array RA_SpY
+integer RA_FoeN = 0
+unit RA_FoeU = null
+integer RA_AN = 0
+real RA_AX = 0.0
+real RA_AY = 0.0
+real array RA_FcT
+integer array RA_FcN
+real array RA_FcX
+real array RA_FcY
+unit array RA_FcU
+integer array RA_FcA
+real array RA_FcV
+real array RA_FcW
+unit RA_Pick = null
+unit array RA_Mate
+real array RA_WelT
+real array RA_ManT

@@ -25,7 +25,7 @@ import hb_assets, hb_data, hb_debug
 import ng_assets, ng_data
 import nb_assets, nb_data
 import he_assets, he_data
-import lf_data
+import lf_data, lv_data
 import vw_data
 from install_all import check
 
@@ -58,7 +58,7 @@ def inject(j):
     hl = rd('hl_code.j')
     k = hl.index('function HL_Took takes')
     allowed += hl[k:hl.index('endfunction', k)] + 'endfunction\n'
-    j = (j[:i] + rd('vd_code.j') + '\n' + rd('hb_code.j') + '\n' + allowed + ng_data.code(rd('ng_code.j')) + '\n'
+    j = (j[:i] + vd_data.code(rd('vd_code.j')) + '\n' + hb_data.code(rd('hb_code.j')) + '\n' + allowed + ng_data.code(rd('ng_code.j')) + '\n'
          + nb_data.code(rd('nb_code.j')) + '\n' + he_data.code(rd('he_code.j')) + '\n' + j[i:])
     # Handicap 90% = the Void, 80% the Highborne, 70% the Naga, 60% the Nerubians, 50% the High Elves: read before the
     # start bases are made
@@ -91,9 +91,10 @@ def inject(j):
     j = sub1(j, "    return id == 'Edem' or id == 'Ekee' or id == 'Emoo' or id == 'Ewar'",
              "    return id == 'Edem' or id == 'Ekee' or id == 'Emoo' or id == 'Ewar'"
              + ''.join(" or id == '%s'" % h for h in VOID_HEROES + hb_data.HEROES + NAGA_HEROES + nb_data.HEROES + he_data.HEROES))
-    # (HE_Go: the elven heroes of the houses have their Blessing and spells also when no player is a High Elf)
+    # (HE_Go: the elven heroes of the houses have their Blessing and spells also when no player is a High Elf; VD_GoAll: the
+    # beasts of the Void eat and grow whoever has them; HB_GoAll: every player with a Highborne hall has a Well)
     return sub1(j, '    call ExecuteFunc("DMG_Init")\n', '    call ExecuteFunc("DMG_Init")\n'
-                + ''.join('    call ExecuteFunc("%s")\n' % x for x in ('VD_Init', 'HB_Init', 'NG_Init', 'NB_Init', 'HE_Init', 'HE_Go')))
+                + ''.join('    call ExecuteFunc("%s")\n' % x for x in ('VD_Init', 'VD_GoAll', 'HB_Init', 'HB_GoAll', 'NG_Init', 'NB_Init', 'HE_Init', 'HE_Go')))
 
 
 def houses(w3u_bytes, far_buy):
@@ -132,6 +133,7 @@ def build(src, dst):
     a, u, q, h, t = he_data.apply(a, u, q, h, t)
     a = lf_data.apply(a)                                        # every level filled in, no timer of 0 (2026-12-26)
     u = houses(u, far_buy)
+    j = lv_data.skills(j, u, a)                                 # what every hero can learn (lv_code.j, 2026-12-27)
     clash = hb_debug.case_clashes(u, a, q, t, h)
     assert not clash, clash                                     # ids that differ only in letter case mix their data
     files = dict(vd_assets.files())

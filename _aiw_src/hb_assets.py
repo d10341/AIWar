@@ -186,13 +186,11 @@ MAP_ICONS = {
     'ranged2': 'RangedT2', 'ranged3': 'RangedT3', 'silk1': 'AegisArmor1', 'silk2': 'AegisArmor2', 'silk3': 'AegisArmor3',
     'vigor': 'Undefeated', 'rs_arc1': 'Archivist - Binding Codex', 'rs_arc2': 'Archivist - Grand Archivum',
     'rs_sor1': 'Astrologer T1', 'rs_sor2': 'Astrologer T2',
-    # spells
-    'sk_charge': 'Eternity Slash', 'sk_rally': 'Blessing of the Nightwell', 'sk_resolve': 'Ghostly Brace',
-    'sk_hold': 'Aegis of the Nightwell', 'sk_arrows': 'Scryer - W', 'sk_shield': 'First Counselor - R Forcefield',
-    'sk_grace': 'DispersingArmor2', 'sk_storm': 'Cometstorm', 'sk_missiles': 'Magistrix - Q',
-    'sk_brilliance': 'Magistrix - E', 'sk_explosion': 'Arcane Expulsion', 'sk_siphon': 'First Counselor - Q',
-    'sk_torrent': 'Tempmancer2', 'sk_blink': 'Delayed Warp', 'sk_gift': 'Anomoly', 'sk_wblink': 'Redevelop',
-    'sk_knives': 'VioletGlaive2', 'sk_devotion': 'First Counselor - E', 'sk_font': 'Archivist - Echo of the Past',
+    # spells (the heroes', then the units' and halls')
+    'sk_rally': 'Blessing of the Nightwell', 'sk_hold': 'Aegis of the Nightwell', 'sk_arrows': 'Scryer - W', 'sk_mirror': 'Distortion On',
+    'sk_grace': 'DispersingArmor2', 'sk_mirrors': 'Spatial Ferry', 'sk_wave': 'Allay Magic', 'sk_spring': 'Magistrix - R',
+    'sk_siphon': 'First Counselor - Q', 'sk_leywalk': 'Magistrix - W', 'sk_wholewell': 'Magical Dome',
+    'sk_shield': 'First Counselor - R Forcefield', 'sk_wblink': 'Redevelop', 'sk_knives': 'VioletGlaive2', 'sk_devotion': 'First Counselor - E', 'sk_font': 'Archivist - Echo of the Past',
     'sk_breath': 'Ethereal Wave', 'sk_infusion': 'First Counselor - W', 'sk_heal': 'Restoring Rays',
     # the Sanctum of Artifice and its units and researches
     'artifice': 'Defense MatixUpg', 'construct': 'Construct', 'bombard': 'Star Navigator',
@@ -307,6 +305,19 @@ def _nightborne(out, missing):
             missing.append('map icon ' + icon)
             continue
         _icon(out, key, VA.blp_rgba(d))
+    _icon(out, 'sk_eyes', _amber())
+
+
+def _amber():
+    """Illidan's eyes before the fall: the green eyes in the dark of the game's Aura of Darkness icon, turned to amber"""
+    import gamedata
+    from PIL import Image
+    r, g, b, a = VA.blp_rgba(gamedata.read(ICON_DIR + 'BTNAuraOfDarkness.blp')).convert('RGBA').split()
+    px = [(min(255, int(y * 1.25)), int(y * 0.72), int(y * 0.10), q) if y > x + 14 and y > z + 14 else (x, y, z, q)
+          for x, y, z, q in zip(r.getdata(), g.getdata(), b.getdata(), a.getdata())]
+    out = Image.new('RGBA', r.size)
+    out.putdata(px)
+    return out
 
 
 def _classic(out, missing):

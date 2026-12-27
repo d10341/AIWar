@@ -52,7 +52,8 @@ ROWS = [
     ('hB15', ARMY, 'hB34', 0),
     ('HH01', HERO, 'hB26', 0), ('HH02', HERO, 'hB26', 0), ('HH03', HERO, 'hB26', 0), ('HH04', HERO, 'hB26', 0),
     ('RB01', TECH, 'hB25', 0), ('RB02', TECH, 'hB25', 0), ('RB03', TECH, 'hB25', 0), ('RB04', TECH, 'hB25', 0),
-    ('Rhlh', TECH, 'hB25', 0), ('Rhde', TECH, 'hB24', 0), ('RB07', TECH, 'hB24', 0),
+    ('Rhlh', TECH, 'hB25', 0), ('RB12', TECH, 'hB24', 0), ('RB07', TECH, 'hB24', 0),
+    ('RB13', TECH, 'hB24', 0),
     ('RB05', TECH, 'hB27', 0), ('RB06', TECH, 'hB27', 0), ('RB08', TECH, 'hB28', 0), ('RB09', TECH, 'hB29', 0),
     ('RB10', TECH, 'hB34', 0), ('RB11', TECH, 'hB34', 0),
     # the Naga
@@ -137,22 +138,23 @@ MIX = {
 # the heroes in the computer's spell table (rows 27 ... of CH_Data; patch_map._ch_rows): learnt and cast by RA_HeroTick.
 # (ability, order, kind of CH_Cast, range, levels, hero level it needs)
 HEROES = [
-    ('HV01', [('AVn1', 'thunderbolt', 2, 600.0, 3, 1), ('AVn2', 'howlofterror', 1, 450.0, 3, 1),
-              ('AVn3', None, 0, 0.0, 3, 1), ('AVn4', 'avatar', 6, 700.0, 1, 6)]),
-    ('HV02', [('AVa1', 'shockwave', 3, 800.0, 3, 1), ('AVa2', None, 0, 0.0, 3, 1),
-              ('AVa3', 'blizzard', 3, 800.0, 3, 1), ('AVa4', None, 0, 0.0, 1, 6)]),
-    ('HV03', [('AVh1', 'breathoffire', 3, 500.0, 3, 1), ('AVh2', 'blink', 3, 700.0, 3, 1),
-              ('AVh3', None, 0, 0.0, 3, 1), ('AVh4', 'doom', 1, 450.0, 1, 6)]),
-    ('HV04', [('AVd1', 'cyclone', 3, 800.0, 3, 1), ('AVd2', 'blink', 3, 700.0, 3, 1),
-              ('AVd3', None, 0, 0.0, 3, 1), ('AVd4', 'earthquake', 3, 800.0, 1, 6)]),
-    ('HH01', [('ABj1', 'thunderbolt', 2, 700.0, 3, 1), ('ABj2', None, 0, 0.0, 3, 1),
-              ('ABj3', None, 0, 0.0, 3, 1), ('ABj4', 'roar', 6, 700.0, 1, 6)]),
-    ('HH02', [('ABv1', 'flamingarrows', 2, 700.0, 3, 1), ('ABv2', 'manashieldon', 5, 700.0, 3, 1),
-              ('ABv3', None, 0, 0.0, 3, 1), ('ABv4', 'clusterrockets', 3, 800.0, 1, 6)]),
-    ('HH03', [('ABd1', 'frostnova', 2, 750.0, 3, 1), ('ABd2', None, 0, 0.0, 3, 1),
-              ('ABd3', 'thunderclap', 1, 350.0, 3, 1), ('ABd4', 'summonphoenix', 6, 700.0, 1, 6)]),
-    ('HH04', [('ABi1', 'drain', 2, 500.0, 3, 1), ('ABi2', 'shockwave', 3, 700.0, 3, 1),
-              ('ABi3', None, 0, 0.0, 3, 1), ('ABi4', 'avatar', 6, 700.0, 1, 6)]),
+    # the Void's and the Highborne's: kind 0 = a passive, or RA_VoidHero / RA_HighHero (ra_code.j) casts it
+    ('HV01', [('AVn1', None, 0, 0.0, 3, 1), ('AVn2', None, 0, 0.0, 3, 1),
+              ('AVn3', None, 0, 0.0, 3, 1), ('AVn4', None, 0, 0.0, 1, 6)]),
+    ('HV02', [('AVa1', None, 0, 0.0, 3, 1), ('AVa2', None, 0, 0.0, 3, 1),
+              ('AVa3', None, 0, 0.0, 3, 1), ('AVa4', None, 0, 0.0, 1, 6)]),
+    ('HV03', [('AVh1', 'breathoffire', 3, 700.0, 3, 1), ('AVh2', 'taunt', 1, 450.0, 3, 1),
+              ('AVh3', None, 0, 0.0, 3, 1), ('AVh4', None, 0, 0.0, 1, 6)]),
+    ('HV04', [('AVd1', 'cyclone', 3, 800.0, 3, 1), ('AVd2', None, 0, 0.0, 3, 1),
+              ('AVd3', None, 0, 0.0, 3, 1), ('AVd4', None, 0, 0.0, 1, 6)]),
+    ('HH01', [('ABj1', None, 0, 0.0, 3, 1), ('ABj2', None, 0, 0.0, 3, 1),
+              ('ABj3', None, 0, 0.0, 3, 1), ('ABj4', None, 0, 0.0, 1, 6)]),
+    ('HH02', [('ABv1', None, 0, 0.0, 3, 1), ('ABv2', 'healingward', 3, 700.0, 3, 1),
+              ('ABv3', None, 0, 0.0, 3, 1), ('ABv4', None, 0, 0.0, 1, 6)]),
+    ('HH03', [('ABd1', 'shockwave', 3, 400.0, 3, 1), ('ABd2', None, 0, 0.0, 3, 1),
+              ('ABd3', None, 0, 0.0, 3, 1), ('ABd4', None, 0, 0.0, 1, 6)]),
+    ('HH04', [('ABi1', None, 0, 0.0, 3, 1), ('ABi2', None, 0, 0.0, 3, 1),
+              ('ABi3', None, 0, 0.0, 3, 1), ('ABi4', None, 0, 0.0, 1, 6)]),
     ('HG01', [('AGv1', 'forkedlightning', 2, 700.0, 3, 1), ('AGv2', 'lightningshield', 2, 700.0, 3, 1),
               ('AGv3', 'coldarrows', 6, 700.0, 3, 1), ('AGv4', 'monsoon', 3, 800.0, 1, 6)]),
     # (Ocean Healing goes to a point among friends: RA_NagaMagic casts it)
@@ -325,7 +327,7 @@ def table(w3u, w3q):
 
 
 # requirements of the stock upgrades the Highborne use (HumanUpgradeFunc.txt)
-STOCK_NEEDS = {'Rhlh': ('hkee', 'hcas'), 'Rhde': ('',)}
+STOCK_NEEDS = {'Rhlh': ('hkee', 'hcas')}
 
 
 def sub1(s, old, new):
@@ -352,6 +354,14 @@ def inject(j, w3u, w3q):
     # the commander does not take the Voidlings that eat trees, nor the Void Shades that carry the rift, nor the Brood Tenders
     a = 'function CM_IsCombat takes unit u returns boolean' + nl
     j = sub1(j, a, a + '    if IsUnitInGroup(u, RA_Work) then' + nl + '        return false' + nl + '    endif' + nl)
+    # an Arcane Construct eats no food (it lives on the Well), but it fights like four; a grown beast of the Void is worth more
+    # than its food: a quarter a stage (the root of life x blow: 1.25 x 1.15 and 1.6 x 1.35)
+    j = sub1(j, '    return GetUnitFoodUsed(u) > 0' + nl, "    return GetUnitFoodUsed(u) > 0 or GetUnitTypeId(u) == 'hB14'" + nl)
+    a = 'function CM_Pow takes unit u returns real' + nl
+    j = sub1(j, a, a + '    local integer i = LoadInteger(VD_HT, GetHandleId(u), 20)' + nl)
+    a = '    return I2R(GetUnitFoodUsed(u))' + nl
+    j = sub1(j, a, nl.join(["    if GetUnitTypeId(u) == 'hB14' then", '        return 4.0', '    elseif i > 0 then',
+                            '        return I2R(GetUnitFoodUsed(u)) * (1.0 + 0.25 * I2R(VD_BeS[i - 1] - 1))', '    endif', '']) + a)
     # a legendary hero is not hired into the slot of a hero that is still in the altar
     a = '    if not HL_CanAdd(p) then' + nl
     k = j.index('function CH_Hire takes integer p returns nothing')

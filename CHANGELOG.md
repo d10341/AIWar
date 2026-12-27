@@ -1,5 +1,142 @@
 ﻿# Changelog
 
+## 2026-12-27
+
+**Cả bốn mục của ngày này đã có trong 12 map và sandbox.** Mới kiểm tra ngoài game; trong game mới có một trận thử bản đầu (VH1). So với bản trước, dữ liệu quân, nhà và phép chỉ đổi ở Void và Highborne; script đổi thêm phần điểm skill (mọi tướng) và chỗ máy Naga, High Elf tìm nơi đánh. Mười ba map nặng từ 103,5 đến 104,2 triệu byte; map nặng nhất (Great River) còn cách mức GitHub nhận khoảng 0,7 MB.
+
+### Sửa lỗi: qua cấp 10 không học được skill còn thiếu
+
+Người chơi báo hai trường hợp: lên quá cấp 10 thì không cộng được những skill còn quên, và dùng sách kinh nghiệm nhảy vượt cấp 10 thì không học thêm được skill nào. Lỗi có ở mọi map và sandbox từ khi thêm cấp 20 (12-01).
+
+| Nguyên nhân | Sửa |
+|---|---|
+| Cứ lên một cấp trên 10, script trừ một điểm skill vì cho rằng tướng đã học hết. Ai còn điểm chưa dùng thì có thể mất; nhảy từ cấp 8 lên 12 có thể mất cả hai điểm còn lại | Chỉ trừ phần thừa, tức là phần nhiều hơn số cấp skill còn học được |
+| Sách cộng chỉ số (có từ cấp 11) nằm cùng ô với nút học skill của game, nên có thể che mất nó | Còn skill chưa học thì sách đợi. Học xong skill cuối, sách hiện ra sau nửa giây với đủ điểm chỉ số đã tích |
+
+- Gặp trường hợp này lần đầu, game nhắc rằng tướng còn skill phải học (phím O), điểm chỉ số đến sau.
+- Dùng Tome of Retraining sau cấp 10 cũng học lại được đủ 10 điểm.
+- Script biết mỗi tướng có những skill nào nhờ một bảng sinh ra lúc build (88 loại tướng).
+
+Đã thử bằng bộ mô phỏng với tám cách game có thể phát điểm, cả tướng của máy tính và Zovaal Unbound; với script cũ, ba trong tám cách làm mất điểm và cả tám đều để sách chiếm chỗ nút học. **Chưa xem trong game.**
+
+Code: `lv_code.j` (`LV_Due`, `LV_Refresh`, `LV_Tick`), bảng do `skills()` trong `lv_data.py` viết.
+
+### 8 tướng Void và Highborne có phép riêng
+
+Trước đây Vashj, Dath'Remar và Illidan dùng nguyên bốn phép của game đổi tên, các tướng còn lại cũng dựa nhiều vào phép có sẵn. Cả 32 phép được viết lại theo lore. Phím, vị trí nút, model và chỉ số của tướng giữ nguyên. Các số dưới đây là ở cấp 3; chỉ số chính cộng thêm sát thương như các tướng khác.
+
+#### Void
+
+| Tướng | Q | W | E | R |
+|---|---|---|---|---|
+| Nhallish | **Soul Shred**: 280 sát thương, xé hồn địch văng ra xa, xác đánh yếu đi 45%. Hồn trôi về tới Nhallish thì hồi 160 máu; xác bắt kịp hồn thì đánh mạnh hơn 30% trong 6 giây | **Exhume**: tới 10 kẻ vừa chết gần đó bật dậy, mỗi con lao vào một địch gây 85 | **Planar Shift**: kéo một địch sang cõi khác 5 giây, chỉ hai bên đánh được nhau | **Your Souls Are Mine**: giữ hồn 10 địch trong 7 giây, ai bị thương thì những kẻ kia chịu 40% |
+| Anomalus | **Chaotic Burst**: 240 sát thương, nảy sang 4 địch; mỗi khe nứt gần đó bắn thêm | **Chaotic Rift**: mở khe nứt sinh quái mana, tối đa 4 khe; hai khe mới nhất là hai đầu một lối đi | **Rift Shield**: đứng gần khe nứt thì khe gánh 60% sát thương | **Reality Unwoven**: niệm 5 giây, địch quanh Anomalus và quanh mọi khe nứt mất 110 máu mỗi giây |
+| Azeroth | **Azerite Wound**: vết nứt dài 800 gây 280, để lại 5 tinh thể hồi máu và mana cho quân mình nhặt | **Radiant Song**: địch trong tầm 700 bỏ hàng ngũ đi về phía Azeroth 3 giây | **The Taken World**: đi tới đâu đất thành blight tới đó | **Heart of Azeroth**: hồi 500 cho quân mình, gây 600 cho địch, mọi tinh thể còn lại nổ theo |
+| Dimensius | **Reverse Gravity**: địch trong vùng rơi ngược lên trời 1,5 giây rồi rớt xuống, 220 sát thương | **Devour**: nuốt chửng một địch còn tối đa 700 máu hoặc một con thú của mình để hồi máu | **The All-Devouring**: kẻ chết quanh đó làm Dimensius lớn lên, cộng tới 20 STR; chết thì mất một nửa | **Stellar Collapse**: ngôi sao chết lăn 1200, cuốn địch theo rồi nổ |
+
+#### Highborne
+
+| Tướng | Q | W | E | R |
+|---|---|---|---|---|
+| Jarod | **Under Arrest**: 225 sát thương và xích một địch 7 giây, nó không đi xa quá 350, niệm phép thì hỏng và bị đánh ngã | **Changing of the Guard**: đổi chỗ với một quân mình, địch quanh đó quay sang đánh Jarod, Jarod chịu ít hơn 50% | **Close Ranks**: lính cận chiến đứng sát hai đồng đội chịu ít hơn 16% | **Hold the Line**: 6 giây không ai trong tầm 700 chết được |
+| Vashj | **Out of Favour**: 280 sát thương, 7 giây không cách nào hồi máu | **The Queen's Mirror**: đặt bóng của mình ở một chỗ, Vashj bắn thì bóng bắn theo 90% sát thương | **Borrowed Splendour**: 26% đòn đánh vào Vashj trượt, kẻ đánh sững lại | **Hall of Mirrors**: 5 bóng đứng thành vòng, cùng bắn 8 giây |
+| Dath'Remar | **Wave of the Hand**: phẩy tay gây 240 và hất địch văng 400, ai đập vào tường hay vách thì choáng | **Wellspring**: mở một mạch nước Giếng ở bất cứ đâu, quân gần đó nhanh hơn, hồi mana, Giếng đầy nhanh hơn | **Felo'melorn**: phép của quân mình nạp cho kiếm, đòn kế tiếp xả hết | **Like the Sun**: cắm kiếm xuống đất, 8 giây cháy như mặt trời, quân mình niệm phép thì bùng thêm |
+| Illidan | **Borrowed Power**: 210 sát thương, mượn mana của tới 4 pháp sư, mỗi người thêm 45 | **Amber Eyes**: thấy kẻ có mana xuyên sương mù và rừng, phép đánh chúng đau hơn 20% | **Ley Walk**: đi theo mạch ley tới 1000, hút mana những kẻ đi ngang qua | **The Whole Well**: dốc cả Giếng vào một đòn, 300 tới 900 tùy lượng nước; xong thì Giếng cạn |
+
+- Highborne ở thời chưa sa ngã nên bỏ Gift of Sargeras của Illidan, và không dùng chuyện trộm nước Giếng.
+- Ba thứ mới do tướng gọi ra: Chaotic Rift và Crazed Mana Wraith (Anomalus), Wellspring (Dath'Remar). Không thêm model mới; bảy biểu tượng mới thay chín biểu tượng cũ.
+- Máy tính dùng được cả 25 phép bấm tay (bảy phép kia là nội tại): mỗi phép có lúc dùng riêng (giao tranh đông, địch sắp chết, quân mình bị ép, địch đang niệm phép). Khi chiêu cuối đã sẵn sàng và sắp có dịp dùng thì máy giữ lại đủ mana cho nó.
+
+**Chưa xem trong game**, mới chạy thử bằng bộ mô phỏng. Các con số là điểm xuất phát. Map thử: `AIWarDebug\(12)GreatRiver_VH3.w3x`, thêm lệnh `-vheroes [void|high]` (bốn tướng cấp 10 đủ phép) và `-vfoes heroes` (có cả Paladin và Archmage để thử phép trên tướng); `-vready` giờ đổ đầy mana cho tướng. Nhật ký ghi thêm cấp, sát thương và số lần dùng từng phép của mỗi tướng.
+
+Phép ở `vd_heroes.j`, `hb_heroes.j`; con số ở `vd_data.py`, `hb_data.py`; máy tính ở `ra_code.j`.
+
+### Sửa sau trận thử VH1
+
+Nguồn là 9 đoạn nhật ký và file replay của trận VH1 (11 phút 29 giây, người chơi cầm Highborne, đồng minh có một máy Void và một máy Nerubian). Trận chạy đúng tốc độ, không có lỗi script nào. Nhật ký không cho biết hình ảnh trông ra sao.
+
+| Chỗ sai | Nguyên nhân | Sửa |
+|---|---|---|
+| Máy Void cả trận không dùng Manifestation lần nào, dù có đủ con bậc III | Máy lấy điểm giữa của các đạo quân đồng minh làm chỗ đánh nhau. Điểm đó lệch quân Void 2.200 đến 4.900, chẳng có ai | Máy tìm chỗ quân của chính nó đang có nhiều địch vây quanh nhất. Máy Highborne cũng dùng cách này cho Dome, Sharas'dal, Nữ hoàng và Heart |
+| Máy Void nhập quân khỏe ngay giữa trận, mất bớt người đánh | Cùng nguyên nhân: nó tưởng không có địch | Đang đánh thì chỉ nhập con sắp chết. Lúc yên ổn thì nhập cặp tốn food nhất trước (trong trận, hơn nửa số lần nhập là Void Drake 2 food) |
+| Quân Void đi qua khe nứt bước ra ở điểm giữa đó, không phải chỗ đang đánh | Cùng nguyên nhân | Khe nứt mở ở chỗ quân Void đang đánh |
+| Lệnh gọi người khổng lồ biển (Sharas'dal) lúc 9 phút 10 giây bị từ chối | Người chơi chưa có pháp sư nào, mà lời báo khó thấy và không nói thiếu mấy người | Vòng tròn chọn chỗ giờ rộng đúng 900, tức là vùng bốn pháp sư phải đứng. Lời báo nói rõ đang có mấy người |
+| Máy tính đánh giá quân Void quá mạnh (thấy khi tính lại, không phải từ nhật ký) | Mỗi bậc được tính thêm 50% sức, trong khi máu và sát thương thật chỉ đáng 20% đến 25% | Mỗi bậc tính thêm 25% |
+
+- Mọi lệnh bị từ chối của hai tộc giờ hiện chữ vàng kèm tiếng báo lỗi của game.
+- Tidestone của máy Naga và phép mặt trời của máy High Elf mắc cùng lỗi tìm chỗ đánh, đã sửa theo.
+- Nhật ký map thử ghi thêm mỗi nửa phút: quân số, thương vong tính theo food, mức nước Giếng, số Font đã nối, bậc của đàn thú Void. Các lệnh bị từ chối cũng được ghi lại.
+
+Trong trận này Void không áp đảo: cuối trận nó có 212 food quân, bốn máy còn lại có từ 222 đến 235. Các con số của luật giữ nguyên.
+
+Đã tái hiện và thử lại bằng bộ mô phỏng, chưa xem trong game. Map thử: `AIWarDebug\(12)GreatRiver_VH2.w3x`.
+
+### Void và Highborne có lối đánh riêng
+
+Trước đây 9 trên 12 lính Void và 8 trên 14 lính Highborne gần như y nguyên lính của tộc gốc. Giờ mỗi tộc có một bộ luật riêng lấy từ lore. Model, cây nhà và vị trí nút giữ nguyên; 8 tướng làm ở bước sau (mục trên).
+
+Luật mới được chạy thử ngoài game bằng một bộ mô phỏng script, rồi qua một trận với map thử VH1; các con số là điểm xuất phát.
+
+#### Void: ăn để lớn
+
+Voidling, Rift Witch, Void Drake, Void Terror, Void Golem, Void Thrasher, Nether Dragon và Abyssal Hydra nuốt những gì chết quanh chúng.
+
+| Luật | Cách chạy |
+|---|---|
+| Nuốt | Quân địch, creep hay quân mình chết trong tầm 600 bị con gần nhất nuốt, mất luôn xác. Mỗi food ăn được hồi 25 máu. Thanh mana là lượng đã ăn |
+| Lên bậc | Ăn đủ gấp 2 lần food của nó thì lên bậc II (+25% máu, +15% sát thương), gấp 5 lần thì lên bậc III (+60% máu, +35% sát thương). Quân mới ra yếu hơn trước 10% |
+| Ăn lại | Con đã lớn mà chết thì con nuốt nó nhận một nửa những gì nó từng ăn |
+| Merge (R) | Hai con cùng loại, cùng bậc nhập thành một con bậc trên, cộng máu của cả hai, trả lại food của một con |
+| Đói | Bậc III nhịn ăn 2 phút ngoài blight thì tụt về bậc II |
+| Ra quân từ cổng | Đặt điểm tập hợp của nhà vào một Void Gate ở xa: quân sinh ra bước ra ngay ở đó, trừ khi cổng vừa bị đánh |
+| Manifestation (F, The Great Rift) | Một con bậc III thành khổng lồ trong 60 giây: 3 lần máu, 2 lần sát thương. Hết giờ hoặc bị giết thì sụp thành hố đen, hút địch vào rồi nổ 600 sát thương |
+
+| Quân | Riêng của nó |
+|---|---|
+| Void Terror | Bậc III nuốt chửng quân địch còn dưới 15% máu |
+| Rift Witch | Kẻ bị bắn trúng mà chết trong 6 giây thì cho gấp đôi thức ăn |
+| Abyssal Hydra | Mỗi bậc mọc thêm một đầu, cắn thêm một mục tiêu (70% sát thương) |
+| Void Thrasher | Đạn nổ kéo những kẻ trúng đạn lại gần nhau |
+| Nether Dragon | Hơi thở để lại vết rách gây sát thương 4 giây |
+| Void Lord | Void Transference: lấy một bậc của con sắp chết trao cho con khác (thay Shadow Mend) |
+| Void Sorceress | Panic: địch bỏ chạy. Collapse: xác thành hố đen nhỏ. Exile: ném một quân địch ra cổng gần nhất của bạn (thay Curse, Dark Barrier, Banish) |
+
+#### Highborne: một Giếng cho cả đế chế
+
+Highborne ở thời kỳ hoàng kim của Azshara, trước khi sa ngã: không có Quân Đoàn, không có cổng quỷ, không héo mòn.
+
+| Luật | Cách chạy |
+|---|---|
+| Well of Eternity | Thanh mana của nhà chính là nước Giếng, chung cho mọi nhà chính. Chứa 300 / 600 / 1000 theo cấp nhà. Pháp sư và tướng ở bất cứ đâu cũng tự uống từ đó |
+| Hào quang | Giếng đầy một phần ba, hai phần ba, đầy hẳn: mọi quân đi và đánh nhanh hơn 5 / 10 / 15%. Cạn thì chỉ là quân thường |
+| Đường sáng | Font cách nhà chính hoặc Font khác không quá 1200 thì được nối về Giếng: Giếng chứa thêm, chảy nhanh hơn, quân đi trên đường chạy nhanh hơn. Một Font bị phá thì các Font phía sau đứt nguồn |
+| Heart of Zin-Azshari (Z, nhà cấp 1) | 200 nước. 20 giây phép miễn phí, mạnh hơn 40%, cả quân nhanh hơn 25% |
+| Light of Lights (L, nhà cấp 2) | 300 nước. Nữ hoàng hiện ra 7 giây; địch nào nhìn vào thì không đánh được, quay lưng thì không sao |
+| Sharas'dal (D, nhà cấp 3) | 300 nước. Gọi người khổng lồ biển trong 60 giây, cần 4 pháp sư giữ xiềng. Không ai giữ thì nó đánh tất cả |
+
+| Quân | Riêng của nó |
+|---|---|
+| Palace Guard | Keepers of Eternity: gánh nửa sát thương cho pháp sư đứng gần (thay Defend) |
+| Highborne Archer | Mỗi mũi tên uống chút nước, đau hơn 20% khi Giếng còn từ một phần ba |
+| Spellbreaker | Đòn đánh lột bùa và lấy mana của địch đổ về Giếng (thay Spell Steal, Control Magic). Nghiên cứu mới: Thirst for Magic |
+| Arcanist | Gỡ bùa thì được nước. Ba người cùng niệm dựng Dome of Eternity: đòn và phép từ ngoài không vào được (thay Arcane Infusion) |
+| Sorceress | Ba phép rune của Nar'thalas: vùng chậm, tạo bản sao một quân, gọi một quân sắp chết về chỗ cũ (thay Slow, Invisibility, Polymorph) |
+| Nightsaber Rider | Đánh kẻ quay lưng đau hơn 40% |
+| Queen's Champion | Giếng gánh nửa sát thương cô nhận |
+| Arcane Wyrm | Hơi thở làm nổ mana của mục tiêu |
+| Arcane Construct | Không tốn food, sống bằng nước Giếng, cạn thì đứng im |
+
+#### Máy tính
+
+- Void: nhập những con sắp chết, khi đủ food và dư vàng thì nhập cả con khỏe; dùng Manifestation khi gặp đông địch; Void Lord và Void Sorceress biết dùng phép mới.
+- Highborne: dựng Dome, viết rune, gọi người khổng lồ khi đủ pháp sư, thả Nữ hoàng và thắp Heart khi giao tranh đông.
+
+#### Map thử
+
+Dựng bằng `_aiw_src\vh_debug.py` (VH1, VH2, VH3). Lệnh chat: `-vkit` (căn cứ và quân cấp 3), `-vfoes`, `-vready`, `-vfeed`, `-vstarve`, `-vwater`, `-vdry`.
+
+Luật nằm ở `vd_code.j`, `hb_code.j`; mọi con số nằm ở `vd_data.py`, `hb_data.py`; máy tính ở `ra_code.j`.
+
 ## 2026-12-26
 
 ### Nerubian và High Elf: sửa lỗi texture của unit, làm lại toàn bộ nhà

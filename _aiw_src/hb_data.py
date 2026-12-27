@@ -12,7 +12,7 @@ Arcanists and Sorceresses draw on the Well of Eternity; the heroes are Jarod Sha
 Vashj (the queen's handmaiden), Dath'Remar Sunstrider (the magister who would found Quel'Thalas) and the young
 Illidan Stormrage.
 
-ids: units hB01..hB15, buildings hB20..hB34, heroes HH01..HH04, abilities AB**, upgrades RB01..RB11, buffs BHB*.
+ids: units hB01..hB17, buildings hB20..hB34, heroes HH01..HH04, abilities AB**, upgrades RB01..RB13, buffs BHB*.
 
 Test 3 (2026-12-22, the user: an empty place in the build menu wants a lore building; grander, nobler attack and
 spell art): the Sanctum of Artifice takes the Blacksmith's place - the sorcerers of Zin-Azshari bind the power of the
@@ -22,11 +22,25 @@ Nightborne map too (hb_assets.MAP_FX).
 The game treats ids that differ only in letter case as one object (their names, tips, requirements mix): the
 heroes were HB01..HB04 at first and the Servant took Jarod's Free Hero Slot requirement (Highborne test 1).
 hb_debug.case_clashes() stops a build with such a pair.
-The stock researches Defend, Control Magic, Magic Sentry, Backpack, Lumber Harvesting and Masonry are used as they
-are; their Keep / Castle / Arcane Vault requirements are met by the Highborne halls and Emporium (udep on hkee,
-hcas, hvlt).
+The stock researches Magic Sentry, Backpack, Lumber Harvesting and Masonry are used as they are; their Keep / Castle /
+Arcane Vault requirements are met by the Highborne halls and Emporium (udep on hkee, hcas, hvlt).
+
+THE WELL OF ETERNITY (asked 2026-12-27, memory project-void-highborne-redesign: the Highborne must not fight like the Human
+race with other names, and they stand at the height of their empire, BEFORE the fall: no Legion, no portal, no withering).
+Lore: Zin-Azshari on the shore of the Well, roads that shone under the moon, the Heart of Zin-Azshari that made their magic
+stronger, Azshara the Light of Lights whom nobody could look at and still raise a hand, her scepter Sharas'dal that commanded
+the waters and what lives in them, the academy of Nar'thalas with its wands and runes, the Queen's Royal Guard = Keepers of
+Eternity.
+  * one pool of water for the player, shown as the mana of the halls; it grows with the hall and with every Font of Eternity that
+    a road of light links to a hall. Friends run faster on the roads; a Font that falls cuts off what lies behind it
+  * the fuller the Well, the greater the radiance over all units (ABrd, an aura of the halls over the whole map); the casters
+    drink from it, so spells cost the army its radiance
+  * three treasures of the halls spend it: the Heart (tier 1), the image of the Queen (2), Sharas'dal (3)
+  * the units each have their way with the Well: Keepers, arrows of the Well, Spellbreakers and dispels that fill it, the Dome,
+    the runes of the Sorceress, the Champion it protects, the Construct that stands still without it
+The script (hb_code.j) gets the numbers from here: code().
 """
-import os, sys
+import os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'tools'))
@@ -77,14 +91,83 @@ HALL1, HALL2, HALL3, FONT, BARRACKS, FORGE, ALTAR, CONCLAVE, CHAMPIONS, GARDEN, 
 JAROD, VASHJ, DATHREMAR, ILLIDAN = 'HH01', 'HH02', 'HH03', 'HH04'
 HEROES = [JAROD, VASHJ, DATHREMAR, ILLIDAN]
 HALLS = [HALL1, HALL2, HALL3]
-MELEE, RANGED, PLATE, SILK, ARC_TRAIN, SORC_TRAIN, BOWS, VIGOR, BREATH, CRYSTALS, EXPULSION = (
-    'RB01', 'RB02', 'RB03', 'RB04', 'RB05', 'RB06', 'RB07', 'RB08', 'RB09', 'RB10', 'RB11')
-# the Arcanist's heal with its own art, the Construct's cleave; the buffs that carry the new art
+MELEE, RANGED, PLATE, SILK, ARC_TRAIN, SORC_TRAIN, BOWS, VIGOR, BREATH, CRYSTALS, EXPULSION, KEEPERS, THIRST = (
+    'RB01', 'RB02', 'RB03', 'RB04', 'RB05', 'RB06', 'RB07', 'RB08', 'RB09', 'RB10', 'RB11', 'RB12', 'RB13')
+GIANT = 'hB16'                      # the sea giant in the chains of Sharas'dal
+# the Arcanist's heal with its own art, the Construct's cleave; the buff that carries the new art
 HEAL, CLEAVE = 'ABhe', 'ABce'
-HOLD_BUFF, INFUSION_BUFF = 'BHB2', 'BHB3'
-# hidden abilities hb_code.j adds: Hold the Line's attack speed, Handmaiden's Grace's move speed
-HASTE, GRACE_SPEED = 'ABas', 'ABvm'
+SPRING, SPRING_BUFF, SPRING_SHINE = 'hB17', 'BHB9', 10     # Dath'Remar's spring, its aura's buff, percent faster
+# the radiance of the Well: a buff for each grade
+SHINE_BUFFS = ['BHB4', 'BHB5', 'BHB6', 'BHB7', 'BHB8']
+# hidden ability hb_code.j adds: Borrowed Splendour's move speed
+GRACE_SPEED = 'ABvm'
 TIERS = ['', HALL2, HALL3]
+
+# --------------------------------------------------------------------------- the Well of Eternity (code() gives these to hb_code.j)
+CAP, FLOW = (300, 600, 1000), (1.0, 1.6, 2.4)       # what it holds and what flows in a second, by the tier of the best hall
+CAP_FONT, FLOW_FONT, LINK, ROAD_WIDE, ROAD_SPEED = 25, 0.35, 1200, 170, 70    # each linked Font; reach and width of a road
+GRADES = (0, 5, 10, 15, 25)                         # percent faster: low, a third, two thirds, full, while the Heart burns
+DRINK, DRINK2 = 2.0, 1.0                            # water a second into the mana of a caster; of a hero, Warden, Faerie Dragon
+CONSTRUCT_DRINK = 0.5
+HEART_W, HEART_T, HEART_CD, HEART_HIT = 200, 20, 120, 40
+QUEEN_W, QUEEN_T, QUEEN_CD, QUEEN_R = 300, 7, 150, 650
+GIANT_W, GIANT_F, GIANT_T, GIANT_CD, GIANT_R, GIANT_WILD = 300, 5, 60, 180, 900, 20
+DOME_R, DOME_W, DOME_T = 450, 12, 30                # radius, damage one water stops, longest channel
+WEIGHT_R, WEIGHT_T, RETURN_T, ECHO_T, ECHO_HIT = 250, 8, 30, 20, 40
+ARROW_W, ARROW_HIT, DISPEL_W, STEAL, STEAL2 = 0.3, 20, 12, 20, 35
+RUN_DOWN, BURST, BURST_MAX, KEEP_R, CHAMPION_W = 40, 25, 120, 300, 10
+# each Channel spell of a unit needs an order of its own (Ncl6); ra_code.j RA_HighMagic gives these orders too
+ORDERS = {'ABhz': 'thunderclap', 'ABll': 'blizzard', 'ABsd': 'earthquake', 'ABdm': 'tranquility', 'ABch': 'starfall',
+          'ABrw': 'flamestrike', 'ABre': 'innerfire', 'ABrr': 'invisibility',
+          'ABj1': 'thunderbolt', 'ABj2': 'innerfire', 'ABj4': 'roar', 'ABv1': 'shadowstrike', 'ABv2': 'healingward', 'ABv4': 'starfall',
+          'ABd1': 'shockwave', 'ABd2': 'healingward', 'ABd4': 'monsoon', 'ABi1': 'manaburn', 'ABi4': 'flamestrike'}
+
+# --------------------------------------------------------------------------- the heroes (hb_heroes.j gets these too; three numbers: levels 1, 2, 3)
+HERO = {
+    # Jarod - Under Arrest: damage, seconds, how far the chain reaches, seconds he strikes a spell down; Changing of the Guard: share he does
+    # not take, seconds; Close Ranks: share, reach of Jarod, how near a comrade is; Hold the Line: seconds, reach, what those saved have after it
+    'ARREST': (75, 150, 225), 'ARREST_T': (5, 6, 7), 'LEASH': 350, 'DOWN': (1.0, 1.25, 1.5), 'ARREST_M': 75, 'RELIEF': (0.30, 0.40, 0.50),
+    'RELIEF_T': 4, 'RELIEF_M': 60, 'RANK': (0.08, 0.12, 0.16), 'RANK_R': 600, 'RANK_NEAR': 200, 'LINE_T': 6, 'LINE_R': 700, 'LINE_H': 0.25,
+    # Vashj - Out of Favour: damage, seconds; The Queen's Mirror: share of her damage, seconds; Borrowed Splendour: share of the blows, seconds
+    # of awe; Hall of Mirrors: seconds, size of the ring, damage of an arrow, reflections
+    'FAVOUR': (100, 190, 280), 'FAVOUR_T': (5, 6, 7), 'FAVOUR_M': 75, 'MIRROR': (0.5, 0.7, 0.9), 'MIRROR_T': (12, 15, 18),
+    'SPLENDOUR': (0.14, 0.20, 0.26), 'AWE_T': 1.5, 'HALL_T': 8, 'HALL_R': 375, 'HALL_D': 30, 'HALL_N': 5,
+    # Dath'Remar - Wave of the Hand: damage, how far they fly, seconds against a wall; Wellspring: hit points, seconds, mana and water a second,
+    # reach; Felo'melorn: damage of a charge, charges; Like the Sun: seconds, reach, damage a second, a flare, flares
+    'WAVE': (90, 165, 240), 'WAVE_L': (300, 350, 400), 'WAVE_S': (1.0, 1.25, 1.5), 'SPRING_L': (250, 350, 450), 'SPRING_L1': 250,
+    'SPRING_T': (30, 40, 50), 'SPRING_M': (1.5, 2.5, 3.5), 'SPRING_W': (0.6, 1.0, 1.4), 'SPRING_R': 500, 'EMBER': (8, 12, 16), 'EMBER_N': 8,
+    'SUN_T': 8, 'SUN_R': 500, 'SUN_D': 50, 'FLARE': 40, 'FLARE_N': 8,
+    # Illidan - Borrowed Power: damage, what each caster adds, their mana, how many; Amber Eyes: reach, share; Ley Walk: damage, mana; The
+    # Whole Well: damage, for each water, at most, reach
+    'BORROW': (80, 145, 210), 'BORROW_M': 80, 'LEND': (25, 35, 45), 'LEND_M': 15, 'LEND_N': 4, 'EYES_R': (1400, 1800, 2200), 'EYES': (0.10, 0.15, 0.20),
+    'LEY': (40, 70, 100), 'LEY_M': (40, 60, 80), 'LEY_R': (800, 900, 1000), 'WHOLE': 300, 'WHOLE_W': 0.5, 'WHOLE_MAX': 900, 'WHOLE_R': 450}
+
+
+def code(j):
+    """hb_code.j, with hb_heroes.j in its place and the numbers of this file"""
+    heroes = open(os.path.join(HERE, 'hb_heroes.j'), encoding='utf-8').read().replace('\r\n', '\n')
+    assert j.count('//@@HB_HEROES@@') == 1
+    j = j.replace('//@@HB_HEROES@@', heroes.rstrip('\n'))
+    real = lambda v: '%.3f' % v
+    marks = {'CAP1': CAP[0], 'CAP2': CAP[1], 'CAP3': CAP[2], 'CAPF': CAP_FONT, 'FLOW1': FLOW[0], 'FLOW2': FLOW[1], 'FLOW3': FLOW[2],
+             'FLOWF': FLOW_FONT, 'LINK': LINK, 'ROADWIDE': ROAD_WIDE, 'DRINK': DRINK, 'DRINK2': DRINK2, 'CONSTRUCT': CONSTRUCT_DRINK,
+             'HEART_W': HEART_W, 'HEART_T': HEART_T, 'HEART_CD': HEART_CD, 'HEART': 1 + HEART_HIT / 100.0, 'QUEEN_W': QUEEN_W,
+             'QUEEN_T': QUEEN_T, 'QUEEN_CD': QUEEN_CD, 'QUEEN_R': QUEEN_R, 'GIANT_W': GIANT_W, 'GIANT_F': GIANT_F, 'GIANT_T': GIANT_T,
+             'GIANT_CD': GIANT_CD, 'GIANT_R': GIANT_R, 'GIANT_WILD': GIANT_WILD, 'DOME_R': DOME_R, 'DOME_W': DOME_W,
+             'WEIGHT_R': WEIGHT_R, 'WEIGHT_T': WEIGHT_T, 'RETURN_T': RETURN_T, 'ARROW_W': ARROW_W, 'ARROW': 1 + ARROW_HIT / 100.0,
+             'DISPEL': DISPEL_W, 'STEAL': STEAL, 'STEAL2': STEAL2, 'RUNDOWN': 1 + RUN_DOWN / 100.0, 'BURST': BURST / 100.0,
+             'BURST_MAX': BURST_MAX, 'KEEP_R': KEEP_R, 'CHAMPION': CHAMPION_W}
+    marks = {k: real(v) for k, v in marks.items()}
+    marks.update(HOLD=ORDERS['ABch'], DOME=ORDERS['ABdm'], VASHJ=M('vashj').replace('\\', '\\\\'))
+    for mark, text in VD.numbers(HERO).items():
+        assert mark[1:-1] not in marks, mark
+        marks[mark[1:-1]] = text
+    for mark, text in marks.items():
+        assert '@%s@' % mark in j or mark in HERO, mark         # (some of the heroes' numbers are for the object data alone)
+        j = j.replace('@%s@' % mark, text)
+    left = re.findall('@[A-Z0-9_]+@', j)
+    assert not left, left
+    return j
 
 
 # --------------------------------------------------------------------------- abilities
@@ -100,104 +183,211 @@ def _abilities(recs):
             f.update({'alev': 3, 'arlv': 1, 'alsk': 2})
         ability(recs, nid, base, f)
 
-    # ---- Jarod Shadowsong
-    hero('ABj1', 'AHtb', 'Shadowsong Charge', 'Q', 0, I('sk_charge'),
-         ['Jarod charges to an enemy: he steps to its side, deals %d damage and stuns it for %s seconds.|n|n%s 10 '
-          'seconds.' % (d, s, CD) for d, s in ((75, '1'), (150, '1.5'), (225, '2'))],
-         'Jarod charges to an enemy, damages and stuns it.',
-         {'Htb1': [75.0, 150.0, 225.0], 'adur': [1.0, 1.5, 2.0], 'ahdu': [1.0, 1.5, 2.0], 'acdn': 10.0,
-          'amcs': 75, 'aran': 700.0, 'amat': '', 'amsp': 3000})
-    hero('ABj2', 'ACac', 'Rally of the Guard', 'W', 1, I('sk_rally'),
-         ['Jarod rallies the guard: friendly units within 900 deal %d%% more attack damage.' % p for p in (8, 16, 24)],
-         'An aura that raises the attack damage of nearby friendly units.',
-         {'Cac1': [0.08, 0.16, 0.24], 'aare': 900.0, 'atat': FX('concordance')})
-    hero('ABj3', 'Assk', 'Shadowsong Resolve', 'E', 2, I('sk_resolve'),
-         ['Each attack against Jarod deals %d less damage (at least 3).' % d for d in (4, 7, 10)],
-         'Attacks against Jarod deal less damage.',
-         {'Ssk1': 100.0, 'Ssk2': 3.0, 'Ssk3': [4.0, 7.0, 10.0], 'areq': ''})
-    hero('ABj4', 'Aroa', 'Hold the Line', 'R', 3, I('sk_hold'),
-         ['Jarod orders the line to hold: friendly units within 800 gain 5 armor and attack 30%% faster for 15 '
-          'seconds.|n|n%s 120 seconds.' % CD],
-         'Nearby friendly units gain armor and attack speed.',
-         {'Roa1': 0.0, 'Roa2': 5.0, 'Roa3': 0.0, 'Roa4': 0.0, 'adur': 15.0, 'ahdu': 15.0, 'aare': 800.0,
-          'acdn': 120.0, 'amcs': 125, 'acat': FX('discharge'), 'abuf': HOLD_BUFF})
-    ability(recs, HASTE, 'AIsx', {'anam': 'Hold the Line (attack speed)', 'Isx1': 0.3})
-    # ---- Lady Vashj
-    hero('ABv1', 'AHfa', 'Enchanted Arrows', 'Q', 0, I('sk_arrows'),
-         ['Arcane arrows: each deals %d more damage and costs 8 mana. Can be set to cast on every attack.' % d
-          for d in (10, 20, 30)],
-         'Arrows that deal more damage for mana.',
-         {'Hfa1': [10.0, 20.0, 30.0], 'amat': FX('distort_bolt')})
-    hero('ABv2', 'ANms', 'Mana Shield', 'W', 1, I('sk_shield'),
-         ['A shield of mana: damage taken is drawn from her mana, each point of mana absorbing %s damage.' % d
-          for d in ('1', '1.5', '2')],
-         'Damage taken is drawn from mana while the shield is up.', {})
-    hero('ABv3', 'AEev', "Handmaiden's Grace", 'E', 2, I('sk_grace'),
-         ['%d%% of attacks against Vashj miss, and she moves %d faster.' % (p, m) for p, m in ((8, 20), (14, 30),
-                                                                                              (20, 40))],
-         'Vashj dodges attacks and moves faster.',
-         {'Eev1': [0.08, 0.14, 0.20]})
-    ability(recs, GRACE_SPEED, 'AIms', {'anam': "Handmaiden's Grace (speed)", 'alev': 3, 'Imvb': [20, 30, 40]})
-    hero('ABv4', 'ANcs', 'Arrow Storm', 'R', 3, I('sk_storm'),
-         ['A storm of arrows falls on an area for 4 seconds: 25 damage every half second to each enemy in it, at most '
-          '250 to one unit.|n|n%s 90 seconds.' % CD],
-         'A storm of arrows on an area.',
-         {'Ncs1': 25.0, 'Ncs2': 0.5, 'Ncs3': 24, 'Ncs4': 250.0, 'Ncs5': 0.5, 'Ncs6': 4.01, 'aare': 350.0,
-          'aran': 800.0, 'acdn': 90.0, 'amcs': 150, 'amsp': 1200,
-          'amat': FX('star_bolt')})
-    # ---- Dath'Remar Sunstrider
-    hero('ABd1', 'AUfn', 'Arcane Missiles', 'Q', 0, I('sk_missiles'),
-         ['Arcane missiles burst on an enemy: %d damage to it, %d to enemies within 200, all slowed for %d seconds (%d '
-          'on heroes).|n|n%s 8 seconds.' % (t, a, s, h, CD) for t, a, s, h in ((100, 50, 4, 2), (100, 100, 6, 3),
-                                                                              (100, 150, 8, 4))],
-         'Arcane missiles that damage and slow.',
-         {'atat': FX('starfire')})
-    hero('ABd2', 'AHab', 'Brilliance of the Well', 'W', 1, I('sk_brilliance'),
-         ['Nearby friendly units regain %s more mana a second.' % m for m in ('0.75', '1.5', '2.25')],
-         'An aura that quickens the mana of nearby friendly units.', {'atat': FX('mana_aura')})
-    hero('ABd3', 'AHtc', 'Arcane Explosion', 'E', 2, I('sk_explosion'),
-         ['The magister releases the arcane: %d damage to enemies within %d, slowed for 5 seconds (3 on heroes).'
-          '|n|n%s 6 seconds.' % (d, r, CD) for d, r in ((60, 250), (100, 300), (140, 350))],
-         'Damages and slows nearby enemies.',
-         {'acat': FX('nova')})
-    hero('ABd4', 'AHpx', 'Arcane Phoenix', 'R', 3, I('phoenix'),
-         ['Calls the Arcane Phoenix, the bird of the Sunstriders. It burns its foes and slowly burns itself; when it '
-          'dies it becomes an egg and is born again.|n|n%s 150 seconds.' % CD],
-         'Calls an Arcane Phoenix.',
-         {'Hwe1': PHOENIX, 'Hwe2': 1, 'acdn': 150.0, 'amcs': 175})
-    ability(recs, 'ABpx', 'Aphx', {'anam': 'Arcane Phoenix', 'Eme1': PHOENIX, 'Emeu': EGG})
-    # ---- Illidan Stormrage
-    hero('ABi1', 'AHdr', 'Mana Siphon', 'Q', 0, I('sk_siphon'),
-         ['Drains %d mana a second from an enemy (or gives it to a friend) for 6 seconds.|n|n%s 6 seconds.' % (m, CD)
-          for m in (15, 30, 45)],
-         'Drains the mana of an enemy.', {})
-    hero('ABi2', 'AOsh', 'Arcane Torrent', 'W', 1, I('sk_torrent'),
-         ['A torrent of arcane power: %d damage to every enemy in an 800 line.|n|n%s 8 seconds.' % (d, CD)
-          for d in (75, 130, 200)],
-         'A line of arcane power.',
-         {'amat': FX('royal_wave')})
-    hero('ABi3', 'AEbl', 'Ley Blink', 'E', 2, I('sk_blink'),
-         ['Steps along the ley lines to a point up to %d away.|n|n%s %d seconds.' % (r, CD, c)
-          for r, c in ((800, 12), (900, 10), (1000, 8))],
-         'A short teleport.',
-         {'Ebl1': [800.0, 900.0, 1000.0], 'Ebl2': 200.0, 'acdn': [12.0, 10.0, 8.0], 'amcs': 50,
-          'acat': FX('blink_out'), 'atat': FX('blink_in')})
-    hero('ABi4', 'AHav', 'Gift of Sargeras', 'R', 3, I('sk_gift'),
-         ['Illidan takes the power the demon lord offers: for 30 seconds he has 500 more hit points, 20 more damage, '
-          '5 more armor and is immune to spells.|n|n%s 120 seconds.' % CD],
-         'Illidan takes the power of Sargeras.',
-         {'Hav1': 5.0, 'Hav2': 500.0, 'Hav3': 20.0, 'Hav4': 0.0, 'adur': 30.0, 'ahdu': 30.0, 'acdn': 120.0,
-          'amcs': 150, 'aani': 'morph', 'acat': FX('nullbomb')})
+    H = HERO
+    ENEMY = 'air,ground,enemy,neutral,organic,mechanical'
 
+    def channel(nid, target, wait, mana, reach=0.0, area=0.0, targets=None):
+        """target: 0 none, 1 a unit, 2 a point (with its area shown)"""
+        f = {'Ncl1': 0.0, 'Ncl2': target, 'Ncl3': 3 if area else 1, 'Ncl4': 0.0, 'Ncl5': 0, 'Ncl6': ORDERS[nid], 'aani': 'spell', 'acdn': wait,
+             'amcs': mana, 'aran': reach}
+        if area:
+            f['aare'] = area
+        if targets:
+            f['atar'] = targets
+        return f
+    skill = {'Eev1': [0.0, 0.0, 0.0]}
+    secs = lambda s: '1 second' if s == 1 else '%g seconds' % s
+    pct = lambda p: round(p * 100)
+    # ---- Jarod Shadowsong: a guard, no mage
+    hero('ABj1', 'ANcl', 'Under Arrest', 'Q', 0, BTN % 'BTNHighElf_sk_shackle',
+         ['Jarod puts an enemy in chains: %d damage (more with strength), and for %d seconds it cannot get farther than %d from him, and where he goes, it '
+          'goes. A spell it begins in chains fails, and it is struck down for %s. He holds one prisoner at a time.|n|n%s 12 seconds.'
+          % (d, s, H['LEASH'], secs(w), CD) for d, s, w in zip(H['ARREST'], H['ARREST_T'], H['DOWN'])],
+         'Puts an enemy in chains: it cannot leave him, and its spells fail.',
+         channel('ABj1', 1, 12.0, H['ARREST_M'], 600.0, targets=ENEMY))
+    hero('ABj2', 'ANcl', 'Changing of the Guard', 'W', 1, I('sk_rally'),
+         ['Jarod changes places with a friendly ground unit up to %d away. The enemies around it (not heroes) turn on him, and for %d seconds he takes %d%% less '
+          'damage.|n|n%s 14 seconds.' % (r, H['RELIEF_T'], pct(p), CD) for r, p in zip((700, 900, 1100), H['RELIEF'])],
+         'Jarod takes the place of a friend in danger.',
+         channel('ABj2', 1, 14.0, H['RELIEF_M'], [700.0, 900.0, 1100.0], targets='ground,friend,player,nonself,organic,mechanical'))
+    hero('ABj3', 'ACev', 'Close Ranks', 'E', 2, BTN % 'BTNDefend',
+         ['Friendly melee units within %d of Jarod that have two comrades within %d of them take %d%% less damage; so does he.'
+          % (H['RANK_R'], H['RANK_NEAR'], pct(p)) for p in H['RANK']],
+         'Friendly melee units side by side take less damage.', skill)
+    hero('ABj4', 'ANcl', 'Hold the Line', 'R', 3, I('sk_hold'),
+         ['For %d seconds no friendly unit within %d of Jarod falls, nor does he: a wound that would kill leaves 1 hit point. When it is over, those who would '
+          'have fallen have at least %d%% of their hit points.|n|n%s 120 seconds.' % (H['LINE_T'], H['LINE_R'], pct(H['LINE_H']), CD)],
+         'For a while nobody in the line falls.',
+         channel('ABj4', 0, 120.0, 125))
+    # ---- Lady Vashj: the Queen's handmaiden, her favour and her mirrors
+    hero('ABv1', 'ANcl', 'Out of Favour', 'Q', 0, I('sk_arrows'),
+         ['An arrow that tells the whole court: %d damage (more with agility), and for %d seconds nothing mends the enemy - no spell, no potion, no fountain, '
+          'no rest.|n|n%s 10 seconds.' % (d, s, CD) for d, s in zip(H['FAVOUR'], H['FAVOUR_T'])],
+         'An arrow; nothing heals whom it strikes for a while.',
+         channel('ABv1', 1, 10.0, H['FAVOUR_M'], 900.0, targets=ENEMY))
+    hero('ABv2', 'ANcl', "The Queen's Mirror", 'W', 1, I('sk_mirror'),
+         ['Sets her reflection at a point up to 800 away for %d seconds. Whenever Vashj strikes an enemy, the reflection looses an arrow too, at the same '
+          'enemy or at the one nearest to it within 700, for %d%% of the damage. Nothing can touch it.|n|n%s 18 seconds.' % (s, pct(p), CD)
+          for s, p in zip(H['MIRROR_T'], H['MIRROR'])],
+         'Her reflection shoots whenever she does.',
+         channel('ABv2', 2, 18.0, 90, 800.0))
+    hero('ABv3', 'ACev', 'Borrowed Splendour', 'E', 2, I('sk_grace'),
+         ['She wears what the Queen wore: %d%% of the attacks on Vashj falter, and whoever struck stands in awe and cannot attack for %g seconds (heroes %g). '
+          'She moves %d faster.' % (pct(p), H['AWE_T'], H['AWE_T'] / 2, m) for p, m in zip(H['SPLENDOUR'], (20, 30, 40))],
+         'Some attacks on Vashj falter and leave the attacker in awe; she moves faster.', skill)
+    ability(recs, GRACE_SPEED, 'AIms', {'anam': 'Borrowed Splendour (speed)', 'alev': 3, 'Imvb': [20, 30, 40]})
+    hero('ABv4', 'ANcl', 'Hall of Mirrors', 'R', 3, I('sk_mirrors'),
+         ['%d reflections of Vashj stand in a ring around her for %d seconds. Every 0.8 seconds each looses an arrow of %d damage (more with agility) at an enemy '
+          'within 700 of it, at most two at the same one. Nothing can touch them.|n|n%s 90 seconds.' % (H['HALL_N'], H['HALL_T'], H['HALL_D'], CD)],
+         'A ring of reflections shoots at her enemies.',
+         channel('ABv4', 0, 90.0, 150))
+    # ---- Dath'Remar Sunstrider
+    hero('ABd1', 'ANcl', 'Wave of the Hand', 'Q', 0, I('sk_wave'),
+         ['He waves his hand, and the enemies in front of him within 600 fly %d away: %d damage (more with intelligence). Whoever is thrown against a wall, a '
+          'cliff or anything else that stops him is stunned for %s.|n|n%s 9 seconds.' % (l, d, secs(s), CD)
+          for d, l, s in zip(H['WAVE'], H['WAVE_L'], H['WAVE_S'])],
+         'Throws the enemies in front of him away.',
+         channel('ABd1', 2, 9.0, 90, 600.0))
+    hero('ABd2', 'ANcl', 'Wellspring', 'W', 1, I('sk_spring'),
+         ['Draws a spring of the Well at a point up to 700 away: %d hit points, %d seconds. Friendly units within %d move and attack %d%% faster on top of the '
+          'radiance of the Well and regain %g mana a second, and %g water a second flows into the Well. He keeps one spring at a time.|n|n%s 25 seconds.'
+          % (l, s, H['SPRING_R'], SPRING_SHINE, m, w, CD) for l, s, m, w in zip(H['SPRING_L'], H['SPRING_T'], H['SPRING_M'], H['SPRING_W'])],
+         'A small well anywhere: speed, mana, and water for the Well of Eternity.',
+         channel('ABd2', 2, 25.0, 100, 700.0, float(H['SPRING_R'])))
+    hero('ABd3', 'ACev', "Felo'melorn", 'E', 2, BTN % 'BTNArcaniteMelee',
+         ['The blade of the Sunstriders drinks from magic: each spell he or a friendly unit within 800 casts gives it a charge (at most %d). His next attack '
+          'spends them all: %d more damage for each, and half as much to the enemies within 200 of the target.' % (H['EMBER_N'], d) for d in H['EMBER']],
+         'Spells cast near him feed the fire of his next attack.', skill)
+    hero('ABd4', 'ANcl', 'Like the Sun', 'R', 3, BTN % 'BTNHolyBolt',
+         ["Plants Felo'melorn in the ground at a point up to 700 away, and for %d seconds it burns like the sun: %d damage a second (more with intelligence) to the "
+          "enemies within %d. Each spell of a friendly unit within 800 makes it flare for %d damage more, %d times at most. Meanwhile the blade gathers no "
+          'charges.|n|n%s 120 seconds.' % (H['SUN_T'], H['SUN_D'], H['SUN_R'], H['FLARE'], H['FLARE_N'], CD)],
+         'His blade burns like the sun; spells make it flare.',
+         channel('ABd4', 2, 120.0, 175, 700.0, float(H['SUN_R'])))
+    # ---- Illidan Stormrage: the prodigy with the amber eyes
+    hero('ABi1', 'ANcl', 'Borrowed Power', 'Q', 0, I('sk_siphon'),
+         ['Strikes an enemy for %d damage (more with intelligence). Up to %d friendly casters within 800 (not heroes) lend him %d mana each: %d more damage for '
+          'each of them.|n|n%s 8 seconds.' % (d, H['LEND_N'], H['LEND_M'], x, CD) for d, x in zip(H['BORROW'], H['LEND'])],
+         'A strike that grows with the casters who lend him their power.',
+         channel('ABi1', 1, 8.0, H['BORROW_M'], 700.0, targets=ENEMY))
+    hero('ABi2', 'ACev', 'Amber Eyes', 'W', 1, I('sk_eyes'),
+         ['His eyes see magic: he sees enemies that have mana through fog and forest within %d, and his spells deal %d%% more damage to them.' % (r, pct(p))
+          for r, p in zip(H['EYES_R'], H['EYES'])],
+         'Sees enemies with mana through the fog and strikes them harder.', skill)
+    hero('ABi3', 'AEbl', 'Ley Walk', 'E', 2, I('sk_leywalk'),
+         ['Walks a ley line to a point up to %d away. The enemies he passes take %d damage (more with intelligence) and lose %d mana to him.'
+          '|n|n%s %d seconds.' % (r, d, m, CD, c) for r, c, d, m in zip(H['LEY_R'], (12, 10, 8), H['LEY'], H['LEY_M'])],
+         'A step along the ley lines that takes mana from the enemies on the way.',
+         {'Ebl1': [float(r) for r in H['LEY_R']], 'Ebl2': 200.0, 'acdn': [12.0, 10.0, 8.0], 'amcs': 60,
+          # (what he leaves behind is the spell's special art, what meets him there its area art)
+          'asat': FX('blink_out'), 'aaea': FX('blink_in')})
+    hero('ABi4', 'ANcl', 'The Whole Well', 'R', 3, I('sk_wholewell'),
+         ['He pours all the water of the Well into one blow: after 1 second %d damage, and 1 more for each %d water, up to %d (more with intelligence), to '
+          'every enemy within %d of the point. The Well is empty afterwards, and its radiance is gone.|n|n%s 120 seconds.'
+          % (H['WHOLE'], round(1 / H['WHOLE_W']), H['WHOLE_MAX'], H['WHOLE_R'], CD)],
+         'Spends all the water of the Well in one blow.',
+         channel('ABi4', 2, 120.0, 150, 800.0, float(H['WHOLE_R'])))
+    # (what the spring gives: an aura with a buff of its own, so it comes on top of the radiance of the halls)
+    ability(recs, 'ABsw', 'AOae', {
+        'anam': 'Radiance of the Spring', 'aher': 0, 'alev': 1, 'arlv': 0, 'aart': I('sk_spring'), 'abpx': 0, 'abpy': 2, 'areq': '', 'atat': '',
+        'Oae1': SPRING_SHINE / 100.0, 'Oae2': SPRING_SHINE / 100.0, 'aare': float(H['SPRING_R']),
+        'atar': 'air,ground,friend,self,player,vulnerable,invulnerable', 'abuf': SPRING_BUFF, 'atp1': 'Radiance of the Spring',
+        'aub1': 'Friendly units within %d move and attack %d%% faster and regain mana.' % (H['SPRING_R'], SPRING_SHINE)})
+    # the Arcane Phoenix: no hero of theirs calls it any more, the High Elves' does (he_data.py)
+    ability(recs, 'ABpx', 'Aphx', {'anam': 'Arcane Phoenix', 'Eme1': PHOENIX, 'Emeu': EGG})
+
+    # ---- the Well of Eternity: what the halls show and cast (hb_code.j does the work)
+    def spell(nid, name, key, x, icon, target, reach, wait, mana, targets, text, fields=None):
+        """target: 0 none, 1 a unit, 2 a point (with its area shown)"""
+        i = name.lower().find(key.lower())
+        tip = name[:i] + Y % name[i] + name[i + 1:] if i >= 0 else '%s [%s]' % (name, Y % key)
+        ability(recs, nid, 'ANcl', dict({
+            'anam': name, 'aher': 0, 'alev': 1, 'arlv': 0, 'Ncl1': 0.0, 'Ncl2': target, 'Ncl3': 3 if target == 2 else 1, 'Ncl4': 0.0, 'Ncl5': 0,
+            'Ncl6': ORDERS[nid], 'aran': reach, 'acdn': wait, 'amcs': mana, 'atar': targets, 'aart': icon, 'abpx': x, 'abpy': 2,
+            'ahky': key, 'aani': 'spell', 'areq': '', 'atp1': tip, 'aub1': text + ('' if wait < 5 else '|n|n%s %d seconds.' % (CD, wait))},
+            **(fields or {})))
+
+    def passive(nid, name, x, y, icon, text, fields=None):
+        ability(recs, nid, 'ACev', dict({'anam': name, 'aher': 0, 'alev': 1, 'arlv': 0, 'aart': icon, 'abpx': x, 'abpy': y, 'Eev1': 0.0,
+                                         'atp1': name, 'aub1': text, 'areq': ''}, **(fields or {})))
+    well = ('The water of the Well is the mana of your halls, one pool for all of them. It holds %d / %d / %d with the tier of your best '
+            'hall, and %d more for every Font of Eternity that a road of light links to a hall; those Fonts also feed it. Your casters, '
+            'and heroes, fill their mana from it wherever they are.' % (CAP + (CAP_FONT,)))
+    shine = ['The Well is low: your people have no radiance.'] + [
+        'The Well is %s: all your units move and attack %d%% faster.' % (how, g)
+        for how, g in zip(('a third full', 'two thirds full', 'full'), GRADES[1:])] + [
+        'The Heart of Zin-Azshari burns: all your units move and attack %d%% faster, spells cost nothing.' % GRADES[4]]
+    ability(recs, 'ABrd', 'AOae', {
+        'anam': 'Radiance of the Well', 'aher': 0, 'alev': 5, 'arlv': 0, 'aart': I('sk_font'), 'abpx': 1, 'abpy': 1, 'areq': '',
+        'Oae1': [g / 100.0 for g in GRADES], 'Oae2': [g / 100.0 for g in GRADES], 'aare': [99999.0] * 5, 'atat': '',
+        'atar': ['air,ground,self,player,vulnerable,invulnerable'] * 5, 'abuf': list(SHINE_BUFFS),
+        'atp1': ['Radiance of the Well'] * 5,
+        'aub1': ['%s|n|n%s|n|nRadiance: +%d%% at a third, +%d%% at two thirds, +%d%% when it is full.' % ((x, well) + GRADES[1:4]) for x in shine]})
+    spell('ABhz', 'Heart of Zin-Azshari', 'Z', 1, BTN % 'BTNHeartOfAszune', 0, 0.0, HEART_CD, HEART_W, '',
+          'The relic that made the magic of the empire what it was. For %d seconds the spells of all your units cost nothing and deal %d%% more '
+          'damage, and your army has the greatest radiance: %d%% faster.' % (HEART_T, HEART_HIT, GRADES[4]))
+    spell('ABll', 'Light of Lights', 'L', 2, 'ReplaceableTextures\\CommandButtons\\BTNHeroAzshara.blp', 2, 99999.0, QUEEN_CD, QUEEN_W, '',
+          'The image of Queen Azshara appears at a place your people can see, for %d seconds. Enemies within %d who look at her cannot '
+          'attack; whoever turns away is free. She holds heroes half as long, and the greatest creeps and towers not at all.'
+          % (QUEEN_T, QUEEN_R), {'aare': float(QUEEN_R)})
+    # (the circle that is shown for the place is the one the four casters must stand in)
+    spell('ABsd', "Sharas'dal", 'D', 3, BTN % 'BTNSeaGiant', 2, 99999.0, GIANT_CD, GIANT_W, 'ground,player,nonhero',
+          "The Scepter of Tides calls a sea giant, and four of your Arcanists or Sorceresses hold it in chains. |cffffcc00Four of them must stand "
+          "inside the circle of %d around the place.|r It fights for you for %d seconds and never goes farther than that from them. The chains "
+          'drink %d water a second. When one of the four falls or moves, the nearest free caster takes the chain. If there is none, the '
+          'chains break, and the giant turns on everyone.' % (GIANT_R, GIANT_T, GIANT_F), {'aare': float(GIANT_R)})
+    # (whoever holds a chain has this on his card meanwhile: the script orders it, and an order for a hidden channel may be refused)
+    spell('ABch', "Chains of Sharas'dal", 'S', 3, BTN % 'BTNSeaGiant', 0, 0.0, 0.0, 0, '',
+          'This caster holds one of the four chains of the sea giant. Ordered to do anything else it lets go; another Arcanist or '
+          'Sorceress near the giant must then take the chain, or the giant breaks loose.',
+          {'Ncl1': GIANT_T + 5.0, 'aani': 'spell,channel'})
+    passive('ABfr', 'Road of Light', 0, 2, I('sk_infusion'),
+            'A Font within %d of a hall, or of another linked Font, gets a road of light. Linked, it feeds the Well (+%d water it can hold, +%g '
+            'a second); friends on the road run %d faster. When a Font falls, the ones behind it lose their road.'
+            % (LINK, CAP_FONT, FLOW_FONT, ROAD_SPEED))
+    ability(recs, 'ABrs', 'AIms', {'anam': 'Road of Light (speed)', 'Imvb': ROAD_SPEED})
+    ability(recs, 'ABcu', 'Abun', {'anam': 'Light of Lights (cannot attack)', 'Car1': 1, 'achd': 0, 'atar': 'ground,invu,player,vuln'})
     # ---- unit abilities (casters' spells come with their training, like the Human casters')
-    ability(recs, 'ABai', 'Ainf', {'anam': 'Arcane Infusion', 'areq': ARC_TRAIN, 'arqa': '2', 'aart': I('sk_infusion'),
-                                   'abuf': INFUSION_BUFF,
-                                   'atp1': 'Arcane Infusion [%s]' % (Y % 'F'), 'ahky': 'F',
-                                   'aub1': ('Fills a friendly unit with the power of the Well: 10% more damage and '
-                                            '5 more armor for 60 seconds.')})
-    ability(recs, 'ABad', 'Adis', {'areq': ARC_TRAIN, 'arqa': '1'})
-    ability(recs, 'ABiv', 'Aivs', {'areq': SORC_TRAIN, 'arqa': '1'})
-    ability(recs, 'ABpm', 'Aply', {'areq': SORC_TRAIN, 'arqa': '2'})
+    passive('ABkp', 'Keeper of Eternity', 0, 2, I('sk_devotion'),
+            'Half of the damage that would strike an Arcanist or Sorceress of yours within %d falls on the nearest Palace Guard instead.' % KEEP_R,
+            {'areq': KEEPERS})
+    passive('ABda', 'Arrows of the Well', 0, 2, BTN % 'BTNColdArrows',
+            'While the Well is at least a third full each arrow drinks %g water and deals %d%% more damage.' % (ARROW_W, ARROW_HIT))
+    passive('ABsb', 'Drink Magic', 0, 2, BTN % 'BTNManaBurn',
+            'Each blow takes the magic blessings off the target (%d water for the Well) and %d of its mana (half from heroes), which flows '
+            'into the Well.|n|nWith Thirst for Magic: %d mana, and as much more damage.' % (DISPEL_W, STEAL, STEAL2))
+    ability(recs, 'ABad', 'Adis', {
+        'areq': ARC_TRAIN, 'arqa': '1',
+        'aub1': 'Removes all magic from the units in an area of 200 and deals 200 damage to summoned units. Each enemy that loses a blessing '
+                'by it, and each friend that loses a curse, gives the Well %d water.' % DISPEL_W})
+    spell('ABdm', 'Dome of Eternity', 'O', 2, I('sk_shield'), 0, 0.0, 0.0, 40, '',
+          'Three Arcanists channeling within 500 of each other raise a dome of %d around them, for up to %d seconds. No blow and no spell '
+          'from outside reaches your units and allies in it; the Well pays 1 water for every %d damage it stops. Whoever walks into the '
+          'dome can strike.' % (DOME_R, DOME_T, DOME_W),
+          {'areq': ARC_TRAIN, 'arqa': '2', 'Ncl1': float(DOME_T), 'aani': 'spell,channel'})
+    spell('ABrw', 'Rune of Weight', 'W', 0, BTN % 'BTNGlyph', 2, 700.0, 6.0, 50, '',
+          'Writes a rune of Nar\'thalas on the ground for %d seconds: enemies within %d of it move 50%% and attack 25%% slower.'
+          % (WEIGHT_T, WEIGHT_R), {'aare': float(WEIGHT_R)})
+    spell('ABre', 'Rune of Echo', 'E', 1, BTN % 'BTNRune', 1, 600.0, 12.0, 75, 'air,ground,friend,nonhero,organic,mechanical',
+          'An echo of a friendly unit fights beside it for %d seconds. The echo deals %d%% of its damage and takes twice as much. Not of '
+          'heroes.' % (ECHO_T, ECHO_HIT), {'areq': SORC_TRAIN, 'arqa': '1'})
+    spell('ABrr', 'Rune of Return', 'R', 2, BTN % 'BTNStaffOfTeleportation', 1, 600.0, 15.0, 100,
+          'air,ground,friend,organic,mechanical,hero,nonhero',
+          'Writes a rune where a friendly unit stands. If a blow in the next %d seconds would leave the unit with less than 25%% of its hit '
+          'points, the blow is undone and the unit stands on its rune again, with at least 40%% of them (heroes are not mended).' % RETURN_T,
+          {'areq': SORC_TRAIN, 'arqa': '2'})
+    ability(recs, 'ABei', 'AIil', {'anam': 'Rune of Echo (illusion)', 'Iild': ECHO_HIT / 100.0, 'Iilw': 2.0, 'adur': float(ECHO_T), 'ahdu': float(ECHO_T),
+                                   'acdn': 0.0, 'aran': 99999.0, 'atar': 'air,ground,friend,self,organic,mechanical'})
+    passive('ABhn', 'Run Down', 0, 2, BTN % 'BTNAmbush',
+            'Deals %d%% more damage to an enemy that shows its back: one that flees, or fights somebody else.' % RUN_DOWN)
+    passive('ABcw', 'Chosen of the Queen', 0, 2, BTN % 'BTNManaShield',
+            'The Well takes half of all damage dealt to her: 1 water for every %d damage. When it is dry she stands alone.' % CHAMPION_W)
+    passive('ABwm', 'Mana Burst', 1, 2, BTN % 'BTNFeedBack',
+            'Its breath makes the mana of the target burst: damage of %d%% of that mana (at most %d) to the target and the enemies within 200 '
+            'of it. The mana stays.' % (BURST, BURST_MAX))
+    passive('ABcd', 'Body of Water', 1, 2, BTN % 'BTNSummonWaterElemental',
+            'Needs no food: it lives on the Well, %g water a second. When the Well is dry it stands still like a statue until the water '
+            'comes back.' % CONSTRUCT_DRINK)
     ability(recs, 'ABwb', 'AEbl', {
         'anam': 'Shadow Step', 'aher': 0, 'alev': 1, 'arlv': 0, 'Ebl1': 600.0, 'Ebl2': 100.0, 'acdn': 12.0,
         'amcs': 40, 'abpx': 0, 'abpy': 2, 'ahky': 'B', 'aart': I('sk_wblink'), 'acat': FX('blink_out'),
@@ -210,17 +400,9 @@ def _abilities(recs):
         'acat': FX('claws'),
         'atp1': 'Moonglaive Flurry [%s]' % (Y % 'F'),
         'aub1': 'Throws blades all around: 40 damage to each enemy within 300.|n|n%s 12 seconds.' % CD})
-    ability(recs, 'ABcv', 'ACav', {
-        'anam': "Queen's Devotion", 'Had1': 2.0, 'abpx': 0, 'abpy': 2, 'aart': I('sk_devotion'),
-        'atp1': "Queen's Devotion", 'aub1': 'Friendly units within 900 have 2 more armor.'})
     ability(recs, 'ABcb', 'Acor', {'anam': 'Arcane Breath', 'areq': BREATH, 'aart': I('sk_breath'),
                                    'atp1': 'Arcane Breath',
                                    'aub1': 'Breathes raw arcane on buildings, dealing damage over time.'})
-    ability(recs, 'ABmw', 'Amb2', {
-        'anam': 'Waters of Eternity', 'Mbt1': 1.0, 'Mbt2': 0.0, 'Mbt3': 10.0, 'Mbt5': 0, 'aran': 600.0, 'aare': 600.0,
-        'abpx': 0, 'abpy': 2, 'ahky': 'E', 'aart': I('sk_font'), 'atp1': 'Waters of Eternity [%s]' % (Y % 'E'),
-        'aub1': ('Gives its mana to friendly units within 600 that are missing mana. Can be set to cast by '
-                 'itself.')})
     ability(recs, HEAL, 'Ahea', {
         'anam': 'Restoring Rays', 'aart': I('sk_heal'), 'auar': I('sk_heal'), 'atat': FX('rays'), 'ahky': 'E',
         'atp1': 'Restoring Rays [%s]' % (Y % 'E'), 'aut1': 'Restoring Rays [%s]' % (Y % 'E'),
@@ -257,34 +439,35 @@ def _units(recs):
         'ubui': ','.join([HALL1, BARRACKS, FORGE, ARTIFICE, FONT, ALTAR, CONCLAVE, CHAMPIONS, TOWER, GARDEN, SHOP]),
         '_text': 'A servant of the court. Gathers gold and lumber, raises and mends the Highborne buildings.'})
     _unit(recs, GUARD, 'hfoo', 'Palace Guard', M('guard'), I('guard'), 0, 0, 'G', 'Train Palace @Guard', {
-        'uabi': 'Adef,' + inv, 'usnd': 'Huntress', 'usca': 1.0, 'upgr': ','.join([MELEE, PLATE, 'Rhde', pack]),
-        '_text': 'A guard of Zin-Azshari. Melee; can learn Defend.'})
+        'uabi': 'ABkp,' + inv, 'usnd': 'Huntress', 'usca': 1.0, 'upgr': ','.join([MELEE, PLATE, KEEPERS, pack]),
+        '_text': 'A guard of Zin-Azshari. Melee; as a Keeper of Eternity he takes half of the damage aimed at the casters beside '
+                 'him.'})
     _unit(recs, ARCHER, 'earc', 'Highborne Archer', M('archer'), I('archer'), 1, 0, 'A', 'Train Highborne @Archer', {
-        'uabi': inv, 'usca': 0.85, 'ureq': FORGE, 'upgr': ','.join([RANGED, SILK, BOWS, pack]), **DAY,
+        'uabi': 'ABda,' + inv, 'usca': 0.85, 'ureq': FORGE, 'upgr': ','.join([RANGED, SILK, BOWS, pack]), **DAY,
         'uhpm': 400, 'ugol': 150, 'ulum': 20, 'ufoo': 2, 'ua1b': 17, 'ua1d': 2, 'ua1s': 3, 'ua1r': 500,
         'uacq': 600.0, 'ua1m': FX('arrow'),
-        '_text': 'A ranged fighter. Shoots land and air units.'})
+        '_text': 'A ranged fighter. Shoots land and air units; her arrows drink from the Well to strike harder.'})
     _unit(recs, BREAKER, 'hspt', 'Spellbreaker', M('spellbreaker'), I('spellbreaker'), 2, 0, 'B',
           'Train Spell@breaker', {
-              'uabi': 'Asps,Acmg,Amim,Afbk,' + inv, 'usca': 0.9, 'ureq': HALL2,
-              'upgr': ','.join([MELEE, PLATE, 'Rhss', pack]), 'ua1m': FX('spellblade'),
-              '_text': 'A warrior who feeds on magic. Immune to spells; steals spells and, once trained, takes '
-                       'control of summoned units.'})
+              'uabi': 'ABsb,Amim,' + inv, 'usca': 0.9, 'ureq': HALL2,
+              'upgr': ','.join([MELEE, PLATE, THIRST, pack]), 'ua1m': FX('spellblade'),
+              '_text': 'A warrior who feeds on magic. Immune to spells; each blow takes blessings and mana from the enemy and '
+                       'pours them into the Well.'})
     _unit(recs, ARCANIST, 'hmpr', 'Arcanist', M('arcanist'), I('arcanist'), 1, 0, 'A', 'Train @Arcanist', {
-        'uabi': HEAL + ',ABai,ABad,' + inv, 'usnd': 'Sorceress', 'usca': 1.0, 'ureq': '',
+        'uabi': HEAL + ',ABad,ABdm,' + inv, 'usnd': 'Sorceress', 'usca': 1.0, 'ureq': '', 'umpr': 0.33,
         'upgr': ','.join([ARC_TRAIN, pack]), 'ua1m': FX('counsel_bolt'),
-        '_text': 'A caster that heals; once trained it dispels magic (Adept) and infuses friends with arcane '
-                 'power (Master).'})
+        '_text': 'A caster that heals and drinks from the Well; once trained it turns magic into water (Adept), and three together '
+                 'raise the Dome of Eternity (Master).'})
     _unit(recs, SORC, 'hsor', 'Sorceress', M('sorceress'), I('sorceress'), 0, 0, 'S', 'Train @Sorceress', {
-        'uabi': 'Aslo,ABiv,ABpm,' + inv, 'usca': 1.0, 'ureq': '', 'upgr': ','.join([SORC_TRAIN, pack]),
-        'ua1m': FX('astro_bolt'),
-        '_text': 'A caster that slows; once trained it makes friends invisible (Adept) and polymorphs enemies '
-                 '(Master).'})
+        'uabi': 'ABrw,ABre,ABrr,' + inv, 'udaa': '', 'usca': 1.0, 'ureq': '', 'umpr': 0.33,
+        'upgr': ','.join([SORC_TRAIN, pack]), 'ua1m': FX('astro_bolt'),
+        '_text': "A caster of the academy of Nar'thalas that drinks from the Well and writes runes: one that weighs enemies down; once "
+                 'trained, one that echoes a friend (Adept) and one that calls a friend back from death (Master).'})
     _unit(recs, RIDER, 'hkni', 'Nightsaber Rider', M('rider'), I('rider'), 0, 0, 'R', 'Train Nightsaber @Rider', {
-        'uabi': inv, 'usnd': 'Shandris', 'usca': 1.0, 'ureq': '', 'upgr': ','.join([MELEE, PLATE, VIGOR, pack]),
+        'uabi': 'ABhn,' + inv, 'usnd': 'Shandris', 'usca': 1.0, 'ureq': '', 'upgr': ','.join([MELEE, PLATE, VIGOR, pack]),
         'uhpm': 700, 'udef': 3, 'ua1b': 19, 'ua1d': 2, 'ua1s': 5, 'umvs': 360, 'ugol': 200, 'ulum': 50, 'ufoo': 3,
         'ubld': 35,
-        '_text': 'A fast rider on a nightsaber. Melee.'})
+        '_text': 'A fast rider on a nightsaber. Melee; runs down those who show their back.'})
     _unit(recs, WARDEN, 'hfoo', 'Highborne Warden', M('warden'), I('warden'), 1, 0, 'W', 'Train Highborne @Warden', {
         'uabi': 'ABwb,ABwf,' + inv, 'usnd': 'Maiev', 'usca': 0.9, 'ureq': '', 'upgr': ','.join([MELEE, SILK, pack]),
         'uhpm': 650, 'udef': 3, 'udty': 'medium', 'ua1b': 18, 'ua1d': 2, 'ua1s': 4, 'ua1c': 1.2, 'umvs': 320,
@@ -292,24 +475,32 @@ def _units(recs):
         '_text': 'A warden of the queen. Melee; steps through shadows and throws a flurry of moonglaives.'})
     _unit(recs, CHAMPION, 'hkni', "Queen's Champion", M('champion'), I('champion'), 2, 0, 'C',
           "Train Queen's @Champion", {
-              'uabi': 'ABcv,' + inv, 'usnd': 'HeroMoonPriestess', 'usca': 1.1, 'ureq': HALL3,
+              'uabi': 'ABcw,' + inv, 'usnd': 'HeroMoonPriestess', 'usca': 1.1, 'ureq': HALL3,
               'upgr': ','.join([MELEE, PLATE, VIGOR, pack]), 'uhpm': 1200, 'udef': 5, 'ua1b': 30, 'ua1d': 2,
               'ua1s': 5, 'ua1c': 1.5, 'umvs': 320, 'ugol': 300, 'ulum': 80, 'ufoo': 5, 'ubld': 50,
-              '_text': "The queen's own champion. Heavy melee; friendly units near her have more armor."})
+              '_text': "The queen's own champion. Heavy melee; the Well takes half of all damage dealt to her."})
     _unit(recs, FAERIE, 'efdr', 'Faerie Dragon', M('faerie'), BTN % 'BTNFaerieDragon', 0, 0, 'F',
           'Train @Faerie Dragon', {
               'uabi': 'Amim,Amfl,Apsh,' + inv, 'usca': 0.75, 'ureq': '', 'upgr': ','.join([RANGED, SILK, pack]), **DAY,
               '_text': 'A small dragon of the arcane. Immune to spells, shifts out of harm and flares the mana of '
                        'enemy casters.'})
     _unit(recs, WYRM, 'echm', 'Arcane Wyrm', M('wyrm'), BTN % 'BTNGreenDragon', 1, 0, 'W', 'Train Arcane @Wyrm', {
-        'uabi': 'ABcb,Alit,' + inv, 'usca': 1.4, 'ureq': HALL3, 'upgr': ','.join([RANGED, SILK, VIGOR, BREATH, pack]),
+        'uabi': 'ABcb,ABwm,Alit,' + inv, 'usca': 1.4, 'ureq': HALL3, 'upgr': ','.join([RANGED, SILK, VIGOR, BREATH, pack]),
         **DAY, 'ua1m': FX('verdict'), 'ua2m': FX('verdict'),
-        '_text': 'A great dragon of the arcane. Attacks land units; once trained it breathes on buildings.'})
+        '_text': 'A great dragon of the arcane. Attacks land units and makes their mana burst; once trained it breathes on '
+                 'buildings.'})
     _unit(recs, PHOENIX, 'hphx', 'Arcane Phoenix', M('phoenix'), I('phoenix'), 0, 0, None, '', {
         'uabi': 'ABpx,ACmi,ACrk,Apxf', 'usca': 1.0,
         '_text': 'The bird of the Sunstriders. Burns its foes; reborn from its egg.'})
     _unit(recs, EGG, 'hpxe', 'Arcane Phoenix Egg', M('egg'), I('egg'), 0, 0, None, '', {
         'uabi': 'ABpx,ACrk,ACmi', 'usca': 1.0, '_text': 'An Arcane Phoenix will hatch from it.'})
+
+    # ---- the spring Dath'Remar draws (hb_heroes.j)
+    _unit(recs, SPRING, 'ohwd', 'Wellspring', M('font'), I('sk_spring'), 0, 0, None, '', {
+        'uabi': 'ABsw', 'usca': 0.5, 'ussc': 2.2, 'ureq': '', 'ufoo': 0, 'ugol': 0, 'ulum': 0, 'uhpm': HERO['SPRING_L'][0], 'uhpr': 0.0, 'ulev': 3,
+        'usid': 900, 'usin': 900, 'ubdg': 0, 'udea': 0, 'udtm': 2.8, 'ucol': 32.0, 'usnd': '', 'uimz': 60.0,
+        '_text': "A spring of the Well of Eternity, drawn by Dath'Remar. Friendly units near it are faster and regain mana, and its water flows into "
+                 'the Well.'})
 
     # ---- the siege of the Sanctum of Artifice (the Human Workshop's: Mortar Team, Siege Engine). Mechanical, so
     # the Servants repair them; one weapon each (see uaen in memory wc3-two-weapon-units)
@@ -324,30 +515,41 @@ def _units(recs):
                  'buildings. Cannot hit air units.'})
     _unit(recs, CONSTRUCT, 'hmtt', 'Arcane Construct', M('construct'), I('construct'), 1, 0, 'C',
           'Build Arcane @Construct', {
-              'usca': 1.0, 'ussc': 2.0, 'uabi': CLEAVE, 'ureq': HALL3,
+              'usca': 1.0, 'ussc': 2.0, 'uabi': CLEAVE + ',ABcd', 'ureq': HALL3,
               # a being of magic: resonant voice, no steam engine when it moves; hits on it ring like hits on spirits
               'usnd': 'ObsidianStatue', 'umsl': '', 'uarm': 'Ethereal',
-              'upgr': ','.join([MELEE, PLATE, EXPULSION]), 'uhpm': 850, 'udef': 3, 'ugol': 220, 'ulum': 80, 'ufoo': 4,
+              'upgr': ','.join([MELEE, PLATE, EXPULSION]), 'uhpm': 850, 'udef': 3, 'ugol': 220, 'ulum': 80, 'ufoo': 0,
               'ubld': 50, 'umvs': 230, 'uaen': 1, 'ua1g': 'ground,structure,debris,item,ward', 'ua1t': 'siege',
               'ua1w': 'normal', 'ua1b': 40, 'ua1d': 1, 'ua1s': 10, 'ua1c': 2.2, 'ua1r': 128, 'uacq': 500.0,
               '_text': 'A towering being of gathered magic, streams of the Well bound to a human shape on four legs. '
-                       'Slow and hard to break; its blows crush buildings. Cannot hit air units.'})
+                       'Slow and hard to break; its blows crush buildings. Needs no food but the water of the Well. Cannot hit '
+                       'air units.'})
+    # called by Sharas'dal (hb_code.j HB_Scepter), never trained: its numbers are those of three or four units of the army
+    _unit(recs, GIANT, 'nsgb', "Giant of Lathar'Lazal", 'Units\\Creeps\\SeaGiant\\SeaGiant', BTN % 'BTNSeaGiant', 0, 0, None, '', {
+        'uabi': 'ACpv,ACrk', 'usca': 1.9, 'ussc': 4.0, 'uhpm': 4500, 'udef': 6, 'ua1b': 115, 'ua1d': 2, 'ua1s': 15, 'ua1c': 1.6, 'umvs': 250,
+        'ulev': 9, 'ufoo': 0, 'ugol': 0, 'ulum': 0, 'upgr': '', 'ureq': '',
+        '_text': "A sea giant that performed for the court at Lathar'Lazal, bound by the Scepter of Tides."})
 
     # ---- buildings: the Human build menu (Town Hall 0,0 / Barracks 1,0 / Lumber Mill 2,0 / Farm 0,1 / Altar 1,1 /
     # Arcane Sanctum 2,1 / Workshop 3,1 / Scout Tower 0,2 / Gryphon Aviary 1,2 / Arcane Vault 2,2)
     # their models (hb_halls.py) have one look per unit type: no animation names for a tier; they take 2.8 seconds to fall
     B = lambda nid, base, name, mk, icon, x, y, key, tip, f: _unit(recs, nid, base, name, M(mk), icon, x, y, key, tip,
                                                                    f if mk == 'artifice' else dict({'udtm': 2.8}, **f))
-    hall = {'utra': SERVANT, 'ures': pack, 'uabi': 'Abdl,Argl', 'usca': 0.9}
-    B(HALL1, 'htow', 'Highborne Sanctum', 'hall1', I('hall1'), 0, 0, 'H', 'Build @Highborne Sanctum', dict(hall, **{
+    # (the mana bar of a hall is the Well: hb_code.j HB_Show)
+    hall = lambda tier: {'utra': SERVANT, 'ures': pack, 'usca': 0.9, 'umpm': CAP[tier - 1], 'umpi': 0, 'umpr': 0.0,
+                         'uabi': ','.join(['Abdl,Argl,ABrd'] + ['ABhz', 'ABll', 'ABsd'][:tier])}
+    B(HALL1, 'htow', 'Highborne Sanctum', 'hall1', I('hall1'), 0, 0, 'H', 'Build @Highborne Sanctum', dict(hall(1), **{
         'uupt': HALL2, 'udep': HALL2 + ',' + HALL3, 'ureq': '',
-        '_text': 'The heart of a Highborne base. Trains Servants and takes in gold and lumber.'}))
-    B(HALL2, 'hkee', 'Spire of Eternity', 'hall2', I('hall2'), 0, 2, 'U', '@Upgrade to Spire of Eternity', dict(hall, **{
-        'uani': '', 'uupt': HALL3, 'udep': HALL3, 'ureq': '', '_text': 'The second tier of the Highborne.'}))
+        '_text': 'The heart of a Highborne base. Trains Servants, takes in gold and lumber, and holds the Well of Eternity: its '
+                 'mana bar is the water all your people draw on.'}))
+    B(HALL2, 'hkee', 'Spire of Eternity', 'hall2', I('hall2'), 0, 2, 'U', '@Upgrade to Spire of Eternity', dict(hall(2), **{
+        'uani': '', 'uupt': HALL3, 'udep': HALL3, 'ureq': '',
+        '_text': 'The second tier of the Highborne: the Well holds twice as much, and the image of Queen Azshara can be shown.'}))
     B(HALL3, 'hcas', 'Palace of Zin-Azshari', 'hall3', I('hall3'), 0, 2, 'U', '@Upgrade to Palace of Zin-Azshari',
-      dict(hall, **{'uani': '', 'uupt': '', 'ureq': ALTAR, '_text': 'The third tier of the Highborne, the palace of the queen.'}))
+      dict(hall(3), **{'uani': '', 'uupt': '', 'ureq': ALTAR,
+                       '_text': "The third tier of the Highborne, the palace of the queen. Here Sharas'dal, the Scepter of Tides, is kept."}))
     B(BARRACKS, 'hbar', 'Guard Barracks', 'barracks', I('barracks'), 1, 0, 'B', 'Build Guard @Barracks', {
-        'utra': ','.join([GUARD, ARCHER, BREAKER]), 'ures': 'Rhde,%s,Rhss' % BOWS, 'usca': 0.78, 'ureq': '',
+        'utra': ','.join([GUARD, ARCHER, BREAKER]), 'ures': ','.join([KEEPERS, BOWS, THIRST]), 'usca': 0.78, 'ureq': '',
         '_text': 'Trains Palace Guards, Highborne Archers and Spellbreakers.'})
     B(FORGE, 'hlum', 'Arcane Forge', 'forge', I('forge'), 2, 0, 'F', 'Build Arcane @Forge', {
         'ures': ','.join(['Rhlh', 'Rhac', MELEE, RANGED, PLATE, SILK]), 'usca': 0.9, 'ureq': '',
@@ -361,9 +563,10 @@ def _units(recs):
         '_text': 'Here the sorcerers of Zin-Azshari bind the power of the Well into stone and crystal. Builds Crystal '
                  'Bombards and Arcane Constructs.'})
     B(FONT, 'hhou', 'Font of Eternity', 'font', I('font'), 0, 1, 'E', 'Build Font of @Eternity', {
-        'uabi': 'Abds,ABmw', 'ufma': 10, 'ugol': 180, 'ulum': 40, 'ubld': 50, 'uhpm': 600, 'umpm': 250, 'umpi': 100,
-        'umpr': 1.0, 'usca': 0.95, 'ureq': '',
-        '_text': 'A font fed by the Well of Eternity. Gives 10 food and pours its mana into friendly units nearby.'})
+        'uabi': 'Abds,ABfr', 'ufma': 10, 'ugol': 180, 'ulum': 40, 'ubld': 50, 'uhpm': 600, 'umpm': 0, 'umpi': 0,
+        'umpr': 0.0, 'usca': 0.95, 'ureq': '',
+        '_text': 'A font of the Well of Eternity. Gives 10 food. Within %d of a hall or of another linked Font a road of light joins it '
+                 'to the Well: the Well grows and friends run faster on the road.' % LINK})
     B(ALTAR, 'halt', 'Altar of the Queen', 'altar', I('altar'), 1, 1, 'A', 'Build @Altar of the Queen', {
         'utra': ','.join(HEROES), 'usca': 0.86, 'ureq': '', '_text': 'Summons and revives the heroes of the Highborne.'})
     B(CONCLAVE, 'hars', 'Arcane Conclave', 'conclave', I('conclave'), 2, 1, 'R', 'Build A@rcane Conclave', {
@@ -398,26 +601,25 @@ def _units(recs):
     H(JAROD, 'Hpal', 'Captain of the Guard', 'Jarod Shadowsong', 'jarod', I('jarod'), 0, 'J',
       'Summon @Jarod Shadowsong', 'STR', (24, 2.7), (13, 1.5), (16, 1.8), 'ABj1,ABj2,ABj3,ABj4', {
           'usnd': 'Furion', 'usca': 1.0,
-          '_text': 'Melee hero, captain of the guard of Zin-Azshari. Charges the enemy, rallies the guard and holds '
-                   'the line. |n|nCan learn Shadowsong Charge, Rally of the Guard, Shadowsong Resolve and Hold the '
+          '_text': 'Melee hero, a captain of the Guard of Suramar who needs no magic. Puts enemies in chains, takes the place of a friend in '
+                   'danger, and in his line nobody falls. |n|nCan learn Under Arrest, Changing of the Guard, Close Ranks and Hold the '
                    'Line.'})
     H(VASHJ, 'Emoo', "Handmaiden of the Queen", 'Lady Vashj', 'vashj', I('vashj'), 1, 'V', 'Summon Lady @Vashj',
       'AGI', (17, 1.9), (20, 1.6), (16, 2.4), 'ABv1,ABv2,ABv3,ABv4', {
           'usnd': 'SeaWitch', 'usca': 1.05, **DAY, 'ua1m': FX('arrow'),
-          '_text': "Ranged hero, Queen Azshara's handmaiden. Enchanted arrows, a shield of mana and a storm of "
-                   "arrows. |n|nCan learn Enchanted Arrows, Mana Shield, Handmaiden's Grace and Arrow Storm."})
+          '_text': "Ranged hero, the foremost of Queen Azshara's handmaidens. Nothing heals whom she lets fall out of favour; her reflections "
+                   "shoot with her. |n|nCan learn Out of Favour, The Queen's Mirror, Borrowed Splendour and Hall of Mirrors."})
     H(DATHREMAR, 'Hblm', 'Highborne Magister', "Dath'Remar Sunstrider", 'mage', I('mage'), 2, 'D',
       "Summon @Dath'Remar Sunstrider", 'INT', (16, 2.0), (14, 1.2), (21, 3.0), 'ABd1,ABd2,ABd3,ABd4', {
           'usnd': 'Kael', 'usca': 1.05, 'ua1m': FX('magister_bolt'),
-          '_text': "Ranged caster, the magister who would found Quel'Thalas. Arcane missiles and explosions, and "
-                   "the Arcane Phoenix of the Sunstriders. |n|nCan learn Arcane Missiles, Brilliance of the Well, "
-                   "Arcane Explosion and Arcane Phoenix."})
+          '_text': "Ranged caster of the elite circle of the Highborne. Throws enemies away with a wave of his hand and draws springs of the Well; "
+                   "his blade feeds on the spells of his people. |n|nCan learn Wave of the Hand, Wellspring, Felo'melorn and Like the Sun."})
     H(ILLIDAN, 'Hblm', 'Highborne Sorcerer', 'Illidan Stormrage', 'illidan', I('illidan'), 3, 'I',
       'Summon @Illidan Stormrage', 'INT', (18, 2.0), (16, 1.6), (21, 2.9), 'ABi1,ABi2,ABi3,ABi4', {
           'usnd': 'Illidan', 'usca': 1.05, 'ua1m': FX('sentinel_bolt'),
-          '_text': 'Ranged caster, the young sorcerer of the Highborne. Siphons mana, walks the ley lines and takes '
-                   'the gift of Sargeras. |n|nCan learn Mana Siphon, Arcane Torrent, Ley Blink and Gift of '
-                   'Sargeras.'})
+          '_text': 'Ranged caster, the young prodigy with the amber eyes. Other casters lend him their power, he sees magic through the fog, walks '
+                   'the ley lines and can spend the whole Well in one blow. |n|nCan learn Borrowed Power, Amber Eyes, Ley Walk and The Whole '
+                   'Well.'})
 
 
 # --------------------------------------------------------------------------- upgrades
@@ -435,11 +637,11 @@ def _upgrades(recs):
             'gbpx': {MELEE: 0, RANGED: 1, PLATE: 2, SILK: 3}[nid], 'gbpy': 1})
     for nid, base, unit, key, x, icons, texts in (
             (SORC_TRAIN, 'Rhst', 'Sorceress', 'S', 0, ('rs_sor1', 'rs_sor2'),
-             ('Sorceresses learn Invisibility, and gain mana and hit points.',
-              'Sorceresses learn Polymorph, and gain more mana and hit points.')),
+             ('Sorceresses learn the Rune of Echo, and gain mana and hit points.',
+              'Sorceresses learn the Rune of Return, and gain more mana and hit points.')),
             (ARC_TRAIN, 'Rhpt', 'Arcanist', 'A', 1, ('rs_arc1', 'rs_arc2'),
-             ('Arcanists learn Dispel Magic, and gain mana and hit points.',
-              'Arcanists learn Arcane Infusion, and gain more mana and hit points.'))):
+             ('Arcanists learn Dispel Magic, which turns magic into water for the Well, and gain mana and hit points.',
+              'Arcanists learn the Dome of Eternity, and gain more mana and hit points.'))):
         names = ['%s Adept Training' % unit, '%s Master Training' % unit]
         upgrade(recs, nid, base, {
             'gnam': names, 'gtp1': ['Research %s [%s]' % (n, Y % key) for n in names], 'ghk1': [key, key],
@@ -449,6 +651,11 @@ def _upgrades(recs):
                                'gar1': icon, 'gbpx': x, 'gbpy': y, 'greq': req, 'glvl': 1}, **(f or {})))
     one(BOWS, 'Rhri', 'Highborne Longbows', 'L', 1, 2, BTN % 'BTNImprovedBows',
         'Highborne Archers shoot 150 farther.', HALL2, {'gba1': 150.0})
+    # in the places of Defend and Control Magic, which the Highborne no longer have
+    one(KEEPERS, 'Rhde', 'Keepers of Eternity', 'K', 0, 2, I('sk_devotion'),
+        'Palace Guards take half of the damage aimed at the Arcanists and Sorceresses within %d of them.' % KEEP_R, '')
+    one(THIRST, 'Rhss', 'Thirst for Magic', 'T', 2, 1, BTN % 'BTNSpellSteal',
+        'Spellbreakers drink %d mana with each blow (%d before), and deal as much more damage.' % (STEAL2, STEAL), HALL3)
     one(VIGOR, 'Rhan', 'Highborne Vigor', 'V', 0, 2, I('vigor'),
         "Nightsaber Riders, Queen's Champions and Arcane Wyrms gain 150 hit points.", HALL3)
     one(BREATH, 'Recb', 'Arcane Breath', 'B', 0, 2, I('sk_breath'),
@@ -476,14 +683,16 @@ def _equivalents(u):
 
 # --------------------------------------------------------------------------- buffs
 def _buffs(h):
-    """the buffs that carry the new art: Hold the Line (Roar) and Arcane Infusion (Inner Fire)"""
-    for bid, base, name, text, art, at in (
-            (HOLD_BUFF, 'Broa', 'Hold the Line', 'Jarod ordered the line to hold: more armor, faster attacks.',
-             FX('fated'), 'origin'),
-            (INFUSION_BUFF, 'Binf', 'Arcane Infusion', 'Filled with the power of the Well: more damage and armor.',
-             FX('band'), 'chest')):
-        w3o.new_object(h, bid, base, [('fnam', 3, name), ('ftip', 3, name), ('fube', 3, text), ('ftat', 3, art),
-                                      ('fta0', 3, at)])
+    """the five grades of the Well's radiance, and the spring's"""
+    w3o.new_object(h, SPRING_BUFF, 'BOae', [
+        ('fnam', 3, 'Wellspring'), ('ftip', 3, 'Wellspring'), ('fart', 3, I('sk_spring')), ('ftat', 3, ''), ('fta0', 3, 'origin'),
+        ('fube', 3, 'A spring of the Well is near: this unit moves and attacks %d%% faster and regains mana.' % SPRING_SHINE)])
+    for bid, grade, name in zip(SHINE_BUFFS, GRADES, ('The Well is low', 'Radiance I', 'Radiance II', 'Radiance III', 'The Heart burns')):
+        w3o.new_object(h, bid, 'BOae', [
+            ('fnam', 3, name), ('ftip', 3, name), ('fart', 3, I('sk_font') if grade else BTN % 'BTNManaBurn'),
+            ('fube', 3, 'The Well of Eternity shines on this unit: it moves and attacks %d%% faster.' % grade if grade else
+             'The Well of Eternity is less than a third full: it gives this unit no radiance.'),
+            ('ftat', 3, FX('concordance') if grade == GRADES[4] else ''), ('fta0', 3, 'origin')])
 
 
 # --------------------------------------------------------------------------- apply

@@ -9,8 +9,22 @@ Shard is an undead worker (the only kind a haunted mine lets in) and builds like
 spent like a wisp); Void Gates are linked by hand (Bind Gate) and a unit sent into a
 bound gate comes out of the other one with the Void Teleport effect; every hero has the innate Gate Walker.
 
-ids: units uV01..uV12, buildings uV20..uV34, heroes HV01..HV04, abilities AV**, upgrades RV01..RV04,
-destructable VCst (the Crystalsong Tree).
+EAT AND GROW (asked 2026-12-27, memory project-void-highborne-redesign: the Void must not fight like the Undead with other
+names). Lore: every being of the Void devours to grow, and the strongest devour the others (Dimensius the All-Devouring).
+  * the eight beasts (BEASTS) swallow what dies near them - enemies, creeps, half of what their own dead were worth - and grow
+    through three stages; they leave the building 10% weaker than an army unit of their price, full grown they are far stronger
+  * two of a kind and stage merge into one of the next stage, and the food of one is free again
+  * full grown they starve: two minutes without a meal away from the blight and they fall back a stage
+  * full grown some have a gift of their own; the Rift Witch marks prey that is worth double, the Void Lord moves a stage from a
+    dying beast to a healthy one, the Void Sorceress frightens, exiles and turns the dead into black holes
+  * the Great Rift lets the Void itself walk in a full-grown beast for a minute, then it falls in on itself
+The script (vd_code.j "the beasts") gets the numbers from here: code().
+
+THE HEROES (redone 2026-12-27, HERO and vd_heroes.j): each has the spells his lore tells of instead of the stock ones with other
+names; none of them hoards souls (Drakuru), pulls with an aura or stuns an area for 600 like the R of so many heroes of the map.
+
+ids: units uV01..uV13, uV14 Crazed Mana Wraith and uV15 Chaotic Rift (Anomalus), buildings uV20..uV34, heroes HV01..HV04, abilities
+AV** (AVs1..AVs8 the stages of the beasts), upgrades RV01..RV14, destructable VCst (the Crystalsong Tree).
 """
 import os, re, sys
 
@@ -31,8 +45,8 @@ BTN = 'ReplaceableTextures\\CommandButtons\\%s.blp'
 GROUND_AIR = 'ground,structure,debris,air,item,ward'
 
 # --------------------------------------------------------------------------- ids
-WORKER, VOIDLING, WITCH, DRAKE, TERROR, LORD, SORC, GOLEM, THRASH, NDRAGON, SHADE, RIFT, HYDRA = (
-    'uV01', 'uV02', 'uV03', 'uV04', 'uV05', 'uV06', 'uV07', 'uV08', 'uV09', 'uV10', 'uV11', 'uV12', 'uV13')
+WORKER, VOIDLING, WITCH, DRAKE, TERROR, LORD, SORC, GOLEM, THRASH, NDRAGON, SHADE, RIFT, HYDRA, WRAITH, CHAOS_RIFT = (
+    'uV01', 'uV02', 'uV03', 'uV04', 'uV05', 'uV06', 'uV07', 'uV08', 'uV09', 'uV10', 'uV11', 'uV12', 'uV13', 'uV14', 'uV15')
 HALL1, HALL2, HALL3, SIPHON, BUNKER, TOWER, ALTAR, ABYSS, GATE, BASTION, PRISON, DSHRINE, SPIRE, VORTEX, SHOP = (
     'uV20', 'uV21', 'uV22', 'uV23', 'uV24', 'uV25', 'uV26', 'uV27', 'uV28', 'uV29', 'uV30', 'uV31', 'uV32',
     'uV33', 'uV34')
@@ -42,8 +56,91 @@ UPGRADES = ['RV01', 'RV02', 'RV03', 'RV04']
 BACKPACK = 'RV14'
 
 # Channel-based abilities: each needs an order of its own (Ncl6) - vd_code.j reads them by ability id, not by order
+# (ra_code.j RA_VoidMagic gives these orders too)
 ORDERS = {'AVbg': 'blackarrow', 'AVsv': 'ambush', 'AVgw': 'darkportal', 'AVvr': 'darkconversion',
-          'AVar': 'animatedead', 'AVa2': 'carrionswarm', 'AVh4': 'doom', 'AVd1': 'cyclone', 'AVd4': 'earthquake'}
+          'AVar': 'animatedead', 'AVn1': 'soulburn', 'AVn2': 'howlofterror', 'AVn3': 'banish', 'AVn4': 'avatar',
+          'AVa1': 'chainlightning', 'AVa2': 'carrionswarm', 'AVa4': 'stampede', 'AVh1': 'breathoffire', 'AVh2': 'taunt', 'AVh4': 'doom',
+          'AVd1': 'cyclone', 'AVd2': 'devour', 'AVd4': 'earthquake',
+          'AVmg': 'battleroar', 'AVmf': 'metamorphosis', 'AVtf': 'deathpact', 'AVpn': 'howlofterror',
+          'AVcl': 'unstableconcoction', 'AVex': 'banish'}
+
+# the beasts, in the order of vd_code.j VD_Kind: unit, food, size of the model, what it has besides hit points and damage
+BEASTS = [
+    (VOIDLING, 2, 0.75, None),
+    (WITCH, 3, 1.0, None),
+    (DRAKE, 2, 0.8, None),
+    (TERROR, 4, 0.9, 'its blows swallow whole any land or air unit (not heroes) that is left with less than %d%% of its hit points'),
+    (GOLEM, 5, 0.9, None),
+    (THRASH, 4, 0.33, None),
+    (NDRAGON, 7, 0.5, None),
+    (HYDRA, 5, 0.8, None)]
+# what a beast is at stage II and III, times stage I; the food it needs, times its own; how much bigger with each stage
+LIFE2, HIT2, LIFE3, HIT3 = 1.25, 1.15, 1.6, 1.35
+NEED2, NEED3, SIZE = 2, 5, 0.15
+YOUNG = 0.9                         # a new beast has this much of the hit points and damage of an army unit of its price
+REACH, MEAL, HUNGER = 600, 25, 120  # how far it smells the dead, hit points for each food eaten, seconds until it starves
+SWALLOW, PREY = 15, 6               # Void Terror: percent of life; Rift Witch: seconds a prey stays marked
+GATHER = 70                         # Void Thrasher: how far those it hits are drawn together (+ 20 a stage)
+TEAR_D, TEAR_R, TEAR_T = 15, 150, 4 # Nether Dragon: damage a second, radius, seconds
+HEAD = 70                           # Abyssal Hydra: the bite of its other heads, percent
+TF_MANA, PANIC_MANA, COLLAPSE_MANA, EXILE_MANA = 75, 60, 75, 100
+PANIC, MARK, COLLAPSE = 3.0, 10, 150
+GOD_TIME, GOD_LIFE, GOD_HIT, GOD_BLAST = 60, 3.0, 2.0, 600
+
+# the heroes (vd_heroes.j gets these numbers too); three numbers are those of the levels 1, 2 and 3 and lie one step apart
+HERO = {
+    # Nhallish - Soul Shred: damage, how far the soul is flung, its speed, how long the body is weak and by how much, what the soul heals,
+    # damage and seconds of a body that caught it; Exhume: damage of each dead, how many, how long ago; Planar Shift; Your Souls Are Mine
+    'SHRED': (100, 190, 280), 'SHRED_M': 75, 'FLUNG': 350, 'SOUL_V': 130, 'SOUL_T': 8, 'WEAK': (0.25, 0.35, 0.45), 'SOUL_H': (60, 110, 160),
+    'BACK': 1.3, 'BACK_T': 6, 'EXHUME': (45, 65, 85), 'EXHUME_N': (6, 8, 10), 'EXHUME_M': 90, 'GRAVE_T': 25, 'SHIFT_T': (3, 4, 5),
+    'SHIFT_M': 100, 'HOLD_N': 10, 'HOLD_T': 7, 'HOLD_P': 0.4, 'HOLD_MAX': 600, 'HOLD_M': 150,
+    # Anomalus - Chaotic Burst: damage, leaps, share of each rift; Chaotic Rift: hit points, number, seconds, seconds between wraiths, the
+    # wraith's seconds and what each level adds to it; Rift Shield; Reality Unwoven: damage a second, reach, seconds, wraiths
+    'CHAOS': (90, 165, 240), 'CHAOS_N': (2, 3, 4), 'CHAOS_R': 0.25, 'CHAOS_M': 85, 'RIFT_L': (300, 450, 600), 'RIFT_L1': 300, 'RIFT_N': (2, 3, 4),
+    'RIFT_T': 40, 'RIFT_M': 80, 'BIRTH': 10, 'WRAITH_T': 30, 'WRAITH_UP': 0.35, 'RIFT_S': (0.30, 0.45, 0.60), 'UNWEAVE': 110, 'UNWEAVE_R': 350,
+    'UNWEAVE_T': 5, 'REBORN': 6,
+    # Azeroth - Azerite Wound: damage, crystals, their seconds, what one mends, mana, damage in the Heart; Radiant Song; The Taken World:
+    # reach, seconds; Heart of Azeroth: damage, healing
+    'WOUND': (100, 190, 280), 'SHARD_N': (3, 4, 5), 'SHARD_T': 20, 'SHARD': (60, 90, 120), 'SHARD_M': 20, 'SHARD_D': 100, 'SONG_R': (500, 600, 700),
+    'SONG_T': (2.0, 2.5, 3.0), 'SONG_M': 90, 'SPOIL_R': (300, 400, 500), 'SPOIL_T': 40, 'HEART': 600, 'HEART_H': 500,
+    # Dimensius - Reverse Gravity: damage, reach, seconds; Devour: hit points of what he can swallow, his bite, how much it counts; The
+    # All-Devouring: strength at most, food for each, how his size follows, reach of his weight; Stellar Collapse: damage a second, at the end
+    'LIFT': (80, 150, 220), 'LIFT_R': 250, 'LIFT_T': (1.0, 1.25, 1.5), 'SWALLOW_L': (300, 500, 700), 'BITE': (100, 190, 280), 'EAT_F': 5, 'EAT_M': 75,
+    'MASS': (10, 15, 20), 'MASS_F': 10, 'GIRTH': 0.9, 'GIRTH_UP': 0.015, 'GRAV_R': (300, 400, 500), 'STAR_D': 100, 'STAR_B': 250}
+
+
+def by_level(t):
+    """the levels (a, b, c) of a spell as an expression of the script's variable lv"""
+    step = t[1] - t[0]
+    assert abs(t[2] - t[1] - step) < 1e-9, t
+    return '(%.3f + %.3f * lv)' % (t[0] - step, step)
+
+
+def numbers(d):
+    """the marks of a table like HERO"""
+    return {'@%s@' % k: by_level(v) if isinstance(v, tuple) else '%.3f' % v for k, v in d.items()}
+
+
+def code(j):
+    """vd_code.j, with vd_heroes.j in its place and the numbers of this file"""
+    heroes = open(os.path.join(HERE, 'vd_heroes.j'), encoding='utf-8').read().replace('\r\n', '\n')
+    assert j.count('//@@VD_HEROES@@') == 1
+    j = j.replace('//@@VD_HEROES@@', heroes.rstrip('\n'))
+    beasts = ''.join('    set VD_KF[%d] = %d\n    set VD_KS[%d] = %s\n' % (i, food, i, size) for i, (_, food, size, _) in enumerate(BEASTS, 1))
+    real = lambda v: '%.3f' % v
+    marks = {'@BEASTS@': beasts.rstrip('\n'), '@LIFE2@': real(LIFE2), '@LIFE3@': real(LIFE3), '@HIT2@': real(HIT2), '@HIT3@': real(HIT3),
+             '@NEED2@': real(NEED2), '@NEED3@': real(NEED3), '@SIZE@': real(SIZE), '@REACH@': real(REACH), '@MEAL@': real(MEAL),
+             '@HUNGER@': '%d' % HUNGER, '@MANIFEST@': '%d' % GOD_TIME, '@SWALLOW@': real(SWALLOW / 100.0), '@PREY@': real(PREY),
+             '@GATHER@': real(GATHER), '@TEAR_D@': real(TEAR_D / 2.0), '@TEAR_R@': real(TEAR_R), '@TEAR_T@': real(TEAR_T),
+             '@HEAD@': real(HEAD / 100.0), '@TF_MANA@': real(TF_MANA), '@PANIC_MANA@': real(PANIC_MANA), '@EXILE_MANA@': real(EXILE_MANA),
+             '@PANIC@': real(PANIC), '@MARK@': real(MARK), '@COLLAPSE@': real(COLLAPSE), '@GOD_LIFE@': real(GOD_LIFE),
+             '@GOD_HIT@': real(GOD_HIT), '@GOD_BLAST@': real(GOD_BLAST), '@UNWEAVE_O@': ORDERS['AVa4'], **numbers(HERO)}
+    for mark, text in marks.items():
+        assert mark in j or mark[1:-1] in HERO, mark        # (some of the heroes' numbers are for the object data alone)
+        j = j.replace(mark, text)
+    left = re.findall('@[A-Z0-9_]+@', j)
+    assert not left, left
+    return j
 
 M = VA.model_path
 TELE_TO = VA.tele_path('', 'To')
@@ -129,7 +226,20 @@ def learn(name, key, text, x):
 
 
 # --------------------------------------------------------------------------- abilities
+EATS = 'Swallows what dies near it and grows, up to stage III.'
+# the heads of the hydra (unit, stage): what the text of a stage ends with
+HEADS = {(HYDRA, 2): '; a second head bites another enemy for %d%%.' % HEAD, (HYDRA, 3): '; two more heads bite two other enemies for %d%% each.' % HEAD}
+
+
 def _abilities(recs):
+    def spell(nid, name, key, x, icon, target, reach, wait, mana, targets, text, fields=None):
+        """a spell whose work is done by vd_code.j VD_UnitSpell; target: 0 none, 1 a unit"""
+        i = name.lower().find(key.lower())
+        tip = name[:i] + Y % name[i] + name[i + 1:] if i >= 0 else '%s [%s]' % (name, Y % key)
+        ability(recs, nid, 'ANcl', dict({
+            'anam': name, 'aher': 0, 'alev': 1, 'arlv': 0, 'Ncl1': 0.0, 'Ncl2': target, 'Ncl3': 1, 'Ncl4': 0.0, 'Ncl5': 0, 'Ncl6': ORDERS[nid],
+            'aran': reach, 'acdn': wait, 'amcs': mana, 'atar': targets, 'aart': BTN % icon, 'abpx': x, 'abpy': 2, 'ahky': key, 'aani': 'spell',
+            'areq': '', 'atp1': tip, 'aub1': text + ('' if wait < 5 else '|n|n%s %d seconds.' % (Y % 'Cooldown:', wait))}, **(fields or {})))
     # ---- economy and gates
     ability(recs, 'AVhv', 'Ahrl', {'anam': 'Devour Tree', 'Har1': 2, 'Har2': 100})
     gate_tip = ('Links this gate to another of your gates. Your units and your allies\' units sent into a linked gate '
@@ -144,6 +254,11 @@ def _abilities(recs):
         'Ncl5': 0, 'Ncl6': ORDERS['AVsv'], 'acdn': 1.0, 'amcs': 0,
         'aart': BTN % 'BTNDispelMagic', 'abpx': 1, 'abpy': 2, 'ahky': 'V', 'atp1': 'Sever Link [%s]' % (Y % 'V'),
         'aub1': 'Breaks the link of this gate.'})
+    spell('AVmf', 'Manifestation of the Void', 'F', 2, 'BTNMetamorphosis', 1, 99999.0, 180.0, 0, 'air,ground,player,vuln,invu',
+          'The Void itself walks in one of your full-grown beasts (stage III), anywhere on the map: %gx its hit points, %gx its damage, a '
+          'giant for %d seconds. When its time is over - or when it is slain - it falls in on itself: a black hole draws the enemies '
+          'within 700 in for 3 seconds and bursts for %d damage within 450. The beast is gone after that.'
+          % (GOD_LIFE, GOD_HIT, GOD_TIME, GOD_BLAST))
     ability(recs, 'AVgw', 'ANcl', {
         'anam': 'Gate Walker', 'aher': 0, 'alev': 1, 'arlv': 0, 'Ncl1': 1.5, 'Ncl2': 1, 'Ncl3': 1, 'Ncl4': 0.0,
         'Ncl5': 0, 'Ncl6': ORDERS['AVgw'], 'aran': 99999.0, 'acdn': 60.0, 'amcs': 0, 'atar': 'structure,player',
@@ -170,16 +285,43 @@ def _abilities(recs):
         'aub1': ('Tears open two linked rifts for 12 seconds: one at the Void Lord, one at the target point. '
                  'Your units and your allies\' units sent into one step out of the other.|n|n%s 45 seconds.')
         % (Y % 'Cooldown:')})
-    ability(recs, 'AVsm', 'Ahea', {'anam': 'Shadow Mend', 'Hea1': 30.0, 'abpx': 1, 'abpy': 2, 'ahky': 'E',
-                                   'atp1': 'Shadow Mend [%s]' % (Y % 'E'),
-                                   'aub1': 'Mends a wounded friendly unit for 30 hit points.'})
-    ability(recs, 'AVdb', 'Aam2', {'areq': 'RV08', 'arqa': '1', 'anam': 'Dark Barrier', 'atp1': 'Dark Barrier [%s]' % (Y % 'D'), 'ahky': 'D'})
-    ability(recs, 'AVbn', 'AHbn', {'areq': 'RV08', 'arqa': '2', 
-        'anam': 'Banish to the Void', 'aher': 0, 'alev': 1, 'arlv': 0, 'Hbn1': 0.5, 'Hbn2': 0.0, 'adur': 6.0,
-        'ahdu': 3.0, 'acdn': 10.0, 'amcs': 60, 'abpx': 2, 'abpy': 2, 'ahky': 'N',
-        'atp1': 'Banish to the Void [%s]' % (Y % 'N'),
-        'aub1': ('Banishes a unit into the Void: it cannot attack, takes 50%% more spell damage and is slowed by '
-                 '50%%. 6 seconds (3 on heroes).|n|n%s 10 seconds.') % (Y % 'Cooldown:')})
+    spell('AVtf', 'Void Transference', 'E', 1, 'BTNDeathPact', 1, 700.0, 10.0, TF_MANA, 'air,ground,player,vuln,invu',
+          'Takes a stage from the most wounded of your beasts near the target (stage II or III, within 700) and gives it to the '
+          'target, which also regains 35% of its hit points. What is about to die feeds what fights on.')
+    spell('AVpn', 'Panic', 'C', 0, 'BTNHowlOfTerror', 1, 700.0, 12.0, PANIC_MANA, 'air,ground,enemy,organic',
+          'An enemy unit sees the Void behind the world and runs from the Sorceress for %g seconds (heroes %g).'
+          % (PANIC, PANIC / 2.0))
+    spell('AVcl', 'Collapse', 'L', 1, 'BTNUnstableConcoction', 1, 700.0, 10.0, COLLAPSE_MANA,
+          'air,ground,enemy,player',
+          'Marks a unit for %d seconds. If it dies in that time - an enemy, or a beast of your own - its body becomes a black hole: '
+          'it draws the enemies within 400 in for 2 seconds, then bursts for %d damage within 275.' % (MARK, COLLAPSE),
+          {'areq': 'RV08', 'arqa': '1'})
+    spell('AVex', 'Exile', 'X', 2, 'BTNBanish', 1, 600.0, 20.0, EXILE_MANA, 'air,ground,enemy,nonhero',
+          'Throws an enemy unit through the Void: at once it stands at the Void Gate (or Great Rift) of yours that is nearest to the '
+          'Sorceress, wherever that is. Not heroes, not the greatest creeps.', {'areq': 'RV08', 'arqa': '2'})
+    # ---- the beasts (vd_code.j "the beasts"): what each needs to grow, and merging
+    for i, (uid, food, _, gift) in enumerate(BEASTS, 1):
+        last = {k: HEADS.get((uid, k), '.') for k in (2, 3)}
+        if gift:
+            last[3] = '; ' + gift % SWALLOW + '.'
+        eats = ('What dies within %d - enemies, creeps, your own - is swallowed whole by the nearest beast of the Void. The bar '
+                'shows the food it has eaten; each food also mends %d hit points. A fallen beast hands on half of what it had '
+                'eaten.' % (REACH, MEAL))
+        grown = '+%d%% hit points, +%d%% damage' % (round(LIFE3 * 100 - 100), round(HIT3 * 100 - 100))
+        ability(recs, 'AVs%d' % i, 'ACev', {
+            'anam': 'Devour', 'aher': 0, 'alev': 3, 'arlv': 0, 'Eev1': [0.0, 0.0, 0.0], 'aart': BTN % 'BTNDevour', 'abpx': 3, 'abpy': 2,
+            'areq': '',
+            'atp1': ['Devour - Stage I', 'Devour - Stage II', 'Devour - Stage III'],
+            'aub1': [
+                '%s|n|n%s at %d food: +%d%% hit points, +%d%% damage%s|n%s at %d food: %s%s' % (
+                    eats, Y % 'Stage II', NEED2 * food, round(LIFE2 * 100 - 100), round(HIT2 * 100 - 100), last[2],
+                    Y % 'Stage III', NEED3 * food, grown, last[3]),
+                '%s|n|n%s at %d food: %s%s' % (eats, Y % 'Stage III', NEED3 * food, grown, last[3]),
+                'Full grown: %s%s|n|n%s: the bar shows the seconds until it falls back to stage II. Any meal fills it, and on the '
+                'blight it never starves.' % (grown, last[3], Y % 'Hunger')]})
+    spell('AVmg', 'Merge', 'R', 1, 'BTNSpiritLink', 0, 0.0, 1.0, 0, '',
+          'Two beasts of the same kind and stage become one of the next stage, with the hit points of both; the food of one is free '
+          'again. Those you have selected pair off among themselves; a single one takes the nearest of its kind within 600.')
     ability(recs, 'AVrs', 'Awar', {'areq': 'RV10', 'anam': 'Rift Slam', 'War1': 20.0, 'War2': 60.0, 'War3': 200.0, 'War4': 300.0,
                                    'atp1': 'Rift Slam', 'aub1': '20% chance on attack to slam the ground: 60 damage '
                                    'to enemies within 200, 30 to those within 300.'})
@@ -216,107 +358,110 @@ def _abilities(recs):
             f.update({'alev': 3, 'arlv': 1, 'alsk': 2})
         ability(recs, nid, base, f)
     cd = Y % 'Cooldown:'
-    # Nhallish
-    hero('AVn1', 'AHtb', 'Void Grasp', 'Q', 0,
-         ['A void bolt seizes an enemy: %d damage, pulled 200 towards Nhallish and stunned %s s.|n|n%s 9 seconds.'
-          % (d, s, cd) for d, s in ((100, '1'), (190, '1.25'), (280, '1.5'))],
-         'A void bolt that damages, pulls and stuns an enemy.',
-         {'Htb1': [100.0, 190.0, 280.0], 'adur': [2.0, 2.5, 3.0], 'ahdu': [1.0, 1.25, 1.5], 'acdn': 9.0,
-          'amcs': 75, 'aran': 600.0, 'amat': M('vbolt3'), 'amsp': 1000, 'aart': BTN % 'BTNOrbOfDarkness',
-          'arar': BTN % 'BTNOrbOfDarkness'})
-    hero('AVn2', 'ANht', 'Lament of Shadows', 'W', 1,
-         ['A wail from the Void: %d damage to enemies within 500, and their damage is lowered by %d%% for 10 '
-          'seconds.|n|n%s 14 seconds.' % (d, p, cd) for d, p in ((100, 20), (190, 30), (280, 40))],
-         'Damages nearby enemies and lowers their damage.',
-         {'Roa1': [0.20, 0.30, 0.40], 'aare': 500.0, 'adur': 10.0, 'ahdu': 10.0, 'acdn': 14.0, 'amcs': 90,
-          'aart': BTN % 'BTNHowlOfTerror', 'arar': BTN % 'BTNHowlOfTerror'})
-    hero('AVn3', 'AEev', 'Phase Shroud', 'E', 2,
-         ['Nhallish drifts half out of the world: %d%% of attacks pass through him.' % p for p in (10, 18, 26)],
-         'Attacks sometimes pass through Nhallish.',
-         {'Eev1': [0.10, 0.18, 0.26], 'aart': BTN % 'BTNEvasion', 'arar': BTN % 'BTNEvasion'})
-    hero('AVn4', 'AHav', 'Unbound Revenant', 'R', 3,
-         ['Nhallish lets the Void take his body for 45 seconds: +800 hit points, +40 damage, +6 armor and immunity '
-          'to spells.|n|n%s 150 seconds.' % cd],
-         'Nhallish becomes the Void Revenant.',
-         {'Hav1': 6.0, 'Hav2': 800.0, 'Hav3': 40.0, 'Hav4': 0.0, 'adur': 45.0, 'ahdu': 45.0, 'acdn': 150.0,
-          'amcs': 150, 'aart': BTN % 'BTNAvatar', 'arar': BTN % 'BTNAvatar'})
-    # Anomalus
-    hero('AVa1', 'AOsh', 'Voidbolt', 'Q', 0,
-         ['A wave of void energy: %d damage to every enemy in an 800 line.|n|n%s 8 seconds.' % (d, cd)
-          for d in (100, 190, 280)],
-         'A line of void energy.',
-         {'Osh1': [100.0, 190.0, 280.0], 'Osh2': 1000.0, 'Osh3': 800.0, 'Osh4': 125.0, 'acdn': 8.0, 'amcs': 90,
-          'amat': M('varrow'), 'aart': BTN % 'BTNShockWave', 'arar': BTN % 'BTNShockWave'})
-    hero('AVa2', 'ANcl', 'Rift Gate', 'W', 1,
-         ['Opens two linked rifts for %d seconds, one at Anomalus and one at the target point (up to %d away). Your '
-          'units and your allies\' units sent into one step out of the other.|n|n%s %d seconds.' % (t, r, cd, c)
-          for t, r, c in ((12, 900, 25), (16, 1100, 22), (20, 1300, 19))],
-         'Two linked rifts that carry your army.',
-         {'Ncl1': 0.0, 'Ncl2': 2, 'Ncl3': 1, 'Ncl4': 0.0, 'Ncl5': 0, 'Ncl6': ORDERS['AVa2'],
-          'aran': [900.0, 1100.0, 1300.0], 'acdn': [25.0, 22.0, 19.0], 'amcs': 75, 'aani': 'spell',
-          'aart': BTN % 'BTNPortal', 'arar': BTN % 'BTNPortal'})
-    hero('AVa3', 'AHbz', 'Void Rain', 'E', 2,
-         ['Void shards rain on an area in 6 waves, each dealing %d damage.|n|n%s 9 seconds.' % (d, cd)
-          for d in (20, 35, 50)],
-         'Shards of the Void rain on an area.',
-         {'Hbz1': 6, 'Hbz2': [20.0, 35.0, 50.0], 'Hbz3': 6, 'Hbz4': 0.5, 'Hbz5': 0.0, 'Hbz6': [200.0, 400.0, 600.0],
-          'acdn': 9.0, 'amcs': 75, 'aeat': M('vrainm'), 'aart': BTN % 'BTNBlizzard', 'arar': BTN % 'BTNBlizzard'})
-    hero('AVa4', 'AHmt', 'Mass Rift', 'R', 3,
-         ['Carries Anomalus and up to 24 nearby units of yours through the Void to a friendly unit or building, '
-          'anywhere on the map.|n|n%s 90 seconds.' % cd],
-         'The whole army steps through the Void.',
-         {'Hmt1': 24, 'Hmt2': 3.0, 'Hmt3': 1, 'aare': 700.0, 'acdn': 90.0, 'amcs': 150,
-          'aart': BTN % 'BTNMassTeleport', 'arar': BTN % 'BTNMassTeleport'})
+    H = HERO
+    channel = lambda nid, target, area=0: {'Ncl1': 0.0, 'Ncl2': target, 'Ncl3': 3 if area else 1, 'Ncl4': 0.0, 'Ncl5': 0, 'Ncl6': ORDERS[nid], 'aani': 'spell',
+                                           **({'aare': float(area) if not isinstance(area, tuple) else [float(x) for x in area]} if area else {})}
+    icon = lambda s: {'aart': BTN % s, 'arar': BTN % s}
+    ENEMY = 'air,ground,enemy,neutral,organic'
+    # Nhallish: souls. He hoards none and spends none (that is Drakuru's way): each soul is fought over where it is
+    hero('AVn1', 'ANcl', 'Soul Shred', 'Q', 0,
+         ['Tears the soul out of an enemy: %d damage (more with strength). The soul is flung %d away and drifts to Nhallish. For %d seconds the body '
+          'deals %d%% less damage. If the soul reaches him it heals him for %d; if the body catches it first (walk over it), it is whole again '
+          'and deals %d%% more damage for %d seconds.|n|n%s %d seconds.'
+          % (d, H['FLUNG'], H['SOUL_T'], round(w * 100), h, round(H['BACK'] * 100 - 100), H['BACK_T'], cd, 9)
+          for d, w, h in zip(H['SHRED'], H['WEAK'], H['SOUL_H'])],
+         'Tears a soul out of its body; it drifts to Nhallish and heals him unless the body catches it.',
+         {**channel('AVn1', 1), **icon('BTNPossession'), 'acdn': 9.0, 'amcs': H['SHRED_M'], 'aran': 600.0, 'atar': ENEMY})
+    hero('AVn2', 'ANcl', 'Exhume', 'W', 1,
+         ['Those who fell within 900 of Nhallish in the last %d seconds, his own and the enemy\'s, rise once more: up to %d dead (never fewer than 3) each '
+          'throw themselves at an enemy within 1000 for %d damage (more with strength), at most three at the same one.|n|n%s %d seconds.'
+          % (H['GRAVE_T'], n, d, cd, 14) for d, n in zip(H['EXHUME'], H['EXHUME_N'])],
+         'The newly fallen around Nhallish rise once more and throw themselves at his enemies.',
+         {**channel('AVn2', 0), **icon('BTNAnimateDead'), 'acdn': 14.0, 'amcs': H['EXHUME_M']})
+    hero('AVn3', 'ANcl', 'Planar Shift', 'E', 2,
+         ['Nhallish steps to an enemy up to %d away and takes it out of this world: for %d seconds only the two of them can wound each other. No blow and '
+          'no spell of anybody else hurts them, and they hurt nobody else.|n|n%s %d seconds.' % (r, s, cd, 18)
+          for r, s in zip((600, 700, 800), H['SHIFT_T'])],
+         'Takes an enemy into a realm where only Nhallish and it can wound each other.',
+         {**channel('AVn3', 1), **icon('BTNAmbush'), 'acdn': 18.0, 'amcs': H['SHIFT_M'], 'aran': [600.0, 700.0, 800.0], 'atar': ENEMY})
+    hero('AVn4', 'ANcl', 'Your Souls Are Mine', 'R', 3,
+         ['Nhallish takes hold of the souls of up to %d enemies within 600 (heroes first) for %d seconds. Whatever wounds one of them strikes all the '
+          'others too, for %d%% of the damage - up to %d (more with strength) on each.|n|n%s %d seconds.'
+          % (H['HOLD_N'], H['HOLD_T'], round(H['HOLD_P'] * 100), H['HOLD_MAX'], cd, 130)],
+         'Binds the souls of the enemies around him: the wound of one hurts them all.',
+         {**channel('AVn4', 0), **icon('BTNDoom'), 'acdn': 130.0, 'amcs': H['HOLD_M']})
+    # Anomalus: rifts one can fight over
+    hero('AVa1', 'ANcl', 'Chaotic Burst', 'Q', 0,
+         ['Raw magic bursts on an enemy for %d damage (more with intelligence) and leaps to %d enemies within 450 of it for half. Each of his Chaotic '
+          'Rifts within 900 of the target strikes it too, for %d%%.|n|n%s %d seconds.' % (d, n, round(H['CHAOS_R'] * 100), cd, 8)
+          for d, n in zip(H['CHAOS'], H['CHAOS_N'])],
+         'A burst that leaps on; every rift near the target strikes it too.',
+         {**channel('AVa1', 1), **icon('BTNPurge'), 'acdn': 8.0, 'amcs': H['CHAOS_M'], 'aran': 700.0, 'atar': ENEMY})
+    hero('AVa2', 'ANcl', 'Chaotic Rift', 'W', 1,
+         ['Tears a rift at a point up to 800 away, with %d hit points, for %d seconds. It bears a Crazed Mana Wraith at once and another each %d seconds '
+          '(at most two at a time). His two newest rifts lead into each other: your units and your allies\' units sent into one step out of the other. '
+          'He can keep %d rifts.|n|n%s %d seconds.' % (l, H['RIFT_T'], H['BIRTH'], n, cd, c)
+          for l, n, c in zip(H['RIFT_L'], H['RIFT_N'], (14, 12, 10))],
+         'A rift that bears mana wraiths and carries units; the enemy can tear it down.',
+         {**channel('AVa2', 2), **icon('BTNDarkSummoning'), 'acdn': [14.0, 12.0, 10.0], 'amcs': H['RIFT_M'], 'aran': 800.0})
+    hero('AVa3', 'ACev', 'Rift Shield', 'E', 2,
+         ['While one of his Chaotic Rifts is within 600 of Anomalus, %d%% of all damage that would strike him strikes the rift instead.'
+          % round(p * 100) for p in H['RIFT_S']],
+         'The nearest rift takes a part of the wounds meant for Anomalus.',
+         {'Eev1': [0.0, 0.0, 0.0], **icon('BTNLightningShield')})
+    hero('AVa4', 'ANcl', 'Reality Unwoven', 'R', 3,
+         ['For as long as he holds it, up to %d seconds, the world comes apart around Anomalus and around every Chaotic Rift of his, wherever it is: %d '
+          'damage a second (more with intelligence) to the enemies within %d. Up to %d units that die in it come back as Crazed Mana Wraiths of his. '
+          'Then the rifts are gone.|n|n%s %d seconds.' % (H['UNWEAVE_T'], H['UNWEAVE'], H['UNWEAVE_R'], H['REBORN'], cd, 110)],
+         'The world comes apart around Anomalus and all his rifts.',
+         {**channel('AVa4', 0), **icon('BTNManaFlare'), 'Ncl1': float(H['UNWEAVE_T']), 'aani': 'spell,channel', 'acdn': 110.0, 'amcs': 150})
     # Prime Worldsoul Azeroth (ids AVh1..AVh4 kept from the hydra she replaced)
-    hero('AVh1', 'ANbf', 'Worldfire', 'Q', 0,
-         ['The fire at the heart of the world bursts out in a cone: %d damage, then %d damage a second for 5 seconds.'
-          '|n|n%s 10 seconds.' % (d, b, cd) for d, b in ((100, 10), (190, 15), (280, 20))],
-         "A cone of the world's fire.",
-         {'Ucs1': [100.0, 190.0, 280.0], 'Nbf5': [10.0, 15.0, 20.0], 'acdn': 10.0, 'amcs': 80,
-          'aart': BTN % 'BTNBreathOfFire', 'arar': BTN % 'BTNBreathOfFire'})
-    hero('AVh2', 'AEbl', 'Ley Line Step', 'W', 1,
-         ['Steps along a ley line to a point up to %d away; enemies within 250 of where she arrives take %d damage.'
-          '|n|n%s 12 seconds.' % (r, d, cd) for r, d in ((700, 100), (800, 190), (900, 280))],
-         'A teleport along the ley lines that bursts where it ends.',
-         {'Ebl1': [700.0, 800.0, 900.0], 'Ebl2': 200.0, 'acdn': 12.0, 'amcs': 75,
-          'aart': BTN % 'BTNBlink', 'arar': BTN % 'BTNBlink'})
-    hero('AVh3', 'AHab', 'Pulse of the World', 'E', 2,
-         ['Nearby friendly units regain %s more mana a second.' % m for m in ('0.75', '1.5', '2.25')],
-         'An aura that quickens the mana of nearby allies.',
-         {'aart': BTN % 'BTNBrilliance', 'arar': BTN % 'BTNBrilliance'})
+    hero('AVh1', 'ANcl', 'Azerite Wound', 'Q', 0,
+         ['The ground bursts open along a line of 800: %d damage (more with intelligence) to every enemy on it. %d crystals of azerite stay in the wound for '
+          '%d seconds: a friendly unit that needs it and walks over one regains %d hit points and %d mana.|n|n%s %d seconds.'
+          % (d, n, H['SHARD_T'], h, H['SHARD_M'], cd, 10) for d, n, h in zip(H['WOUND'], H['SHARD_N'], H['SHARD'])],
+         'Opens the ground in a line and leaves azerite that mends whoever of yours takes it.',
+         {**channel('AVh1', 2), **icon('BTNUsedSoulGem'), 'acdn': 10.0, 'amcs': 80, 'aran': 800.0})
+    hero('AVh2', 'ANcl', 'Radiant Song', 'W', 1,
+         ['The world-soul sings: enemies within %d leave their ranks and walk to her for %s seconds (heroes half as long); they do nothing else.'
+          '|n|n%s %d seconds.' % (r, ('%g' % s), cd, 16) for r, s in zip(H['SONG_R'], H['SONG_T'])],
+         'Enemies hear her song and walk to her.',
+         {**channel('AVh2', 0), **icon('BTNCharm'), 'acdn': 16.0, 'amcs': H['SONG_M']})
+    hero('AVh3', 'ACev', 'The Taken World', 'E', 2,
+         ['The ground within %d of her turns to blight as she walks and recovers %d seconds after she has gone. On blight the beasts of the Void heal and '
+          'do not starve.' % (r, H['SPOIL_T']) for r in H['SPOIL_R']],
+         'The ground she walks on is blight for a while.',
+         {'Eev1': [0.0, 0.0, 0.0], **icon('BTNCrystalBall')})
     hero('AVh4', 'ANcl', 'Heart of Azeroth', 'R', 3,
-         ['The world-soul wakes: after 1 second, 600 damage (more with intelligence) to enemies within 600 and 500 '
-          'hit points to friendly units within 600.|n|n%s 120 seconds.' % cd],
-         'The heart of the world wakes.',
-         {'Ncl1': 1.0, 'Ncl2': 0, 'Ncl3': 1, 'Ncl4': 0.0, 'Ncl5': 0, 'Ncl6': ORDERS['AVh4'], 'acdn': 120.0,
-          'amcs': 200, 'aani': 'spell', 'aart': BTN % 'BTNHeartOfAszune', 'arar': BTN % 'BTNHeartOfAszune'})
-    # Dimensius
-    hero('AVd1', 'ANcl', 'Dark Matter', 'Q', 0,
-         ['Dark matter falls on an area: after 1 second, %d damage to enemies within 250, slowed for 3 seconds.'
-          '|n|n%s 8 seconds.' % (d, cd) for d in (100, 190, 280)],
-         'Dark matter crushes an area.',
-         {'Ncl1': 0.0, 'Ncl2': 2, 'Ncl3': 3, 'Ncl4': 0.0, 'Ncl5': 0, 'Ncl6': ORDERS['AVd1'], 'aran': 800.0,
-          'aare': 250.0, 'acdn': 8.0, 'amcs': 80, 'aani': 'spell',
-          'aart': BTN % 'BTNOrbOfDarkness', 'arar': BTN % 'BTNOrbOfDarkness'})
-    hero('AVd2', 'AEbl', 'Event Horizon', 'W', 1,
-         ['Steps through the Void to a point up to %d away and pulls the enemies within 400 of it 200 inward, '
-          'dealing %d damage.|n|n%s %d seconds.' % (r, d, cd, c) for r, d, c in ((700, 100, 14), (800, 190, 12),
-                                                                                    (900, 280, 10))],
-         'A teleport that drags the enemy in.',
-         {'Ebl1': [700.0, 800.0, 900.0], 'Ebl2': 200.0, 'acdn': [14.0, 12.0, 10.0], 'amcs': 90,
-          'aart': BTN % 'BTNDarkSummoning', 'arar': BTN % 'BTNDarkSummoning'})
-    hero('AVd3', 'AOae', 'Starving Void', 'E', 2,
-         ['Enemies within 600 of Dimensius move and attack %d%% slower.' % p for p in (10, 15, 20)],
-         'An aura that starves enemies of strength.',
-         {'Oae1': [-0.10, -0.15, -0.20], 'Oae2': [-0.10, -0.15, -0.20], 'aare': 600.0,
-          'atar': 'air,ground,enemy,vuln,invu', 'aart': BTN % 'BTNUnholyAura', 'arar': BTN % 'BTNUnholyAura'})
+         ['The heart of the world beats once: friendly units within 600 regain %d hit points, and after 1 second the enemies within 600 take %d damage (more '
+          'with intelligence). Every crystal of azerite she has left within 1500 bursts with it: %d damage within 200.|n|n%s %d seconds.'
+          % (H['HEART_H'], H['HEART'], H['SHARD_D'], cd, 120)],
+         'The heart of the world beats.',
+         {**channel('AVh4', 0), **icon('BTNHeartOfAszune'), 'Ncl1': 1.0, 'acdn': 120.0, 'amcs': 200})
+    # Dimensius: he eats and is heavy
+    hero('AVd1', 'ANcl', 'Reverse Gravity', 'Q', 0,
+         ['Up is down: the enemies within %d of a point fall into the air, hang there for %s and drop for %d damage (more with strength). Not '
+          'flyers.|n|n%s %d seconds.' % (H['LIFT_R'], '1 second' if s == 1 else '%g seconds' % s, d, cd, 11) for d, s in zip(H['LIFT'], H['LIFT_T'])],
+         'Enemies fall upward and drop.',
+         {**channel('AVd1', 2, H['LIFT_R']), **icon('BTNTornado'), 'acdn': 11.0, 'amcs': 85, 'aran': 800.0})
+    hero('AVd2', 'ANcl', 'Devour', 'W', 1,
+         ['Swallows whole an enemy unit with at most %d hit points, or any beast of your own, and heals by what it had left. From heroes, the greatest creeps '
+          'and whoever has more he bites %d (more with strength) off and heals as much. What he swallows himself counts %d times for The '
+          'All-Devouring.|n|n%s %d seconds.' % (l, d, H['EAT_F'], cd, 12) for l, d in zip(H['SWALLOW_L'], H['BITE'])],
+         'Swallows a weak enemy or a beast of your own; bites heroes.',
+         {**channel('AVd2', 1), **icon('BTNDevourMagic'), 'acdn': 12.0, 'amcs': H['EAT_M'], 'aran': 300.0,
+          'atar': 'air,ground,enemy,neutral,player,organic,mechanical'})
+    hero('AVd3', 'ACev', 'The All-Devouring', 'E', 2,
+         ['All that dies within %d of him feeds him too: +1 strength for each %d food (creeps: half their level), up to +%d, and he swells with it. Half of it '
+          'is lost when he falls. Enemies within %d that turn away from him are held back: 30%% slower.' % (REACH, H['MASS_F'], m, r)
+          for m, r in zip(H['MASS'], H['GRAV_R'])],
+         'Dimensius grows with all that dies near him; nobody walks away from him easily.',
+         {'Eev1': [0.0, 0.0, 0.0], **icon('BTNOrbOfDarkness')})
     hero('AVd4', 'ANcl', 'Stellar Collapse', 'R', 3,
-         ['A star collapses on the target area: after 1.5 seconds, 600 damage (more with strength) to enemies '
-          'within 400.|n|n%s 120 seconds.' % cd],
-         'A collapsing star.',
-         {'Ncl1': 0.0, 'Ncl2': 2, 'Ncl3': 3, 'Ncl4': 0.0, 'Ncl5': 0, 'Ncl6': ORDERS['AVd4'], 'aran': 900.0,
-          'aare': 400.0, 'acdn': 120.0, 'amcs': 200, 'aani': 'spell',
-          'aart': BTN % 'BTNStarfall', 'arar': BTN % 'BTNStarfall'})
+         ['Throws a dead star that rolls 1200 in 4 seconds: it carries the enemies within 250 of it along, dealing %d damage a second, and bursts at the end for '
+          '%d damage within 350 (more with strength).|n|n%s %d seconds.' % (H['STAR_D'], H['STAR_B'], cd, 120)],
+         'A dead star rolls over the field and carries the enemies away.',
+         {**channel('AVd4', 2), **icon('BTNSoulGem'), 'acdn': 120.0, 'amcs': 200, 'aran': 900.0})
 
 
 # --------------------------------------------------------------------------- units
@@ -344,6 +489,16 @@ def _units(recs):
     up_ranged = 'RV02,RV03,' + BACKPACK
     up_air = 'RV02,RV04,' + BACKPACK
     inv = 'AVin'
+    kinds = {uid: (i, food) for i, (uid, food, _, _) in enumerate(BEASTS, 1)}
+
+    def young(uid, hp, base, dice, sides):
+        """a beast fresh from its building: hit points and damage (base + dice x sides) of an army unit of its price, less a tenth.
+        The mana bar is what it has eaten (vd_code.j VD_Bar)"""
+        i, food = kinds[uid]
+        avg = base + dice * (sides + 1) / 2.0
+        return {'uhpm': round(hp * YOUNG), 'ua1b': round(base - avg * (1.0 - YOUNG)), 'ua1d': dice, 'ua1s': sides,
+                'umpm': NEED2 * food, 'umpi': 0, 'umpr': 0.0}
+    grows = lambda uid: ',AVs%d,AVmg,' % kinds[uid][0] + inv
     _unit(recs, WORKER, 'uaco', 'Naaru Shard', M('naaru'), ic('naaru'), 0, 0, 'N', 'Train @Naaru Shard', {
         'uabi': 'Aaha,Auns,Aren', 'usca': 0.35, 'uhpm': 220, 'ugol': 75, 'ulum': 0, 'ufoo': 1,
         'ubld': 15, 'umvs': 270, 'ureq': '', 'upgr': '',
@@ -352,52 +507,58 @@ def _units(recs):
                   'out of the Void. Can mend and unsummon buildings.')})
     _unit(recs, VOIDLING, 'ugho', 'Voidling', M('voidling'), ic('voidling'),
           0, 0, 'V', 'Train @Voidling', {
-              'uabi': 'AVhv,' + inv, 'usca': 0.75, 'ureq': '', 'upgr': up_melee + ',RV05',
+              'uabi': 'AVhv' + grows(VOIDLING), 'usca': 0.75, 'ureq': '', 'upgr': up_melee + ',RV05', **young(VOIDLING, 340, 10, 2, 2),
               '_text': ('Eats whole trees: the tree turns to crystal while it feeds and it carries the whole tree '
-                        'home once the tree is gone. Fights in melee.')})
+                        'home once the tree is gone. Fights in melee. ' + EATS)})
     _unit(recs, WITCH, 'ucry', 'Rift Witch', M('witch'), ic('witch'), 1, 0, 'W', 'Train Rift @Witch', {
-        'uabi': 'AVps,' + inv, 'usca': 1.0, 'ureq': '', 'upgr': up_ranged, 'uaen': 1, 'ua1g': GROUND_AIR,
-        'ua1w': 'missile', 'ua1m': M('varrow'), 'ua1z': 1100, 'ua1r': 500, 'uacq': 600.0,
-        '_text': 'A ranged fighter that can step through the Void (Phase Step). Attacks land and air units.'})
+        'uabi': 'AVps' + grows(WITCH), 'usca': 1.0, 'ureq': '', 'upgr': up_ranged, 'uaen': 1, 'ua1g': GROUND_AIR,
+        'ua1w': 'missile', 'ua1m': M('varrow'), 'ua1z': 1100, 'ua1r': 500, 'uacq': 600.0, **young(WITCH, 550, 25, 1, 6),
+        '_text': 'A ranged fighter that can step through the Void (Phase Step). Her arrows mark their prey for %d seconds: '
+                 'whoever swallows it gets twice the food. Attacks land and air units. %s' % (PREY, EATS)})
     _unit(recs, DRAKE, 'ugar', 'Void Drake', M('drake'),
           ic('drake'), 0, 0, 'D', 'Train Void @Drake', {
-              'uabi': 'AVpo,' + inv, 'usca': 0.8, 'ureq': '', 'upgr': up_air, 'uaen': 1, 'ua1g': GROUND_AIR,
-              'ua1w': 'missile', 'ua1m': M('vbolt1'), 'ua1z': 1000, 'ua1r': 300, 'uacq': 500.0,
-              '_text': 'A fast flyer of the Void that can slip out of the world (Phase Out). Attacks land and air.'})
+              'uabi': 'AVpo' + grows(DRAKE), 'usca': 0.8, 'ureq': '', 'upgr': up_air, 'uaen': 1, 'ua1g': GROUND_AIR,
+              'ua1w': 'missile', 'ua1m': M('vbolt1'), 'ua1z': 1000, 'ua1r': 300, 'uacq': 500.0, **young(DRAKE, 410, 60, 1, 10),
+              '_text': 'A fast flyer of the Void that can slip out of the world (Phase Out). Attacks land and air. ' + EATS})
     _unit(recs, THRASH, 'umtw', 'Void Thrasher', M('thrash'), VA.icon_path('thrash'), 0, 0, 'H',
           'Train Void T@hrasher', {
-              'uabi': inv, 'usca': 0.33, 'ureq': HALL3, 'upgr': up_ranged + ',RV11', 'uaen': 1,
-              'ua1g': 'ground,structure,debris,tree,wall,item,ward', 'uhpm': 700, 'ugol': 280, 'ulum': 90,
-              'ufoo': 4, 'ua1b': 80, 'ua1d': 1, 'ua1s': 20, 'ua1r': 900, 'ua1m': M('vball3'),
-              '_text': 'A walking siege engine. Long range, strong against buildings.'})
+              'uabi': grows(THRASH)[1:], 'usca': 0.33, 'ureq': HALL3, 'upgr': up_ranged + ',RV11', 'uaen': 1,
+              'ua1g': 'ground,structure,debris,tree,wall,item,ward', 'ugol': 280, 'ulum': 90,
+              'ufoo': 4, 'ua1r': 900, 'ua1m': M('vball3'), **young(THRASH, 700, 80, 1, 20),
+              '_text': 'A walking siege engine. Long range, strong against buildings. The enemies one shot hits are drawn '
+                       'together. ' + EATS})
     _unit(recs, TERROR, 'uabo', 'Void Terror', M('terror'), ic('terror'), 1, 0, 'T', 'Train Void @Terror', {
-        'uabi': 'AVpc,' + inv, 'usca': 0.9, 'ureq': '', 'upgr': up_melee,
-        '_text': 'A heavy melee beast that can charge through the Void (Phase Charge).'})
+        'uabi': 'AVpc' + grows(TERROR), 'usca': 0.9, 'ureq': '', 'upgr': up_melee, **young(TERROR, 1175, 32, 1, 7),
+        '_text': 'A heavy melee beast that can charge through the Void (Phase Charge). Full grown it swallows whole what is nearly '
+                 'dead. ' + EATS})
     _unit(recs, GOLEM, 'uabo', 'Void Golem', M('golem'), VA.icon_path('golem'), 2, 0, 'G', 'Train Void @Golem', {
-        'uabi': 'AVrs,ACmi,' + inv, 'usca': 0.9, 'ureq': HALL3, 'upgr': up_melee, 'uhpm': 1600, 'udef': 4,
-        'ugol': 330, 'ulum': 90, 'ufoo': 5, 'ubld': 50, 'ua1b': 38, 'ua1d': 2, 'ua1s': 8,
-        '_text': 'A towering golem of void stone. Immune to spells; its blows can slam the ground (Rift Slam).'})
+        'uabi': 'AVrs,ACmi' + grows(GOLEM), 'usca': 0.9, 'ureq': HALL3, 'upgr': up_melee, 'udef': 4,
+        'ugol': 330, 'ulum': 90, 'ufoo': 5, 'ubld': 50, **young(GOLEM, 1600, 38, 2, 8),
+        '_text': 'A towering golem of void stone. Immune to spells; its blows can slam the ground (Rift Slam). ' + EATS})
     _unit(recs, HYDRA, 'ucry', 'Abyssal Hydra', M('hydra'), ic('hydra'), 3, 0, 'Y', 'Train Abyssal H@ydra', {
-        'uabi': 'AVhy,' + inv, 'usca': 0.8, 'ureq': HALL3, 'upgr': up_ranged, 'uhpm': 1100, 'udef': 3,
+        'uabi': 'AVhy' + grows(HYDRA), 'usca': 0.8, 'ureq': HALL3, 'upgr': up_ranged, 'udef': 3,
         'ugol': 290, 'ulum': 100, 'ufoo': 5, 'ubld': 55, 'uaen': 1, 'ua1g': 'ground,structure,debris,item,ward',
-        'ua1w': 'missile', 'ua1m': M('vball1'), 'ua1z': 900, 'ua1r': 450, 'uacq': 600.0, 'ua1b': 32, 'ua1d': 2,
-        'ua1s': 8,
-        '_text': 'A many-headed beast of the abyss. Spits void at land units and breathes the abyss.'})
+        'ua1w': 'missile', 'ua1m': M('vball1'), 'ua1z': 900, 'ua1r': 450, 'uacq': 600.0, **young(HYDRA, 1100, 32, 2, 8),
+        '_text': 'A many-headed beast of the abyss. Spits void at land units and breathes the abyss; with each stage one more head '
+                 'bites an enemy of its own. ' + EATS})
     _unit(recs, LORD, 'unec', 'Void Lord', M('lord'), ic('lord'), 0, 0, 'L', 'Train Void @Lord', {
-        'uabi': 'AVvr,AVsm,' + inv, 'usca': 0.8, 'ureq': '', 'upgr': up_ranged + ',RV07', 'umpm': 300, 'umpi': 100,
+        'uabi': 'AVvr,AVtf,' + inv, 'usca': 0.8, 'ureq': '', 'upgr': up_ranged + ',RV07', 'umpm': 300, 'umpi': 100,
         'ua1m': M('vball1'), 'uaen': 1, 'ua1g': GROUND_AIR,
-        '_text': 'A caster that mends wounds and, once trained, opens Void Rifts for the army.'})
+        '_text': 'A caster that moves the growth of a dying beast to a healthy one and, once trained, opens Void Rifts for the '
+                 'army.'})
     _unit(recs, SORC, 'uban', 'Void Sorceress', M('sorc'), ic('sorc'), 1, 0, 'S',
           'Train Void @Sorceress', {
-              'uabi': 'Acrs,AVdb,AVbn,' + inv, 'udaa': 'Acrs', 'usca': 1.0, 'ureq': '',
+              'uabi': 'AVpn,AVcl,AVex,' + inv, 'udaa': '', 'usca': 1.0, 'ureq': '',
               'upgr': up_ranged + ',RV08', 'umpm': 400, 'umpi': 100, 'ua1m': M('varrow'), 'uaen': 1,
               'ua1g': GROUND_AIR,
-              '_text': 'A caster that curses; once trained it shields (Adept) and banishes (Master).'})
+              '_text': 'A caster that puts enemies to flight; once trained she turns the dead into black holes (Adept) and exiles '
+                       'enemies to your gates (Master).'})
     _unit(recs, NDRAGON, 'ufro', 'Nether Dragon', M('ndragon'), ic('ndragon'), 1, 0, 'R',
           'Train Nethe@r Dragon', {
-              'uabi': inv, 'usca': 0.5, 'ureq': HALL3, 'upgr': up_air, 'uaen': 1, 'ua1g': GROUND_AIR,
-              'ua1m': M('vball3'),
-              '_text': 'A great dragon of the Nether. Attacks land and air units.'})
+              'uabi': grows(NDRAGON)[1:], 'usca': 0.5, 'ureq': HALL3, 'upgr': up_air, 'uaen': 1, 'ua1g': GROUND_AIR,
+              'ua1m': M('vball3'), **young(NDRAGON, 1350, 91, 2, 12),
+              '_text': 'A great dragon of the Nether. Attacks land and air units; where its breath strikes, a tear in the world hurts '
+                       'the enemies for %d seconds. %s' % (TEAR_T, EATS)})
     # trained at the hall (user 12-20: no Vortex of Sacrifice), faster than the Undead Shade (350)
     _unit(recs, SHADE, 'ushd', 'Void Shade', M('shade'), ic('shade'), 1, 0, 'A',
           'Train Void Sh@ade', {
@@ -406,6 +567,17 @@ def _units(recs):
     _unit(recs, RIFT, 'ncop', 'Void Rift', TELE_TO, BTN % 'BTNPortal', 0, 0, None, '', {
         'uabi': 'Avul', 'usca': 1.0, 'ureq': '', 'ufoo': 0, 'ugol': 0, 'ulum': 0, 'uhpm': 500,
         '_text': 'A rift into the Void, linked to another.'})
+    # ---- what Anomalus makes (vd_heroes.j): a rift that can be torn down, and what comes out of it
+    _unit(recs, CHAOS_RIFT, 'ohwd', 'Chaotic Rift', TELE_TO, BTN % 'BTNDarkSummoning', 0, 0, None, '', {
+        'uabi': '', 'usca': 1.15, 'ussc': 2.0, 'ureq': '', 'ufoo': 0, 'ugol': 0, 'ulum': 0, 'uhpm': HERO['RIFT_L'][0], 'uhpr': 0.0, 'ulev': 3,
+        'usid': 900, 'usin': 900, 'ubdg': 0, 'udea': 0, 'udtm': 2.2, 'ucol': 24.0, 'usnd': '', 'uimz': 90.0,
+        '_text': 'A tear in the world, held open by Anomalus. Bears Crazed Mana Wraiths, takes a part of the wounds meant for him and leads to the '
+                 'rift he made before or after it.'})
+    _unit(recs, WRAITH, 'hwat', 'Crazed Mana Wraith', M('anomalus'), ic('anomalus'), 0, 0, None, '', {
+        'uabi': '', 'usca': 0.5, 'ussc': 1.0, 'ureq': '', 'upgr': '', 'ufoo': 0, 'ugol': 0, 'ulum': 0, 'uhpm': 260, 'uhpr': 0.5, 'ulev': 3, 'udef': 1,
+        'udty': 'small', 'umvs': 300, 'usnd': 'ObsidianDestroyer', 'udea': 0, 'udtm': 1.5, 'uaen': 1, 'ua1t': 'magic', 'ua1w': 'missile',
+        'ua1m': M('vbolt1'), 'ua1z': 900, 'ua1r': 350, 'ua1b': 13, 'ua1d': 1, 'ua1s': 6, 'ua1c': 1.6, 'uacq': 600.0, 'ua1g': GROUND_AIR,
+        '_text': 'Magic gone mad, born of a Chaotic Rift. Shoots land and air units until it burns out after %d seconds.' % HERO['WRAITH_T']})
     # ---- buildings (vd_build.py makes them in game units; the scale keeps them at the size of the Undead buildings)
     B = lambda nid, base, name, mk, icon, x, y, key, f: _unit(recs, nid, base, name, M(mk), icon, x, y, key,
                                                               'Build @' + name if key else '', f)
@@ -421,8 +593,9 @@ def _units(recs):
     B(HALL3, 'unp2', 'The Great Rift', 'hall3', ic('hall3'), 0, 2, 'U', {
         'utip': '@Upgrade to The Great Rift', 'utra': WORKER + ',' + SHADE, 'uupt': '', 'ures': BACKPACK + ',RV13',
         'usca': 0.92,
-        'uabi': 'Abgl,Arlm,AVbg,AVsv', 'ureq': DSHRINE,
-        '_text': 'The third tier of the Void. The Great Rift is also a Void Gate.'})
+        'uabi': 'Abgl,Arlm,AVbg,AVsv,AVmf', 'ureq': DSHRINE,
+        '_text': 'The third tier of the Void. The Great Rift is also a Void Gate, and lets the Void itself walk in one of your '
+                 'full-grown beasts (Manifestation).'})
     B(ABYSS, 'usep', 'Abyss Rift', 'rift', ic('rift'), 1, 0, 'R', {
         'utip': 'Build Abyss @Rift', 'utra': VOIDLING + ',' + WITCH, 'ures': 'RV05,RV06', 'usca': 0.95,
         'uabi': 'Abgs', 'ureq': '', '_text': 'Calls Voidlings and Rift Witches.'})
@@ -458,7 +631,7 @@ def _units(recs):
         'ugol': 120, 'ulum': 40, 'ubld': 35, 'uhpm': 600, 'ureq': '',
         '_text': ('A gate into the Void. Link two gates with Bind Gate: your units and your allies\' units sent '
                   'into one step out of the other. Needs no blight. A gate hit in the last 3 seconds lets no '
-                  'one through.')})
+                  'one through. Set the rally point of a building on a gate far away: its units step out there at once.')})
     # ---- heroes
     hero_base = {'ureq': '', 'urq1': HALL2, 'urq2': HALL3, 'urqc': 3, 'upru': 1}
 
@@ -471,23 +644,25 @@ def _units(recs):
     H(NHALLISH, 'Udre', 'Void Revenant', 'Nhallish', M('nhallish'), ic('nhallish'), 0, 'N', 'STR',
       (24, 3.0), (14, 1.5), (16, 2.0), 'AVn1,AVn2,AVn3,AVn4', {
           'usca': 1.1, 'utip': 'Summon @Nhallish',
-          '_text': 'Melee hero of the Void. Grasps, wails and becomes the Revenant. |n|nCan learn Void Grasp, '
-                   'Lament of Shadows, Phase Shroud and Unbound Revenant.'})
+          '_text': 'Melee hero of the Void, a reaper of souls. Tears them out, calls up the newly fallen, fights an enemy alone in the spirit '
+                   'realm and binds souls so that they suffer together. |n|nCan learn Soul Shred, Exhume, Planar Shift and Your Souls '
+                   'Are Mine.'})
     H(ANOMALUS, 'Ulic', 'Arcane Void Wraith', 'Anomalus', M('anomalus'), ic('anomalus'), 1, 'O', 'INT',
       (17, 2.0), (14, 1.0), (23, 3.2), 'AVa1,AVa2,AVa3,AVa4', {
           'usca': 1.0, 'utip': 'Summon An@omalus', 'ua1m': M('vbolt1'), 'ua1r': 600,
-          '_text': 'Ranged caster of the Void. Opens rifts and carries the army. |n|nCan learn Voidbolt, Rift Gate, '
-                   'Void Rain and Mass Rift.'})
+          '_text': 'Ranged caster, raw magic that has gone mad. Tears rifts that bear mana wraiths, carry the army and guard him, and '
+                   'fights with all of them at once. |n|nCan learn Chaotic Burst, Chaotic Rift, Rift Shield and Reality Unwoven.'})
     H(AZEROTH, 'Ulic', 'Prime Worldsoul', 'Azeroth', M('azeroth'), ic('azeroth'), 2, 'Z', 'INT',
       (18, 2.2), (15, 1.4), (24, 3.0), 'AVh1,AVh2,AVh3,AVh4', {
           'usca': 1.35, 'utip': 'Summon A@zeroth', 'ua1m': M('vball1'), 'ua1r': 600,
-          '_text': 'Ranged caster, the world-soul taken by the Void. Burns, walks the ley lines and wakes the heart '
-                   'of the world. |n|nCan learn Worldfire, Ley Line Step, Pulse of the World and Heart of Azeroth.'})
+          '_text': 'Ranged caster, the world-soul taken by the Void. Bleeds azerite that mends her friends, sings enemies out of their '
+                   'ranks, and the beasts of the Void do not starve where she walks. |n|nCan learn Azerite Wound, Radiant Song, The Taken '
+                   'World and Heart of Azeroth.'})
     H(DIMENSIUS, 'Udre', 'The All-Devouring', 'Dimensius', M('dimensius'), BTN % 'BTNDimensius', 3, 'D', 'STR',
       (25, 3.2), (12, 1.2), (18, 2.2), 'AVd1,AVd2,AVd3,AVd4', {
-          'usca': 0.9, 'utip': 'Summon @Dimensius', 'ua1r': 150,
-          '_text': 'Melee strength hero, the lord of the Void. |n|nCan learn Dark Matter, Event Horizon, Starving '
-                   'Void and Stellar Collapse.'})
+          'usca': HERO['GIRTH'], 'utip': 'Summon @Dimensius', 'ua1r': 150,
+          '_text': 'Melee strength hero, the lord of the Void. Swallows units whole, grows with all that dies near him and bends '
+                   'gravity. |n|nCan learn Reverse Gravity, Devour, The All-Devouring and Stellar Collapse.'})
 
 
 # --------------------------------------------------------------------------- upgrades
@@ -529,8 +704,8 @@ def _upgrades(recs):
             ('RV07', 'Rune', 'Void Lord', 'E', 0, ('BTNNecromancerAdept', 'BTNNecromancerMaster'),
              ('Void Lords learn Void Rift, and gain mana and hit points.', 'Void Lords gain more mana and hit points.')),
             ('RV08', 'Ruba', 'Void Sorceress', 'B', 1, ('BTNBansheeAdept', 'BTNBansheeMaster'),
-             ('Void Sorceresses learn Dark Barrier, and gain mana and hit points.',
-              'Void Sorceresses learn Banish to the Void, and gain more mana and hit points.'))):
+             ('Void Sorceresses learn Collapse, and gain mana and hit points.',
+              'Void Sorceresses learn Exile, and gain more mana and hit points.'))):
         names = ['%s Adept Training' % unit, '%s Master Training' % unit]
         upgrade(recs, nid, base, {
             'gnam': names, 'gtp1': ['Research %s [%s]' % (n, Y % key) for n in names], 'ghk1': [key, key],

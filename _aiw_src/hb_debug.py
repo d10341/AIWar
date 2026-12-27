@@ -24,7 +24,7 @@ NAME = '[HIGHBORNE TEST 7] Great River 6v6'
 
 # what -vall and -varmy show, in rows of five and of four
 BUILDINGS = 'hB20 hB21 hB22 hB23 hB24 hB26 hB25 hB27 hB29 hB28 hB30 hB33 hB32 hB31 hB34'.split()
-ARMY = ['hB%02d' % i for i in range(1, 16)] + ['HH%02d' % i for i in range(1, 5)]
+ARMY = ['hB%02d' % i for i in range(1, 17)] + ['HH%02d' % i for i in range(1, 5)]
 
 sub1 = vd_debug.sub1
 
@@ -54,7 +54,8 @@ def inject(j):
     glob = rd('hb_globals.j')
     j = j[:g.end()] + nl.join('    ' + x if x.strip() else x for x in glob.strip('\n').split('\n')) + nl + j[g.end():]
     i = j.index('function main takes nothing returns nothing')
-    j = j[:i] + rd('hb_code.j').replace('\n', nl) + nl + j[i:]
+    import hb_data
+    j = j[:i] + hb_data.code(rd('hb_code.j')).replace('\n', nl) + nl + j[i:]
     # Highborne players get their start from HB_StartAll, like Void players from VD_StartAll
     j = sub1(j, '            if VD_Is[index] then' + nl,
              '            if VD_Is[index] or HB_Is[index] then' + nl)

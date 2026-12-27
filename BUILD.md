@@ -126,6 +126,7 @@ _aiw_src/
   pz_data.py         gỡ mọi lần giữ unit (BlzPauseUnitEx / PauseUnit) của người chơi đã quá 20 giây (merge(), patch_map.build gọi sau rg_data.merge)
   dm_sandbox.py      gộp như trên (dm_data, rg_data rồi pz_data) cho TestSandbox; chạy SAU ss_sandbox.py, TRƯỚC rc_sandbox.py
   vd_globals.j, vd_code.j   tộc Void (tiền tố VD_): nhận ra người chơi hay máy có Handicap 90%, nhà khởi đầu, chặt cả cây, cổng dịch chuyển, skill
+  vd_heroes.j        phép của bốn tướng Void (chèn vào vd_code.j lúc build)
   vd_data.py         mọi unit, nhà, tướng, skill, nâng cấp của Void (w3a/w3u/w3q/w3b)
   vd_assets.py       model / texture / icon của Void: hiệu ứng, đạn, Dimensius chuyển từ E:\War3\Model\Void; 14 nhà, unit và
                      tướng dựng bằng các file dưới (trên bộ xương của model cũ); giữ bản đã làm trong assets\void\
@@ -139,10 +140,12 @@ _aiw_src/
   vd_debug.py/.j     nối Void vào script (inject), các lệnh chat của map thử (-vall -vbirth -vwork -vdie: 14 nhà;
                      -varmy -vdo attack: 16 unit và tướng)
   hb_globals.j, hb_code.j   tộc Highborne (tiền tố HB_): nhận ra người chơi hay máy có Handicap 80%, nhà khởi đầu, skill, hiệu ứng
+  hb_heroes.j        phép của bốn tướng Highborne (chèn vào hb_code.j lúc build)
   hb_data.py         mọi unit, nhà, tướng, skill, nâng cấp của Highborne (w3a/w3u/w3q/w3h)
   hb_assets.py       model / texture / icon của Highborne: chuyển và dựng lại, giữ bản đã làm trong assets\highborne\
   hb_debug.py        nối Highborne vào script (inject), dò id trùng chữ hoa / thường, dựng map thử AIWarDebug
                      (các lệnh -vall, -varmy của vd_debug.j hiện tộc Highborne ở map này)
+  vh_debug.py/.j     dựng map thử chung của Void và Highborne [VOID + HIGHBORNE TEST] (-vkit, -vheroes, -vfoes, -vready...)
   hb_remake.py, hb_rider.py, hb_servant.py, hb_warden.py, hb_energy.py, hb_construct.py, hb_bombard.py
                      dựng lại sáu unit Highborne ít đa giác (dùng kitbash.py, texatlas.py, forge.py, rfbake.py)
   hb_halls.py, hb_kit.py, hb_art.py, hb_statue.py
@@ -181,7 +184,7 @@ _aiw_src/
   assets/            bản sao model/texture/icon import vào map (thay cho ..\Model, ..\Skill bị gitignore)
   vendor_assets.py   chép lại assets/ từ ..\Model và các map trong ..\Skill
   ref_131/           file tham chiếu Blizzard 1.31 (common.j, Blizzard.j, common.ai, *_ai.txt)
-  ref_124/           15 bảng dữ liệu gốc của game 1.24 mà các bước build đọc (máy có game tự cập nhật)
+  ref_124/           18 bảng dữ liệu gốc của game 1.24 mà các bước build đọc (máy có game tự cập nhật)
   tools/             mpq.py (đọc), mpqwrite.py (ghi), mpqpack.py (nén file trong map), w3a.py, w3o.py (w3u/w3t lossless), w3t.py, casc.py
 ```
 

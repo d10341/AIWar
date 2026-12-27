@@ -3,6 +3,7 @@
     summons n3V1 (rank I, existing), n3V2, n3V3; summon A3X7 and codex button A3C7 grow to match;
   * the attribute-point spell book A4S0 with the buttons A4S1 (strength) / A4S2 (agility) / A4S3 (intelligence),
     all three offered, any one can take the point (code: lv_code.j; the button level shows the points left);
+  * skills(): what every hero can learn, for the skill points a hero past level 10 still has (LV_Due in lv_code.j);
   * Racial Hero (A4R0): the passive of the 16 altar heroes, +0.2 main attribute per food used (code: lv_code.j);
   * Soul Binder (A4B0): Alexstrasza's level-10 button in the Soul Codex (code: sb_code.j, soul_binder_script)."""
 import sys, os
@@ -33,6 +34,44 @@ SB_ICON = 'ReplaceableTextures\\CommandButtons\\BTNSpiritLink.blp'
 ATTRS = [('A4S1', 'Strength', 'BTNGauntletsOfOgrePower', 'creepthunderbolt'),
          ('A4S2', 'Agility', 'BTNSlippersOfAgility', 'creepthunderclap'),
          ('A4S3', 'Intelligence', 'BTNMantleOfIntelligence', 'creepheal')]
+
+# the globals of lv_code.j (patch_map.py, lv_sandbox.py)
+GLOBALS = 'hashtable LV_HT = null\ngroup LV_RH = null\nunit array LV_U\ninteger LV_N = 0\n'
+# the game's own heroes a player can have, and what three of them turn into
+STOCK = ('Hpal Hamg Hmkg Hblm Obla Ofar Otch Oshd Udea Ulic Udre Ucrl Edem Ekee Emoo Ewar '
+         'Nalc Ntin Nfir Nngs Nbrn Npbm Nplh Nbst Edmm Nalm Nal2 Nal3 Nrob').split()
+SKILLS_MARK = '    //@@LV_SKILLS@@'
+
+
+def skills(j, w3u, w3a_data):
+    """the body of LV_Skills (lv_code.j): what each hero type can learn. The last step on a map, when every hero is in the object data"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if os.path.join(here, '..', 'MapGen') not in sys.path:
+        sys.path.append(os.path.join(here, '..', 'MapGen'))
+    import slk
+    U, A = w3o.parse(w3u), w3a.parse(w3a_data)
+    ua = {r['unitAbilID']: r for r in slk.load('Units\\UnitAbilities.slk')[1] if r.get('unitAbilID')}
+    ad = {r['alias']: r for r in slk.load('Units\\AbilityData.slk')[1] if r.get('alias')}
+    base = lambda T, i: T[i]['base'] if i in T and T[i]['base'].strip('\0') else i
+
+    def ranks(a):
+        for m in (A[a]['mods'] if a in A else ()):
+            if m[0] == 'alev':
+                return int(m[4])
+        return int(float(ad[base(A, a)]['levels']))
+    rows = []
+    for h in sorted(set(STOCK + [i for i in U['_order'] if i[0].isupper()])):
+        own = [m[2] for m in U[h]['mods'] if m[0] == 'uhab'] if h in U else []
+        got = own[0] if own else ua.get(base(U, h), {}).get('heroAbilList') or ''
+        got = [a for a in str(got).split(',') if len(a) == 4]
+        if not got:
+            continue
+        assert len(got) <= 4, (h, got)
+        rows.append("    call LV_S('%s', %d%s)" % (h, sum(ranks(a) for a in got), ''.join(", '%s'" % a for a in got) + ', 0' * (4 - len(got))))
+    assert j.count(SKILLS_MARK) == 1, j.count(SKILLS_MARK)
+    nl = '\r\n' if '\r\n' in j[:5000] else '\n'
+    print('level 20: the skills of %d hero types' % len(rows))
+    return j.replace(SKILLS_MARK, nl.join(rows))
 
 
 def _void_text(t, r):

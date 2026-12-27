@@ -20,7 +20,8 @@ def patch_script(j):
     code = open(os.path.join(HERE, 'aw_code.j')).read()
     assert 'function AW_Init' not in j, 'already patched'
     glob += open(os.path.join(HERE, 'dn_globals.j')).read()
-    glob += 'hashtable LV_HT = null\ngroup LV_RH = null\n'
+    import lv_data
+    glob += lv_data.GLOBALS
     glob += open(os.path.join(HERE, 'hl_globals.j')).read()
     j = sub1(j, '\nendglobals\n', '\n' + glob + 'endglobals\n')
     j = sub1(j, '\nfunction CM_Slow2 takes nothing returns nothing\n', '\n' + code + '\nfunction CM_Slow2 takes nothing returns nothing\n')
@@ -580,6 +581,8 @@ def build(src, dst, label=None, last=None):
     # the army (gen_ai.py)
     import ra_data
     j = ra_data.inject(j, replace['war3map.w3u'], replace['war3map.w3q'])
+    # 2026-12-27: what every hero can learn, so that a hero past level 10 keeps the skill points he has not spent (lv_code.j)
+    j = lv_data.skills(j, replace['war3map.w3u'], replace['war3map.w3a'])
     vd_files.update(hb_files)
     vd_files.update(ng_files)
     vd_files.update(nb_files)

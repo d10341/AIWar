@@ -9,7 +9,8 @@
 //    it cannot pay yet keeps its price back and the steps below only get what is left, so the important things come first
 //  * workers: RA_Workers (gold 5 to a mine, lumber, builders), RA_WoodStep (the Voidlings that eat trees), RA_Tenders (the
 //    Brood Tenders of the Nerubians: three to a mine, the others into their buildings)
-//  * heroes: RA_HeroTick learns, casts (the CH_ table, rows 27-42) and revives them
+//  * heroes: RA_HeroTick learns, casts (the CH_ table, rows 27-42) and revives them; what the heroes of the Void and of the Highborne
+//    must choose with care: RA_VoidHero, RA_HighHero
 //  * the spells of the units the game's own AI does not cast: RA_Spells, for the Naga RA_NagaMagic, for the Nerubians
 //    RA_NerubMagic
 //  * the army itself is moved by the team commander (AW_...) like every other computer's; RA_Clear takes it to the
@@ -823,7 +824,12 @@ function RA_Recruit takes integer p, integer want returns nothing
             exitwhen i >= n
             set k = RA_MixK[m + i]
             if k > 0 and RA_Idle[RA_Mk[k]] > 0 and RA_T >= RA_Blk[p * 256 + k] and RA_Ready(k) then
-                set s = I2R((RA_C[k] + 1) * RA_Fd[k]) / I2R(RA_MixW[m + i])
+                // (an Arcane Construct eats no food: it counts as four, or there would be nothing else)
+                if RA_Fd[k] > 0 then
+                    set s = I2R((RA_C[k] + 1) * RA_Fd[k]) / I2R(RA_MixW[m + i])
+                else
+                    set s = I2R((RA_C[k] + 1) * 4) / I2R(RA_MixW[m + i])
+                endif
                 // short of lumber alone: take what needs less of it
                 if s < bs and not (RA_Lm[k] > 0 and RA_Lu < RA_Lm[k] and RA_Go >= RA_Gd[k] + 100) then
                     set bs = s
@@ -1706,6 +1712,137 @@ function RA_HeroTick takes nothing returns nothing
     set h = null
 endfunction
 
+//---------------------------------------------------------------------------  where a player fights
+// the enemies around (x, y) that belong to players, not creeps: RA_FoeN of them, RA_FoeU one in their midst
+function RA_Crowd takes player me, real x, real y, real r returns nothing
+    local integer n = BZ_Foes(me, x, y, r)
+    local integer i = 0
+    set RA_FoeN = 0
+    set RA_FoeU = null
+    loop
+        exitwhen i >= n
+        if GetPlayerId(GetOwningPlayer(BZ_A[i])) < bj_MAX_PLAYERS then
+            set BZ_A[RA_FoeN] = BZ_A[i]
+            set RA_FoeN = RA_FoeN + 1
+        endif
+        set i = i + 1
+    endloop
+    if RA_FoeN > 0 then
+        set RA_FoeU = BZ_A[RA_FoeN / 2]
+    endif
+endfunction
+
+// RA_FN enemies where the player fights (0: nowhere), RA_FX / RA_FY the middle of its own ranks there (its base, if the raid is
+// there), RA_FU an enemy in the midst of them; RA_AN of its fighters are far from home, RA_AX / RA_AY their middle.
+// The centre the commander keeps (awGCX) will not do: it lies between the players that march together and between the front and
+// those who follow. In the game of 2026-12-27 that was up to 4900 from the Void's army, where nobody stood. So the
+// fighters are asked, one for all that stand within 600 of it: the one with the most enemies within 900 is the front.
+// (RA_Fc*: what was found is good for the player's next turn too, the search is the dearest part of it)
+function RA_Front takes integer p returns nothing
+    local player me = Player(p)
+    local unit u
+    local integer spots = 0
+    local integer i
+    local real x
+    local real y
+    if RA_T < RA_FcT[p] and (RA_FcN[p] == 0 or GetUnitTypeId(RA_FcU[p]) != 0) then
+        set RA_FN = RA_FcN[p]
+        set RA_FU = RA_FcU[p]
+        set RA_FX = RA_FcX[p]
+        set RA_FY = RA_FcY[p]
+        set RA_AN = RA_FcA[p]
+        set RA_AX = RA_FcV[p]
+        set RA_AY = RA_FcW[p]
+        set me = null
+        return
+    endif
+    set RA_FN = 0
+    set RA_FU = null
+    set RA_FX = RA_HX[p]
+    set RA_FY = RA_HY[p]
+    set RA_AN = 0
+    set RA_AX = 0.0
+    set RA_AY = 0.0
+    call GroupEnumUnitsOfPlayer(RA_GF, me, null)
+    loop
+        set u = FirstOfGroup(RA_GF)
+        exitwhen u == null
+        call GroupRemoveUnit(RA_GF, u)
+        if CM_IsCombat(u) then
+            set x = GetUnitX(u)
+            set y = GetUnitY(u)
+            if CM_Dist(x, y, RA_HX[p], RA_HY[p]) > 4500.0 then
+                set RA_AN = RA_AN + 1
+                set RA_AX = RA_AX + x
+                set RA_AY = RA_AY + y
+            endif
+            // (twelve enemies at one place: no need to look further)
+            if spots < 14 and RA_FN < 12 then
+                set i = 0
+                loop
+                    exitwhen i >= spots
+                    exitwhen (x - RA_SpX[i]) * (x - RA_SpX[i]) + (y - RA_SpY[i]) * (y - RA_SpY[i]) < 360000.0
+                    set i = i + 1
+                endloop
+                if i >= spots then
+                    set RA_SpX[spots] = x
+                    set RA_SpY[spots] = y
+                    set spots = spots + 1
+                    call RA_Crowd(me, x, y, 900.0)
+                    if RA_FoeN > RA_FN then
+                        set RA_FN = RA_FoeN
+                        set RA_FU = RA_FoeU
+                        set RA_FX = x
+                        set RA_FY = y
+                    endif
+                endif
+            endif
+        endif
+    endloop
+    if RA_AN > 0 then
+        set RA_AX = RA_AX / I2R(RA_AN)
+        set RA_AY = RA_AY / I2R(RA_AN)
+    endif
+    if RA_FN > 0 then
+        set i = 0
+        set x = 0.0
+        set y = 0.0
+        call GroupEnumUnitsInRange(RA_GF, RA_FX, RA_FY, 900.0, null)
+        loop
+            set u = FirstOfGroup(RA_GF)
+            exitwhen u == null
+            call GroupRemoveUnit(RA_GF, u)
+            if GetOwningPlayer(u) == me and not IsUnitType(u, UNIT_TYPE_STRUCTURE) and GetWidgetLife(u) > 0.405 then
+                set i = i + 1
+                set x = x + GetUnitX(u)
+                set y = y + GetUnitY(u)
+            endif
+        endloop
+        if i > 0 then
+            set RA_FX = x / I2R(i)
+            set RA_FY = y / I2R(i)
+        endif
+    endif
+    if RA_FN < 4 then
+        call RA_Crowd(me, RA_HX[p], RA_HY[p], 1500.0)
+        if RA_FoeN > RA_FN then
+            set RA_FN = RA_FoeN
+            set RA_FU = RA_FoeU
+            set RA_FX = RA_HX[p]
+            set RA_FY = RA_HY[p]
+        endif
+    endif
+    set RA_FcT[p] = RA_T + 1.8
+    set RA_FcN[p] = RA_FN
+    set RA_FcU[p] = RA_FU
+    set RA_FcX[p] = RA_FX
+    set RA_FcY[p] = RA_FY
+    set RA_FcA[p] = RA_AN
+    set RA_FcV[p] = RA_AX
+    set RA_FcW[p] = RA_AY
+    set me = null
+endfunction
+
 //---------------------------------------------------------------------------  the Void's rifts
 // A Void Shade follows an army that is fighting far from home and anchors a rift there (its own spell, linked to the
 // gate at home): fresh units step through it instead of walking across the map. The commander leaves the shades alone.
@@ -1721,8 +1858,17 @@ function RA_Rifts takes integer p returns nothing
     if g < 0 or not RA_Has('uV28') or (RA_Num('uV11') == 0 and RA_RiftT[p] < RA_T) then
         return
     endif
-    set x = awGCX[g]
-    set y = awGCY[g]
+    // (RA_Front has just been asked)
+    if RA_FN > 0 and CM_Dist(RA_FX, RA_FY, RA_HX[p], RA_HY[p]) > 4500.0 then
+        set x = RA_FX
+        set y = RA_FY
+    elseif RA_AN >= 6 then
+        set x = RA_AX
+        set y = RA_AY
+    else
+        set x = RA_HX[p]
+        set y = RA_HY[p]
+    endif
     call GroupEnumUnitsOfPlayer(RA_G, Player(p), null)
     loop
         set u = FirstOfGroup(RA_G)
@@ -1796,17 +1942,9 @@ function RA_Spells takes integer p returns nothing
         exitwhen u == null or n >= 8
         call GroupRemoveUnit(RA_G, u)
         set id = GetUnitTypeId(u)
-        if id != 'uV03' and id != 'hB03' and (id == 'uV06' or id == 'uV07' or id == 'hB04' or id == 'hB05' or id == 'hB06') and not LoadBoolean(RA_HT, GetHandleId(u), 16) then
+        if id == 'hB05' and not LoadBoolean(RA_HT, GetHandleId(u), 16) then
             call SaveBoolean(RA_HT, GetHandleId(u), 16, true)
-            if id == 'uV07' then
-                call IssueImmediateOrder(u, "curseon")
-            elseif id == 'hB04' then
-                call IssueImmediateOrder(u, "spellstealon")
-            elseif id == 'hB06' then
-                call IssueImmediateOrder(u, "slowon")
-            else
-                call IssueImmediateOrder(u, "healon")
-            endif
+            call IssueImmediateOrder(u, "healon")
         endif
         if (id == 'uV05' or id == 'uV13' or id == 'hB08') and GetWidgetLife(u) > 0.405 and CM_Free(u) and ((id == 'uV05' and GetPlayerTechCount(Player(p), 'RV09', true) > 0 and BlzGetUnitAbilityCooldownRemaining(u, 'AVpc') <= 0.0) or (id == 'uV13' and BlzGetUnitAbilityCooldownRemaining(u, 'AVhy') <= 0.0) or (id == 'hB08' and GetUnitState(u, UNIT_STATE_MANA) >= 60.0 and BlzGetUnitAbilityCooldownRemaining(u, 'ABwf') <= 0.0)) then
             set near = null
@@ -1949,19 +2087,12 @@ function RA_NagaMagic takes integer p returns nothing
             set x = GetUnitX(u)
             set y = GetUnitY(u)
             if id == 'nG22' then
-                // where the army fights far from home, else on a raid of the base
-                set x = RA_HX[p]
-                set y = RA_HY[p]
-                set foes = 0
-                if awGrp[p] >= 0 and awGSt[awGrp[p]] == 2 then
-                    set foes = BZ_Foes(me, awGCX[awGrp[p]], awGCY[awGrp[p]], 900.0)
-                endif
-                if foes < 4 then
-                    set foes = BZ_Foes(me, x, y, 1500.0)
-                endif
+                // where the army fights, or on a raid of the base
+                call RA_Front(p)
+                set foes = RA_FN
                 if foes >= 4 then
                     // on the one in the middle of the list: among them, not at the edge
-                    set v = BZ_A[foes / 2]
+                    set v = RA_FU
                     if IssuePointOrder(u, "volcano", GetUnitX(v), GetUnitY(v)) and RA_Debug then
                         call RA_Log(p, "the Tidestone against " + I2S(foes) + " enemies at " + I2S(R2I(GetUnitX(v))) + "," + I2S(R2I(GetUnitY(v))))
                     endif
@@ -2300,16 +2431,11 @@ function RA_ElfMagic takes integer p returns nothing
                 set looks = looks + 1
                 call SaveReal(RA_HT, h, 19, RA_T + 3.0)
                 if id >= 'hE20' and id <= 'hE22' then
-                    // where the army fights far from home, else on a raid of the base
-                    set foes = 0
-                    if awGrp[p] >= 0 and awGSt[awGrp[p]] == 2 then
-                        set foes = BZ_Foes(me, awGCX[awGrp[p]], awGCY[awGrp[p]], 900.0)
-                    endif
-                    if foes < 4 then
-                        set foes = BZ_Foes(me, RA_HX[p], RA_HY[p], 1500.0)
-                    endif
+                    // where the army fights, or on a raid of the base
+                    call RA_Front(p)
+                    set foes = RA_FN
                     if foes >= 4 then
-                        set v = BZ_A[foes / 2]
+                        set v = RA_FU
                         if IsUnitVisible(v, me) and IssuePointOrder(u, "rainoffire", GetUnitX(v), GetUnitY(v)) and RA_Debug then
                             call RA_Log(p, "evokes the sun against " + I2S(foes) + " enemies at " + I2S(R2I(GetUnitX(v))) + "," + I2S(R2I(GetUnitY(v))))
                         endif
@@ -2661,8 +2787,11 @@ function RA_PlanHigh takes nothing returns nothing
     if RA_Num('hB03') >= 4 then
         call RA_Want('RB07', 1)
     endif
-    if RA_L >= 1 and RA_Num('hB02') >= 4 then
-        call RA_Want('Rhde', 1)
+    if RA_Num('hB02') >= 3 and RA_Num('hB05') + RA_Num('hB06') >= 2 then
+        call RA_Want('RB12', 1)
+    endif
+    if RA_Num('hB04') >= 3 then
+        call RA_Want('RB13', 1)
     endif
     if RA_Num('hB06') >= 1 then
         call RA_Want('RB06', RA_Tier - 1)
@@ -3216,6 +3345,614 @@ function RA_PlanElves takes nothing returns nothing
 endfunction
 
 //---------------------------------------------------------------------------  turns
+//---------------------------------------------------------------------------  the Void's beasts and the Well
+// RA_Pick: among the enemies within r of u the most wounded one below 40% (hurt), or the greatest that is no hero, not above
+// level 10 and open to spells; null if there is none
+function RA_Prey takes player me, unit u, real r, boolean hurt returns nothing
+    local unit v
+    local real d
+    local real best = 0.0
+    set RA_Pick = null
+    call GroupEnumUnitsInRange(RA_G2, GetUnitX(u), GetUnitY(u), r, null)
+    loop
+        set v = FirstOfGroup(RA_G2)
+        exitwhen v == null
+        call GroupRemoveUnit(RA_G2, v)
+        if BZ_Foe(v, me) and IsUnitVisible(v, me) and not IsUnitType(v, UNIT_TYPE_HERO) and not IsUnitType(v, UNIT_TYPE_SUMMONED) then
+            set d = 0.0
+            if hurt then
+                if GetWidgetLife(v) < 0.4 * GetUnitState(v, UNIT_STATE_MAX_LIFE) then
+                    set d = 2.0 - GetWidgetLife(v) / GetUnitState(v, UNIT_STATE_MAX_LIFE)
+                endif
+            elseif GetUnitLevel(v) >= 4 and GetUnitLevel(v) <= 10 and not IsUnitType(v, UNIT_TYPE_MAGIC_IMMUNE) then
+                set d = I2R(GetUnitLevel(v))
+            endif
+            if d > best then
+                set best = d
+                set RA_Pick = v
+            endif
+        endif
+    endloop
+endfunction
+
+// a Void Lord: when a beast of stage II or III near it is about to die, its stage goes to the greatest that can still grow
+function RA_PassOn takes unit c returns nothing
+    local player me = GetOwningPlayer(c)
+    local unit v
+    local unit low = null
+    local unit up = null
+    local real ll = 0.35
+    local real ul = 0.0
+    local real r
+    local integer i
+    call GroupEnumUnitsInRange(RA_G2, GetUnitX(c), GetUnitY(c), 650.0, null)
+    loop
+        set v = FirstOfGroup(RA_G2)
+        exitwhen v == null
+        call GroupRemoveUnit(RA_G2, v)
+        set i = VD_Beast(v)
+        if i >= 0 and GetOwningPlayer(v) == me and GetWidgetLife(v) > 0.405 and VD_BeT[i] <= 0.0 and not IsUnitHidden(v) then
+            set r = GetWidgetLife(v) / GetUnitState(v, UNIT_STATE_MAX_LIFE)
+            if VD_BeS[i] > 1 and r < ll then
+                set ll = r
+                set low = v
+            elseif VD_BeS[i] < 3 and r > 0.4 and r * I2R(VD_KF[VD_BeK[i]]) > ul then
+                set ul = r * I2R(VD_KF[VD_BeK[i]])
+                set up = v
+            endif
+        endif
+    endloop
+    if low != null and up != null and IsUnitInRange(low, up, 680.0) then
+        call IssueTargetOrder(c, "deathpact", up)
+    endif
+    set me = null
+    set low = null
+    set up = null
+endfunction
+
+// a Void Sorceress: whoever is on top of her (or a hero) runs, the greatest enemy is thrown through a gate, one that is about
+// to die becomes a black hole in the midst of its friends
+function RA_Whispers takes integer p, unit u, real mana, integer lore returns nothing
+    local player me = Player(p)
+    local boolean fear = BlzGetUnitAbilityCooldownRemaining(u, 'AVpn') <= 0.0
+    call RA_Look(me, u, 750.0)
+    if RA_Near != null then
+        set RA_Pick = null
+        if lore >= 2 and mana >= 100.0 and BlzGetUnitAbilityCooldownRemaining(u, 'AVex') <= 0.0 and VD_NearestGate(me, GetUnitX(u), GetUnitY(u)) != null then
+            call RA_Prey(me, u, 650.0, false)
+        endif
+        if fear and RA_NearD < 300.0 and not IsUnitType(RA_Near, UNIT_TYPE_MECHANICAL) and not IsUnitType(RA_Near, UNIT_TYPE_MAGIC_IMMUNE) then
+            call IssueTargetOrder(u, "howlofterror", RA_Near)
+        elseif RA_Pick != null then
+            call IssueTargetOrder(u, "banish", RA_Pick)
+        elseif fear and RA_BigL >= 100.0 then
+            call IssueTargetOrder(u, "howlofterror", RA_Big)
+        elseif lore >= 1 and mana >= 75.0 and RA_Foes >= 3 and BlzGetUnitAbilityCooldownRemaining(u, 'AVcl') <= 0.0 then
+            call RA_Prey(me, u, 700.0, true)
+            if RA_Pick != null then
+                call IssueTargetOrder(u, "unstableconcoction", RA_Pick)
+            endif
+        endif
+    endif
+    set me = null
+endfunction
+
+//---------------------------------------------------------------------------  the heroes of the Void and of the Highborne
+// (what only wants the nearest enemy is cast by RA_HeroTick; these want more: enough enemies, the dead around them, a friend about to
+// fall, water in the Well)
+// u has learnt it, it is ready and he has the mana for it
+function RA_HasSpell takes unit u, integer abil, real mana returns boolean
+    return GetUnitAbilityLevel(u, abil) > 0 and GetUnitState(u, UNIT_STATE_MANA) >= mana and BlzGetUnitAbilityCooldownRemaining(u, abil) <= 0.0
+endfunction
+
+// how much of his mana a smaller spell must leave for abil: it is ready, its moment is near (now), and he has half of what it costs
+function RA_Keep takes unit u, integer abil, real mana, boolean now returns real
+    if now and GetUnitAbilityLevel(u, abil) > 0 and BlzGetUnitAbilityCooldownRemaining(u, abil) <= 0.0 and GetUnitState(u, UNIT_STATE_MANA) >= 0.5 * mana and GetUnitState(u, UNIT_STATE_MAX_MANA) >= mana + 100.0 then
+        return mana
+    endif
+    return 0.0
+endfunction
+
+function RA_VoidHero takes integer p, unit u, integer id returns nothing
+    local player me = Player(p)
+    local real life = GetWidgetLife(u) / GetUnitState(u, UNIT_STATE_MAX_LIFE)
+    local real x = GetUnitX(u)
+    local real y = GetUnitY(u)
+    local integer i = 0
+    local integer n = 0
+    local real d
+    local unit v
+    call RA_Look(me, u, 800.0)
+    if RA_Near == null then
+        set me = null
+        return
+    endif
+    if id == 'HV01' then
+        // the dead around him
+        loop
+            exitwhen i >= 60
+            if VD_GrT[i] > 0.0 and VD_Now - VD_GrT[i] < 25.0 and CM_Dist(VD_GrX[i], VD_GrY[i], x, y) < 900.0 then
+                set n = n + 1
+            endif
+            set i = i + 1
+        endloop
+        if RA_Foes >= 5 and RA_NearD < 500.0 and RA_HasSpell(u, 'AVn4', 150.0) then
+            call IssueImmediateOrder(u, "avatar")
+        elseif RA_BigL >= 100.0 and RA_HasSpell(u, 'AVn3', 100.0) and IsUnitInRange(u, RA_Big, 500.0 + 100.0 * I2R(GetUnitAbilityLevel(u, 'AVn3'))) and ((life < 0.35 and RA_Foes >= 3) or (life > 0.5 and life > 0.1 + GetWidgetLife(RA_Big) / GetUnitState(RA_Big, UNIT_STATE_MAX_LIFE))) then
+            // alone with a hero: to get out of a crowd, or because he is the stronger of the two
+            call IssueTargetOrder(u, "banish", RA_Big)
+        elseif n >= 4 and RA_Foes >= 2 and RA_HasSpell(u, 'AVn2', 90.0) then
+            call IssueImmediateOrder(u, "howlofterror")
+        elseif RA_Big != null and RA_HasSpell(u, 'AVn1', 75.0 + RMaxBJ(RA_Keep(u, 'AVn2', 90.0, n >= 4), RA_Keep(u, 'AVn4', 150.0, RA_Foes >= 5))) and IsUnitInRange(u, RA_Big, 700.0) then
+            call IssueTargetOrder(u, "soulburn", RA_Big)
+        endif
+    elseif id == 'HV02' then
+        loop
+            exitwhen i >= VD_RfN
+            if VD_RfC[i] == u and VD_Alive(VD_RfU[i]) and IsUnitInRange(u, VD_RfU[i], 900.0) then
+                set n = n + 1
+            endif
+            set i = i + 1
+        endloop
+        if n >= 2 and RA_Foes >= 4 and RA_HasSpell(u, 'AVa4', 150.0) then
+            call IssueImmediateOrder(u, "stampede")
+        elseif n <= GetUnitAbilityLevel(u, 'AVa2') and RA_HasSpell(u, 'AVa2', 80.0) then
+            // between him and them: near enough to shelter him, and its wraiths are where the fight is
+            set d = RMinBJ(0.5 * RA_NearD, 400.0) / RMaxBJ(1.0, RA_NearD)
+            call IssuePointOrder(u, "carrionswarm", x + (GetUnitX(RA_Near) - x) * d, y + (GetUnitY(RA_Near) - y) * d)
+        elseif RA_Big != null and RA_HasSpell(u, 'AVa1', 85.0 + RA_Keep(u, 'AVa4', 150.0, n > 0 and RA_Foes >= 4)) and IsUnitInRange(u, RA_Big, 800.0) then
+            call IssueTargetOrder(u, "chainlightning", RA_Big)
+        endif
+    elseif id == 'HV03' then
+        if RA_HasSpell(u, 'AVh4', 200.0) and ((RA_Foes >= 4 and RA_NearD < 400.0) or life < 0.35) then
+            call IssueImmediateOrder(u, "doom")
+        endif
+    elseif RA_Foes >= 4 and RA_HasSpell(u, 'AVd4', 200.0) then
+        call IssuePointOrder(u, "earthquake", GetUnitX(RA_Near), GetUnitY(RA_Near))
+    elseif RA_HasSpell(u, 'AVd2', 75.0 + RA_Keep(u, 'AVd4', 200.0, RA_Foes >= 4)) then
+        // the greatest he can swallow whole; hurt himself he bites whoever is near
+        set RA_Pick = null
+        set d = 100.0 + 200.0 * I2R(GetUnitAbilityLevel(u, 'AVd2'))
+        call GroupEnumUnitsInRange(RA_G2, x, y, 500.0, null)
+        loop
+            set v = FirstOfGroup(RA_G2)
+            exitwhen v == null
+            call GroupRemoveUnit(RA_G2, v)
+            if BZ_Foe(v, me) and IsUnitVisible(v, me) and GetWidgetLife(v) <= d and GetUnitLevel(v) > n and GetUnitLevel(v) <= 10 and not IsUnitType(v, UNIT_TYPE_HERO) then
+                set n = GetUnitLevel(v)
+                set RA_Pick = v
+            endif
+        endloop
+        if RA_Pick == null and life < 0.6 and RA_NearD < 450.0 then
+            set RA_Pick = RA_Near
+        endif
+        if RA_Pick != null then
+            call IssueTargetOrder(u, "devour", RA_Pick)
+        endif
+    endif
+    set me = null
+endfunction
+
+function RA_HighHero takes integer p, unit u, integer id returns nothing
+    local player me = Player(p)
+    local real life = GetWidgetLife(u) / GetUnitState(u, UNIT_STATE_MAX_LIFE)
+    local real x = GetUnitX(u)
+    local real y = GetUnitY(u)
+    local integer i = 0
+    local integer n = 0
+    local real d
+    local unit v
+    call RA_Look(me, u, 900.0)
+    if RA_Near == null then
+        set me = null
+        return
+    endif
+    if id == 'HH01' then
+        if RA_Foes >= 4 and RA_NearD < 600.0 and RA_HasSpell(u, 'ABj4', 125.0) then
+            // when he or three around him are about to fall
+            call GroupEnumUnitsInRange(RA_G2, x, y, 700.0, null)
+            loop
+                set v = FirstOfGroup(RA_G2)
+                exitwhen v == null
+                call GroupRemoveUnit(RA_G2, v)
+                if BZ_Friend(v, me) and GetWidgetLife(v) < 0.4 * GetUnitState(v, UNIT_STATE_MAX_LIFE) then
+                    set n = n + 1
+                endif
+            endloop
+        endif
+        if n >= 3 or (n > 0 and life < 0.35) then
+            call IssueImmediateOrder(u, "roar")
+        elseif life > 0.55 and RA_Hurt != null and not IsUnitType(RA_Hurt, UNIT_TYPE_FLYING) and RA_HasSpell(u, 'ABj2', 60.0) and IsUnitInRange(u, RA_Hurt, 500.0 + 200.0 * I2R(GetUnitAbilityLevel(u, 'ABj2'))) and GetWidgetLife(RA_Hurt) < 0.35 * GetUnitState(RA_Hurt, UNIT_STATE_MAX_LIFE) and (IsUnitType(RA_Hurt, UNIT_TYPE_HERO) or GetUnitFoodUsed(RA_Hurt) >= 3) and BZ_Foes(me, GetUnitX(RA_Hurt), GetUnitY(RA_Hurt), 400.0) > 0 then
+            call IssueTargetOrder(u, "innerfire", RA_Hurt)
+        elseif RA_Big != null and RA_HasSpell(u, 'ABj1', 75.0 + RA_Keep(u, 'ABj4', 125.0, RA_Foes >= 4)) and IsUnitInRange(u, RA_Big, 700.0) then
+            call IssueTargetOrder(u, "thunderbolt", RA_Big)
+        endif
+    elseif id == 'HH02' then
+        if RA_Foes >= 4 and RA_NearD < 600.0 and RA_HasSpell(u, 'ABv4', 150.0) then
+            call IssueImmediateOrder(u, "starfall")
+        elseif RA_Big != null and RA_HasSpell(u, 'ABv1', 75.0 + RA_Keep(u, 'ABv4', 150.0, RA_Foes >= 4)) then
+            call IssueTargetOrder(u, "shadowstrike", RA_Big)
+        endif
+    elseif id == 'HH03' then
+        if RA_Foes >= 4 and RA_NearD < 800.0 and RA_HasSpell(u, 'ABd4', 175.0) then
+            call IssuePointOrder(u, "monsoon", GetUnitX(RA_Near), GetUnitY(RA_Near))
+        elseif RA_Foes >= 2 and RA_HasSpell(u, 'ABd2', 100.0 + RA_Keep(u, 'ABd4', 175.0, RA_Foes >= 4)) then
+            // a spring behind him, where the casters stand
+            loop
+                exitwhen i >= HB_SpN
+                if HB_SpC[i] == u and VD_Alive(HB_SpU[i]) and IsUnitInRange(u, HB_SpU[i], 700.0) then
+                    set n = 1
+                endif
+                set i = i + 1
+            endloop
+            if n == 0 then
+                set d = 150.0 / RMaxBJ(1.0, RA_NearD)
+                call IssuePointOrder(u, "healingward", x - (GetUnitX(RA_Near) - x) * d, y - (GetUnitY(RA_Near) - y) * d)
+            endif
+        endif
+    else
+        set d = CM_Dist(x, y, RA_HX[p], RA_HY[p])
+        if life < 0.3 and RA_NearD < 500.0 and d > 1500.0 and RA_HasSpell(u, 'ABi3', 60.0) then
+            // homeward, out of the fight
+            set d = (700.0 + 100.0 * I2R(GetUnitAbilityLevel(u, 'ABi3'))) / d
+            call IssuePointOrder(u, "blink", x + (RA_HX[p] - x) * d, y + (RA_HY[p] - y) * d)
+        elseif RA_Foes >= 5 and HB_W[p] >= 300.0 and HB_GiU[p] == null and RA_NearD < 850.0 and RA_HasSpell(u, 'ABi4', 150.0) and BZ_Foes(me, GetUnitX(RA_Near), GetUnitY(RA_Near), 450.0) >= 4 then
+            // (not while a giant hangs in chains that need the water)
+            call IssuePointOrder(u, "flamestrike", GetUnitX(RA_Near), GetUnitY(RA_Near))
+        elseif RA_Big != null and RA_HasSpell(u, 'ABi1', 80.0 + RA_Keep(u, 'ABi4', 150.0, RA_Foes >= 5 and HB_W[p] >= 200.0)) and IsUnitInRange(u, RA_Big, 800.0) then
+            call IssueTargetOrder(u, "manaburn", RA_Big)
+        endif
+    endif
+    set me = null
+endfunction
+
+function RA_HeroWork takes integer p returns nothing
+    local integer i = p * 4
+    local unit u
+    if RA_L == 0 and GetRandomInt(0, 4) > 0 then
+        return
+    endif
+    loop
+        exitwhen i >= p * 4 + 4
+        set u = RA_Hr[i]
+        if u != null and RA_Alive(u) and not IsUnitHidden(u) and CM_Free(u) then
+            if RA_Race[p] == 1 then
+                call RA_VoidHero(p, u, GetUnitTypeId(u))
+            else
+                call RA_HighHero(p, u, GetUnitTypeId(u))
+            endif
+        endif
+        set i = i + 1
+    endloop
+    set u = null
+endfunction
+
+// The Void: beasts that are nearly dead become one, and so do healthy ones once the player has all the food it goes for and gold
+// to spare (never the Voidlings, they bring the wood); the Great Rift lets the Void walk in a full-grown one where it fights
+function RA_VoidMagic takes integer p returns nothing
+    local player me = Player(p)
+    local boolean rich = RA_L >= 1 and RA_FoodU >= 60 and RA_Go >= 500 and RA_FoodU >= RA_Target() - 8 and RA_T >= RA_WelT[p]
+    local integer lore = GetPlayerTechCount(me, 'RV08', true)
+    local unit u
+    local unit rift = null
+    local unit god = null
+    local real gw = 0.0
+    local real w
+    local integer id
+    local integer i
+    local integer k = 0
+    local integer n = 0
+    local integer looks = 0
+    local unit one = null
+    local unit other = null
+    local real pair = 0.0
+    call RA_Front(p)
+    loop
+        exitwhen k >= 40
+        set RA_Mate[k] = null
+        set k = k + 1
+    endloop
+    call GroupEnumUnitsOfPlayer(RA_G, me, null)
+    loop
+        set u = FirstOfGroup(RA_G)
+        exitwhen u == null
+        call GroupRemoveUnit(RA_G, u)
+        if GetWidgetLife(u) > 0.405 and not IsUnitHidden(u) then
+            set id = GetUnitTypeId(u)
+            set i = VD_Beast(u)
+            if id == 'uV22' then
+                if BlzGetUnitAbilityCooldownRemaining(u, 'AVmf') <= 0.0 then
+                    set rift = u
+                endif
+            elseif i >= 0 then
+                set w = GetWidgetLife(u) / GetUnitState(u, UNIT_STATE_MAX_LIFE)
+                if VD_BeT[i] > 0.0 then
+                    // the Manifestation goes where the enemies are
+                    if RA_FU != null and GetUnitCurrentOrder(u) == 0 then
+                        call IssuePointOrder(u, "attack", GetUnitX(RA_FU), GetUnitY(RA_FU))
+                    endif
+                elseif VD_BeS[i] == 3 then
+                    set w = I2R(VD_KF[VD_BeK[i]]) + 2.0 * (1.0 - w)
+                    if w > gw and RA_FN > 0 and IsUnitInRangeXY(u, RA_FX, RA_FY, 1200.0) then
+                        set gw = w
+                        set god = u
+                    endif
+                elseif id != 'uV02' and n < 2 and (w < 0.45 or (rich and RA_FN < 3 and w > 0.8)) and CM_Free(u) then
+                    // (the wounded among themselves, the healthy among themselves)
+                    set k = VD_BeK[i] * 2 + VD_BeS[i] - 1
+                    if w > 0.5 then
+                        set k = k + 20
+                    endif
+                    if RA_Mate[k] != null and IsUnitInRange(u, RA_Mate[k], 550.0) then
+                        if w < 0.5 then
+                            call IssueImmediateOrder(u, "battleroar")
+                            call IssueImmediateOrder(RA_Mate[k], "battleroar")
+                            set n = n + 1
+                            if RA_Debug then
+                                call RA_Log(p, "merges two wounded " + GetUnitName(u))
+                            endif
+                        elseif I2R(VD_KF[VD_BeK[i]]) + 0.1 * I2R(VD_BeS[i]) > pair then
+                            // of the healthy ones only the biggest pair of all: that frees the most food
+                            set pair = I2R(VD_KF[VD_BeK[i]]) + 0.1 * I2R(VD_BeS[i])
+                            set one = u
+                            set other = RA_Mate[k]
+                        endif
+                        set RA_Mate[k] = null
+                    else
+                        set RA_Mate[k] = u
+                    endif
+                endif
+            elseif (id == 'uV06' or id == 'uV07') and looks < 8 and RA_T >= LoadReal(RA_HT, GetHandleId(u), 19) and CM_Free(u) then
+                set w = GetUnitState(u, UNIT_STATE_MANA)
+                if w >= 60.0 then
+                    set looks = looks + 1
+                    call SaveReal(RA_HT, GetHandleId(u), 19, RA_T + 3.0)
+                    if id == 'uV07' then
+                        call RA_Whispers(p, u, w, lore)
+                    elseif w >= 75.0 and BlzGetUnitAbilityCooldownRemaining(u, 'AVtf') <= 0.0 then
+                        call RA_PassOn(u)
+                    endif
+                endif
+            endif
+        endif
+    endloop
+    if one != null then
+        call IssueImmediateOrder(one, "battleroar")
+        call IssueImmediateOrder(other, "battleroar")
+        set RA_WelT[p] = RA_T + 4.0
+        if RA_Debug then
+            call RA_Log(p, "merges two " + GetUnitName(one))
+        endif
+    endif
+    if rift != null and god != null and RA_FN >= 5 and RA_T >= RA_ManT[p] then
+        // (an order that is refused is not repeated every second)
+        set RA_ManT[p] = RA_T + 10.0
+        if IssueTargetOrder(rift, "metamorphosis", god) then
+            if RA_Debug then
+                call RA_Log(p, "lets the Void walk in a " + GetUnitName(god) + " against " + I2S(RA_FN) + " enemies")
+            endif
+        elseif RA_Debug then
+            call RA_Log(p, "the Great Rift refused to let the Void walk in a " + GetUnitName(god))
+        endif
+    endif
+    set me = null
+    set u = null
+    set rift = null
+    set god = null
+    set one = null
+    set other = null
+endfunction
+
+// a Sorceress of the Highborne: a rune of return on whom the enemy wears down, a rune of weight under a crowd, an echo of the
+// greatest friend beside her
+function RA_Runes takes integer p, unit u, real mana, integer lore returns nothing
+    local player me = Player(p)
+    local integer i = 0
+    local unit v
+    call RA_Look(me, u, 750.0)
+    if RA_Near == null then
+        set me = null
+        return
+    endif
+    if lore >= 2 and mana >= 100.0 and RA_Hurt != null and BlzGetUnitAbilityCooldownRemaining(u, 'ABrr') <= 0.0 then
+        if GetWidgetLife(RA_Hurt) > 0.27 * GetUnitState(RA_Hurt, UNIT_STATE_MAX_LIFE) and LoadInteger(HB_HT, GetHandleId(RA_Hurt), 16) == 0 and not IsUnitType(RA_Hurt, UNIT_TYPE_PEON) and not IsUnitType(RA_Hurt, UNIT_TYPE_SUMMONED) then
+            call IssueTargetOrder(u, "invisibility", RA_Hurt)
+            set me = null
+            return
+        endif
+    endif
+    if RA_Foes >= 3 and not IsUnitType(RA_Near, UNIT_TYPE_FLYING) and BlzGetUnitAbilityCooldownRemaining(u, 'ABrw') <= 0.0 then
+        // (not where one lies already)
+        loop
+            exitwhen i >= HB_ZoN
+            exitwhen HB_ZoP[i] == p and IsUnitInRangeXY(RA_Near, HB_ZoX[i], HB_ZoY[i], 250.0)
+            set i = i + 1
+        endloop
+        if i >= HB_ZoN then
+            call IssuePointOrder(u, "flamestrike", GetUnitX(RA_Near), GetUnitY(RA_Near))
+            set me = null
+            return
+        endif
+    endif
+    if lore >= 1 and mana >= 75.0 and RA_Foes >= 2 and BlzGetUnitAbilityCooldownRemaining(u, 'ABre') <= 0.0 then
+        set RA_Pick = null
+        set i = 0
+        call GroupEnumUnitsInRange(RA_G2, GetUnitX(u), GetUnitY(u), 600.0, null)
+        loop
+            set v = FirstOfGroup(RA_G2)
+            exitwhen v == null
+            call GroupRemoveUnit(RA_G2, v)
+            if GetOwningPlayer(v) == me and GetWidgetLife(v) > 0.405 and GetUnitFoodUsed(v) > i and not IsUnitType(v, UNIT_TYPE_HERO) and not IsUnitType(v, UNIT_TYPE_PEON) and not IsUnitIllusion(v) then
+                set i = GetUnitFoodUsed(v)
+                set RA_Pick = v
+            endif
+        endloop
+        if RA_Pick != null and i >= 3 then
+            call IssueTargetOrder(u, "innerfire", RA_Pick)
+        endif
+    endif
+    set me = null
+endfunction
+
+// the treasures of the halls, one at a time and only where many enemies stand: Sharas'dal when enough casters are there for
+// the chains, the image of the Queen in front of the army, the Heart
+function RA_Treasures takes integer p, integer hands returns nothing
+    local player me = Player(p)
+    local unit hall = null
+    local integer i = 0
+    local integer tier
+    local real x
+    local real y
+    local real d
+    // what a dome of the player's, and a giant in its chains, still need
+    local real spare = 0.0
+    if HB_GiU[p] != null then
+        set spare = 300.0
+    endif
+    loop
+        exitwhen i >= HB_DoN
+        if HB_DoP[i] == p then
+            set spare = spare + 100.0
+        endif
+        set i = i + 1
+    endloop
+    set i = 0
+    loop
+        exitwhen i >= HB_HaN[p]
+        if hall == null or HB_Hall(GetUnitTypeId(HB_Ha[p * 8 + i])) > HB_Hall(GetUnitTypeId(hall)) then
+            set hall = HB_Ha[p * 8 + i]
+        endif
+        set i = i + 1
+    endloop
+    if hall != null then
+        set tier = HB_Hall(GetUnitTypeId(hall))
+        if RA_L >= 1 and tier >= 3 and hands >= 5 and HB_GiU[p] == null and HB_WRest[p * 4 + 2] <= HB_Now and HB_W[p] >= 550.0 + spare then
+            set RA_WelT[p] = RA_T + 8.0
+            if IssuePointOrder(hall, "earthquake", RA_FX, RA_FY) then
+                if RA_Debug then
+                    call RA_Log(p, "calls the sea giant, " + I2S(hands) + " casters near")
+                endif
+            elseif RA_Debug then
+                call RA_Log(p, "the order to call the sea giant was refused")
+            endif
+        elseif RA_L >= 1 and tier >= 2 and RA_FN >= 6 and HB_WRest[p * 4 + 1] <= HB_Now and HB_W[p] >= 350.0 + spare then
+            // between the two armies: there the enemies face her
+            set x = GetUnitX(RA_FU)
+            set y = GetUnitY(RA_FU)
+            set d = CM_Dist(x, y, RA_FX, RA_FY)
+            if d > 300.0 then
+                set x = x + (RA_FX - x) * 300.0 / d
+                set y = y + (RA_FY - y) * 300.0 / d
+            endif
+            if IsVisibleToPlayer(x, y, me) then
+                set RA_WelT[p] = RA_T + 8.0
+                if IssuePointOrder(hall, "blizzard", x, y) then
+                    if RA_Debug then
+                        call RA_Log(p, "shows the Queen to " + I2S(RA_FN) + " enemies")
+                    endif
+                elseif RA_Debug then
+                    call RA_Log(p, "the order to show the Queen was refused")
+                endif
+            endif
+        elseif HB_WRest[p * 4] <= HB_Now and HB_W[p] >= 230.0 + spare then
+            set RA_WelT[p] = RA_T + 8.0
+            if IssueImmediateOrder(hall, "thunderclap") then
+                if RA_Debug then
+                    call RA_Log(p, "lights the Heart against " + I2S(RA_FN) + " enemies")
+                endif
+            elseif RA_Debug then
+                call RA_Log(p, "the order to light the Heart was refused")
+            endif
+        endif
+    endif
+    set me = null
+    set hall = null
+endfunction
+
+// The Highborne: three Arcanists raise the dome where the army fights, the Sorceresses write their runes, the halls spend the Well
+function RA_HighMagic takes integer p returns nothing
+    local player me = Player(p)
+    local integer arc = GetPlayerTechCount(me, 'RB05', true)
+    local integer rune = GetPlayerTechCount(me, 'RB06', true)
+    local unit u
+    local unit first = null
+    local integer id
+    local integer i
+    local integer looks = 0
+    local integer hands = 0
+    local integer n = 0
+    local real mana
+    call RA_Front(p)
+    call GroupEnumUnitsOfPlayer(RA_G, me, null)
+    loop
+        set u = FirstOfGroup(RA_G)
+        exitwhen u == null
+        call GroupRemoveUnit(RA_G, u)
+        set id = GetUnitTypeId(u)
+        if (id == 'hB05' or id == 'hB06' or id == 'hB16') and GetWidgetLife(u) > 0.405 and not IsUnitHidden(u) then
+            if id == 'hB16' then
+                // the army's commander does not know the giant
+                if RA_FU != null and GetUnitCurrentOrder(u) == 0 then
+                    call IssuePointOrder(u, "attack", GetUnitX(RA_FU), GetUnitY(RA_FU))
+                endif
+            elseif id == 'hB05' and GetUnitCurrentOrder(u) == HB_OrdDome then
+                // the dome comes down when nobody is there to strike at it
+                if BZ_Foes(me, GetUnitX(u), GetUnitY(u), 1300.0) == 0 then
+                    call IssueImmediateOrder(u, "stop")
+                endif
+            elseif CM_Free(u) then
+                if RA_FN > 0 and IsUnitInRangeXY(u, RA_FX, RA_FY, 800.0) then
+                    set hands = hands + 1
+                endif
+                set mana = GetUnitState(u, UNIT_STATE_MANA)
+                if id == 'hB05' then
+                    if arc >= 2 and RA_FN >= 5 and n < 4 and mana >= 40.0 and IsUnitInRangeXY(u, RA_FX, RA_FY, 1000.0) then
+                        if first == null then
+                            set first = u
+                            set RA_Mate[0] = u
+                            set n = 1
+                        elseif IsUnitInRange(u, first, 420.0) then
+                            set RA_Mate[n] = u
+                            set n = n + 1
+                        endif
+                    endif
+                elseif looks < 8 and mana >= 50.0 and RA_T >= LoadReal(RA_HT, GetHandleId(u), 19) then
+                    set looks = looks + 1
+                    call SaveReal(RA_HT, GetHandleId(u), 19, RA_T + 3.0)
+                    call RA_Runes(p, u, mana, rune)
+                endif
+            endif
+        endif
+    endloop
+    if n >= 3 and HB_W[p] >= 120.0 then
+        // no second dome beside one that stands
+        set i = 0
+        loop
+            exitwhen i >= HB_DoN
+            if HB_DoP[i] == p and IsUnitInRangeXY(first, HB_DoX[i], HB_DoY[i], 900.0) then
+                set n = 0
+            endif
+            set i = i + 1
+        endloop
+        if n >= 3 and RA_Debug then
+            call RA_Log(p, I2S(n) + " Arcanists raise a dome")
+        endif
+        // (they cannot hold a chain as well)
+        set hands = hands - n
+        loop
+            exitwhen n <= 0
+            set n = n - 1
+            call IssueImmediateOrder(RA_Mate[n], "tranquility")
+        endloop
+    endif
+    if RA_FN >= 5 and RA_T >= RA_WelT[p] and HB_HaN[p] > 0 then
+        call RA_Treasures(p, hands)
+    endif
+    set me = null
+    set u = null
+    set first = null
+endfunction
+
 function RA_Turn takes nothing returns nothing
     local integer p = RA_P
     local integer i = 0
@@ -3276,9 +4013,6 @@ endfunction
 
 function RA_Fight takes nothing returns nothing
     set RA_Beat[RA_P] = ModuloInteger(RA_Beat[RA_P] + 1, 6)
-    if RA_L >= 1 and RA_Race[RA_P] == 1 and ModuloInteger(RA_Beat[RA_P], 3) == 0 then
-        call RA_Rifts(RA_P)
-    endif
     set RA_Step = 8
     if RA_Race[RA_P] == 3 then
         call RA_NagaMagic(RA_P)
@@ -3286,8 +4020,19 @@ function RA_Fight takes nothing returns nothing
         call RA_NerubMagic(RA_P)
     elseif RA_Race[RA_P] == 5 then
         call RA_ElfMagic(RA_P)
-    elseif ModuloInteger(RA_Beat[RA_P], 2) == 1 then
-        call RA_Spells(RA_P)
+    else
+        call RA_HeroWork(RA_P)
+        if RA_Race[RA_P] == 1 then
+            call RA_VoidMagic(RA_P)
+            if RA_L >= 1 and ModuloInteger(RA_Beat[RA_P], 3) == 0 then
+                call RA_Rifts(RA_P)
+            endif
+        else
+            call RA_HighMagic(RA_P)
+        endif
+        if ModuloInteger(RA_Beat[RA_P], 2) == 1 then
+            call RA_Spells(RA_P)
+        endif
     endif
     set RA_Step = 9
 endfunction

@@ -39,7 +39,7 @@ def inject(j, debug=True):
         return sub1(j, '    call ExecuteFunc("VD_Init")', '    call ExecuteFunc("VD_Init")' + nl + '    call ExecuteFunc("VD_DebugInit")')
     rd = lambda n: open(os.path.join(HERE, n), encoding='utf-8').read().replace('\r\n', '\n')
     glob = rd('vd_globals.j')
-    code = rd('vd_code.j') + ('\n' + rd('vd_debug.j') if debug else '')
+    code = vd_data.code(rd('vd_code.j')) + ('\n' + rd('vd_debug.j') if debug else '')
     g = re.search(r'^globals[ \t]*\r?\n', j, re.M)
     j = j[:g.end()] + nl.join('    ' + x if x.strip() else x for x in glob.strip('\n').split('\n')) + nl + j[g.end():]
     i = j.index('function main takes nothing returns nothing')
