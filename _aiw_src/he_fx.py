@@ -6,12 +6,11 @@ Pictures: Trim (gold and crystal) is the sheet of the buildings (rf_spire); SunR
 once = a single 'Birth'; what stays has Birth, Stand and Death. effect(key) -> (model, {path: BLP bytes})."""
 import math
 import random
-import struct
 
 import forge as F
 import kitbash as KB
 import ng_fx as X
-import rf_house as RH
+import rf_mason as MA
 import rf_spire as E
 import vd_assets as VA
 import vd_kit as VK
@@ -19,6 +18,7 @@ from nb_fx import shard_geo
 from ng_fx import HIT, mist, seqs, spray, trail
 
 DIR, UP = E.DIR, (0.0, 0.0, 1.0)
+ALONG_X = ((0, 0, 1), (0, 1, 0), (-1, 0, 0))                    # what stood upright lies along x
 add, polar = VK.add, VK.polar
 SUN = ((1.0, .96, .70), (1.0, .74, .26), (.85, .28, .04))
 FIRE = ((1.0, .80, .40), (1.0, .50, .12), (.60, .10, .02))
@@ -336,10 +336,10 @@ class Fx(X.Fx):
 
     def hoop(self, c, r, thick, wide, W, n=28, turn=None):
         """a ring of gold"""
-        E.hoop(_Gold(self), W, c, r, thick, wide, n, turn)
+        MA.hoop(_Gold(self), W, c, r, thick, wide, n, turn)
 
     def lathe(self, W, rows, bands, n=12, c=(0, 0, 0), phase=0.0, how=None):
-        E.lathe(_Gold(self), W, rows, bands, n, c, phase, how)
+        MA.lathe(_Gold(self), W, rows, bands, n, c, phase, how)
 
     def ball(self, mat, c, r, W, n=14, m=9, tall=1.0, u=3.0, v=1.5):
         rows, uv = [], []
@@ -378,7 +378,8 @@ class Fx(X.Fx):
 
 
 class _Gold(object):
-    """the makers of rf_spire (hoop, lathe) put what they make into an effect"""
+    """the makers of rf_mason (hoop, lathe) put what they make into an effect"""
+    tiles, sheet = {}, staticmethod(E.sheet)
 
     def __init__(self, k):
         self.k = k
@@ -423,7 +424,7 @@ def sunshot():
 
 def _shaft(k, W, back, front, r, tip, band='gold'):
     """an arrow along x: shaft, head, ring"""
-    k.lathe(W, [(r * .8, back), (r, back + 3), (r, front - 1), (r * 2.0, front), (r * 1.4, front + 2)], ['gold', 'gold', 'gold', 'gold'], 6, how=E.turned(E.ALONG_X))
+    k.lathe(W, [(r * .8, back), (r, back + 3), (r, front - 1), (r * 2.0, front), (r * 1.4, front + 2)], ['gold', 'gold', 'gold', 'gold'], 6, how=MA.turned(ALONG_X))
     top, high, _ = E.sheet().rows['crystal']
     rows, uvs = [], []
     for i in range(5):                                          # the head: four edges
@@ -471,8 +472,8 @@ def bolt():
     s = k.limb('Turn', k.life.turning(900, 1, (1, 0, 0)), on=k.core)
     W = {s: 1.0}
     _shaft(k, W, -44, 20, 2.3, 30)
-    k.lathe(W, [(2.4, -20), (4.6, -18), (4.6, -13), (2.4, -11)], ['gold', 'gold', 'gold'], 8, how=E.turned(E.ALONG_X))
-    k.lathe(W, [(2.4, 6), (4.6, 8), (4.6, 12), (2.4, 14)], ['gold', 'gold', 'gold'], 8, how=E.turned(E.ALONG_X))
+    k.lathe(W, [(2.4, -20), (4.6, -18), (4.6, -13), (2.4, -11)], ['gold', 'gold', 'gold'], 8, how=MA.turned(ALONG_X))
+    k.lathe(W, [(2.4, 6), (4.6, 8), (4.6, 12), (2.4, 14)], ['gold', 'gold', 'gold'], 8, how=MA.turned(ALONG_X))
     top, high, _ = E.sheet().rows['gold']
     for i in range(4):
         o = (0, math.cos(math.pi / 2 * i), math.sin(math.pi / 2 * i))

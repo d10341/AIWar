@@ -7,8 +7,10 @@ arcades, windows, tiles of the player's colour ...), a wall of cut stone and a f
   charts(geo)                                         its smooth faces: runs of triangles without a sharp edge between them
   dressed(geo, look, sheets, dense=3.2)               {picture: geo}: every chart unrolled onto the band look(chart) names
 
-A look gives (band, how): how 'fit' lays the band once over the height of the chart, 'even' keeps the size of its pattern.
-A chart knows .up (how much it faces up), .tall, .wide, .area, .low, .high, .at (its middle), .round (axis, radius) or None."""
+A look gives (band, how): how 'fit' lays the band once over the height of the chart, 'even' keeps the size of its pattern. For
+a tile how may be a number of rows: one row of that many in the picture lies over the height of the chart.
+A chart knows .up (how much it faces up), .tall, .wide, .area, .low, .high, .at (its middle), .round (axis, radius) or None,
+.thin: how wide it is on the average, whatever way it runs, .band: 0 .. 1, how much it is a band of even height."""
 import math
 
 import kitbash as KB
@@ -174,6 +176,14 @@ def charts(g, crease=34.0, least=0.0):
         c.wide = max(c.box[0][1] - c.box[0][0], c.box[1][1] - c.box[1][0])
         c.at = tuple(sum(b) / 2 for b in c.box)
         c.round = _axis(c)
+        rim = {}
+        for i in q:
+            t = [pid[j] for j in T[i]]
+            for a, b, j, k in ((t[0], t[1], 0, 1), (t[1], t[2], 1, 2), (t[2], t[0], 2, 0)):
+                e = (min(a, b), max(a, b))
+                rim[e] = None if e in rim else math.dist(g.P[T[i][j]], g.P[T[i][k]])
+        c.thin = 2 * c.area / max(1e-3, sum(v for v in rim.values() if v))
+        c.band = min(1.0, c.thin / max(c.tall, 1e-3))
         out.append(c)
     out.sort(key=lambda c: -c.area)
     return out
@@ -281,7 +291,8 @@ def _round(c):
 
 
 def dressed(g, look, sheet, tiles=None, dense=3.2, crease=34.0):
-    """{picture name: mesh}: 'trim' for the bands, or a name of tiles {name: units of the model one repeat covers}"""
+    """{picture name: mesh}: 'trim' for the bands, or a name of tiles {name: units of the model one repeat covers, None for a
+    picture that lies once over the whole face}"""
     tiles, out = tiles or {}, {}
     for c in charts(g, crease):
         got = look(c)
@@ -289,7 +300,13 @@ def dressed(g, look, sheet, tiles=None, dense=3.2, crease=34.0):
             continue
         band, how = got if isinstance(got, tuple) else (got, 'even')
         whole = c.round and c.round[3] > .9 and abs(c.up) < .93
-        if band in tiles:
+        if band in tiles and tiles[band] is None:
+            q = _roll(c)
+            box = [(min(v[k] for v in q.values()), max(v[k] for v in q.values())) for k in (0, 1)]
+            uv = {k: tuple((v[i] - box[i][0]) / max(1e-3, box[i][1] - box[i][0]) for i in (0, 1)) for k, v in q.items()}
+            uv = {k: (.004 + .992 * a, .996 - .992 * b) for k, (a, b) in uv.items()}
+            name = band
+        elif band in tiles:
             q, s = _roll(c), 1.0 / tiles[band]
             if whole and abs(c.up) < .8:                        # closes round the tower
                 q = _round(c)
@@ -297,6 +314,9 @@ def dressed(g, look, sheet, tiles=None, dense=3.2, crease=34.0):
                 uv = {k: (a * n, -b * s) for k, (a, b) in q.items()}
             else:
                 uv = {k: (a * s, -b * s) for k, (a, b) in q.items()}
+            if isinstance(how, int):
+                lo, hi = min(b for _, b in q.values()), max(b for _, b in q.values())
+                uv = {k: (uv[k][0], (hi - b) / max(1e-3, hi - lo) / how) for k, (a, b) in q.items()}
             name = band
         else:
             top, h, n = sheet.rows[band]

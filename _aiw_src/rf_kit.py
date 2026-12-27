@@ -393,6 +393,123 @@ def opaque(hd, part):
     return bad < .004 * n
 
 
+def hollow(g, holes):
+    """how much of a mesh lies on holes (L: 0 where there is nothing) of its picture, by its surface"""
+    if holes.getextrema()[0] > 110:
+        return 0.0
+    px, (w, h), bad, n = holes.load(), holes.size, 0.0, 1e-9
+    for t in g.T:
+        a, b, c = [g.P[i] for i in t]
+        s = math.sqrt(sum(x * x for x in KB.cross([y - x for x, y in zip(a, b)], [y - x for x, y in zip(a, c)])))
+        n += s * 4
+        for q in ((1 / 3., 1 / 3., 1 / 3.), (.8, .1, .1), (.1, .8, .1), (.1, .1, .8)):
+            u, v = [sum(k * g.UV[i][c] for k, i in zip(q, t)) for c in (0, 1)]
+            bad += s * (px[int((u % 1.0) * w) % w, int((v % 1.0) * h) % h] < 110)
+    return bad / n
+
+
+def carved(g, holes, step=3.2, level=112):
+    """a mesh without what the holes of its picture (L: 0 where there is nothing) leave out: cut along their rim. A picture whose
+    alpha lets the player's colour through can not be cut out as well"""
+    Image, _, F = _pil()
+    im = holes.convert('L')
+    if max(im.size) > 1024:
+        im = im.resize([max(1, c * 1024 // max(im.size)) for c in im.size], Image.BOX)
+    im = im.filter(F.GaussianBlur(1.3))
+    W, H = im.size
+    px = im.load()
+
+    def at(u, v):
+        x, y = (u % 1.0) * W - .5, (v % 1.0) * H - .5
+        i, j = math.floor(x), math.floor(y)
+        x, y = x - i, y - j
+        p = [px[(i + a) % W, (j + c) % H] for c in (0, 1) for a in (0, 1)]
+        return (p[0] * (1 - x) + p[1] * x) * (1 - y) + (p[2] * (1 - x) + p[3] * x) * y
+    q = KB.Geo()
+    q.P, q.N, q.UV, q.W = list(g.P), list(g.N), list(g.UV), list(g.W)
+    n = 5
+    spots = [(i / float(n), j / float(n)) for i in range(n + 1) for j in range(n + 1 - i)]
+
+    def torn(t):
+        """-1: all of it hole, 1: all of it there, 0: some of it"""
+        a, b, c = [q.UV[i] for i in t]
+        there = [at(*[a[k] + (b[k] - a[k]) * x + (c[k] - a[k]) * y for k in (0, 1)]) >= level for x, y in spots]
+        return 1 if all(there) else 0 if any(there) else -1
+    key = lambda i: tuple(round(c * 100) for c in q.P[i])
+    side = lambda i, j: tuple(sorted((key(i), key(j))))
+    made = {}
+
+    def between(i, j, f):
+        """the point at f of the way from i to j"""
+        if (j, i) in made and abs(made[j, i][1] - (1 - f)) < 1e-6:
+            return made[j, i][0]
+        if (i, j) not in made or abs(made[i, j][1] - f) > 1e-6:
+            mix = lambda A: tuple(x + (y - x) * f for x, y in zip(A[i], A[j]))
+            w = {b: s * (1 - f) for b, s in q.W[i].items()}
+            for b, s in q.W[j].items():
+                w[b] = w.get(b, 0) + s * f
+            made[i, j] = (len(q.P), f)
+            q.P.append(mix(q.P)), q.N.append(KB.unit(mix(q.N))), q.UV.append(mix(q.UV)), q.W.append({b: s for b, s in w.items() if s > .01})
+        return made[i, j][0]
+    T = [(tuple(t), torn(t)) for t in g.T]
+    for _ in range(7):                                          # every side near a rim halved until it is short: the same for both its triangles
+        cut = {side(t[a], t[b]) for t, how in T if how == 0 for a, b in ((0, 1), (1, 2), (2, 0)) if math.dist(q.P[t[a]], q.P[t[b]]) > step}
+        if not cut:
+            break
+        out = []
+        for t, how in T:
+            m = [between(*sorted((t[a], t[b])), .5) if side(t[a], t[b]) in cut else None for a, b in ((0, 1), (1, 2), (2, 0))]
+            k = sum(x is not None for x in m)
+            if not k:
+                out.append((t, how))
+                continue
+            if k == 3:
+                new = [(t[0], m[0], m[2]), (m[0], t[1], m[1]), (m[2], m[1], t[2]), (m[0], m[1], m[2])]
+            else:
+                while m[0] is None or k == 2 and m[2] is not None:  # turned until the halved sides are the first ones
+                    t, m = t[1:] + t[:1], m[1:] + m[:1]
+                new = [(t[0], m[0], t[2]), (m[0], t[1], t[2])] if k == 1 else [(t[0], m[0], t[2]), (m[0], m[1], t[2]), (m[0], t[1], m[1])]
+            out += [(x, how or torn(x)) for x in new]
+        T = out
+    val, T_ = {}, []
+    f = lambda i: val[i] if i in val else val.setdefault(i, at(*q.UV[i]) - level)
+    for t, how in T:
+        if how:
+            if how > 0:
+                T_.append(t)
+            continue
+        v = [f(i) >= 0 for i in t]
+        if sum(v) in (0, 3):
+            if v[0]:
+                T_.append(t)
+            continue
+        while v[0] == v[1] or v[0] == v[2]:                     # the odd corner first
+            t, v = t[1:] + t[:1], v[1:] + v[:1]
+        x, y = [between(min(t[0], j), max(t[0], j), (lambda i, k: f(i) / (f(i) - f(k)))(min(t[0], j), max(t[0], j))) for j in t[1:]]
+        T_ += [(t[0], x, y)] if v[0] else [(x, t[1], t[2]), (x, t[2], y)]
+    q.T = [t for t in T_ if len(set(t)) == 3]
+    for k in ('lod', 'mat', 'geoa'):
+        if hasattr(g, k):
+            setattr(q, k, getattr(g, k))
+    return KB.tidy(q)
+
+
+def healed(im, g, holes):
+    """the picture im with the colours of the rim spread over the holes that g has there, for a mesh cut along them"""
+    Image, Ch, F = _pil()
+    from PIL import ImageDraw
+    W, H = im.size
+    m = Image.new('L', im.size, 0)
+    d = ImageDraw.Draw(m)
+    for t in g.T:
+        a = [g.UV[i] for i in t]
+        x, y = [math.floor(sum(c[k] for c in a) / 3.0) for k in (0, 1)]
+        d.polygon([((u - x) * W, (v - y) * H) for u, v in a], fill=255, outline=255)
+    gone = holes.convert('L').resize(im.size, Image.BOX).point([255 if i < 200 else 0 for i in range(256)]).filter(F.MaxFilter(3))
+    m = Ch.multiply(m.filter(F.MaxFilter(5)), gone)
+    return TA.bleed(im, Ch.invert(m))
+
+
 def crisp(rgb, size, amount):
     """local contrast of a colour map that has no normal map to give it relief: three sizes of detail"""
     Image, _, F = _pil()
@@ -405,9 +522,12 @@ def crisp(rgb, size, amount):
 
 
 def paint(hd, part, cap=512, change=None, detail=.34, shade=.62, gain=1.0, colour=1.08, metal=.32, team=1.0, glow=1.0, maps=None, contrast=1.0,
-          size=None, plain=None, sharp=.8, his=None):
+          size=None, plain=None, sharp=.8, his=None, gloss=None, marks=None):
     """the picture of a part: (RGBA picture, does its alpha let the player's colour through).
-    change(picture) -> picture: recolours the colour map first; his(picture) -> grey picture: where the player's colour goes besides; maps: other file names or pictures for some of the maps"""
+    change(picture) -> picture: recolours the colour map first; his(picture) -> grey picture: where the player's colour goes besides; maps: other file names or pictures for some of the maps
+    gloss: the player's colour gets the light and shade of the picture as it is there (its middle shows the colour itself), what is
+    brighter shines white by this share; None: only what is darker than the picture's light shows. marks: a picture (F, about 1)
+    the light of that colour is multiplied with"""
     Image, Ch, _ = _pil()
     names = dict(part.maps, **(maps or {}))
     get = lambda k: (names[k] if hasattr(names.get(k), 'size') else hd.find(names[k])) if names.get(k) else None
@@ -453,8 +573,23 @@ def paint(hd, part, cap=512, change=None, detail=.34, shade=.62, gain=1.0, colou
         # shown = colour * (1 - mask) + mask * light * player, as (colour', alpha) over the player's colour
         w = TA.calc(lambda a: a['m'] / 255.0 * team, m=mask)
         light = TA.calc(lambda a: a['min'](a['max'](a['g'] / 255.0 * 1.25, 0.0), 1.0), g=grey(rgb))
-        al = TA.calc(lambda a: a['max'](1.0 - a['w'] * a['l'], .004), w=w, l=light)
-        rgb = [TA.calc(lambda a: a['x'] * (1.0 - a['w']) / a['a'], x=c, w=w, a=al) for c in rgb]
+        shine = Image.new('F', size, 0.0)
+        if gloss is not None:
+            g, sure = TA.to_l(grey(rgb)), TA.to_l(mask).point([255 if i > 150 else 0 for i in range(256)])
+            hist, n_ = g.histogram(sure), 0
+            mid, half = 128, sum(hist) * .56
+            for i, k in enumerate(hist):
+                n_ += k
+                if n_ > half:
+                    mid = max(24, i)
+                    break
+            l = TA.calc(lambda a: a['g'] / a['mid'] * .98, g=g.convert('F'), mid=Image.new('F', size, float(mid)))
+            if marks is not None:
+                l = TA.calc(lambda a: a['l'] * a['m'], l=l, m=marks)
+            light = TA.calc(lambda a: a['min'](a['max'](a['l'], .10), 1.0), l=l)
+            shine = TA.calc(lambda a: a['min'](a['max']((a['l'] - 1.0) * a['k'], 0.0), .45), l=l, k=Image.new('F', size, float(gloss)))
+        al = TA.calc(lambda a: a['max'](1.0 - a['w'] * a['l'] * (1.0 - a['s']), .004), w=w, l=light, s=shine)
+        rgb = [TA.calc(lambda a: (a['x'] * (1.0 - a['w']) + a['w'] * a['s'] * 245.0) / a['a'], x=c, w=w, a=al, s=shine) for c in rgb]
         alpha = TA.to_l(TA.calc(lambda a: a['x'] * 255.0, x=al))
         through = True
     out = Image.merge('RGBA', [TA.to_l(c) for c in rgb] + [alpha])
@@ -825,17 +960,69 @@ def rim_of(g, W=None):
     return sorted(lines, key=size, reverse=True)
 
 
+def near(point, r, k=6.0):
+    """care= of rf_lod.lighter: k times the care within r of a point (a face), going down to 1 at twice that"""
+    share = lambda p: max(0.0, min(1.0, 2.0 - math.dist(p, point) / r))
+    care = lambda p: 1.0 + (k - 1.0) * share(p)
+    care.share = share
+    return care
+
+
+def single(g):
+    """g without the triangles that lie on the same three places as an earlier one and look the same way: files with several
+    dresses for one body have them all in one place"""
+    seen, T = set(), []
+    for t in g.T:
+        q = [tuple(round(c * 50) for c in g.P[i]) for i in t]
+        r = q.index(min(q))
+        k = tuple(q[r:] + q[:r])
+        if len(set(q)) == 3 and k not in seen:
+            seen.add(k)
+            T.append(t)
+    if len(T) == len(g.T):
+        return g
+    h = g.copy()
+    h.T = T
+    return KB.tidy(h)
+
+
+def repeating(base, own, least=.002):
+    """sets the wrap flags of a kitbash.Base's own pictures: 1 where a mesh runs over the left or right edge of its picture, 2 over
+    the upper or lower one. Without them the game smears the last line of points over all that lies outside (a wall of tiles
+    shows one tile, a mirrored arm one streak); the Reforged files say it in flags of their own, which nobody reads here"""
+    for g in base.parts:
+        us, vs = [u for u, _ in g.UV], [v for _, v in g.UV]
+        need = (1 if min(us) < -least or max(us) > 1 + least else 0) | (2 if min(vs) < -least or max(vs) > 1 + least else 0)
+        if not need:
+            continue
+        rec = base.mats[g.mat]
+        n, q = struct.unpack_from('<I', rec, 16)[0], 20
+        for _ in range(n):
+            size, _, _, t = struct.unpack_from('<4I', rec, q)
+            if base.tex[t][1] in own:
+                base.wrap[t] = base.wrap.get(t, 0) | need
+            q += size
+
+
 # --------------------------------------------------------------------------- building
 class Body(object):
     """a classic model on the skeleton of `hd` (or on other version 800 bytes)"""
 
     def __init__(self, hd, folder, name, base=None, share=1):
         self.hd, self.k, self.share = hd, KB.Base(base or hd.base), share
-        self.folder, self.name, self.own, self.mats, self.pics, self.solid, self.after = folder, name, {}, {}, {}, set(), []
+        self.folder, self.name, self.own, self.mats, self.pics, self.after = folder, name, {}, {}, {}, []
+        self.sky, self.care = None, None                        # sky: options of skylight(), which finish() calls; care: see rf_lod
+
+    def path(self, tag):
+        return '%s%s_%s.blp' % (self.folder, self.name, tag)
+
+    def holed(self, tag):
+        """is the picture `tag` drawn cut out? Not one whose alpha shows the player's colour, nor one without any"""
+        return not self.pics[tag][1] and self.own[self.path(tag)].getchannel('A').getextrema()[0] < 128
 
     def picture(self, tag, im):
         """an own picture of the model; returns its number"""
-        path = '%s%s_%s.blp' % (self.folder, self.name, tag)
+        path = self.path(tag)
         assert path not in self.own or self.own[path] is im, path
         assert all(x & (x - 1) == 0 for x in im.size), (path, im.size)      # the game takes only powers of two
         self.own[path] = im
@@ -852,22 +1039,30 @@ class Body(object):
             self.mats[key] = self.k.material(*lays)
         return self.mats[key]
 
-    def wear(self, part, tag, picture=None, geo=None, flags=None, filter_=None, tris=None, **kw):
+    def wear(self, part, tag, picture=None, geo=None, flags=None, filter_=None, tris=None, cut=False, **kw):
         """a part of the model under the picture `tag`: painted from its own maps, unless given (picture, through); tris: about how
-        many triangles it may keep, a share of them if below 1 (default: Body.share)"""
+        many triangles it may keep, a share of them if below 1 (default: Body.share); cut: fins and spines whose ragged rim is cut
+        into the picture: into the mesh with it, for the player's colour takes the alpha (the hem of a cloak looks better whole)"""
         p = part if isinstance(part, Part) else self.hd.part(part)
         g = geo or p.geo
         tris = tris or self.share
-        if tris < 1 or tris > 1 and tris < len(g.T):
-            import rf_lod
-            g = rf_lod.lighter(g, int(tris if tris > 1 else max(120, len(g.T) * tris)))
         hd = kw.pop('hd', self.hd)
         f = p.filter if filter_ is None else filter_
-        if f == 1 and tag in self.solid or f == 1 and tag not in self.pics and not picture and opaque(hd, p):
+        holes = cut and hd.find(p.maps['diffuse']).convert('RGBA').getchannel('A')
+        if f == 1 and tag not in self.pics and not picture and opaque(hd, p):
             f = 0                                               # cut out by nothing: drawn plain, which can show the player's colour
         if tag not in self.pics:
             im, through = picture or paint(hd, p, plain=f == 0, **kw)
             self.pics[tag] = (self.picture(tag, im), through)
+        most = int(tris if tris > 1 else max(120, len(g.T) * tris))
+        if holes and not self.holed(tag) and hollow(g, holes) > .004:
+            n, path = len(g.T), self.path(tag)
+            self.own[path] = healed(self.own[path], g, holes)
+            g = carved(g, holes)
+            most = min(int(most * 1.5) + 100, most + (len(g.T) - n) // 3) if len(g.T) > n else most
+        if most < len(g.T):
+            import rf_lod
+            g = rf_lod.lighter(g, most, care=self.care)
         self.k.add(g, self.material(tag, None, False, f, p.flags & (TWO_SIDED | 1) if flags is None else flags), getattr(g, 'geoa', None))
         return g
 
@@ -916,9 +1111,26 @@ class Body(object):
         g.W, g.lod, g.mat = [{bone: 1.0}] * 4, 0, 0
         self.k.add(g, self.k.material((3, 1, self.k.texture('', 2))))
 
+    def skylight(self, amount=.62, up=.10, ground=0.0, n=40, size=150, open_=.80, less=None, **_):
+        """the shade the parts of the body throw on each other laid into its pictures (rf_shade); less: {tag: amount} for some"""
+        import rf_shade
+        tags, eyes, parts = {m: k[0] for k, m in self.mats.items()}, set(getattr(self, 'eyes', ())), self.k.parts
+        fil = {m: k[1] for k, m in self.mats.items()}
+        blind = [i for i, g in enumerate(parts) if g.mat not in tags or g.geoa in eyes or fil[g.mat] > 1]
+        light = rf_shade.sky(parts, blind, n, size, ground)
+        for tag, (t, through) in self.pics.items():
+            mine = [i for i, g in enumerate(parts) if tags.get(g.mat) == tag]
+            path = self.k.tex[t][1]
+            k = (less or {}).get(tag, amount)
+            if mine and k and path in self.own:
+                self.own[path] = rf_shade.into(self.own[path], [parts[i] for i in mine], [light[i] for i in mine], through, k, up, open_, self.care and self.care.share)
+
     def finish(self, decay=('Decay Flesh', 'Decay Bone'), slots=6, info=None):
         """(model bytes, {path: BLP bytes})"""
-        d = M.retime(self.k.write(slots, info), decay)
+        if self.sky is not None:
+            self.skylight(**self.sky)
+        repeating(self.k, self.own)
+        d = M.retime(fallen(self.k.write(slots, info)), decay)
         for step in self.after:
             d = step(d)
         first = next(iter(self.own))
@@ -958,6 +1170,48 @@ def without(data, drop):
             body = nb
         out += M._chunk(tag, body)
     return out
+
+
+def fallen(data, much=.05):
+    """a version 800 model whose corpse lies the way it fell. Two faults of the map's files: the last frame of Death can hold the
+    first pose of the sequence behind it (the dead Engineer stood up again), and a Decay can begin in a pose of its own (the
+    Webspinner's had none for most bones). The first ends one key earlier, the second goes: mdxdown.retime adds one that holds"""
+    seqs = sequences(data)
+    low = [n.lower() for n, _, _ in seqs]
+    death = [i for i, n in enumerate(low) if n.startswith('death') and 'swim' not in n and 'alternate' not in n]
+    if not death:
+        return data
+    m, k = KB.load(data), death[0]
+    name, s, e = seqs[k]
+    some = [(p, w) for g in m.geos for p, w in list(zip(g.P, g.W))[::max(1, len(g.P) // 40)]]
+
+    def at(seq, t):
+        a, b = next(q for q in seqs if q[0] == seq)[1:]
+        m.seqs = [(seq, a, b)]
+        B, out = KB.pose(m, seq, (t - a) / float(b - a)), []
+        for p, w in some:
+            q = [(KB.apply(B[i], p), c) for i, c in w.items() if i in B]
+            n = sum(c for _, c in q) or 1.0
+            out.append([sum(x[j] * c for x, c in q) / n for j in range(3)] if q else p)
+        return out
+    far = lambda a, b: sum(math.dist(p, q) for p, q in zip(a, b)) / len(a)
+    up = [p for p, _ in some]
+    high = max(max(p[j] for p in up) - min(p[j] for p in up) for j in range(3))
+    end = at(name, e)
+    if e - s > 200 and far(end, at(name, e - 34)) > max(much * high, 4 * far(at(name, e - 34), at(name, e - 68))):
+        e = max(t[0] for n in m.nodes.values() for tr in n['tracks'].values() if tr[0] < 0 for t in tr[2] if s <= t[0] < e)
+        end = at(name, e)
+        out = b'MDLX'
+        for tag, body in M._chunks(data):
+            if tag == b'SEQS':
+                body = body[:132 * k + 84] + struct.pack('<I', e) + body[132 * k + 88:]
+            out += M._chunk(tag, body)
+        data = out
+    decay = [i for i, n in enumerate(low) if n.startswith('decay') and 'swim' not in n and 'alternate' not in n]
+    if decay and far(end, at(seqs[decay[0]][0], seqs[decay[0]][1])) > much * high:
+        gone = {seqs[i][0] for i in decay}
+        data = without(data, lambda n: n in gone)
+    return data
 
 
 def pruned(data, attach=None, move=None):

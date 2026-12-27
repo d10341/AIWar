@@ -2,6 +2,115 @@
 
 ## 2026-12-26
 
+### Nerubian và High Elf: sửa lỗi texture của unit, làm lại toàn bộ nhà
+
+Sau lần thử đầu trong game: hai tộc vào đúng, nhưng texture unit lỗi nhiều sau khi chuyển đổi, nhà hiển thị sai. Phần lớn lỗi nằm ở bước đổi model Reforged sang dạng bản 1.31, nên đã sửa ở đó rồi dựng lại hình của cả hai tộc.
+
+#### Lỗi đã sửa
+
+| Thấy trong game | Nguyên nhân |
+|---|---|
+| Texture bị kéo thành vệt trên thân, tường, mái | Ảnh gốc lặp lại nhiều lần, bản chuyển bỏ mất dấu "lặp" |
+| Áo choàng, cánh, mạng tơ nhìn từ một phía thì biến mất | Phần hai mặt ghép chung với phần một mặt thì thành một mặt |
+| Brood Tender dày cộm, các lớp nhấp nháy đè nhau | File gốc chứa nhiều phiên bản chồng lên nhau, trước đây hiện cả |
+| Màu phe là một mảng phẳng | Mất hết sáng tối; giờ màu phe vẫn thấy nếp vải, vân vảy, gân cánh |
+| Viền hoa văn trên giáp và vải bị răng cưa | Vẽ lại mịn theo hình khối |
+| Mảng đen loang trên váy của Arcane Adept, Spellbreaker | Nếp gấp trong ảnh gốc gần như đen tuyền; giờ là vải trong bóng râm |
+| Chết rồi lại đứng dậy (Sunstone Engineer), xác bị vặn (Webspinner) | Khung hình cuối của cảnh chết lẫn sang cảnh sau |
+| Nerubian Warrior và Jormungar loang màu xanh lá, cam chói | Màu gốc trong file quá gắt; giờ là đồng cũ, vảy xanh đá, sừng nâu |
+| Gai lưng Jormungar là những tấm đặc góc cạnh | Phần ảnh khoét rỗng hiện thành đặc; giờ cắt thành gai thật |
+
+#### Unit và tướng
+
+- Cả 35 unit và tướng của hai tộc được chuyển lại từ model gốc, giữ nguyên model người chơi đã chọn. High Elf thêm khoảng một phần ba số tam giác, Nerubian thêm một phần sáu.
+- Chỗ khuất (dưới cằm, trong áo choàng, giữa các chân nhện) giờ tối hơn chỗ thoáng, nên hình có khối thay vì sáng đều.
+- Tên bắn và phép của tháp xuất phát đúng đỉnh tháp mới.
+
+#### Nhà Nerubian
+
+Đá xanh đen xếp khối nặng, đai đồng cũ có hàng nhện, cửa sổ hẹp và chữ rune phát sáng, mái là mai bọ màu phe; tơ, trứng và nấm bám khắp nơi.
+
+| Nhà | Giờ trông thế nào |
+|---|---|
+| Spider Nest, Spider Hold, Throne of the Spider King | Kim tự tháp bậc, mỗi cấp xây thêm tầng lên trên cấp trước |
+| Altar of Azjol | Nữ hoàng Azjol đứng giữa các càng của con thú từng chở bà |
+| Warrior Chambers | Tháp mang ổ trứng, bốn trụ đá giữ bằng xích, mạng giăng dưới chân |
+| Webbed Mausoleum | Mái vòm như lưng bọ, xác bọc trong tơ quanh tường |
+| Hall of Seers | Sân tròn của các thầy đọc tơ: bọ đồng trên trụ, quyển sách mở, gương giữa cặp sừng |
+| Vault of Relics | Hầm dưới mai lớn, một con bọ đồng gác trên nóc, của cải bày ở bậc thềm |
+| Deep Tunnel | Kim tự tháp nhỏ trên miệng hầm, sừng bốn góc treo kén tơ |
+| Beast Warren | Hố nuôi thú nằm trong bộ xương sườn của một con đã chết |
+| Webbed Gold Mine | Đồi vàng phủ mạng, sáu trụ nối xích tới tinh thể phía trên |
+| Silk Works | Khung dệt giữa hai cặp sừng, guồng tơ, kén, súc vải màu phe |
+| Egg Sac, Trapdoor Spider | Trứng vỏ lốm đốm có mạng giữ; con nhện chờ trong mạng |
+
+#### Nhà High Elf
+
+Tường đá ngà, đai vàng hoa văn vòng cung đan nhau, cửa sổ nhọn kính xanh, mái ngói màu phe, cây lá vàng của Quel'Thalas.
+
+| Nhà | Giờ trông thế nào |
+|---|---|
+| Hall, Keep, Palace of the Sun | Ba hình khác nhau: sảnh vòm trong vườn cây lá vàng; pháo đài trên nền cao, có chòi vàng và tinh thể; cung điện có tường thành, tháp chính đội cánh phượng vàng |
+| Golden Vineyard | Nhà tròn mái ngói của người làm rượu, luống nho hai bên lối đá, thùng rượu và cây lá vàng sau nhà |
+| Altar of Dawn | Bậc thềm dẫn lên tượng đá đứng dưới vòng mặt trời vàng |
+| Sunguard Garrison | Đồn mái vòm với hai tháp canh, giá vũ khí, cờ treo quanh tường |
+| Goldenwood Mill | Mái dài che cưa, lò sấy và những súc gỗ vàng |
+| Sunsteel Forge | Xưởng mái vòm, bể thép nóng, đe và giá đồ nghề |
+| Arcane Atelier | Điện vòm giữa bốn tháp nhọn, cầu thang lớn |
+| Sanctum of the Sun | Sân tròn khảm hình mặt trời, một tinh thể lớn và bốn viên nhỏ lơ lửng |
+| Hawk Spire | Tháp trên mỏm đá, tổ chim giữa hai cánh vàng |
+| Botanist's Garden | Cây cổ thụ lá vàng giữa vòng cột đá nối bằng đai vàng, cây cỏ bám quanh nền đá |
+| Guard Spire, Sky Fury Spire, Sun Fury Tower, Magic Barricade | Tháp có đèn canh; tháp có tinh thể lơ lửng; tháp hội tụ nắng; bốn trụ nối nhau bằng màn sáng |
+
+- Tổng số tam giác của nhà: High Elf gần gấp đôi, Nerubian thêm 30%.
+- Nhà có bóng ở góc tường, dưới mái, trong cổng; trước đây mọi mặt sáng như nhau.
+- Mọi biểu tượng nhà trên nút được chụp lại từ model mới. Các phép có tơ, trứng, đất đá dùng cùng texture với nhà.
+
+#### Naga
+
+- Bụng Couatl và thú cưỡi của Waverider hết bị kéo vệt.
+- Vây của Naj'entus, Coral Gardener, Mur'gul Slave và Mur'gul Reaver hết viền trắng.
+
+#### Dung lượng
+
+Ba tộc nặng thêm khoảng 2,4 MB. Map lớn nhất (Great River) là 104,14 triệu byte; GitHub nhận tới 104,86.
+
+#### Kiểm tra
+
+- Trên map đã build: 388 model đúng cấu trúc, không thiếu texture; 171 model của ba tộc không còn chỗ kéo vệt hay khung hình lạc. Script của 13 map qua trình biên dịch.
+- Đã xem hình dựng từ chính file trong map: mọi nhà, mọi unit lúc đứng; lúc đi, đánh, dùng phép, chết thì xem trên bản chưa nén.
+- **Chưa thử trong game.** Ba map thử `(12)GreatRiver_NB1`, `(12)GreatRiver_HE1`, `(12)GreatRiver_NG2` trong `AIWarDebug` đã dựng lại với hình mới; lệnh như ở mục dưới.
+
+**Mã nguồn** (`_aiw_src`): `rf_mason.py` (phần chung của nhà hai tộc), `rf_tiles.py` (đá, vỏ cây, lá, gỗ, cổng, cờ), `rf_shade.py` (bóng ở chỗ khuất) là file mới; `rf_nest.py`, `rf_spire.py` viết lại.
+
+### Sửa lỗi tướng trúng phép ngủ xong bị kẹt, không điều khiển được
+
+Tướng mình hay tướng địch trúng một số phép ngủ thì đứng im luôn, bảng lệnh trống, như bị tắt.
+
+Phép ngủ của game có hai phần: giấc ngủ, và một đoạn giữ ngắn ở đầu giấc mà đòn đánh không làm thức. Ở phần giữ này, 0 giây được game hiểu là **mãi mãi**, không phải "không có" (Frozen Heart Orb hồi 2026-12-20 cũng dính đúng kiểu này). Hai phép có đoạn giữ bằng 0:
+
+| Phép | Của ai | Lỗi | Giờ |
+|---|---|---|---|
+| Dream Fog cấp 1–3, Awakening | Ysera | Đoạn giữ ghi 0 giây. Phép trúng cả vùng, nên cả nhóm tướng kẹt cùng lúc | Tướng ngủ đúng 1 đến 1,5 giây rồi đi lại được; trúng đòn là dậy |
+| Seduction hạng II và III | Lust, tội của Deathwing | Hai hạng sau bỏ trống đoạn giữ, hiệu ứng và loại mục tiêu | Ngủ 6 và 8 giây với tướng như mô tả; trúng đòn thì dậy, trừ 2 giây đầu |
+
+Sleep của Dreadlord, của quái và của Tichondrius vốn đúng, không đổi. Sleep cấp 3 của Dreadlord vẫn giữ tướng tới 15 giây nếu không ai đánh, như game gốc.
+
+#### Kỹ năng thiếu dữ liệu ở cấp cao
+
+Seduction lỗi vì phép gốc nó dựa vào chỉ có một cấp trong bảng của game, nên cấp 2 và 3 trống nếu không ghi ra. Rà cả map thấy 30 kỹ năng bị như vậy. Chúng có thể đã mất một phần tác dụng ở cấp cao (không có mục tiêu, không hiện hiệu ứng, thiếu số liệu); giờ cấp nào cũng đủ:
+
+- **Các tội của Deathwing**, hạng II và III: Searing Rage, Berserk (Wrath); Covetous Gaze, Tempest of Envy (Envy); Ill-Gotten Mending, Hunger of Greed (Greed); Feast of Bones, Devour (Gluttony); Fatal Embrace, Veil of Desire, Seduction, Enthrall (Lust); Hardened Hide (Sloth); đòn làm yếu của Pride.
+- **Highborne:** Rally of the Guard và Shadowsong Resolve của Jarod, cấp 2 và 3.
+- **Naga và Nerubian:** Abnegation Aura của Shayra; Rime Breath và Chilling Venom; tơ nhện; vết chảy máu; Larvae sau khi nghiên cứu Ripe Larvae.
+- **Hiệu ứng phụ của tướng khác:** Ironforge Rally (Magni), làm chậm và cuồng nộ của Drakuru, Eruption of the Well (Azshara), Silencing Volley (Anya), Shadow Corruption (Keleseth).
+
+#### Chặn lỗi quay lại
+
+Bước build mới `_aiw_src\lf_data.py` chạy cuối cùng trên dữ liệu kỹ năng của cả 12 map và sandbox. Nó điền các cấp còn trống, và dừng build nếu có trị số nhỏ hơn mức tối thiểu mà World Editor cho nhập.
+
+**Chưa thử trong game.** Map thử `(4)SleepTest` ru ngủ 24 Paladin bằng dữ liệu cũ và mới, tự đo con nào thức, con nào kẹt (khoảng 35 giây).
+
 ### Naga dùng model của map Reforged; thêm hai tộc Nerubian (Handicap 60%) và High Elf (Handicap 50%)
 
 Nguồn là map "Playable Nerubian – High Elf – Naga races (Reforged HD only)" trên Hive và các model trong thư mục Naga. Từ đó lấy hình các unit, tướng, nhà của Nerubian và High Elf, biểu tượng, cách đánh và chiến thuật của ba tộc. Tên tướng mới, lời mô tả, phần lớn script và các hiệu ứng là của map này. Số liệu được chỉnh lại cho ngang các tộc đang có.

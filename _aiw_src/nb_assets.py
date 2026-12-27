@@ -59,10 +59,10 @@ STOCK_ICONS = {
 }
 R = Race('Nerubian', UNITS, BUILDINGS, FX, MAP_ICONS, STOCK_ICONS, 'rf_nerub', 'rf_nest', 'nb_fx', HEROES,
          keep={'beetle': ('Morph',), 'broodqueen': ('Spell Throw 1',)},
-         view={'nest': (24, 0, 110, 160, 0), 'altar': (18, 0, 118, 132, 0), 'chambers': (22, 0, 108, 140, 0), 'mausoleum': (24, 0, 92, 128, 0),
-               'seers': (26, 0, 70, 126, 0), 'vault': (24, 0, 58, 104, 0), 'tunnel': (26, 0, 42, 84, 0), 'warren': (28, 0, 56, 112, 0),
-               'mine': (24, 0, 82, 140, 0), 'silkworks': (26, 0, 50, 104, 0), 'egg': (22, 0, 28, 48, 0), 'trap': (34, 0, 10, 46, 0)},
-         data='nb_data', modules=('nb_assets.py', 'nb_fx.py', 'ng_fx.py', 'rf_nerub.py', 'rf_nest.py'))
+         view={'nest': (26, 35, 112, 180, 0), 'altar': (18, 10, 132, 160, 0), 'chambers': (22, 35, 116, 150, 0), 'mausoleum': (26, 35, 62, 148, 0),
+               'seers': (30, 25, 74, 138, 0), 'vault': (26, 35, 64, 116, 0), 'tunnel': (28, 35, 46, 104, 0), 'warren': (28, 25, 72, 128, 0),
+               'mine': (24, 20, 138, 176, 0), 'silkworks': (26, 25, 68, 112, 0), 'egg': (22, 0, 28, 48, 0), 'trap': (34, 20, 14, 44, 0)},
+         data='nb_data', modules=('nb_assets.py', 'nb_fx.py', 'ng_fx.py', 'rf_nerub.py', 'rf_nest.py', 'rf_mason.py', 'rf_paint.py', 'rf_trim.py', 'rf_tiles.py'))
 model_path, fx_path, icon_path, dis_path, files, check = R.model_path, R.fx_path, R.icon_path, R.dis_path, R.files, R.check
 
 if __name__ == '__main__':

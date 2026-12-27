@@ -25,8 +25,17 @@ BARK = [(0, (24, 16, 12)), (70, (72, 52, 38)), (128, (118, 92, 68)), (185, (164,
 BROW = (112, 78, 36)
 
 
+# where the faces are: there the meshes keep the most of their points
+FACES = {'highelf_worker': (3, 0, 95), 'highelfengineer': (3, 0, 95), 'HighElfSwordsman': (3, 0, 99), 'HighElfArcher': (3, 0, 109),
+         'WC2ElvenRanger': (3, 0, 101), 'HighElfWarmaidens': (8, 0, 132), 'Felblade': (3, 0, 112), 'HEkael': (3, 0, 107),
+         'HESpellBreaker': (3, 0, 101), 'High_Elven_Knight': (-6, 0, 147), 'High_Elf_Blademaster': (3, 0, 106)}
+
+
 def body(name, model, share=1):
-    return K.Body(K.HD(model + '.mdx'), DIR, name, share=share)
+    b = K.Body(K.HD(model + '.mdx'), DIR, name, share=share)
+    if model in FACES:
+        b.care = K.near(FACES[model], 12.0, 6)
+    return b
 
 
 def always(hd, i):
@@ -51,21 +60,25 @@ def sorted_out(g, rules, rest):
     return out
 
 
-def painted(b, tag, parts, looks=None, size=512, tris=None, geoa=None, flags=None, filter_=0, **kw):
+def painted(b, tag, parts, looks=None, size=512, tris=None, geoa=None, flags=None, filter_=0, new=None, **kw):
     """parts of a body without pictures of their own, in one mesh with one picture; looks: [(mesh, look)] of all that wear it (only
-    the first time)"""
+    the first time); new: they get places of their own in it (by itself so where the file gives them different pictures)"""
     ps = [b.hd.part(i) for i in parts]
-    g = KB.join(*[p.geo for p in ps])
+    if looks and (new or new is None and len({b.hd.part(g.geoa).maps['diffuse'] for g, _ in looks}) > 1):
+        looks = P.laid(looks, size)
+        b.laid = dict(getattr(b, 'laid', {}), **{tag: [g for g, _ in looks]})
+    own = getattr(b, 'laid', {}).get(tag)
+    g = KB.join(*([q for q in own if q.geoa in parts] if own else [p.geo for p in ps]))
     g.geoa = ps[0].geo.geoa if geoa is None else geoa
     fl = max(p.flags & (K.TWO_SIDED | 1) for p in ps) if flags is None else flags
     return b.wear(ps[0], tag, geo=g, tris=tris, picture=None if tag in b.pics else P.figure(looks, size, **kw), filter_=filter_, flags=fl)
 
 
-def dressed(b, parts, where, look, cap=512, change=None, his=None, sat=(52, 190), val=(84, 255), hue=(336, 30), size=None):
+def dressed(b, parts, where, look, cap=512, change=None, his=None, sat=(52, 190), val=(84, 255), hue=(336, 30), size=None, gloss=.5):
     """the picture of some parts with another material (look) wherever it shows bare skin and where(point) holds"""
     from PIL import Image, ImageChops, ImageFilter
     ps = [b.hd.part(i) for i in parts]
-    im, through = K.paint(b.hd, ps[0], cap=cap, change=change, his=his, plain=ps[0].filter == 0 or K.opaque(b.hd, ps[0]), size=size)
+    im, through = K.paint(b.hd, ps[0], cap=cap, change=change, his=his, plain=ps[0].filter == 0 or K.opaque(b.hd, ps[0]), size=size, gloss=gloss)
     raw = K.fit(b.hd.find(ps[0].maps['diffuse']).convert('RGBA'), im.size).convert('RGB').convert('HSV').split()
     lo, hi = [int(x * 255 / 360) for x in hue]
     m = raw[0].point([255 if i >= lo or i <= hi else 0 for i in range(256)])
@@ -82,7 +95,7 @@ def whole(b, parts, look):
 
 
 # --------------------------------------------------------------------------- workers
-def _loads(b, lumber, gold, tris=(560, 260)):
+def _loads(b, lumber, gold, tris=(900, 420)):
     wood = P.zones(lambda p, n: 'end' if abs(n[1]) > .8 else 'bark', {'end': P.plain(PAPER, -.08), 'bark': P.plain(BARK, 0, 1.25)})
     painted(b, 'lumber', [lumber], whole(b, [lumber], wood), 128, tris[0], only_in(b, lambda n: 'Lumber' in n), grain=.13)
     painted(b, 'gold', gold, whole(b, gold, P.plain(ORE, .08, 1.3)), 128, tris[1], only_in(b, lambda n: 'Gold' in n), grain=.13)
@@ -98,19 +111,19 @@ def _tool(b, i, tris, long_=0):
 
 def worker():
     b = body('Worker', 'highelf_worker')
-    wear(b, 'body', (0, 1), 3700, cap=512, his=P.pale(120, 40, ((0, .86, .50, .70), (.34, .62, 0, .26))))
-    painted(b, 'hair', [2], whole(b, [2], P.hair()), 128, 620, crease=80)
-    _tool(b, 3, 380)
+    wear(b, 'body', (0, 1), 5000, cap=512, his=P.both(P.pale(120, 40, ((0, .86, .50, .70),)), P.pale(44, 70, ((.345, .625, 0, .262),))))
+    painted(b, 'hair', [2], whole(b, [2], P.strands()), 128, 900, crease=80)
+    _tool(b, 3, 430)
     _loads(b, 4, (5, 6))
     return b
 
 
 def engineer():
     b = body('Engineer', 'highelfengineer')
-    wear(b, 'body', (0,), 4000, cap=512, his=P.pale(120, 40, ((0, .60, .22, .58),)))
-    painted(b, 'hair', [1], whole(b, [1], P.hair(P.SILVERHAIR)), 128, 600, crease=80)
-    painted(b, 'scrolls', [2], sorted_out(b.hd.part(2).geo, (), P.plain(PAPER, .02, 1.2)), 128, 420)
-    _tool(b, 3, 360)
+    wear(b, 'body', (0,), 5200, cap=512, his=P.pale(100, 40, ((0, .60, .22, .59),)))
+    painted(b, 'hair', [1], whole(b, [1], P.strands(P.SILVERHAIR)), 128, 800, crease=80)
+    painted(b, 'scrolls', [2], sorted_out(b.hd.part(2).geo, (), P.plain(PAPER, .02, 1.2)), 128, 700)
+    _tool(b, 3, 400)
     _loads(b, 4, (5,))
     return b
 
@@ -146,11 +159,11 @@ def swordsman():
     parts = sorted_out(mainp, rules, metal)
     rules = ((P.plate(P.IVORY, K.GOLD, 1.1), lambda x0, x1, y0, y1, z0, z1, n: x0 > 8 and z0 > 50),
              (P.cloth(P.TEAL, .95, K.GOLD, .9), lambda x0, x1, y0, y1, z0, z1, n: y0 < -5 and y1 > 5))
-    painted(b, 'body', (0, 1), parts + sorted_out(cloths, rules, metal), 512, 4700)
-    painted(b, 'hair', [2], whole(b, [2], P.hair()), 128, 700, crease=80)
+    painted(b, 'body', (0, 1), parts + sorted_out(cloths, rules, metal), 512, 6000)
+    painted(b, 'hair', [2], whole(b, [2], P.strands()), 128, 1000, crease=80)
 
     sword = P.zones(lambda p, n: 'hilt' if p[0] < 3 else 'blade', {'hilt': P.plate(K.GOLD, P.IVORY, .5), 'blade': P.plate(SILVER, P.IVORY, .7, 1.4)})
-    painted(b, 'arms', (3, 4), whole(b, [3], sword) + sorted_out(b.hd.part(4).geo, ((_shield, lambda *a: a[6] > 300),), P.plate(K.GOLD, P.IVORY, .5)), 256, 1100)
+    painted(b, 'arms', (3, 4), whole(b, [3], sword) + sorted_out(b.hd.part(4).geo, ((_shield, lambda *a: a[6] > 300),), P.plate(K.GOLD, P.IVORY, .5)), 512, 1600)
     return b
 
 
@@ -179,9 +192,9 @@ def archer():
              (P.leather(K.LEATHER, K.GOLD, .35), lambda x0, x1, y0, y1, z0, z1, n: y0 < -5 and y1 > 5 and z0 > 75))
     parts = sorted_out(b.hd.part(0).geo, rules, metal)
     parts += sorted_out(b.hd.part(1).geo, ((P.cloth(P.TEAL, .95, K.GOLD, .9), lambda *a: a[6] > 200),), P.leather(K.LEATHER, K.GOLD, .35))
-    painted(b, 'body', (0, 1), parts, 512, 4900)
-    painted(b, 'hair', [2], whole(b, [2], P.hair()), 128, 700, crease=80)
-    painted(b, 'bow', (3, 4, 5, 6), _bow(b, (3, 4, 5, 6, 7, 8), 3), 256, 1500, flags=K.TWO_SIDED)
+    painted(b, 'body', (0, 1), parts, 512, 6200)
+    painted(b, 'hair', [2], whole(b, [2], P.strands()), 128, 1000, crease=80)
+    painted(b, 'bow', (3, 4, 5, 6), _bow(b, (3, 4, 5, 6, 7, 8), 3), 256, 2000, flags=K.TWO_SIDED, new=True)
     painted(b, 'bow', (7, 8), flags=K.TWO_SIDED)
     return b
 
@@ -211,9 +224,9 @@ def _bow(b, parts, quiver, limbs=None, leaves=()):
 
 def waywatcher():
     b = body('Waywatcher', 'WC2ElvenRanger')
-    wear(b, 'body', (0, 1), 4400, cap=512, his=P.both(P.hue(212, 250, 70, 40), P.pale(108, 34, ((.46, .84, .45, .80), (.40, .92, .80, .93)), 235)))
-    painted(b, 'hair', [2], whole(b, [2], P.hair(((0, (30, 14, 8)), (70, (86, 44, 22)), (128, (146, 82, 40)), (185, (200, 134, 72)), (255, (250, 216, 160))))), 128, 560, crease=80)
-    painted(b, 'bow', (5, 6, 7, 8), _bow(b, (5, 6, 7, 8, 9, 10), 7, None, (5,)), 256, 1900, flags=K.TWO_SIDED)
+    wear(b, 'body', (0, 1), 5800, cap=512, his=P.both(P.hue(212, 250, 70, 40), P.pale(108, 34, ((.46, .84, .45, .80), (.40, .92, .80, .93)), 235)))
+    painted(b, 'hair', [2], whole(b, [2], P.strands(((0, (30, 14, 8)), (70, (86, 44, 22)), (128, (146, 82, 40)), (185, (200, 134, 72)), (255, (250, 216, 160))))), 128, 900, crease=80)
+    painted(b, 'bow', (5, 6, 7, 8), _bow(b, (5, 6, 7, 8, 9, 10), 7, None, (5,)), 256, 2600, flags=K.TWO_SIDED, new=True)
     painted(b, 'bow', (9, 10), flags=K.TWO_SIDED)
     return b
 
@@ -222,11 +235,11 @@ def lynxrider():
     b = body('LynxRider', 'HighElfWarmaidens')
     torso = lambda p: 74 < p[2] < 122 and abs(p[1]) < 13.5
     mail = P.mail(SILVER, 1.15)
-    wear(b, 'body', (0, 1, 3), 2500, picture=dressed(b, (0, 1, 3), torso, mail, 512, his=P.hue(168, 196, 90, 34), change=P.lift(168, 196, 90, 1.35)))
-    wear(b, 'hair', (2,), 420, cap=128)
-    b.wear(4, 'lynx', tris=2400, picture=K.paint(b.hd, b.hd.part(4), cap=512, plain=False), filter_=0)
+    wear(b, 'body', (0, 1, 3), 3600, picture=dressed(b, (0, 1, 3), torso, mail, 512, his=P.hue(168, 196, 90, 34), change=P.lift(168, 196, 90, 1.35)))
+    wear(b, 'hair', (2,), 700, cap=128)
+    b.wear(4, 'lynx', tris=3200, picture=K.paint(b.hd, b.hd.part(4), cap=512, plain=False), filter_=0)
     b.wear(5, 'lynx', filter_=1)
-    wear(b, 'barding', (6,), 800, cap=512, his=P.hue(168, 200, 90, 30), change=P.lift(168, 200, 90, 1.5))
+    wear(b, 'barding', (6,), 1150, cap=512, his=P.hue(168, 200, 90, 30), change=P.lift(168, 200, 90, 1.5))
     ivory, gold = P.plate(P.IVORY, K.GOLD, .9), P.plain(K.GOLD, .06, 1.3)
     looks = []
     for i in (11, 12, 13, 14, 15, 16, 17, 18, 19):
@@ -250,28 +263,33 @@ def lynxrider():
             else:
                 look = P.leather()
             looks.append((g, look))
-    painted(b, 'gear', (11, 12, 13, 14, 15, 16, 17, 18, 19), looks, 512, 2100, flags=K.TWO_SIDED)
+    painted(b, 'gear', (11, 12, 13, 14, 15, 16, 17, 18, 19), looks, 512, 3400, flags=K.TWO_SIDED)
     return b
 
 
 def _shield(s):
-    """a rim of gold, a band of ivory, the player's colour in the middle"""
-    if s.rim < 1.5:
-        return P.shade(K.GOLD, s.l + .1), s.l, 0.0
-    if 1.9 <= s.rim < 4.6:
+    """a rim of gold, a band of ivory between two grooves, the player's colour in the middle"""
+    r = s.rim
+    if r < 1.7:
+        l = s.l + .12 - .22 * abs(r / 1.7 - .45)
+        return P.shade(K.GOLD, l), l, 0.0
+    if r < 2.2 or 4.6 <= r < 5.1:
+        l = s.l - .30
+        return P.shade(K.GOLD, l), l, 0.0
+    if r < 4.6:
         return P.shade(P.IVORY, s.l), s.l, 0.0
-    l = s.l - (.2 if s.rim < 5.1 else 0)
-    return P.shade(P.TEAL, l), l, .9 if s.rim > 5.1 else 0.0
+    l = s.l + .10 * min(1.0, (r - 5.1) / 6.0)
+    return P.shade(P.TEAL, l), l, .9
 
 
 # --------------------------------------------------------------------------- the atelier
 def ballista():
     b = body('Ballista', 'Elven_Ballista')
-    wear(b, 'main', (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 17, 18, 19, 21, 26, 28), 3300, cap=512)
-    wear(b, 'arms', (10, 11, 12, 13, 14, 15), 1100, cap=256)
-    wear(b, 'front', (20,), 260, cap=256)
+    wear(b, 'main', (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 17, 18, 19, 21, 26, 28), 4400, cap=512)
+    wear(b, 'arms', (10, 11, 12, 13, 14, 15), 2000, cap=256)
+    wear(b, 'front', (20,), cap=256)
     wear(b, 'crest', (27,), cap=128)
-    wear(b, 'wings', (29, 30), 620, cap=256)
+    wear(b, 'wings', (29, 30), 950, cap=256)
     steel, wood = P.plate(SILVER, K.GOLD, .8, 1.3), P.plain(K.WOOD, .08)
     painted(b, 'bolt', (22, 23, 24, 25), whole(b, [22], steel) + whole(b, [23], wood) + whole(b, [24], P.plain(P.IVORY)) + whole(b, [25], P.plain(K.GOLD, .05)), 128,
             flags=K.TWO_SIDED)
@@ -281,37 +299,56 @@ def ballista():
 def spellblade():
     b = body('Spellblade', 'Felblade')
     torso = lambda p: 62 < p[2] < 108 and abs(p[1]) < 15
-    wear(b, 'body', (0, 1, 9), 4000, picture=dressed(b, (0, 1, 9), torso, P.mail(DUSK, 1.0), 512, his=P.hue(222, 250, 120, 50), change=P.lift(222, 250, 120, 1.1)))
-    wear(b, 'face', (2,), 300, cap=128)
+    wear(b, 'body', (0, 1, 9), 5000, picture=dressed(b, (0, 1, 9), torso, P.mail(DUSK, 1.0), 512, his=P.hue(222, 250, 120, 50), change=P.lift(222, 250, 120, 1.1)))
+    wear(b, 'face', (2,), 640, cap=128)
     wear(b, 'blades', (3,), cap=256)
-    wear(b, 'tail', (6, 7), 620, cap=256, change=lambda im: K.dye(im, list(P.BLOND), val=(0, 140), sat=(0, 255), soft=30))
+    wear(b, 'tail', (6, 7), 860, cap=256, change=lambda im: K.dye(im, list(P.BLOND), val=(0, 140), sat=(0, 255), soft=30))
     coat, plates = P.cloth(P.IVORY, 0.0, K.GOLD, 1.0), P.plate(P.IVORY, K.GOLD, .9)
     looks = whole(b, [4], coat) + whole(b, [5], P.plain(K.GOLD, .05)) + whole(b, [8], plates) + whole(b, [10], P.cloth(P.TEAL, .95)) + whole(b, [11], P.glow(P.AZURE))
-    painted(b, 'coat', (4, 5, 8, 10, 11), looks, 256, 1300, flags=K.TWO_SIDED)
+    painted(b, 'coat', (4, 5, 8, 10, 11), looks, 256, 1500, flags=K.TWO_SIDED)
     return b
 
 
+SEA = [(0, (2, 20, 26)), (60, (6, 52, 60)), (120, (12, 92, 102)), (180, (40, 146, 152)), (255, (176, 240, 234))]
+
+
+def _hewn(ramp, size=11.0, add=0.0):
+    """worked stone: a slow play of light in it, fine cracks, a worn edge"""
+    import vd_clay as C
+
+    def look(s):
+        x, y, z = [c / size for c in s.p]
+        w = C.noise(x, y, z) * .6 + C.noise(x * 2.7, y * 2.7, z * 2.7) * .4
+        crack = abs(C.noise(x * 1.3 + 9, y * 1.3, z * 1.3) - .5)
+        l = s.l + add + .30 * (w - .5) - (.16 * (1 - crack / .022) if crack < .022 else 0)
+        if s.rim < 1.6:
+            l += .16 * (1 - s.rim / 1.6)
+        return P.shade(ramp, l), l, 0.0
+    return look
+
+
 def golem():
+    """hands of the same sea-green stone as the arms, rings and pads of ivory and gold, a cloth and two pads of the player's"""
     b = body('Golem', 'hegolem')
-    wear(b, 'chest', (1,), 1200, cap=512)
-    wear(b, 'limbs', (2, 3), 1900, cap=512)
-    stone, dark = P.plate(P.IVORY, K.GOLD, 3.2), P.plain(P.IVORY, -.06, 1.3)
+    wear(b, 'chest', (1,), cap=512)
+    wear(b, 'limbs', (2, 3), cap=512)
+    stone, hand, core = P.plate(P.IVORY, K.GOLD, 2.6), _hewn(SEA, 13.0, .04), P.glow(P.AZURE, .52)
     looks = []
     for i in (0, 4, 5, 6, 7, 8):
         for g in P.pieces(b.hd.part(i).geo):
             (x0, x1), (y0, y1), (z0, z1) = g.at
             if i == 0:
-                look = dark if abs(y0 + y1) > 200 or z1 < 144 else stone
+                look = hand if abs(y0 + y1) > 200 or z1 < 144 else stone
             elif i == 4:
-                look = P.cloth(P.TEAL, .95, K.GOLD, 3.0, .08)
+                look = P.cloth(P.TEAL, .95, K.GOLD, 2.4, .08)
             elif i == 5:
-                look = P.glow(P.AZURE, .58) if len(g.T) < 60 else stone
+                look = core if len(g.T) < 60 else stone
             elif i in (6, 7):
-                look = P.plate(P.TEAL, K.GOLD, 3.4, .8, team=.85) if i == 7 else P.plate(K.GOLD, P.IVORY, 1.6)
+                look = P.plate(P.TEAL, K.GOLD, 2.8, .8, team=.88) if i == 7 else P.plate(P.IVORY, K.GOLD, 1.8)
             else:
                 look = P.plain(K.GOLD, .08, 1.35)
             looks.append((g, look))
-    painted(b, 'stone', (0, 4, 5, 6, 7, 8), looks, 512, 2700, crease=62, flags=K.TWO_SIDED)
+    painted(b, 'stone', (0, 4, 5, 6, 7, 8), looks, 1024, crease=50, flags=K.TWO_SIDED)
     return b
 
 
@@ -349,8 +386,8 @@ GEAR = {'gem': (P.AZURE, .8, .10, None), 'ivory': (P.IVORY, 1.1, .06, None), 'fi
 
 def priest():
     b = body('Priest', 'HEkael')
-    wear(b, 'body', (0, 1), 4300, cap=512, change=P.lift(236, 275, 60, 2.2, _robe(P.squeezed(WHITE, .46), None)), his=P.hue(236, 275, 60, 16, ((0, .30, .50, 1.0),)))
-    painted(b, 'hair', [2], whole(b, [2], P.hair()), 128, 700, crease=80)
+    wear(b, 'body', (0, 1), 5700, cap=512, change=P.lift(236, 275, 60, 2.2, _robe(P.squeezed(WHITE, .46), None)), his=P.hue(236, 275, 60, 16, ((0, .30, .50, 1.0),)))
+    painted(b, 'hair', [2], whole(b, [2], P.strands()), 128, 1200, crease=80)
     s = G.Shop({b.k.node('bone_chest'): 1.0}, GEAR)
     _sun(s, (-15.0, 0.0, 104.0), 15.0, 16, gem=False)
     s.rod([(-6, 0, 94), (-14, 0, 92), (-15, 0, 90)], 1.0, 'gold', 6, 4)
@@ -360,10 +397,22 @@ def priest():
     return b
 
 
+def _folds(im, share=.52, tint=(1.0, .985, .955)):
+    """the long skirt of these robes: its folds are all but black in the map's picture, on white linen they are grey"""
+    from PIL import Image, ImageFilter
+    rgb = im.convert('RGB')
+    light = Image.merge('RGB', [c.point([min(255, int((255 - (255 - v) * share) * t)) for v in range(256)]) for c, t in zip(rgb.split(), tint)])
+    plain = rgb.convert('HSV').getchannel('S').point([255 if v < 34 else max(0, 255 - 12 * (v - 34)) for v in range(256)])
+    m = P._boxed(plain, ((0, .41, .735, 1.0), (0, .27, .628, .72))).filter(ImageFilter.GaussianBlur(im.size[0] / 340.0))
+    out = Image.composite(light, rgb, m).convert('RGBA')
+    out.putalpha(im.getchannel('A'))
+    return out
+
+
 def adept():
     b = body('Adept', 'HESpellBreaker')
-    wear(b, 'body', (1, 2), 4400, cap=512, his=P.hue(188, 250, 110, 26), change=P.lift(188, 250, 110, 1.25))
-    painted(b, 'hair', [3], whole(b, [3], P.hair(P.SILVERHAIR)), 128, 560, crease=80)
+    wear(b, 'body', (1, 2), 5600, cap=512, his=P.hue(188, 250, 110, 26), change=lambda im: P.lift(188, 250, 110, 1.25)(_folds(im)))
+    painted(b, 'hair', [3], whole(b, [3], P.strands(P.SILVERHAIR)), 128, 637, crease=80)
     y, z = -34.8, 57.8
     s = G.Shop({b.k.node('weapon_bind_jnt'): 1.0}, GEAR)
     s.rod([(-58, y, z), (0, y, z), (46, y, z)], 1.15, 'ivory', 8, 6)
@@ -384,29 +433,30 @@ def adept():
 def spellbreaker():
     b = body('Spellbreaker', 'HESpellBreaker')
     steel = lambda im: K.dye(im, [(0, (20, 18, 22)), (70, (92, 84, 84)), (128, (164, 154, 146)), (190, (222, 212, 198)), (255, (255, 250, 236))], sat=(0, 40), val=(24, 255), soft=20)
-    wear(b, 'body', (1, 2, 4, 5), 4700, cap=512, change=P.lift(188, 250, 110, 1.25, steel), his=P.hue(188, 250, 110, 26))
-    painted(b, 'hair', [3], whole(b, [3], P.hair()), 128, 460, crease=80)
-    wear(b, 'shield', (6,), 800, cap=512, his=P.pale(232, 16, ((0, .55, 0, 1.0),)))
+    wear(b, 'body', (1, 2, 4, 5), 6200, cap=512, change=lambda im: P.lift(188, 250, 110, 1.25, steel)(_folds(im)), his=P.hue(188, 250, 110, 26))
+    painted(b, 'hair', [3], whole(b, [3], P.strands()), 128, 637, crease=80)
+    wear(b, 'shield', (6,), 1150, cap=512, his=P.pale(232, 16, ((0, .55, 0, 1.0),)))
     blade = P.zones(lambda p, n: 'hilt' if abs(p[0]) < 13 else 'blade', {'hilt': P.plate(K.GOLD, P.IVORY, .5), 'blade': P.plate(SILVER, K.GOLD, .9, 1.4)})
-    painted(b, 'glaive', [7], whole(b, [7], blade), 256, 420)
+    painted(b, 'glaive', [7], whole(b, [7], blade), 256, 630)
     return b
 
 
 # --------------------------------------------------------------------------- the aviary
 def manawyrm():
     b = body('ManaWyrm', 'ManaWyrm')
-    wear(b, 'head', (14,), 1000, cap=512)
+    wear(b, 'head', (14,), 1600, cap=512)
     look = K.paint(b.hd, b.hd.part(10), cap=512, plain=False, change=lambda im: K.dye(im, ARCANE, hue=(38, 100), sat=(90, 255), soft=26))
-    wear(b, 'fins', (10, 11, 12, 16), 860, picture=look, filter_=0, flags=K.TWO_SIDED)
+    wear(b, 'fins', (10, 11, 12, 16), 1500, picture=look, filter_=0, flags=K.TWO_SIDED)
     wear(b, 'fins', (19, 20, 21), 440, filter_=1, flags=K.TWO_SIDED)    # torn at the edge
-    scale = lambda s: _scaled(s, [(0, (8, 10, 48)), (70, (30, 44, 130)), (128, (52, 92, 200)), (185, (110, 170, 244)), (255, (226, 248, 255))])
+    scale = lambda s: _scaled(s, WYRM)
     horn, web = P.plain(K.GOLD, .04, 1.3), P.plain([(0, (30, 8, 60)), (70, (84, 34, 150)), (128, (132, 74, 214)), (185, (176, 140, 250)), (255, (240, 226, 255))], .06, 1.2)
     looks = whole(b, [15], scale) + whole(b, [18], scale) + whole(b, [24, 13, 17, 6], horn) + whole(b, [5], P.plain(K.GOLD, .02, 1.2)) + whole(b, [8, 9], web)
     looks += [(g, horn) for g in P.pieces(b.hd.part(7).geo)]
-    painted(b, 'body', (5, 6, 7, 8, 9, 13, 15, 17, 18, 24), looks, 256, 1500, flags=K.TWO_SIDED)
+    painted(b, 'body', (5, 6, 7, 8, 9, 13, 15, 17, 18, 24), looks, 512, 2400, flags=K.TWO_SIDED)
     return b
 
 
+WYRM = [(0, (8, 10, 48)), (70, (30, 44, 130)), (128, (52, 92, 200)), (185, (110, 170, 244)), (255, (226, 248, 255))]
 ARCANE = [(0, (40, 8, 84)), (90, (96, 50, 190)), (150, (142, 110, 244)), (205, (190, 190, 255)), (255, (244, 250, 255))]
 
 
@@ -425,8 +475,8 @@ SUNFEATHER = [(0, (92, 16, 4)), (50, (168, 44, 10)), (105, (228, 108, 20)), (165
 def sunhawk():
     b = body('Sunhawk', 'ShadowPhoenixBase7')
     look = K.paint(b.hd, b.hd.part(0), cap=512, plain=False, glow=.45, change=lambda im: K.dye(im, P.squeezed(SUNFEATHER, .7)), maps={'emissive': None})
-    b.wear(0, 'body', tris=2300, picture=look, filter_=0)
-    b.wear(1, 'body', tris=1300, filter_=1)                     # the feathers of wings and tail are cut out of their cards
+    b.wear(0, 'body', picture=look, filter_=0)
+    b.wear(1, 'body', filter_=1)                     # the feathers of wings and tail are cut out of their cards
     return b
 
 
@@ -434,31 +484,31 @@ def sunhawk():
 def lancer():
     b = body('Lancer', 'High_Elven_Knight')
     blue = P.hue(212, 250, 100, 40)
-    wear(b, 'main', (0, 1, 2, 3, 4, 5, 6), 2500, cap=512, his=blue)
-    wear(b, 'set', (8, 12, 14, 15, 17, 18, 19), 900, cap=256)
-    wear(b, 'helmet', (16,), 380, cap=128)
-    wear(b, 'neck', (13, 20), 260, cap=128)
-    wear(b, 'shoulder', (21, 22), 760, cap=256)
+    wear(b, 'main', (0, 1, 2, 3, 4, 5, 6), 3600, cap=512, his=blue)
+    wear(b, 'set', (8, 12, 14, 15, 17, 18, 19), 1700, cap=256)
+    wear(b, 'helmet', (16,), 640, cap=256)
+    wear(b, 'neck', (13, 20), 560, cap=128)
+    wear(b, 'shoulder', (21, 22), 1300, cap=256)
     im = K.fit(b.hd.find(b.hd.part(23).maps['diffuse']).convert('RGBA'), (256, 512))
     for i in (23, 26):                                          # the cloths: their outline cut into the mesh, so that they can be dyed
         g = P.clipped(b.hd.part(i).geo, im, 3 if i == 23 else 5)
-        b.wear(i, 'cloth', geo=g, tris=1, filter_=0, flags=K.TWO_SIDED, picture=None if 'cloth' in b.pics else K.paint(b.hd, b.hd.part(23), cap=512, plain=True, his=P.pale(96, 60)))
-    wear(b, 'horse', (30,), 1500, cap=512)
-    wear(b, 'barding', (31,), 1500, cap=512, his=P.pale(150, 70, ((0, .30, .56, .92), (.38, .84, .70, 1.0), (.80, 1.0, .72, 1.0))))
+        b.wear(i, 'cloth', geo=g, tris=1, filter_=0, flags=K.TWO_SIDED, picture=None if 'cloth' in b.pics else K.paint(b.hd, b.hd.part(23), cap=512, plain=True, his=P.pale(96, 60), gloss=.5))
+    wear(b, 'horse', (30,), 1900, cap=512)
+    wear(b, 'barding', (31,), 2500, cap=512, his=P.pale(150, 70, ((0, .30, .56, .92), (.38, .84, .70, 1.0), (.80, 1.0, .72, 1.0))))
     lance = P.zones(lambda p, n: 'tip' if p[0] > 62 else 'guard', {'tip': P.plate(SILVER, K.GOLD, .7, 1.3), 'guard': P.plate(P.IVORY, K.GOLD, 1.1)})
     looks = whole(b, [7, 9], P.leather(K.LEATHER, K.GOLD, .6)) + whole(b, [27], lance)
     looks += sorted_out(b.hd.part(25).geo, ((_shield, lambda *a: a[6] > 200),), P.leather())
-    painted(b, 'arms', (7, 9, 27, 25), looks, 256, 1300)
+    painted(b, 'arms', (7, 9, 27, 25), looks, 512, 2200)
     return b
 
 
 # --------------------------------------------------------------------------- heroes
 def pyromancer():
     b = body('Pyromancer', 'HEkael')
-    wear(b, 'body', (0, 1), 5000, cap=1024, change=P.lift(236, 275, 60, 2.2, _robe([(0, (26, 2, 4)), (60, (96, 10, 12)), (110, (164, 28, 22)), (165, (214, 78, 48)), (255, (255, 210, 170))],
+    wear(b, 'body', (0, 1), 6400, cap=1024, change=P.lift(236, 275, 60, 2.2, _robe([(0, (26, 2, 4)), (60, (96, 10, 12)), (110, (164, 28, 22)), (165, (214, 78, 48)), (255, (255, 210, 170))],
                                                          [(0, (14, 8, 10)), (90, (74, 48, 50)), (160, (140, 102, 98)), (255, (240, 214, 200))])),
          his=P.hue(236, 275, 60, 16, ((0, .30, .50, 1.0),)))
-    painted(b, 'hair', [2], whole(b, [2], P.hair(COPPER)), 256, 900, crease=80)
+    painted(b, 'hair', [2], whole(b, [2], P.strands(COPPER)), 256, 1300, crease=80)
     n = b.k.node
     s = G.Shop({n('bone_head'): 1.0}, GEAR)
     c = (1.0, 0.0, 111.5)
@@ -481,14 +531,14 @@ def pyromancer():
     p = b.hd.part(3)
     g = KB.join(*[q for q in P.pieces(p.geo) if not (q.at[2][1] > 118)])
     g.geoa = p.geo.geoa
-    b.wear(p, 'armor', geo=g, tris=1500, cap=512, change=change)
+    b.wear(p, 'armor', geo=g, tris=2600, cap=512, change=change)
     return b
 
 
 def swordmaster():
     b = body('SwordMaster', 'High_Elf_Blademaster')
-    wear(b, 'body', (0, 1), 5600, cap=1024, his=P.hue(212, 245, 90, 40, ((0, 1, .60, 1.0),)))
-    painted(b, 'hair', [2], whole(b, [2], P.hair(P.SILVERHAIR)), 128, 900, crease=80)
+    wear(b, 'body', (0, 1), 7000, cap=1024, his=P.hue(212, 245, 90, 40, ((0, 1, .60, 1.0),)))
+    painted(b, 'hair', [2], whole(b, [2], P.strands(P.SILVERHAIR)), 128, 1700, crease=80)
     always(b.hd, 4), always(b.hd, 5)                            # part 3 lies on a clear spot of its picture: its author hid it
     looks = []
     for g in P.pieces(b.hd.part(5).geo):
@@ -502,17 +552,17 @@ def swordmaster():
         else:
             look = P.plate(K.GOLD, P.IVORY, .4)
         looks.append((g, look))
-    painted(b, 'sword', [5], looks + whole(b, [4], P.plate(P.IVORY, K.GOLD, .9)), 256)
+    painted(b, 'sword', [5], looks + whole(b, [4], P.plate(P.IVORY, K.GOLD, .9)), 512)
     painted(b, 'sword', [4])
     return b
 
 
 def arcanemage():
     b = body('ArcaneMage', 'HEkael')
-    wear(b, 'body', (0, 1), 4600, cap=1024, change=_robe([(0, (4, 6, 30)), (60, (16, 34, 96)), (110, (32, 70, 166)), (165, (90, 134, 222)), (255, (214, 236, 255))]))
-    painted(b, 'hair', [2], whole(b, [2], P.hair(P.SILVERHAIR)), 128, 800, crease=80)
-    wear(b, 'armor', (3,), 1900, cap=512, his=P.hue(244, 300, 60, 16), change=P.lift(244, 300, 60, 1.7))
-    wear(b, 'cape', (4,), 700, cap=512, his=P.hue(236, 312, 40, 10), change=P.lift(236, 312, 40, 1.9))
+    wear(b, 'body', (0, 1), 6000, cap=1024, change=_robe([(0, (4, 6, 30)), (60, (16, 34, 96)), (110, (32, 70, 166)), (165, (90, 134, 222)), (255, (214, 236, 255))]))
+    painted(b, 'hair', [2], whole(b, [2], P.strands(P.SILVERHAIR)), 128, 1300, crease=80)
+    wear(b, 'armor', (3,), 3200, cap=512, his=P.hue(244, 300, 60, 16), change=P.lift(244, 300, 60, 1.7))
+    wear(b, 'cape', (4,), 1300, cap=512, his=P.but(20, 62, 70, 84, ((.030, .712, 0, .972),)), change=P.lift(220, 359, 24, 1.9), team=.94)
     return b
 
 
@@ -581,8 +631,8 @@ def _ranger(b):
              (P.leather(K.LEATHER, K.GOLD, .35), lambda x0, x1, y0, y1, z0, z1, n: y0 < -5 and y1 > 5 and z0 > 75))
     parts = sorted_out(mainp, rules, metal)
     parts += sorted_out(b.hd.part(1).geo, ((P.cloth(P.TEAL, .95, K.GOLD, .9), lambda *a: a[6] > 200),), P.leather(K.LEATHER, K.GOLD, .35))
-    painted(b, 'body', (0, 1), parts, 1024, 6000)
-    painted(b, 'hair', [2], whole(b, [2], P.hair(COPPER)), 128, 900, crease=80)
+    painted(b, 'body', (0, 1), parts, 1024, 7200)
+    painted(b, 'hair', [2], whole(b, [2], P.strands(COPPER)), 128, 1200, crease=80)
     limbs = P.plate(K.GOLD, P.IVORY, .5)
     looks = _bow(b, (3, 4, 5, 6, 7, 8), 3, limbs)
     painted(b, 'bow', (3, 4), looks, 256, 700, flags=K.TWO_SIDED)
@@ -595,7 +645,7 @@ def _ranger(b):
     # a long cloak in the player's colour, held by two suns
     chest = b.k.node('bone_chest')
     line = [(-8.0, 0, 101), (-14.0, 0, 82), (-18.0, 0, 60), (-22.0, 0, 38), (-26.0, 0, 14)]
-    at = b.sway('cloak', hung(b, 'cloak', chest, line), line, 4, 9.0, 2600, (0, 1, 0))
+    at = b.sway('cloak', hung(b, 'cloak', chest, line), line, 4, 3.4, 2600, (0, 1, 0))
     s = G.Shop(at, dict(GEAR, cloth=(K.CLOTH, 1.0, .06, None)))
     rows = []
     for i in range(13):
@@ -618,6 +668,9 @@ def _ranger(b):
     return b
 
 
+# the shade the parts of a body throw on each other (rf_kit.Body.skylight), and who wants it otherwise
+SKY = dict(amount=.55, up=.10)
+LIGHT = {'manawyrm': dict(ground=None), 'sunhawk': dict(ground=None, amount=.40)}
 BEINGS = {'worker': worker, 'engineer': engineer, 'swordsman': swordsman, 'archer': archer, 'waywatcher': waywatcher, 'lynxrider': lynxrider,
           'ballista': ballista, 'spellblade': spellblade, 'golem': golem, 'priest': priest, 'adept': adept, 'spellbreaker': spellbreaker,
           'manawyrm': manawyrm, 'sunhawk': sunhawk, 'lancer': lancer, 'pyromancer': pyromancer, 'swordmaster': swordmaster, 'arcanemage': arcanemage,
@@ -706,6 +759,7 @@ def doubled(data, old, new):
 
 def being(key):
     b = BEINGS[key]()
+    b.sky = dict(SKY, **LIGHT.get(key, {}))
     if key in RENAMED:
         b.after.append(lambda d: K.renamed(d, RENAMED[key]))
     if key in TWICE:

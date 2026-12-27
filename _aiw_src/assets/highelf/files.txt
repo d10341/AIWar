@@ -235,10 +235,13 @@ war3mapImported\HighElf\Ballista_crest.blp
 war3mapImported\HighElf\Ballista_front.blp
 war3mapImported\HighElf\Ballista_main.blp
 war3mapImported\HighElf\Ballista_wings.blp
+war3mapImported\HighElf\Banner.blp
+war3mapImported\HighElf\Bark.blp
 war3mapImported\HighElf\BotanistsGarden.mdx
 war3mapImported\HighElf\CaptiveSun.mdx
 war3mapImported\HighElf\ColdRing.mdx
 war3mapImported\HighElf\CrystalBolt.mdx
+war3mapImported\HighElf\Drape.blp
 war3mapImported\HighElf\ElvenArtisan.mdx
 war3mapImported\HighElf\Engineer_body.blp
 war3mapImported\HighElf\Engineer_gold.blp
@@ -249,6 +252,7 @@ war3mapImported\HighElf\Engineer_tool.blp
 war3mapImported\HighElf\Farstrider.mdx
 war3mapImported\HighElf\FireWall.mdx
 war3mapImported\HighElf\FrostEruption.mdx
+war3mapImported\HighElf\Gate.blp
 war3mapImported\HighElf\Gilt.blp
 war3mapImported\HighElf\GoldenVineyard.mdx
 war3mapImported\HighElf\GoldenwoodMill.mdx
@@ -257,6 +261,7 @@ war3mapImported\HighElf\Golem_limbs.blp
 war3mapImported\HighElf\Golem_stone.blp
 war3mapImported\HighElf\GuardSpire.mdx
 war3mapImported\HighElf\HawkSpire.mdx
+war3mapImported\HighElf\Hedge.blp
 war3mapImported\HighElf\HolySpark.mdx
 war3mapImported\HighElf\Lancer_arms.blp
 war3mapImported\HighElf\Lancer_barding.blp
@@ -268,6 +273,7 @@ war3mapImported\HighElf\Lancer_neck.blp
 war3mapImported\HighElf\Lancer_set.blp
 war3mapImported\HighElf\Lancer_shoulder.blp
 war3mapImported\HighElf\LightArrow.mdx
+war3mapImported\HighElf\Linen.blp
 war3mapImported\HighElf\LynxRider.mdx
 war3mapImported\HighElf\LynxRider_barding.blp
 war3mapImported\HighElf\LynxRider_body.blp
@@ -280,6 +286,7 @@ war3mapImported\HighElf\ManaWyrm.mdx
 war3mapImported\HighElf\ManaWyrm_body.blp
 war3mapImported\HighElf\ManaWyrm_fins.blp
 war3mapImported\HighElf\ManaWyrm_head.blp
+war3mapImported\HighElf\Marble.blp
 war3mapImported\HighElf\NatureBlessing.mdx
 war3mapImported\HighElf\Paving.blp
 war3mapImported\HighElf\Planks.blp
@@ -297,13 +304,17 @@ war3mapImported\HighElf\RangerHero_bow.blp
 war3mapImported\HighElf\RangerHero_clasp.blp
 war3mapImported\HighElf\RangerHero_cloak.blp
 war3mapImported\HighElf\RangerHero_hair.blp
+war3mapImported\HighElf\Rings.blp
 war3mapImported\HighElf\Rock.blp
 war3mapImported\HighElf\SanctumOfTheSun.mdx
 war3mapImported\HighElf\SandWhirl.mdx
+war3mapImported\HighElf\Shade.blp
+war3mapImported\HighElf\Shingle.blp
 war3mapImported\HighElf\SilvermoonArcher.mdx
 war3mapImported\HighElf\SilvermoonSpellbreaker.mdx
 war3mapImported\HighElf\SilvermoonSwordsman.mdx
 war3mapImported\HighElf\SkyFurySpire.mdx
+war3mapImported\HighElf\Soil.blp
 war3mapImported\HighElf\Spellblade.mdx
 war3mapImported\HighElf\Spellblade_blades.blp
 war3mapImported\HighElf\Spellblade_body.blp
@@ -314,6 +325,7 @@ war3mapImported\HighElf\Spellbreaker_body.blp
 war3mapImported\HighElf\Spellbreaker_glaive.blp
 war3mapImported\HighElf\Spellbreaker_hair.blp
 war3mapImported\HighElf\Spellbreaker_shield.blp
+war3mapImported\HighElf\Steel.blp
 war3mapImported\HighElf\SunBeam.blp
 war3mapImported\HighElf\SunBlaze.blp
 war3mapImported\HighElf\SunFlame.blp
@@ -358,7 +370,9 @@ war3mapImported\HighElf\Swordsman_hair.blp
 war3mapImported\HighElf\ThalassianBallista.mdx
 war3mapImported\HighElf\Tree.blp
 war3mapImported\HighElf\Trim.blp
+war3mapImported\HighElf\Twigs.blp
 war3mapImported\HighElf\Veil.blp
+war3mapImported\HighElf\Vine.blp
 war3mapImported\HighElf\Wall.blp
 war3mapImported\HighElf\Waywatcher_body.blp
 war3mapImported\HighElf\Waywatcher_bow.blp

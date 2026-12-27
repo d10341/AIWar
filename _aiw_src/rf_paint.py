@@ -106,6 +106,83 @@ def part_of(g, T):
     return q
 
 
+def lines(g, crease=52.0):
+    """the open edges and sharp creases of a mesh: [(a, b)] of points"""
+    at, ids, P = {}, [], []
+    for p in g.P:
+        k = tuple(round(c * 40) for c in p)
+        if k not in at:
+            at[k] = len(P)
+            P.append(p)
+        ids.append(at[k])
+    faces, sides = [], {}
+    for t in g.T:
+        a, b, c = (ids[i] for i in t)
+        if len({a, b, c}) < 3:
+            continue
+        n = KB.cross([P[b][k] - P[a][k] for k in range(3)], [P[c][k] - P[a][k] for k in range(3)])
+        if KB.dot(n, n) < 1e-12:
+            continue
+        faces.append(KB.unit(n))
+        for x, y in ((a, b), (b, c), (c, a)):
+            sides.setdefault((min(x, y), max(x, y)), []).append(len(faces) - 1)
+    lim = math.cos(math.radians(crease))
+    return [(P[x], P[y]) for (x, y), f in sides.items() if len(f) == 1 or len(f) == 2 and KB.dot(faces[f[0]], faces[f[1]]) < lim]
+
+
+def _close(segs, r):
+    """function(three points) -> the segments that come within r of their triangle, ready for _away()"""
+    grid, cell = {}, max(r, 1e-3)
+    for a, b in segs:
+        d = (b[0] - a[0], b[1] - a[1], b[2] - a[2])
+        l2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2]
+        s = (a[0], a[1], a[2], d[0], d[1], d[2], 1.0 / l2 if l2 > 1e-12 else 0.0)
+        n = max(1, int(math.sqrt(l2) / cell) + 1)
+        for q in {tuple(int((a[k] + d[k] * i / n) // cell) for k in range(3)) for i in range(n + 1)}:
+            grid.setdefault(q, []).append(s)
+
+    def near(tri):
+        lo, hi = [int((min(p[k] for p in tri) - r) // cell) for k in range(3)], [int((max(p[k] for p in tri) + r) // cell) for k in range(3)]
+        got = {}
+        for x in range(lo[0], hi[0] + 1):
+            for y in range(lo[1], hi[1] + 1):
+                for z in range(lo[2], hi[2] + 1):
+                    for s in grid.get((x, y, z), ()):
+                        got[id(s)] = s
+        x, y, z = [(tri[0][k] + tri[1][k] + tri[2][k]) / 3.0 for k in range(3)]
+        rad = max(math.dist(p, (x, y, z)) for p in tri)
+        far, out = (rad + r) ** 2, []
+        for s in got.values():
+            ax, ay, az, dx, dy, dz, k = s
+            u, v, w = x - ax, y - ay, z - az
+            t = (u * dx + v * dy + w * dz) * k
+            t = 0.0 if t < 0 else 1.0 if t > 1 else t
+            u, v, w = u - t * dx, v - t * dy, w - t * dz
+            q = u * u + v * v + w * w
+            if q <= far:
+                out.append((math.sqrt(q) - rad, s))
+        out.sort(key=lambda e: e[0])                        # no point of the triangle is nearer to it than that
+        return out
+    return near
+
+
+def _away(p, segs, far):
+    """how far a point is from the next of the segments _close() found for its triangle"""
+    x, y, z = p
+    best = far
+    for least, (ax, ay, az, dx, dy, dz, k) in segs:
+        if least >= best:
+            break
+        u, v, w = x - ax, y - ay, z - az
+        t = (u * dx + v * dy + w * dz) * k
+        t = 0.0 if t < 0 else 1.0 if t > 1 else t
+        u, v, w = u - t * dx, v - t * dy, w - t * dz
+        q = u * u + v * v + w * w
+        if q < best * best:
+            best = math.sqrt(q)
+    return best
+
+
 def rims(g, crease=52.0, far=6.0):
     """per point: how far it is over the surface to the next open edge or sharp crease of its piece"""
     at, ids, P = {}, [], []
@@ -144,11 +221,15 @@ def rims(g, crease=52.0, far=6.0):
     return [min(FAR, dist.get(i, FAR)) for i in ids]
 
 
-def figure(parts, size=512, far=.10, seed=1, form=1.0, grain=.07, level=.52, tile=None, crease=52.0, own=True):
-    """the picture of meshes painted by their looks: [(geo, look)], in the layout the meshes have (own: rims by piece)"""
+def figure(parts, size=512, far=.10, seed=1, form=1.0, grain=.07, level=.52, tile=None, crease=52.0, own=True, fine=1, reach=5.6):
+    """the picture of meshes painted by their looks: [(geo, look)], in the layout the meshes have (own: rims by piece). fine: so many
+    spots to a side of a point of the picture (smooth edges); reach: how far from an edge its distance is still measured"""
     import vd_clay as C
     Image, _, _ = K._pil()
     W, H = size if isinstance(size, tuple) else (size, size)
+    if fine > 1:
+        im, through = figure(parts, (W * fine, H * fine), far, seed, form, grain, level, tile, crease, own, 1, reach)
+        return im.convert('RGBa').resize((W, H), Image.BOX).convert('RGBA'), through
     geos = [g for g, _ in parts]
     marks = K.relief_of(geos, far)
     if not tile:
@@ -156,7 +237,7 @@ def figure(parts, size=512, far=.10, seed=1, form=1.0, grain=.07, level=.52, til
     seen, col, his, lum = bytearray(W * H), [None] * (W * H), {}, bytearray(W * H)
     s = Spot()
     for (g, look), M_ in zip(parts, marks):
-        R = rims(g, crease)
+        close = _close(lines(g, crease), reach)
         for t in g.T:
             uv = [g.UV[i] for i in t]
             fu, fv = math.floor(min(u for u, _ in uv) + 1e-6), math.floor(min(v for _, v in uv) + 1e-6)
@@ -164,7 +245,8 @@ def figure(parts, size=512, far=.10, seed=1, form=1.0, grain=.07, level=.52, til
             den = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
             if abs(den) < 1e-7:
                 continue
-            q, p, n, rm = [M_[i] for i in t], [g.P[i] for i in t], [g.N[i] for i in t], [R[i] for i in t]
+            q, p, n = [M_[i] for i in t], [g.P[i] for i in t], [g.N[i] for i in t]
+            rm = close(p)
             x0, x1 = int(min(ax, bx, cx)) - 1, int(max(ax, bx, cx)) + 2
             for y in range(int(min(ay, by, cy)) - 1, int(max(ay, by, cy)) + 2):
                 for x in range(x0, x1):
@@ -180,7 +262,9 @@ def figure(parts, size=512, far=.10, seed=1, form=1.0, grain=.07, level=.52, til
                     s.n = [n[0][k] * a + n[1][k] * b + n[2][k] * c for k in range(3)]
                     s.u, s.v = (x + .5) / W % 1.0, (y + .5) / H % 1.0
                     s.e, s.w, s.h, up = [q[0][k] * a + q[1][k] * b + q[2][k] * c for k in range(4)]
-                    s.rim = rm[0] * a + rm[1] * b + rm[2] * c
+                    s.rim = _away(s.p, rm, reach) if rm else FAR
+                    if s.rim >= reach:
+                        s.rim = FAR
                     z = [v / tile for v in s.p]
                     s.noise = C.noise(z[0] + seed, z[1], z[2]) * .6 + C.noise(z[0] * 3.1, z[1] * 3.1 + seed, z[2] * 3.1) * .4 - .5
                     s.l = level + form * (.20 * s.e + .13 * s.w - .34 * s.h + .09 * up) + grain * 2 * s.noise
@@ -201,6 +285,122 @@ def figure(parts, size=512, far=.10, seed=1, form=1.0, grain=.07, level=.52, til
     share = Image.new('L', (W, H))
     share.putdata([int(255 * his.get(i, 0.0)) for i in range(W * H)])
     return dyed(im, share, Image.frombytes('L', (W, H), bytes(lum))), True
+
+
+sub = lambda a, b: (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+
+def _spread(g, T):
+    """one island of the picture in units of the model: {point: (x, y)}. Its own layout, stretched to the size of its surface; a flat
+    view of it where that layout is worth nothing (a wall laid over one tile many times)"""
+    a2 = a3 = uu = vv = 0.0
+    for t in T:
+        p, q = [g.P[i] for i in t], [g.UV[i] for i in t]
+        d1, d2 = sub(p[1], p[0]), sub(p[2], p[0])
+        c = KB.cross(d1, d2)
+        area = math.sqrt(KB.dot(c, c)) / 2
+        u1, v1, u2, v2 = q[1][0] - q[0][0], q[1][1] - q[0][1], q[2][0] - q[0][0], q[2][1] - q[0][1]
+        den = u1 * v2 - u2 * v1
+        a3 += area
+        if abs(den) < 1e-10:
+            continue
+        a2 += abs(den) / 2
+        du, dv = [(v2 * x - v1 * y) / den for x, y in zip(d1, d2)], [(u1 * y - u2 * x) / den for x, y in zip(d1, d2)]
+        uu += math.sqrt(KB.dot(du, du)) * area
+        vv += math.sqrt(KB.dot(dv, dv)) * area
+    ids = {i for t in T for i in t}
+    if a2 > 1e-8 and a3 > 1e-9:
+        su, sv = uu / a3, vv / a3
+        k = math.sqrt(a3 / max(a2 * su * sv, 1e-12))
+        if .4 < k < 1.6:                                        # stretched much more than that it lies on itself or is torn
+            out = {i: (g.UV[i][0] * su, g.UV[i][1] * sv) for i in ids}
+            x, y = [c[0] for c in out.values()], [c[1] for c in out.values()]
+            if (max(x) - min(x)) * (max(y) - min(y)) > a3 * .75:
+                return out
+    n = KB.unit([sum(g.N[i][k] for i in ids) + 1e-6 for k in range(3)])
+    a = KB.unit(KB.cross((0.0, 0.0, 1.0) if abs(n[2]) < .9 else (1.0, 0.0, 0.0), n))
+    b = KB.cross(n, a)
+    return {i: (KB.dot(g.P[i], a), -KB.dot(g.P[i], b)) for i in ids}
+
+
+def laid(parts, size, pad=2.5):
+    """[(mesh, look)] with places of their own in one picture: meshes of files with several pictures would lie on top of each other
+    in it. Every island gets room by the size of its surface, twins (mirrored limbs) share theirs"""
+    W, H = size if isinstance(size, tuple) else (size, size)
+    isles, known = [], {}
+    for n, (g, look) in enumerate(parts):
+        up, at = list(range(len(g.P))), {}
+
+        def root(i):
+            while up[i] != i:
+                up[i] = up[up[i]]
+                i = up[i]
+            return i
+        for i, (p, u) in enumerate(zip(g.P, g.UV)):
+            k = tuple(round(c * 50) for c in p) + tuple(round(c * 4096) for c in u)
+            if k in at:
+                up[root(i)] = root(at[k])
+            else:
+                at[k] = i
+        for a, b, c in g.T:
+            up[root(a)] = root(b)
+            up[root(b)] = root(c)
+        sets = {}
+        for t in g.T:
+            sets.setdefault(root(t[0]), []).append(t)
+        for T in sets.values():
+            sign = (id(look), tuple(sorted({tuple(round(c * 1024) for c in g.UV[i]) for t in T for i in t})))
+            if sign in known and len(sign[1]) > 3:
+                known[sign]['who'].append((n, T))
+                continue
+            xy = _spread(g, T)
+            x0, y0 = min(c[0] for c in xy.values()), min(c[1] for c in xy.values())
+            w, h = max(c[0] for c in xy.values()) - x0, max(c[1] for c in xy.values()) - y0
+            q = dict(who=[(n, T)], uv={tuple(round(c * 1024) for c in g.UV[i]): (xy[i][0] - x0, xy[i][1] - y0) for i in xy}, xy={i: (xy[i][0] - x0, xy[i][1] - y0) for i in xy},
+                     w=w, h=h, turn=h > w)
+            if q['turn']:
+                q['w'], q['h'] = h, w
+            isles.append(q)
+            known[sign] = q
+    isles.sort(key=lambda q: (-q['h'], -q['w']))
+
+    def pack(s):
+        x = y = pad
+        row = 0.0
+        out = []
+        for q in isles:
+            w, h = q['w'] * s + 2 * pad, q['h'] * s + 2 * pad
+            if w > W:
+                return None
+            if x + w > W:
+                x, y, row = pad, y + row, 0.0
+            if y + h > H:
+                return None
+            out.append((x + pad, y + pad))
+            x += w
+            row = max(row, h)
+        return out
+    lo, hi = 0.0, 1.0
+    while pack(hi) and hi < 1e4:
+        hi *= 2
+    for _ in range(26):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if pack(mid) else (lo, mid)
+    places = pack(lo)
+    out = [(g.copy(), look) for g, look in parts]
+    for g, _ in out:
+        g.UV = list(g.UV)
+        g.scale = lo
+    for q, (x, y) in zip(isles, places):
+        for k, (n, T) in enumerate(q['who']):
+            g = out[n][0]
+            old = parts[n][0].UV
+            for i in {i for t in T for i in t}:
+                a, b = q['xy'][i] if k == 0 else q['uv'][tuple(round(c * 1024) for c in old[i])]
+                if q['turn']:
+                    a, b = b, q['h'] - a
+                g.UV[i] = ((x + a * lo) / W, (y + b * lo) / H)
+    return out
 
 
 def dyed(im, share, light, gain=1.5):
@@ -273,6 +473,22 @@ def hair(ramp=BLOND, fine=70.0, along=0):
     def look(s):
         a, b = (s.u, s.v) if not along else (s.v, s.u)
         l = s.l + .30 * (C.noise(a * fine, b * 3.0, .5) - .5) + .16 * (C.noise(a * fine * 2.7, b * 6.0, 4.5) - .5)
+        return shade(ramp, l), l, 0.0
+    return look
+
+
+def strands(ramp=BLOND, fine=1.9):
+    """hair that falls: strands run down where it hangs and back over the top of the head, whatever way the picture lies"""
+    import vd_clay as C
+
+    def look(s):
+        x, y, z = s.p
+        k = max(0.0, min(1.0, (abs(s.n[2]) - .45) / .35))
+        def grain(f, o):
+            a = C.noise(x * f, y * f, z * f * .07 + o) if k < 1 else 0.0
+            b = C.noise(x * f * .07 + o, y * f, z * f * .5) if k > 0 else 0.0
+            return a * (1 - k) + b * k - .5
+        l = s.l + .34 * grain(fine, 3.0) + .20 * grain(fine * 2.6, 7.0)
         return shade(ramp, l), l, 0.0
     return look
 
@@ -361,6 +577,15 @@ def pale(val=110, sat=46, boxes=None, most=255):
         m = ImageChops.multiply(s.point([255 if i < sat - 14 else max(0, int(255 * (sat - i) / 14.0)) for i in range(256)]),
                                 v.point([max(0, min(most, (i - val) * 9)) for i in range(256)]))
         return _boxed(m, boxes).filter(ImageFilter.GaussianBlur(1.0))
+    return f
+
+
+def but(lo, hi, sat, val, boxes):
+    """his=: a whole piece of cloth (boxes), all but its trim of another colour (hue lo..hi, at least so strong and light)"""
+    def f(im):
+        from PIL import Image, ImageChops, ImageFilter
+        trim = hue(lo, hi, sat, val, None, 20)(im).filter(ImageFilter.MaxFilter(3))
+        return _boxed(ImageChops.invert(trim), boxes).filter(ImageFilter.GaussianBlur(.6))
     return f
 
 

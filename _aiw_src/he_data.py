@@ -438,15 +438,15 @@ def _units(recs):
     # ---- what the Engineers build
     tower = lambda b, s, cd, r, z, art, speed: {'uaen': 1, 'ua1w': 'missile', 'ua1b': b, 'ua1d': 1, 'ua1s': s, 'ua1c': cd, 'ua1r': r, 'uacq': float(r), 'ulpz': float(z), 'ulpx': 0.0, 'ulpy': 0.0,
                                                 'ua1m': FX(art), 'ua1z': speed, 'udp1': .1, 'ubs1': .1}
-    B(GUARD, 'hgtw', 'Guard Spire', 'guard', 0, 0, 'G', 'Build @Guard Spire', raw(90, 75, 45, 500), tower(22, 6, 0.95, 700, 165, 'bolt', 1300), {
+    B(GUARD, 'hgtw', 'Guard Spire', 'guard', 0, 0, 'G', 'Build @Guard Spire', raw(90, 75, 45, 500), tower(22, 6, 0.95, 700, 160, 'bolt', 1300), {
         'uabi': 'Abds', 'uupt': HIGHGUARD, 'ureq': MILL, 'ua1g': ON_GROUND, '_text': 'Shoots land units. Can become a High Guard Spire.'})
-    B(HIGHGUARD, 'hgtw', 'High Guard Spire', 'guard', 0, 2, 'U', '@Upgrade to High Guard Spire', raw(165, 145, 40, 700), tower(33, 8, 0.95, 750, 185, 'bolt', 1300), {
+    B(HIGHGUARD, 'hgtw', 'High Guard Spire', 'guard', 0, 2, 'U', '@Upgrade to High Guard Spire', raw(165, 145, 40, 700), tower(33, 8, 0.95, 750, 160, 'bolt', 1300), {
         'uabi': 'Abds,Adt1', 'uupt': '', 'uani': 'upgrade,first', 'ureq': HALL2 + ',' + MILL, 'ua1g': ON_GROUND,
         '_text': 'Shoots land units harder and farther, and sees the unseen.'})
-    B(SKY, 'hgtw', 'Sky Fury Spire', 'sky', 1, 0, 'S', 'Build @Sky Fury Spire', raw(90, 75, 45, 500), tower(30, 9, 1.2, 850, 235, 'sunshot', 1200), {
+    B(SKY, 'hgtw', 'Sky Fury Spire', 'sky', 1, 0, 'S', 'Build @Sky Fury Spire', raw(90, 75, 45, 500), tower(30, 9, 1.2, 850, 222, 'sunshot', 1200), {
         'uabi': 'Abds', 'uupt': HIGHSKY, 'ureq': FORGE, 'ua1g': 'air', 'ua1w': 'msplash', 'ua1f': 40, 'ua1h': 90, 'ua1q': 130, 'uhd1': 0.5, 'uqd1': 0.25, 'ua1p': 'air,enemies,neutral',
         '_text': 'Shoots only flying units; its fire bursts among them. Can become a High Sky Spire.'})
-    B(HIGHSKY, 'hgtw', 'High Sky Spire', 'sky', 0, 2, 'U', '@Upgrade to High Sky Spire', raw(165, 145, 40, 700), tower(44, 12, 1.2, 900, 250, 'sunshot', 1200), {
+    B(HIGHSKY, 'hgtw', 'High Sky Spire', 'sky', 0, 2, 'U', '@Upgrade to High Sky Spire', raw(165, 145, 40, 700), tower(44, 12, 1.2, 900, 222, 'sunshot', 1200), {
         'uabi': 'Abds,Adt1', 'uupt': '', 'uani': 'upgrade,first', 'ureq': HALL2 + ',' + FORGE, 'ua1g': 'air', 'ua1w': 'msplash', 'ua1f': 50, 'ua1h': 110, 'ua1q': 160, 'uhd1': 0.5, 'uqd1': 0.25,
         'ua1p': 'air,enemies,neutral', '_text': 'Shoots flying units harder and farther, and sees the unseen.'})
     B(SUNFURY, 'hgtw', 'Sun Fury Tower', 'sunfury', 2, 0, 'F', 'Build Sun @Fury Tower', raw(180, 130, 60, 750), tower(15, 4, 0.8, 750, 190, 'sunshot', 1200), {

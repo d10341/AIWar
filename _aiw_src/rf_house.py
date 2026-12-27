@@ -81,6 +81,9 @@ class House(object):
         self.life = Life(self.b, self.seqs)
         self.pics, self.own, self.parts, self.mats = {}, {}, {}, {}
         self.holes = set()                                      # pictures with holes: their meshes are cut out by them
+        self.veil, self.dark = {}, (22, 14, 40)                 # how the shade of the sky lies on it (rf_shade.veil), its colour
+        self.bare = set()                                       # pictures that shine: no shade on them
+        self.later = set()                                      # bones of the later tiers: they throw no shade on the first
 
     # what hb_halls.part asks of a kit
     def limb(self, name, *tracks, **kw):
@@ -88,7 +91,10 @@ class House(object):
 
     def part(self, name, c=(0, 0, 0), how=None, t0=0.0, t1=0.0, high=100.0, late=.35, **kw):
         n = '%s%d' % (name, self.life.tier) if self.life.tier > 1 else name
-        return {HL.part(self, n, c, how, t0, t1, high, late, **kw): 1.0}
+        b = HL.part(self, n, c, how, t0, t1, high, late, **kw)
+        if self.life.tier > 1:
+            self.later.add(b)
+        return {b: 1.0}
 
     def pic(self, tag, im, through=False, path=None):
         """the picture `tag`; path: its file name without folder, if other buildings share it"""
@@ -125,7 +131,8 @@ class House(object):
     def material(self, key):
         tag, filter_, flags, scroll, alpha = key
         path, through = self.pics[tag]
-        t = self.b.texture(path, 0, 3 if scroll else 0)
+        shared = path in self.own and not path.startswith('%s%s_' % (self.folder, self.name))    # the same in every model that has it
+        t = self.b.texture(path, 0, 3 if scroll or shared else 0)
         if through:
             return self.b.material((0, flags & 0x10, self.b.texture('', 1)), (2, flags, t))
         lay = (filter_, flags, t)
@@ -133,10 +140,39 @@ class House(object):
             lay += (self.b.flow(*scroll) if scroll else -1, alpha)
         return self.b.material(lay)
 
+    def shaded(self):
+        """lays the shade of the sky over its solid meshes; returns what rf_shade.laid() needs to know"""
+        import rf_shade
+        keys = [k for k in self.parts if k[1] == 0 and not k[3] and k[4] == 1.0 and k[0] not in self.bare]
+        mine = [(k, i) for k in keys for i in range(len(self.parts[k]))]
+        geos = [self.parts[k][i] for k, i in mine]
+        late = lambda g: self.later and any(b in self.later for b in g.W[0])
+        rest = [g for k, gs in self.parts.items() if k not in keys and k[1] == 1 for g in gs]
+        now, then = [i for i, g in enumerate(geos) if not late(g)], [i for i, g in enumerate(geos) if late(g)]
+        book, ways = {}, dict(self.veil)
+        for some, more in ((now, []), (then, now)):             # a later tier stands in the shade of the first, not the other way round
+            if not some:
+                continue
+            fine, dark = rf_shade.veil([geos[i] for i in some], rest + [geos[i] for i in more], **ways)
+            for i, g, ds in zip(some, fine, dark):
+                self.parts[mine[i][0]][mine[i][1]] = g
+                for p, m, d in zip(g.P, g.N, ds):
+                    book[struct.pack('<6f', *(tuple(p) + tuple(m)))] = d
+        return set(keys), book
+
     def finish(self, info=None):
+        keys, book = self.shaded() if self.veil is not None else ((), {})
+        mats, ramp = set(), None
+        if book:
+            import rf_shade
+            path = self.folder + 'Shade.blp'
+            self.own[path] = rf_shade.ramp(self.dark)
+            ramp = self.b.texture(path)
         order = sorted(self.parts, key=lambda k: (k[1] > 1, k[1] > 2, k[0]))    # the see-through ones last
         for key in order:
             mat, some, n = self.material(key), [], 0
+            if key in keys:
+                mats.add(mat)
             for g in self.parts[key] + [None]:
                 if some and (g is None or n + len(g.P) > 14000):
                     self.b.add(KB.join(*some), mat)
@@ -144,7 +180,11 @@ class House(object):
                 if g is not None:
                     some.append(g)
                     n += len(g.P)
-        return self.b.finish(info), {p: VA.blp_encode(im) for p, im in self.own.items()}
+        K.repeating(self.b, self.own)
+        data = self.b.finish(info)
+        if book:
+            data = rf_shade.laid(data, book, mats, ramp)
+        return data, {p: VA.blp_encode(im) for p, im in self.own.items()}
 
 
 # --------------------------------------------------------------------------- meshes

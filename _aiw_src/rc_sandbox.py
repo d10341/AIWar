@@ -25,6 +25,7 @@ import hb_assets, hb_data, hb_debug
 import ng_assets, ng_data
 import nb_assets, nb_data
 import he_assets, he_data
+import lf_data
 import vw_data
 from install_all import check
 
@@ -129,6 +130,7 @@ def build(src, dst):
     a, u, q, h, t = ng_data.apply(a, u, q, h, rd('war3map.w3t'))
     a, u, q, h, t = nb_data.apply(a, u, q, h, t)
     a, u, q, h, t = he_data.apply(a, u, q, h, t)
+    a = lf_data.apply(a)                                        # every level filled in, no timer of 0 (2026-12-26)
     u = houses(u, far_buy)
     clash = hb_debug.case_clashes(u, a, q, t, h)
     assert not clash, clash                                     # ids that differ only in letter case mix their data

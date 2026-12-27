@@ -64,7 +64,11 @@ SHADES, SHADE_HP, SHADE_DMG, HIDE_MAX = 3, 1000, (40, 45), 30.0
 HEART_STATS = (50, 1500, 12, 60)                          # intelligence, life, armor, speed
 HEART_MANA, HEART_VAMP, HEART_SPELL = 4.0, 0.20, 0.25     # mana a second, spell vamp, her spells
 # Sleep levels: W 1-3, Awakening, Seeping Fog: (duration, hero duration, cannot be woken for)
-SLEEPS = [(W_SLEEP[i], W_HERO[i], 0.0) for i in range(3)] + [(R_SLEEP, R_HERO, 0.0), (FOG_SLEEP, FOG_HERO, FOG_LOCK)]
+# a sleep starts with a short hold in which damage does not wake the sleeper (field Usl1). 0 there is not "none" but
+# "for ever": until 2026-12-26 heroes hit by Dream Fog or Awakening stood still for good after they woke up
+NO_LOCK = 0.01
+SLEEPS = ([(W_SLEEP[i], W_HERO[i], NO_LOCK) for i in range(3)] +
+          [(R_SLEEP, R_HERO, NO_LOCK), (FOG_SLEEP, FOG_HERO, FOG_LOCK)])
 
 STATS = [('ustr', 0, 19), ('uagi', 0, 16), ('uint', 0, 27), ('ustp', 2, 2.0), ('uagp', 2, 1.5), ('uinp', 2, 3.0),
          ('upra', 3, 'INT'), ('ua1b', 0, 4), ('udef', 0, 3)]

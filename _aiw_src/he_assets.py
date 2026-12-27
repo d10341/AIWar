@@ -69,7 +69,7 @@ R = Race('HighElf', UNITS, BUILDINGS, FX, MAP_ICONS, STOCK_ICONS, 'rf_elf', 'rf_
                'altar': (18, 25, 74, 118, 0), 'garrison': (22, 30, 128, 176, 0), 'mill': (22, 35, 112, 152, 0), 'forge': (24, 35, 84, 146, 0),
                'atelier': (24, 30, 104, 164, 0), 'sanctum': (28, 25, 74, 150, 0), 'aviary': (12, 25, 190, 196, 0), 'garden': (20, 25, 84, 128, 0),
                'guard': (14, 25, 88, 100, 0), 'sky': (14, 25, 126, 142, 0), 'sunfury': (12, 25, 108, 128, 0), 'barricade': (22, 30, 48, 66, 0)},
-         data='he_data', modules=('he_assets.py', 'he_fx.py', 'ng_fx.py', 'nb_fx.py', 'rf_elf.py', 'rf_spire.py', 'rf_trim.py', 'rf_paint.py'))
+         data='he_data', modules=('he_assets.py', 'he_fx.py', 'ng_fx.py', 'nb_fx.py', 'rf_elf.py', 'rf_spire.py', 'rf_mason.py', 'rf_trim.py', 'rf_paint.py', 'rf_tiles.py', 'rf_nerub.py'))
 model_path, fx_path, icon_path, dis_path, files, check = R.model_path, R.fx_path, R.icon_path, R.dis_path, R.files, R.check
 
 if __name__ == '__main__':

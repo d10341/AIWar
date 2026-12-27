@@ -21,7 +21,7 @@ import vd_assets as VA
 
 ICON_DIR = 'ReplaceableTextures\\CommandButtons\\'
 DIS_DIR = 'ReplaceableTextures\\CommandButtonsDisabled\\'
-SHARED = tuple('rf_%s.py' % n for n in ('race', 'gear', 'kit', 'lod', 'map', 'motion', 'house')) + (
+SHARED = tuple('rf_%s.py' % n for n in ('race', 'gear', 'kit', 'lod', 'map', 'motion', 'house', 'shade')) + (
     'forge.py', 'kitbash.py', 'pnmesh.py', 'texatlas.py', 'hb_halls.py', 'hb_kit.py', 'vd_assets.py', 'vd_icon.py', 'vd_kit.py')
 STILL = .0022                                                   # how far the skin may move for fewer keys, a share of the model's height
 # sequences of the Reforged models a game never plays
@@ -82,6 +82,8 @@ def grainy(b, goal=35.5):
     if len(blpsmall._jpeg(big, 78)) < .55 * info[2] * info[3]:
         return b
     big, alpha = big.convert('RGB').filter(ImageFilter.GaussianBlur(.6)).convert('RGBA'), big.getchannel('A')
+    if max(big.size) >= 1024:                                   # so fine that the edge of the player's colour may be soft as well
+        alpha = alpha.filter(ImageFilter.GaussianBlur(.6))
     big.putalpha(alpha)
     weighted, rgb = big.convert('RGBa'), big.convert('RGB')
     one, two = [big], [big]
@@ -123,6 +125,7 @@ def job(what, *a):
         return [VA.blp_encode(q, (64, 64)) for q in (im, dull(im))]
     assert what == 'button'
     import gamedata
+    from PIL import Image
     import vd_icon as VI
     key, d, worn, view, bust = a
     if view:
@@ -135,6 +138,9 @@ def job(what, *a):
     VI.hidden = lambda *q: seen(*q) | glows                     # the light at a hero's feet is no part of the picture
     try:
         look = {t: VA.blp_rgba(worn.get(t) or gamedata.read(t)) for t in VA.textures(d) if t}
+        for t in look:                                          # the shade lies in a second layout (rf_shade), which vd_icon does not know
+            if t.endswith('\\Shade.blp'):
+                look[t] = Image.new('RGBA', (4, 4))
         return [VA.blp_encode(im, (64, 64)) for im in VI.button('rf_' + key, d, look)]
     finally:
         VI.hidden = seen

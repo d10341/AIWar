@@ -145,7 +145,7 @@ def najentus():
     b = K.Body(hd, IMP, 'Najentus', share=.85)
     for p in hd.parts:
         if p.hd:
-            b.wear(p, 'body', size=(512, 512), colour=1.12)
+            b.wear(p, 'body', size=(512, 512), colour=1.12, cut=True)
     b.halo(90)
     return b
 
@@ -178,7 +178,7 @@ def gardener():
     b = K.Body(hd, IMP, 'CoralGardener', share=.6)
     for p in hd.parts:
         if p.hd:
-            b.wear(p, 'body', cap=512, change=_coralled)
+            b.wear(p, 'body', cap=512, change=_coralled, cut=True)
     # living coral on his back and shoulders
     s, rnd = G.Shop({}, {'coral': (CORAL, 1.1, .22, None), 'shell': (PEARL, 1.0, .08, G.rings(9, .10))}), random.Random(7)
     at = lambda n: hd.m.byname[n]
@@ -850,7 +850,7 @@ def _murgul(key, name, change, tris=5200, cap=512):
     def put(p, g, s, w):
         g = KB.place(m, g, s, w)
         g.geoa = shown
-        b.wear(p, 'hide', geo=g, cap=cap, change=change)
+        b.wear(p, 'hide', geo=g, cap=cap, change=change, cut=True)
     put(skin_, rf_lod.lighter(big, int(tris * .64)), seg, bind)
     put(fins, fins.geo, seg, bind)
     for c, ls, lb in limbs:

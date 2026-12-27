@@ -68,6 +68,7 @@ python -I patch_map.py <map gốc.w3x> <map ra.w3x> "[AIW test]"
    - `rg_data.merge()` (2026-12-19) — **một vùng phủ toàn map dùng chung**: khoảng 30 module / lớp từng tự tạo mỗi cái một vùng phủ toàn map để bắt sự kiện unit vào map (`TriggerRegisterEnterRectSimple(t, GetPlayableMapRect())` hoặc `CreateRegion` + `RegionAddRect(r, bj_mapInitialPlayableArea)`). Trên map 256×256, quá khoảng 16–24 vùng như vậy làm hỏng đường đi mặt đất: quân nhảy, không tìm được đường, công nhân không đào được (đo trong game, TEST R1). Bước này đổi cả hai kiểu thành `RGN_MapRegion()`, một vùng duy nhất tạo lần đầu được gọi; chỗ nào không đổi được an toàn thì để nguyên và build in dòng `note: map-wide region: ...`. Module mới **không** tự tạo vùng phủ toàn map: dùng `RGN_MapRegion()`, hoặc viết kiểu cũ để bước này gộp;
    - `pz_data.merge()` (cuối cùng, 2026-12-20) — **không lần giữ unit nào kéo dài mãi**: mọi `call BlzPauseUnitEx(u, b)` thành `call PZ_Ex(u, b, "<tên hàm>")`, mọi `call PauseUnit(u, b)` thành `call PZ_P(u, b, "<tên hàm>")` (vẫn gọi đúng native đó, cộng một danh sách các lần giữ đang bật). `PZ_Tick` (0,5 giây, chạy từ lần giữ đầu tiên) bỏ các lần giữ của unit đã chết hay bị xoá (chết là hết bị giữ) và các lần `PauseUnit` đã được gỡ, rồi gỡ mọi lần giữ unit của người chơi (không phải boss trung lập hay hộ vệ) đã quá `PZ_MAX` = 20 giây, báo cho chủ unit tên hàm đã giữ và ghi một dòng vào `CustomMapData\AIWar\HeldUnits.txt` (40 dòng cuối). Lần giữ dài nhất trong script khoảng 6 giây. Code mới cứ gọi `BlzPauseUnitEx` / `PauseUnit` như thường (một lệnh `call` trên một dòng) là được bọc tự động; dòng nào không bọc được thì build in `note: pause guard: ...`;
    - **năm tộc mới**, chọn ở sảnh bằng ô Handicap (người chơi lẫn máy): `vd_debug.inject()` + `vd_data.apply()` + `vd_assets.files()` thêm **Void** (Handicap 90%), rồi `hb_debug.inject()` + `hb_data.apply()` + `hb_assets.files()` thêm **Highborne** (Handicap 80%), rồi cùng ba bước đó của `ng_*` cho **Naga** (70%), `nb_*` cho **Nerubian** (60%), `he_*` cho **High Elf** (50%). Chạy sau mọi bước gộp ở trên. `vd_debug.unfix_players()` bỏ cờ khóa Handicap trong `war3map.w3i`. `hb_debug.case_clashes()` dừng build nếu có hai id chỉ khác nhau chữ hoa / thường, vì game trộn dữ liệu của chúng;
+   - `lf_data.apply()` (2026-12-26), sau tộc cuối cùng — **mọi cấp của mọi ability đều có dữ liệu, không khoảng thời gian nào bằng 0**: phép bản quái (`ACsl`, `ACcs`, `ACmo`...) chỉ có một cấp trong bảng của game, nên ability dựng từ nó mà có 2–3 cấp thì cấp sau trống mục tiêu, buff, số liệu nếu không ghi ra; bước này chép trị số của cấp 1 lên các cấp trống. Sau đó nó so mọi trị số với mức tối thiểu của World Editor (`minVal` trong `AbilityMetaData.slk`) và **dừng build** nếu nhỏ hơn: 0 giây ở phần giữ của phép ngủ (`Usl1`) hay phép đóng băng được game hiểu là mãi mãi, unit kẹt luôn. Muốn "không giữ" thì ghi 0,01. `python -I lf_data.py <map>` in ra những gì sẽ được điền;
    - `ra_data.inject()` — **máy chơi năm tộc mới**: chèn `ra_globals.j` + `ra_code.j` cùng bảng giá, yêu cầu, thời gian xây lấy từ dữ liệu thật của các tộc; thay `MeleeStartingAI` bằng `RA_StartAI`; thêm hai mươi tướng của các tộc vào bảng skill `CH_`. Bảng không khớp dữ liệu (thiếu nhà, sai yêu cầu) thì build dừng và in lý do;
    - thêm `Scripts\human.ai`, `orc.ai`, `undead.ai`, `elf.ai`, `void.ai`, `highborne.ai`, `naga.ai`, `nerubian.ai`, `highelf.ai` từ `out\`;
    - `tight.py` — **bước cuối trước khi đóng gói**: lưu texture và model gọn thêm một mức để map dưới 100 MiB (giới hạn một file của GitHub), kết quả nhớ theo nội dung trong `_build\tight\`;
@@ -164,9 +165,14 @@ _aiw_src/
   rf_kit.py, rf_lod.py, rf_motion.py, rf_gear.py, rf_paint.py
                      đổi model HD sang dạng 1.31: gộp các lớp texture, bớt tam giác, hoạt ảnh, vẽ phần map không có hình
   rf_naga.py, rf_nerub.py, rf_elf.py   unit và tướng của ba tộc (nguồn của từng hình ghi ở đầu file)
-  rf_house.py, rf_nest.py, rf_trim.py, rf_spire.py   nhà của Nerubian (rf_nest) và High Elf (rf_spire)
+  rf_nest.py, rf_spire.py   nhà của Nerubian và nhà của High Elf
+  rf_house.py, rf_mason.py, rf_trim.py, rf_tiles.py
+                     dùng chung cho nhà hai tộc: xương và cảnh xây / sập, lớp áo của từng tộc (dải hoa văn, tường, sàn), đồ vật
+                     dựng thêm, texture đá / vỏ cây / lá / gỗ
+  rf_shade.py        bóng ở chỗ khuất: gộp vào texture của unit, thành lớp riêng (bộ tọa độ texture thứ hai) trên nhà
   rf_race.py         phần chung của nb_assets.py và he_assets.py: bảng hình, icon, chân dung, assets\, stamp.txt
   tight.py           bước lưu gọn cuối cùng (xem mục 3)
+  lf_data.py         điền đủ mọi cấp của ability, chặn thời gian bằng 0 (apply(), patch_map.build và rc_sandbox.build gọi sau tộc cuối cùng)
   ra_globals.j, ra_code.j   máy chơi năm tộc mới (tiền tố RA_): thợ, nhà, mỏ mới, lính, nâng cấp, tướng, luật riêng từng tộc
   ra_data.py         bảng của ra_code.j: ROWS (mọi thứ máy mua), MIX (tỉ lệ lính của ba kiểu quân), HEROES (skill tướng)
   ra_debug.py/.j     dựng map thử [AI TEST]: log của máy năm tộc này, lệnh -vgo -vai -vpause
@@ -197,8 +203,12 @@ Máy không có thư mục model không chạy được `MapGen\` (thiếu model
   ```
 
   Sửa file làm hình (`rf_*.py`, `ng_halls.py`, `nb_fx.py`...) thì lần build sau tự chuyển lại model của tộc đó; cần Pillow và map nguồn, mất vài phút.
-  Hai điều dễ sai khi chuyển model: phần cắt viền nhỏ nằm trên thân (màng mào của Siren, Vashj, Azshara) phải tách ra vẽ riêng như `rf_naga._crest`,
-  nếu không góc màng thành màu đen; phần bán trong suốt (mạng nhện, cánh màng) phải dùng `filter_=2`, vì với kiểu cắt viền game bỏ mọi điểm có độ đục dưới 75%.
+  Những điều dễ sai khi chuyển model:
+  - Phần cắt viền nhỏ nằm trên thân (màng mào của Siren, Vashj, Azshara) phải tách ra vẽ riêng như `rf_naga._crest`, nếu không góc màng thành màu đen. Vây và gai có màu người chơi thì dùng `wear(..., cut=True)`: lưới được cắt theo mép khoét của ảnh.
+  - Phần bán trong suốt (mạng nhện, cánh màng) phải dùng `filter_=2`, vì với kiểu cắt viền game bỏ mọi điểm có độ đục dưới 75%.
+  - Texture lặp lại phải giữ cờ lặp (`rf_kit.repeating` tự đặt), nếu không mép ảnh bị kéo thành vệt. Phần hai mặt ghép với phần một mặt phải giữ cờ hai mặt (`rf_nerub.wear`).
+  - Khung hình cuối của Death có thể đã thuộc cảnh sau, Decay riêng có thể không có khóa nào: `rf_kit.fallen` xử lý cả hai.
+  - Lớp bóng của nhà dùng bộ tọa độ texture thứ hai; `vd_icon.py` không biết bộ này, nên `rf_race.py` bỏ lớp đó khi vẽ nút.
 - **Chỉnh máy chơi năm tộc mới**: kế hoạch xây và mốc thời gian ở `RA_PlanVoid` / `RA_PlanHigh` / `RA_PlanNaga` / `RA_PlanNerub` / `RA_PlanElves`, phép của lính ở `RA_NagaMagic` / `RA_NerubMagic` / `RA_ElfMagic`, mục tiêu quân theo cấp máy ở `RA_Target`, số mỏ ở `RA_Mines` (đều trong `ra_code.j`); tỉ lệ lính và skill tướng ở `MIX` / `HEROES` trong `ra_data.py`. Thêm lính, nhà hay nâng cấp cho các tộc này thì thêm một dòng vào `ROWS` (nhà sản xuất phải đứng trước). Thử bằng map có log:
 
   ```powershell
@@ -244,6 +254,7 @@ python testmap.py                # (4)TestSandbox.w3x
 - Đã kiểm tra: build lại cả 12 map từ MapGen cho ra file **giống từng byte** với map đã commit. TestSandbox giống mọi file bên trong, chỉ `(listfile)` khác một dòng.
 - Nếu sửa MapGen chạm đúng chỗ `cm_layer` sửa, build sẽ dừng với `script edit N does not fit`, hoặc in cảnh báo khi một bản ghi object bị cả hai cùng đổi (bản của `cm_layer` thắng). Bảng `Nav_Rows` thì **MapGen tính lại mỗi lần build** (`MapGen\nav.py`, từ 2026-12-02) và ghi vào `cm_layer\nav\<map>.txt`, nên đổi bố cục map không làm bảng cũ đi; máy không có MapGen dùng bảng đã commit (khớp với `backup_before_aiw`).
 - `python build_map.py <variant> --clean`: chỉ ghi map gốc của MapGen.
+- Sửa hero hay ability trong `MapGen\` thì phải build lại **cả 12 map** từ MapGen (không chỉ `testmap.py`): `install_all.py` lấy map gốc từ `backup_before_aiw\`, map gốc cũ sẽ mang lại dữ liệu cũ.
 - **Thiếu file hero thì build dừng** (từ 2026-12-04): trước đây module hero thiếu model bị bỏ ra khỏi map mà không báo gì. Giờ `build_map.py` / `testmap.py` in ra các file thiếu rồi dừng; thêm `--allow-missing` nếu thật sự muốn build mà thiếu những hero đó.
 - **Kiểm tra model** (`MapGen\modelcheck.py`, chạy trước bước slim): MDX phải là bản 800, chỉ số material / texture / geoset phải hợp lệ, không có texture rỗng mà vẫn được dùng, mọi đường dẫn texture phải được import hoặc có sẵn trong game. BLP phải có alpha bits hợp lệ (paletted 0/1/4/8, JPEG 0..8), kích thước lũy thừa 2 và mipmap nằm trong file. Hai module import cùng một tên file mà nội dung khác nhau cũng làm build dừng.
 - **Model phải đúng cấu trúc** (`MapGen\mdxstrict.py`, từ 2026-12-23, `modelcheck.py` gọi cho mọi model): mọi kích thước phải khớp từng byte, mọi số thứ tự (node cha, texture, material, geoset, global sequence, xương) phải trỏ tới thứ có thật. Game không kiểm tra những điều này mà đọc bừa rồi văng, như skill Arcane Explosion của Magister. `mdxdown.mend()` sửa được bốn kiểu lỗi: track nằm ngoài ánh sáng / emitter của nó, ánh sáng kiểu Reforged, thiếu global sequence, số node bị hở. Kiểm tra map đã build: `python -I mdxstrict.py <map>...`.
@@ -260,6 +271,7 @@ python testmap.py                # (4)TestSandbox.w3x
 
 Máy chơi Void / Highborne (2026-12-23) đã được người chơi thử trong game: sảnh cho đổi Handicap của ô máy, máy xây, đào mỏ và đánh được. **Chưa thử lại trong game** ba chỗ sửa sau trận đó: hồi sinh tướng Strength đã chết, không xếp lệnh sau một nghiên cứu dài, luyện Servant quá con thứ 8.
 Naga, Nerubian và High Elf (2026-12-26) **chưa thử trong game** chút nào, mới kiểm tra bằng ván mô phỏng và trình dựng hình riêng. Cần xem trong game: ánh sáng, hoạt ảnh, chân dung và cỡ của các model đổi từ bản Reforged; mặt nước ngập, nằm ẩn và lặn; xiềng nô lệ; Tender chui vào nhà, trứng và đường hầm; phúc lành mặt trời khi trời tối và Captive Sun; cân bằng giữa các tộc; máy chơi; độ mượt khi nhiều quân mới cùng trên màn hình; thời gian tải map 100 MB; năm altar và hai căn cứ mới trong TestSandbox. Cánh cổng đã sửa của các nhà Highborne cũng chưa xem lại trong game.
+Phép ngủ của Ysera và Seduction (2026-12-26) đã sửa dữ liệu nhưng **chưa thử trong game**; map thử `(4)SleepTest` tự đo.
 Arcane Explosion của Highborne Magister (2026-12-23) đã sửa model gây văng nhưng **chưa dùng lại trong game**.
 14 nhà mới của Void (2026-12-23) mới xem bằng trình dựng hình riêng, **chưa xem trong game**: ánh sáng, hoạt ảnh xây / nâng cấp / sập, chân dung, điểm bắn của Void Bunker và độ mượt khi nhiều nhà cùng trên màn hình.
 16 unit và tướng của Void (2026-12-23) cũng vậy: ánh sáng trên thân, chân dung, hạt sáng, cảnh chết và cái xác, độ mượt khi một đội quân lớn cùng trên màn hình **chưa xem trong game**.

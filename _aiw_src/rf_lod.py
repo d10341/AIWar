@@ -46,8 +46,9 @@ def _at(Q, x):
                    + Q[15] * a + Q[16] * b + Q[17] * c + Q[18] * d + Q[19] * e) + Q[20])
 
 
-def lighter(g, target, picture=.5, joints=.25):
-    """picture: how much a shift of the picture counts beside one of the surface; joints: how much a change of the bones"""
+def lighter(g, target, picture=.5, joints=.25, care=None):
+    """picture: how much a shift of the picture counts beside one of the surface; joints: how much a change of the bones;
+    care(point): how much a place counts beside the others (a face more than a boot)"""
     if len(g.T) <= target:
         return g
     key, pid = {}, []
@@ -70,8 +71,9 @@ def lighter(g, target, picture=.5, joints=.25):
         if q:
             Q[i] = [x + y for x, y in zip(Q[i], q)] if Q[i] else q
     sides = {}
+    dear = [care(p) for p in g.P] if care else None
     for t in T:
-        q = _plane(*[X[i] for i in t], w=area(*[g.P[i] for i in t]))
+        q = _plane(*[X[i] for i in t], w=area(*[g.P[i] for i in t]) * (sum(dear[i] for i in t) / 3.0 if dear else 1.0))
         for i in t:
             plus(i, q)
         for a, b in ((0, 1), (1, 2), (2, 0)):
@@ -81,7 +83,7 @@ def lighter(g, target, picture=.5, joints=.25):
         if len(c) == 1:
             rim.add((a, b))
             l2 = sum((x - y) ** 2 for x, y in zip(g.P[a], g.P[b]))
-            q = _line(X[a], X[b], l2 * 1.5)
+            q = _line(X[a], X[b], l2 * 1.5 * ((dear[a] + dear[b]) / 2.0 if dear else 1.0))
             plus(a, q)
             plus(b, q)
     bare = {}

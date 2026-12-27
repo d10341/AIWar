@@ -1,6 +1,6 @@
 """The effects of the Nerubians: eggs that burst, sheets of silk, webs of ice, earth that opens, bile, and what they shoot.
 
-Pictures: Silk, Cocoon and EggShell are those of the buildings (rf_nest); NerubBile (a pool above, a splash below), NerubIceWeb,
+Pictures: Cobweb, Spun and EggShell are those of the buildings (rf_nest); NerubBile (a pool above, a splash below), NerubIceWeb,
 NerubGale (snow on the wind, tiles sideways) and NerubEarth are made here. Sequences as in ng_fx: shown once = a single
 'Birth'; what stays has Birth, Stand and Death. effect(key) -> (model, {path: BLP bytes})."""
 import math
@@ -91,19 +91,28 @@ def _gale():
 _pics = {}
 
 
+def _earth():
+    """the heap's own picture; the hole in its middle is black"""
+    from PIL import Image
+    im = K.bake([mound_geo(70, 46)], RN.EARTH, 128, 5, form=1.1, grain=.22, level=.56)[0].convert('RGB')
+    night = Image.new('L', (1, 128))
+    night.putdata([max(26, min(255, int(255 - 1500 * (y / 127.0 - .74)))) for y in range(128)])
+    return Image.composite(im, Image.new('RGB', im.size, (6, 5, 8)), night.resize(im.size)).convert('RGBA')
+
+
 def picture(name):
     if name not in _pics:
         _pics[name] = {
-            'silk': lambda: RH.web(256, 3), 'cocoon': RN._wrapped, 'shell': lambda: RN._shellskin()[0], 'bile': _bile, 'gale': _gale,
+            'silk': RN.cobweb, 'cocoon': RN.spun, 'shell': RN.eggshell, 'bile': _bile, 'gale': _gale,
             'iceweb': lambda: RH.web(256, 9, 13, 7, 1.0, (176, 222, 255), .92),
-            'earth': lambda: K.bake([mound_geo(70, 46)], RN.EARTH, 128, 5, form=1.1, grain=.22, level=.56)[0],
-            'fang': lambda: K.bake([shard_geo(50, 6, 3, 6)], K.BONE, 64, 4, form=1.2, grain=.16, level=.50)[0],
+            'earth': _earth,
+            'fang': lambda: K.bake([fang_geo(50, 6)], K.BONE, 64, 4, form=1.2, grain=.16, level=.50)[0],
             'ice': lambda: K.bake([shard_geo(60, 14, 3)], [(0, (16, 44, 96)), (70, (40, 98, 170)), (130, (84, 158, 222)), (190, (150, 210, 250)), (255, (236, 250, 255))], 64, 4, form=1.2, grain=.16, level=.40)[0],
         }[name]()
     return _pics[name]
 
 
-FILES = {'silk': 'Silk', 'cocoon': 'Cocoon', 'shell': 'EggShell', 'bile': 'NerubBile', 'gale': 'NerubGale', 'iceweb': 'NerubIceWeb', 'earth': 'NerubEarth', 'ice': 'NerubIce', 'fang': 'NerubFang'}
+FILES = {'silk': 'Cobweb', 'cocoon': 'Spun', 'shell': 'EggShell', 'bile': 'NerubBile', 'gale': 'NerubGale', 'iceweb': 'NerubIceWeb', 'earth': 'NerubEarth', 'ice': 'NerubIce', 'fang': 'NerubFang'}
 
 
 # --------------------------------------------------------------------------- the maker
@@ -172,18 +181,35 @@ class Fx(X.Fx):
         return q
 
 
-def mound_geo(r, h, n=12, m=4, seed=3):
+def mound_geo(r, h, n=22, seed=3):
     """broken earth heaped up round a hole"""
     rnd = random.Random(seed)
-    jag = [[1 + .22 * rnd.uniform(-1, 1) for _ in range(n)] for _ in range(m + 1)]
+    prof = ((1.0, -.06), (.86, .20), (.72, .54), (.60, .87), (.50, 1.0), (.41, .90), (.32, .60), (.24, .20), (.14, .08), (0.0, .06))
+    m = len(prof) - 1
+    lump = [[rnd.uniform(-1, 1) for _ in range(8)] for _ in range(m + 1)]
+    grit = [[rnd.uniform(-1, 1) for _ in range(n)] for _ in range(m + 1)]
+
+    def jag(i, j):                                              # broad lumps, small stones on them
+        t = 8.0 * (i % n) / n
+        a, f = int(t), t - int(t)
+        f = f * f * (3 - 2 * f)
+        return 1 + .17 * (lump[j // 2][a % 8] * (1 - f) + lump[j // 2][(a + 1) % 8] * f) + .07 * grit[j][i % n]
     rows, uv = [], []
     for i in range(n + 1):
         a = 360.0 * i / n
-        q = [jag[j][i % n] for j in range(m + 1)]
-        prof = ((1.0, -.06), (.72, .55), (.50, 1.0), (.32, .62), (.20, -.10))
-        rows.append([add(polar(r * f * q[j], a), UP, h * z * (q[j] if z > 0 else 1)) for j, (f, z) in enumerate(prof)])
+        rows.append([add(polar(r * f * jag(i, j), a), UP, h * z * (jag(i, j) if z > 0 else 1)) for j, (f, z) in enumerate(prof)])
         uv.append([(i / float(n), j / float(m)) for j in range(m + 1)])
-    return F.loft(rows, uv, {0: 1.0}, True, 42)
+    return F.loft(rows, uv, {0: 1.0}, True, 48)
+
+
+def fang_geo(high, r, bend=0.0, n=8, m=7):
+    """a tooth that curves along y to its point"""
+    rows, uv = [], []
+    for i in range(n + 1):
+        a = 2 * math.pi * i / n
+        rows.append([(r * .72 * (1 - (j / float(m)) ** 1.7) * math.cos(a), r * (1 - (j / float(m)) ** 1.7) * math.sin(a) + bend * (j / float(m)) ** 2, high * j / float(m)) for j in range(m + 1)])
+        uv.append([(i / float(n), 1.0 - j / float(m)) for j in range(m + 1)])
+    return F.loft(rows, uv, {0: 1.0}, True, 75)
 
 
 def shard_geo(high, r, seed=1, n=5):
@@ -318,7 +344,7 @@ def snare():
             p, q = polar(rnd.uniform(60, 78), d, 0), polar(26, d + rnd.uniform(-20, 20), rnd.uniform(26, 58))
             s = KB.unit(KB.cross(VK.sub(q, p), UP))
             for o in (s, KB.unit(KB.cross(VK.sub(q, p), s))):
-                k.put('thread', VK.loft([[add(p, o, 5), add(p, o, -5)], [add(VK.mix(p, q, .5), o, 2.6), add(VK.mix(p, q, .5), o, -2.6)], [add(q, o, 4), add(q, o, -4)]], [[(.30, .42), (.30, .58)], [(.5, .45), (.5, .55)], [(.7, .42), (.7, .58)]], {a: 1.0}, 80))
+                k.put('thread', VK.loft([[add(p, o, 5), add(p, o, -5)], [add(VK.mix(p, q, .5), o, 2.6), add(VK.mix(p, q, .5), o, -2.6)], [add(q, o, 4), add(q, o, -4)]], [[(.97, .42), (.97, .58)], [(.77, .45), (.77, .55)], [(.57, .46), (.57, .54)]], {a: 1.0}, 80))
     return k.made()
 
 
@@ -333,7 +359,7 @@ def mound():
     rnd = random.Random(9)
     for i in range(11):
         d = 360 / 11.0 * i + rnd.uniform(-12, 12)
-        g = ball((0, 0, 0), rnd.uniform(5, 10), {0: 1.0}, 6, 4, .8, 1.0, 0, 1, .22, i)
+        g = ball((0, 0, 0), rnd.uniform(5, 10), {0: 1.0}, 7, 5, .8, 1.0, 0, .7, .22, i)
         c = polar(rnd.uniform(14, 34), d, 14)
         b = thrown(k, 'Clod%d' % i, g, c, polar(rnd.uniform(30, 90), d), rnd.uniform(40, 96), rnd.uniform(.42, .62), KB.unit((rnd.uniform(-1, 1), rnd.uniform(-1, 1), .2)), i, .04)
         g.P = [add(p, c) for p in g.P]
@@ -405,7 +431,7 @@ def silkshot():
             o = (0, math.cos(math.radians(a + 90)), math.sin(math.radians(a + 90)))
             w = 2.8 * (1 - .8 * f)
             rows.append([add(c, o, w), add(c, o, -w)])
-        k.put('thread', VK.loft(rows, [[(.18 + .5 * f, .42), (.18 + .5 * f, .58)] for f in (0, .35, .7, 1)], {t: 1.0}, 80))
+        k.put('thread', VK.loft(rows, [[(.57 + .4 * f, .44), (.57 + .4 * f, .56)] for f in (0, .35, .7, 1)], {t: 1.0}, 80))
     s = k.limb('Star', k.life.size([(0, .01)], [(0, .15), (.18, 1.1), (.3, 1.0), (1, 1.05)], .01), face=True)
     with k.veil([(0, 0.0)], [(0, 1.0), (.4, .9), (1, 0.0)], 0.0):
         g = RH.disc((0, 0, 0), 34, 16, 0.0, {s: 1.0})
@@ -554,10 +580,10 @@ def bite():
     for s in (1, -1):
         w = k.limb('Jaw%d' % (s + 1), L.lean((1, 0, 0), [(0, -64 * s), (.13, 4 * s), (.20, -2 * s), (.5, 0), (1, -46 * s)]) + L.size([(0, .3), (.08, 1.0), (.62, 1.0), (1, .05)]), at=(0, 34 * s, 22))
         for i in range(5):
-            x, high = -30 + 15 * i, (34, 44, 50, 44, 34)[i]
+            x, high = -30 + 15 * i + 3.75 * s, (38, 50, 56, 50, 38)[i]           # the two rows lock into each other
             q = KB.quat_rot(KB.turned((1, 0, 0), 74 * s))       # its point to the middle
-            g = shard_geo(high, 6.0, 90 + i, 6)
-            g.P = [add((x, 34 * s, 22 + 5 * (i % 2)), KB.turn(q, (p[0], p[1] - s * (p[2] / 50.0) ** 2 * 11, p[2]))) for p in g.P]
+            g = fang_geo(high, 6.0, -11 * s * (high / 50.0) ** 2)
+            g.P = [add((x, 34 * s, 22 + 5 * (i % 2)), KB.turn(q, p)) for p in g.P]
             g.N = [KB.turn(q, n) for n in g.N]
             k.put('fang', _on(g, w))
     return k.made()

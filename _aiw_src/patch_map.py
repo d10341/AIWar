@@ -565,6 +565,12 @@ def build(src, dst, label=None, last=None):
                                   replace['war3map.w3t'], replace['war3map.w3h'])
     if clash:
         raise SystemExit('object ids that differ only in letter case (the game mixes their data):\n  ' + '\n  '.join(clash))
+    # 2026-12-26: the last word on the abilities: every level is filled in and no timer is 0, which the game takes for
+    # "for ever" (lf_data.py; heroes put to sleep stayed out of control)
+    import lf_data
+    lf_done = []
+    replace['war3map.w3a'] = lf_data.apply(replace['war3map.w3a'], lf_done)
+    print('levels filled in: %d fields of %d abilities' % (len(lf_done), len(set(x[0] for x in lf_done))))
     he_files = he_assets.files()
     probs = he_assets.check(he_files)
     if probs:
