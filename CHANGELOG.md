@@ -4,6 +4,22 @@
 
 **Mọi thay đổi trong game của ngày này đã có trong 12 map và sandbox.** Mới kiểm tra ngoài game; trong game mới có một trận thử bản đầu (VH1). So với bản trước, dữ liệu quân, nhà và phép chỉ đổi ở Void và Highborne; script đổi thêm phần điểm skill (mọi tướng) và chỗ máy Naga, High Elf tìm nơi đánh. Mười ba map nặng từ 103,2 đến 103,9 triệu byte; map nặng nhất (Great River) còn cách mức GitHub nhận khoảng 1,0 MB.
 
+### HUD: Dimensius đại diện cho Void, Lich King đổi tư thế
+
+Người chơi muốn Dimensius đứng ở khung Void, và Lich King đứng như trên ảnh bìa Wrath of the Lich King.
+
+| Khung | Trước | Giờ |
+|---|---|---|
+| Void | Void Lord | Dimensius, dựng từ model tướng Dimensius trong map: sừng và giáp vàng, mặt và mắt phát sáng, ngôi sao trong ngực, thân dưới là cột sương tím |
+| Undead | Lich King giơ kiếm chéo lên cao | Lich King đứng dang chân, tay phải cầm Frostmourne chĩa xuống chéo trước người, áo choàng và tóc bay sang một bên, mắt và lưỡi kiếm phát sáng xanh |
+
+- Hình Lich King mới dựng từ model của World of Warcraft có trong map `(16)Ice Crown Cidatel.w3x` trên máy người chơi, vì model này giống ảnh hơn model đang dùng cho tướng. Tướng Lich King trong trận giữ nguyên model.
+- Hai hình được chỉnh sáng theo đúng cỡ hiển thị trong game (mỗi hốc rộng khoảng 230 điểm ảnh trên màn hình 2560×1440).
+- Phần còn lại của hai khung và bảy tộc khác giữ nguyên.
+- **Chưa xem trong game.** Muốn xem riêng hai khung này thì mở map thử `AIWarDebug\(12)GreatRiver_HUD2.w3x`, gõ `-hud void` hoặc `-hud undead`.
+
+Code: `hud\r_void.cs`, `hud\r_undead.cs`, `hud\hud_model.cs`, `hud\hud_light.cs`, `hud\hud_forge.cs`, `assets\hud`, `vh_debug.py`.
+
 ### HUD riêng cho cả 9 tộc
 
 Người chơi muốn dựng lại HUD cho mọi tộc sao cho hợp với từng tộc. Trước đây năm tộc mới phải dùng khung của tộc chọn ở sảnh (Human, Orc, Undead hay Night Elf). Giờ cả chín tộc có khung vẽ mới, mỗi người chơi thấy khung của tộc mình.
@@ -12,9 +28,9 @@ Người chơi muốn dựng lại HUD cho mọi tộc sao cho hợp với từn
 |---|---|---|
 | Human | Tường thành đá xám, đuốc, cờ xanh thêu hoa loa kèn | Varian |
 | Orc | Gỗ, đai sắt, da căng, cặp ngà lớn, huy hiệu Horde đỏ | Nazgrim |
-| Undead | Đá ziggurat, xương và sọ, ký tự xanh của dịch bệnh | Lich King |
+| Undead | Đá ziggurat, xương và sọ, ký tự xanh của dịch bệnh | Lich King (tư thế mới, xem mục trên) |
 | Night Elf | Gỗ sống quấn thường xuân, bạc và đá trăng, cú trên cành | Tyrande trước vầng trăng |
-| Void | Đá vỡ quanh lửa tím, pha lê, xúc tu, con mắt | Void Lord |
+| Void | Đá vỡ quanh lửa tím, pha lê, xúc tu, con mắt | Dimensius (lúc đầu là Void Lord) |
 | Highborne | Cẩm thạch trắng, vàng, trời sao xanh thẫm | Tượng Azshara, giống tượng trên altar mới |
 | Naga | Vỏ sò, ngọc trai, san hô, đồng xanh, rắn biển, đinh ba | Azshara dạng naga |
 | Nerubian | Đá Azjol-Nerub, tơ nhện, trứng, bọ hung vàng | Brood Queen |
@@ -27,7 +43,7 @@ Người chơi muốn dựng lại HUD cho mọi tộc sao cho hợp với từn
 
 **Không đổi được cho riêng từng người**, vì game 1.31 không có lệnh nào làm việc đó: con trỏ chuột, nút thợ rảnh và các menu vẫn theo tộc chọn ở sảnh. Nắp của ô đồ bị khóa và mặt bốn nút trên cùng thì mọi tộc dùng chung một kiểu trung tính.
 
-Cách làm: bốn khung của game trong map là hình trống; script đặt các mảnh y như vậy thành khung của mình, máy của ai nạp hình của tộc người đó. Cách đặt khung này là của Tasyen (CustomConsoleUI, Hive Workshop). Hình thì vẽ mới hoàn toàn bằng chương trình trong `_aiw_src\hud`; các nhân vật dựng từ model đang có trong map.
+Cách làm: bốn khung của game trong map là hình trống; script đặt các mảnh y như vậy thành khung của mình, máy của ai nạp hình của tộc người đó. Cách đặt khung này là của Tasyen (CustomConsoleUI, Hive Workshop). Hình thì vẽ mới hoàn toàn bằng chương trình trong `_aiw_src\hud`; các nhân vật dựng từ model đang có trong map, trừ Lich King (model World of Warcraft, xem mục trên).
 
 Đã kiểm tra: chín máy giả lập, mỗi máy một tộc, chạy cùng một chuỗi lệnh như nhau (không lệch máy) và nạp đúng hình của tộc mình, kể cả sau khi tải ván đã lưu; màn hình dựng lại từ dữ liệu trong map khớp bản vẽ, mọi ô và chữ nằm đúng chỗ. **Chưa xem trong game.** Các lệnh sau chỉ có trong map thử `AIWarDebug\(12)GreatRiver_HUD1.w3x`: `-hud` (tộc kế tiếp), `-hud naga` (một tộc), `-hud show` (cả chín, mỗi tộc 5 giây), `-hud own` (về tộc mình).
 

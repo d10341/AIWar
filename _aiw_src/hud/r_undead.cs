@@ -36,12 +36,13 @@ public class Undead : Race
     {
         P2[] ni = Ogive(cx - w / 2, cx + w / 2, y0, y0 + (top - y0) * .56, top, 20, .36); Cut(k, ni, back, T.OBSIDIAN); Frame(k, ni, z, Seg.Bead(4, 5, T.IRON), Seg.CoveUp(5, 5, T.NERUB), Seg.Bead(4.4, 5.6, T.BONE));
     }
+    static V Frost(V c) { double b = Math.Max(c.z, 1e-6); return c * (.9 * M.Smooth(.62, .82, 1 - c.x / b) * M.Smooth(.10, .45, b)); }       // his eyes and the runes on Frostmourne
     void Side(Kit k, bool rt)
     {
         Func<double, double> X = x => rt ? 1600 - x : x; double d = rt ? -1 : 1, a = Math.Min(X(-512), X(-6)), b = Math.Max(X(-512), X(-6)); Part.Wall(k, a, 0, b, 292, 70, 40, 0, 5, .9, T.NERUB, rt ? 12 : 11);
         Slab(k, a, 0, b, 304, -20, T.BLACK, 0); double nx = X(-140); Gothic(k, nx, 172, 12, 288, 3, -46); k.MouldArc(nx, 150, 58, -180, 180, -45, Seg.Bead(3, 2.4, T.GLOWG), Seg.Flat(9, 1.2, T.IRON), Seg.Bead(3, 2.4, T.GLOWG)); for (int i = 0; i < 12; i++) Part.Glyph(k, nx + 65.5 * Math.Cos(i * Math.PI / 6 + .26), 150 + 65.5 * Math.Sin(i * Math.PI / 6 + .26), 9, -42, T.GLOWG, i + 3); k.c.lights.Add(new Light(nx, 150, 6, 130, .8, SICK));
         k.Lathe(nx, 6, 30, y => y < 16 ? 70 : 60, y => T.NERUB, 0, 0, -58, .3); for (int i = 0; i < 9; i++) Skull(k, nx - 60 + i * 15 + k.R(-3, 3), 15 + k.R(-3, 5) + (i % 2) * 7, k.R(8.5, 11), 6 + i % 3 * 3, T.BLACK);
-        Pose p = new Pose(nx + d * 2, 26, 26, 1.40); p.yaw = 2; p.deep = .5; p.flip = rt; p.oy = -8; Relief.Put(k.c, Shop.Msh("pose/c5"), p);
+        Pose p = new Pose(nx - d * 6, 30, 44, 2.18); p.deep = .5; p.flip = rt; p.oz = 4; p.glow = Frost; p.soft = 1; Relief.Put(k.c, Shop.Msh("pose/lichking"), p);
         double cx = X(-398); Gothic(k, cx, 178, 12, 288, 3, -30); Pose o = new Pose(cx, 26, 0, .98); o.yaw = -14; o.deep = .5; o.flip = rt; o.oz = 11; Relief.Put(k.c, Shop.Msh("own/obsidian"), o); k.c.lights.Add(new Light(cx, 200, 40, 150, .7, VIO));
         for (int s = -1; s <= 1; s += 2) { Part.Chain(k, cx + s * 84, 262, cx + s * 30, 20, -30, 15, -14, T.IRON); }
         Rail(k, a - 4, b + 4, 303, 10, 4, rt ? .7 : .2, 23); Pylon(k, X(-268), 22, 17, 0, 300, 5, true); Pylon(k, X(-512), 22, 17, 0, 300, 5, true); Pylon(k, X(-12), 21, 17, 0, 300, 6, false); Skull(k, X(-12), 310, 21, 18, T.GLOWG); Skull(k, nx, 293, 15, 12, T.GLOWG); Skull(k, cx, 293, 15, 12, T.GLOWG);

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 public class VoidRace : Race
 {
     public override string Name { get { return "void"; } }
-    public override Look Mood { get { Look k = new Look(); k.key = new V(.86, .84, 1.06); k.sky = new V(.36, .32, .62); k.ground = new V(.24, .10, .34); k.darkA = M.Hex(0x1c1430); k.darkB = M.Hex(0x090612); k.enamel = M.Hex(0x4a1a8a); k.plaster = M.Hex(0x3a3150); k.low = .78; k.bloom = .42; return k; } }
+    public override Look Mood { get { Look k = new Look(); k.key = new V(.86, .84, 1.06); k.sky = new V(.36, .32, .62); k.ground = new V(.24, .10, .34); k.darkA = M.Hex(0x1c1430); k.darkB = M.Hex(0x090612); k.enamel = M.Hex(0x4a1a8a); k.plaster = M.Hex(0x3a3150); k.low = .78; k.bloom = .42; k.glint = new V(.62, .42, 1.10); return k; } }
     static readonly V VIO = M.Hex(0xa050ff);
     // broken slabs of rock, light in the gaps
     static void Rocks(Kit k, double x0, double y0, double x1, double y1, double sz, double z, int sd)
@@ -29,11 +29,12 @@ public class VoidRace : Race
         for (int i = 0; i < 3; i++) Part.Glyph(k, cx + w * .1 * (i - 1), y0 + 34 + i * 26, 13, z + 15, T.GLOWV, sd + i * 5);
     }
     static void Rift(Kit k, double cx, double cy, double rx, double ry, double z) { k.Dish(cx, cy, rx, ry, z, T.RIFT, 0); k.c.lights.Add(new Light(cx, cy, z + 36, Math.Max(rx, ry) * 1.7, .9, VIO)); }
+    static V Cosmos(V c) { double b = Math.Max(c.z, 1e-6); return c * (.16 * M.Smooth(.35, .75, 1 - c.y / b) * M.Smooth(.12, .60, b) + .42 * M.Smooth(.25, .45, 1 - c.x / b) * M.Smooth(.66, .95, b)); }          // the violet fire he is made of; his eyes and the stars
     void Side(Kit k, bool rt)
     {
         Func<double, double> X = x => rt ? 1600 - x : x; double d = rt ? -1 : 1, a = Math.Min(X(-512), X(-6)), b = Math.Max(X(-512), X(-6)); int sd = rt ? 31 : 21; Rocks(k, a, 0, b, 296, 58, 0, sd);
         double nx = X(-140); Rift(k, nx, 150, 98, 140, -40); for (int i = 0; i < 13; i++) { double an = i * Math.PI * 2 / 13 + .2, q = 1.02; Part.Crystal(k, nx + 98 * q * Math.Cos(an), 150 + 140 * q * Math.Sin(an), an * 180 / Math.PI + 180 + k.R(-20, 20), k.R(20, 38), k.R(9, 14), 2, T.CRYSTAL, .7); }
-        k.MouldArc(nx, 150, 0, 0, 0, 0, Seg.Bead(1, 1, T.GOLD)); Pose p = new Pose(nx, 8, 10, 1.02); p.yaw = 8; p.deep = .5; p.flip = rt; p.oz = 6; p.y0 = 3; Relief.Put(k.c, Shop.Msh("own/voidlord"), p);
+        k.MouldArc(nx, 150, 0, 0, 0, 0, Seg.Bead(1, 1, T.GOLD)); Pose p = new Pose(nx, 8, 40, 1.13); p.deep = .5; p.flip = rt; p.y0 = 3; p.glow = Cosmos; p.soft = .8; Relief.Put(k.c, Shop.Msh("pose/dimensius"), p); Relief.Veil(k.c, Shop.Msh("pose/dimensius_mist"), p, .20, e => e * new V(.62, .42, 1.15)); Relief.Veil(k.c, Shop.Msh("pose/dimensius_star"), p, .55, e => e * new V(.95, .75, 1.15));
         for (int s = -1; s <= 1; s += 2) Part.Tentacle(k, new double[] { nx + s * 112, -6, nx + s * 92, 34, nx + s * 104, 74, nx + s * 78, 96, nx + s * 58, 78 }, 12, 2.5, 26, T.FLESH, T.CUP, s);
         double cx = X(-398), cy = 148; Part.Eye(k, cx, cy, 54, 4, T.VEYE, T.GLOWV, T.FLESH, d * .3, true); k.c.lights.Add(new Light(cx, cy, 90, 170, .55, VIO)); for (int i = 0; i < 8; i++) { double an = i * Math.PI / 4 + .39, ca = Math.Cos(an), sa = Math.Sin(an), q = i % 2 == 0 ? 1 : -1; Part.Tentacle(k, new double[] { cx + 80 * ca, cy + 80 * sa, cx + 98 * ca - q * 14 * sa, cy + 100 * sa + q * 14 * ca, cx + 104 * ca - q * 34 * sa, cy + 118 * sa + q * 30 * ca, cx + 92 * ca - q * 44 * sa, cy + 112 * sa + q * 46 * ca }, 11, 2.2, 6, T.FLESH, T.CUP, q); }
         Ridge(k, a - 4, b + 4, 300, 6, 34, sd); Pillar(k, X(-268), 17, 0, 290, 8, 2 + (rt ? 1 : 0), true); Pillar(k, X(-512), 17, 0, 290, 8, 4, false); Pillar(k, X(-13), 16, 0, 292, 10, 5 + (rt ? 1 : 0), false);

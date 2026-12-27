@@ -19,8 +19,8 @@ from mpq import MPQ
 import mpqwrite
 import ra_debug
 
-DST = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'AIWarDebug', '(12)GreatRiver_HUD1.w3x')
-NAME = '[HUD TEST 1] Great River 6v6'
+DST = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'AIWarDebug', '(12)GreatRiver_HUD2.w3x')
+NAME = '[HUD TEST 2] Great River 6v6'
 GLOBALS = ['integer VH_I = 0', 'integer array VH_LostN', 'integer array VH_LostF', 'integer array VH_WonN', 'integer array VH_WonF',
            'integer array VH_T', 'integer array VH_C', 'group VH_G = CreateGroup()', 'integer array VH_SpI', 'integer array VH_SpC',
            'real array VH_HdS', 'real array VH_HdB', 'string array VH_HudK', 'string array VH_HudS', 'integer array VH_HudT']

@@ -23,6 +23,7 @@ public class Look                                                      // the mo
     public V L = new V(-.34, .74, .58).Unit(); public double ao = 1.0, shadow = .72, low = .70, sat = 1.06, contrast = 1.10, gain = 1.0, bloom = .55, edge = .55, dirt = .8;
     public V darkA = M.Hex(0x1c1f26), darkB = M.Hex(0x0c0d11), plaster = M.Hex(0x8a8378), enamel = M.Hex(0x1c49a8);        // the quiet ground behind texts and buttons; a wall of one's own colour
     public Func<int, V, V> tint;                                      // last word on a material's colour
+    public V glint = new V(.66, .84, 1.10);                           // the sky that a figure with soft edges mirrors
 }
 
 public static class Mats
@@ -246,7 +247,7 @@ public static class Lamp
                 {
                     double se = st[e] * jit; int ii = i + (int)(ux * se * S), jj = j - (int)(uy * se * S); if (ii < 0 || jj < 0 || ii >= w || jj >= h) break; double over = zb[jj * w + ii] - (z0 + up * se); if (over > 0) { double g = 1 - M.Sat(over / (1.2 + se * .22)); if (g < sh) sh = g; if (sh <= 0) break; }
                 }
-                sh = 1 - k.shadow * (1 - sh); Mats.Eval(ref p, ref q); V col = q.col; if (k.tint != null) col = k.tint(p.m, col);
+                sh = 1 - k.shadow * (1 - sh); Mats.Eval(ref p, ref q); double soft = 0; if (c.em != null) { q.em = q.em + new V(c.em[4 * o], c.em[4 * o + 1], c.em[4 * o + 2]); soft = c.em[4 * o + 3]; } V col = q.col; if (k.tint != null) col = k.tint(p.m, col);
                 if (c.tx != null && c.tx[o] != 0) { int tq = c.tx[o]; V tc = M.Hex(tq & 0xffffff); if (p.m == T.MODEL) { col = tc; q.spec = .25; q.gloss = 16; q.wrap = .15; } else col = col * (.42 + 1.15 * Math.Sqrt(tc.Lum())); }
                 double nl = M.Sat((N.Dot(k.L) + q.wrap) / (1 + q.wrap)), sk = .5 + .5 * N.y; V amb = V.Mix(k.ground, k.sky, sk) * p.ao; V lit = amb + k.key * (nl * sh * (.45 + .55 * p.ao)); V glow = new V(0, 0, 0);
                 foreach (Light l in c.lights)
@@ -258,9 +259,9 @@ public static class Lamp
                 {
                     double ry = 2 * N.z * N.y, rx = 2 * N.z * N.x, env = MetalSky(.5 + .5 * (ry * .92 - rx * .30)); V me = col * ((env * 1.25 * (.35 + .65 * p.ao)) * (.45 + .55 * sh)) + col * glow * .8 + V.Mix(col, new V(1, .97, .9), .55) * (hh * 1.3); outc = V.Mix(dif + new V(hh, hh, hh) * .4, me, q.metal);
                 }
-                else outc = dif + new V(1, .98, .94) * hh;
+                else outc = dif + V.Mix(new V(1, .98, .94), k.glint, soft) * hh;
                 // worn edges, dirt in the grooves
-                double ed = M.Sat(p.cav * 1.6 - .12) * k.edge * (.35 + .65 * sk) * sh, dr = M.Sat(-p.cav * 1.5 - .06) * k.dirt; if (q.em.x + q.em.y + q.em.z < .3) { outc = outc + V.Mix(col, new V(1, 1, 1), .25) * (ed * .55); outc = outc * (1 - .55 * dr); }
+                double ed = M.Sat(p.cav * 1.6 - .12) * k.edge * (.35 + .65 * sk) * sh, dr = M.Sat(-p.cav * 1.5 - .06) * k.dirt; if (q.em.x + q.em.y + q.em.z < .3) { outc = outc + V.Mix(col, new V(1, 1, 1), .25 * (1 - soft)) * (ed * .55); outc = outc * (1 - .55 * dr); }
                 double low = M.Mix(k.low, 1, M.Smooth(-10, 170, p.y)); outc = outc * (low * k.gain) + q.em; int px = (j / S) * c.W + i / S; float ss = 1f / (S * S);
                 if (q.em.x + q.em.y + q.em.z > .12) lock (gate) { er[px] += (float)q.em.x * ss; eg[px] += (float)q.em.y * ss; eb[px] += (float)q.em.z * ss; }
                 R[o] = (float)outc.x; G[o] = (float)outc.y; B[o] = (float)outc.z; A[o] = 1;

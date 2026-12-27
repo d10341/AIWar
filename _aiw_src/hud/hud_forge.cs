@@ -110,7 +110,7 @@ public class Light { public double x, y, z, r, k; public V c; public Light(doubl
 public class Canvas
 {
     public readonly int W, H, S, w, h; public readonly double X0, Y0;
-    public float[] z, u, v, s, nx, ny; public byte[] m; public int[] tx;
+    public float[] z, u, v, s, nx, ny, em; public byte[] m; public int[] tx;       // em: light of its own that a figure brings, 3 numbers a pixel, and a fourth: how little its edges are worn bright
     public const float EMPTY = -400f; public const int MAX = 0, OVER = 1;
     public List<Light> lights = new List<Light>();
     public Canvas(double x0, double y0, int ww, int hh, int ss)
@@ -132,7 +132,7 @@ public class Canvas
                 if (!f(X0 + (i + .5) / S, y, ref p)) continue;
                 if (mode == MAX && p.z <= z[k]) continue;
                 z[k] = (float)p.z; u[k] = (float)p.u; v[k] = (float)p.v; s[k] = (float)p.s; m[k] = (byte)p.m;
-                if (nx != null) { nx[k] = float.NaN; tx[k] = 0; }
+                if (nx != null) { nx[k] = float.NaN; tx[k] = 0; } if (em != null) em[4 * k] = em[4 * k + 1] = em[4 * k + 2] = em[4 * k + 3] = 0;
             }
         };
         if ((long)(i1 - i0) * (j1 - j0) < 6000) for (int j = j0; j < j1; j++) row(j); else Parallel.For(j0, j1, row);
