@@ -1,7 +1,7 @@
 """Rebuild a Warcraft III map MPQ with some files replaced/added.
 build(src_map, dst_map, replace={internal_name: bytes}, delete=set())
 """
-import struct, sys, os
+import hashlib, struct, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mpq import MPQ, hash_str, decrypt, CT
 from mpqpack import SHIFT, packed, prune
@@ -55,11 +55,17 @@ def build(src, dst, replace=None, delete=None):
     body = bytearray()
     blocks = []
     pos = 32
+    held = {}                   # files with the same bytes lie in the archive once: each name has its entry, all point there (2026-12-27)
     for n in names:
         d = files[n]
-        z = packed(d)
         flags = 0x80000200 if len(d) > 0 else 0x80000000
+        key = hashlib.sha1(d).digest()
+        if d and key in held:
+            blocks.append(held[key])
+            continue
+        z = packed(d)
         blocks.append((pos, len(z), len(d), flags))
+        held[key] = blocks[-1]
         body += z
         pos += len(z)
     hashes = [(0xFFFFFFFF, 0xFFFFFFFF, 0xFFFF, 0xFFFF, 0xFFFFFFFF)] * hsize

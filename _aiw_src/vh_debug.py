@@ -1,9 +1,10 @@
 """The [VOID + HIGHBORNE TEST] map: a finished 12-player map with the test commands and log of vd_debug.j, the report of the
 computers (ra_debug.py: -vgo, -vai; when no computer has a new race from the lobby, the first enemy computer gets the Void, the
 second the Highborne) and vh_debug.j, the commands for the rules of 2026-12-27 (beasts that eat and grow, the Well of
-Eternity) and the heroes: -vkit, -vheroes, -vfoes, -vready, -vfeed, -vstarve, -vwater, -vdry. Its log is
+Eternity) and the heroes: -vkit, -vheroes, -vfoes, -vready, -vfeed, -vstarve, -vwater, -vdry; -valtar shows the Altar of the Queen. Its log is
 CustomMapData\\AIWarVH\\logN.txt, with a report of every player each half minute: army, losses, the Well, the stages of the beasts,
 what the heroes have cast and the damage they did.
+Since 2026-12-27 also the consoles of the nine races: -hud = the next one, -hud naga = that one, -hud show = all nine, -hud own.
 
 usage (from _aiw_src):  python -I vh_debug.py <finished map.w3x> [dst.w3x]
 Make the finished map first:  python -I patch_map.py ..\\backup_before_aiw\\<map> <out.w3x>
@@ -18,11 +19,11 @@ from mpq import MPQ
 import mpqwrite
 import ra_debug
 
-DST = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'AIWarDebug', '(12)GreatRiver_VH3.w3x')
-NAME = '[VOID + HIGHBORNE TEST 3] Great River 6v6'
+DST = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'AIWarDebug', '(12)GreatRiver_HUD1.w3x')
+NAME = '[HUD TEST 1] Great River 6v6'
 GLOBALS = ['integer VH_I = 0', 'integer array VH_LostN', 'integer array VH_LostF', 'integer array VH_WonN', 'integer array VH_WonF',
            'integer array VH_T', 'integer array VH_C', 'group VH_G = CreateGroup()', 'integer array VH_SpI', 'integer array VH_SpC',
-           'real array VH_HdS', 'real array VH_HdB']
+           'real array VH_HdS', 'real array VH_HdB', 'string array VH_HudK', 'string array VH_HudS', 'integer array VH_HudT']
 
 sub1 = ra_debug.sub1
 
@@ -46,7 +47,7 @@ def script(j):
 def build(src, dst=DST):
     m = MPQ(src)
     j, old = script(m.read('war3map.j').decode('utf-8'))
-    assert 'function HB_WellTick takes' in j and 'function VD_Fuse takes' in j, 'the map does not have the new rules'
+    assert 'function HB_WellTick takes' in j and 'function VD_Fuse takes' in j and 'function HU_Tick takes' in j, 'the map does not have the new rules'
     w3i = m.read('war3map.w3i')
     assert w3i.count(old.encode() + b'\0') == 1
     w3i = w3i.replace(old.encode() + b'\0', NAME.encode() + b'\0', 1)

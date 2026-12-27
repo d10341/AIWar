@@ -2,7 +2,7 @@
 
 files() -> {archive path: bytes}; model_path(key) / icon_path(key) are the paths unit data writes.
 
-The buildings are made here (hb_halls.py, hb_kit.py, hb_art.py, hb_statue.py; the Sanctum of Artifice: hb_artifice.py),
+The buildings are made here (hb_halls.py, hb_kit.py, hb_art.py; the Altar of the Queen: hb_altar.py; the Sanctum of Artifice: hb_artifice.py),
 with buttons drawn from them (vd_icon.py). The rest comes from the user's downloads (untrusted data: only read, never
 executed - run with python -I):
   * the Nightborne v2.02 map (E:\\War3\\Model\\Highborne\\Map): the tower missile, the siege units, spell art and icons. Its
@@ -40,7 +40,7 @@ BUILDINGS = {
     'garden': 'JeweledGarden', 'champions': 'HallOfChampions', 'tower': 'SentinelTower', 'tower2': 'MoonfireTower',
     'tower3': 'ArcaneTower', 'shop': 'Emporium',
 }
-# Queen Azshara as the Highborne knew her (azshara.py): hb_statue.py carves the statue on the altar after her
+# Queen Azshara as the Highborne knew her (azshara.py): hb_altar.py carves the statue on the altar after her
 QUEEN = os.path.join(HERE, 'assets', 'azshara', 'highborne', 'AzsharaHB.mdx')
 # the building in the empty Blacksmith place of the build menu (hb_artifice.py). It stands on the skeleton of the map's Hall
 # of Champions, which _remake takes out again
@@ -502,12 +502,18 @@ def _remake_job(job):
     import texatlas as TA
     kind, a = job[0], job[1:]
     if kind == 'button':
+        import hb_altar
         import hb_halls as H
         import vd_icon
         key, d, pics = a
         vd_icon.VIEW.update(H.VIEW)
+        vd_icon.VIEW.update(hb_altar.VIEW)
         look = {t: VA.blp_rgba(b) for t, b in pics.items()}
         return [VA.blp_encode(im, (64, 64)) for im in vd_icon.button(H.ICON % key, d, look)], {}
+    if kind == 'altar':                                         # the queen's statue wears a picture of its own
+        import hb_altar
+        d, pics = hb_altar.altar(a[0])
+        return [d], {k: TA.blp(im.convert('RGBA'), mask) for k, (im, mask) in pics.items()}
     if kind == 'building':
         import hb_halls as H
         return [H.building(a[0], figures=a[1])], {}
@@ -563,8 +569,9 @@ def _remake(out):
             ((w + '.mdx', w + '_portrait.mdx'), ('warden', out[w + '.mdx'], out[w + '_portrait.mdx'])),
             ((c + '.mdx',), ('construct', out[c + '.mdx'])), ((b + '.mdx',), ('bombard', out[b + '.mdx'])), ((), ('walls',))]
     jobs += [((), ('page', n)) for n in hb_art.PAGES]
-    figures = {'altar': {'queen': open(QUEEN, 'rb').read()}}
-    jobs += [((house[k],), ('building', k, figures.get(k))) for k in house if k != 'champions']
+    queen = {'model': open(QUEEN, 'rb').read(), 'pictures': {os.path.basename(f).lower(): open(f, 'rb').read() for f in _queen_wears()}}
+    jobs += [((house['altar'],), ('altar', queen))]
+    jobs += [((house[k],), ('building', k, None)) for k in house if k not in ('altar', 'champions')]
     tex = {}
     with ProcessPoolExecutor(12) as pool:                       # side by side: minutes one after another
         def take(names, job):
@@ -616,6 +623,11 @@ def _build():
 
 
 # --------------------------------------------------------------------------- vendored copy
+def _queen_wears():
+    d = os.path.dirname(QUEEN)
+    return [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.lower().endswith('.blp')]
+
+
 def _sources():
     fs = [MAP, os.path.join(PACK, HAIR_SRC), os.path.join(PACK, WARDEN_SKIN)]
     fs += [os.path.join(PACK, r) for r, _ in CLASSIC.values()]
@@ -625,7 +637,7 @@ def _sources():
     import hb_remake, hb_servant
     fs += [os.path.join(PACK, r) for r in hb_remake.SRC.values()] + [os.path.join(PACK, hb_servant.FILES % 'Mage_Main')]
     fs += [TYRANDE_MAIN[1], os.path.join(PACK, HUNTRESS_MAIN[1])]
-    return fs + [QUEEN]
+    return fs + [QUEEN] + _queen_wears()
 
 
 def _stamp():
@@ -636,7 +648,7 @@ def _stamp():
     for f in VA.SHRINK + ('hb_assets.py', 'vd_assets.py', 'rfbake.py', 'mdxdown.py',
               'kitbash.py', 'texatlas.py', 'forge.py', 'hb_remake.py', 'hb_rider.py', 'hb_servant.py', 'hb_warden.py', 'hb_energy.py',
               'hb_construct.py', 'hb_bombard.py', 'pnmesh.py', 'hb_walls.py', 'hb_build.py', 'hb_artifice.py', 'hb_art.py',
-              'hb_kit.py', 'hb_halls.py', 'hb_statue.py', 'vd_kit.py', 'vd_icon.py'):
+              'hb_kit.py', 'hb_halls.py', 'hb_statue.py', 'hb_altar.py', 'vd_kit.py', 'vd_clay.py', 'vd_icon.py', 'rf_kit.py', 'rf_lod.py'):
         p = os.path.join(HERE, f)
         if not os.path.isfile(p):
             p = os.path.join(MAPGEN, os.path.basename(f))

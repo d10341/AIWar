@@ -70,9 +70,10 @@ python -I patch_map.py <map gốc.w3x> <map ra.w3x> "[AIW test]"
    - **năm tộc mới**, chọn ở sảnh bằng ô Handicap (người chơi lẫn máy): `vd_debug.inject()` + `vd_data.apply()` + `vd_assets.files()` thêm **Void** (Handicap 90%), rồi `hb_debug.inject()` + `hb_data.apply()` + `hb_assets.files()` thêm **Highborne** (Handicap 80%), rồi cùng ba bước đó của `ng_*` cho **Naga** (70%), `nb_*` cho **Nerubian** (60%), `he_*` cho **High Elf** (50%). Chạy sau mọi bước gộp ở trên. `vd_debug.unfix_players()` bỏ cờ khóa Handicap trong `war3map.w3i`. `hb_debug.case_clashes()` dừng build nếu có hai id chỉ khác nhau chữ hoa / thường, vì game trộn dữ liệu của chúng;
    - `lf_data.apply()` (2026-12-26), sau tộc cuối cùng — **mọi cấp của mọi ability đều có dữ liệu, không khoảng thời gian nào bằng 0**: phép bản quái (`ACsl`, `ACcs`, `ACmo`...) chỉ có một cấp trong bảng của game, nên ability dựng từ nó mà có 2–3 cấp thì cấp sau trống mục tiêu, buff, số liệu nếu không ghi ra; bước này chép trị số của cấp 1 lên các cấp trống. Sau đó nó so mọi trị số với mức tối thiểu của World Editor (`minVal` trong `AbilityMetaData.slk`) và **dừng build** nếu nhỏ hơn: 0 giây ở phần giữ của phép ngủ (`Usl1`) hay phép đóng băng được game hiểu là mãi mãi, unit kẹt luôn. Muốn "không giữ" thì ghi 0,01. `python -I lf_data.py <map>` in ra những gì sẽ được điền;
    - `ra_data.inject()` — **máy chơi năm tộc mới**: chèn `ra_globals.j` + `ra_code.j` cùng bảng giá, yêu cầu, thời gian xây lấy từ dữ liệu thật của các tộc; thay `MeleeStartingAI` bằng `RA_StartAI`; thêm hai mươi tướng của các tộc vào bảng skill `CH_`. Bảng không khớp dữ liệu (thiếu nhà, sai yêu cầu) thì build dừng và in lý do;
+   - `hud_data.inject()` + `hud_data.files()` (2026-12-27) — **HUD riêng cho cả 9 tộc**: hình trống thay bốn khung của game, `HUD.fdf` / `HUD.toc` đặt lại các mảnh thành khung có tên, `hud_code.j` nạp hình của tộc người chơi vào khung trên máy người đó. Hình lấy sẵn từ `assets\hud\`; muốn vẽ lại thì chạy `python -I hud_art.py [tộc ...]` (cần Pillow, trình biên dịch C# có sẵn trong Windows và các nhân vật đã tạo dáng trong `AIWarDebug\hud\mesh`; cả chín tộc mất khoảng 25 giây);
    - thêm `Scripts\human.ai`, `orc.ai`, `undead.ai`, `elf.ai`, `void.ai`, `highborne.ai`, `naga.ai`, `nerubian.ai`, `highelf.ai` từ `out\`;
-   - `tight.py` — **bước cuối trước khi đóng gói**: lưu texture và model gọn thêm một mức để map dưới 100 MiB (giới hạn một file của GitHub), kết quả nhớ theo nội dung trong `_build\tight\`;
-   - ghi MPQ mới bằng `tools\mpqwrite.py` (giữ nguyên các file khác). File được nén theo khối 1 MB, mỗi khối dùng zlib hoặc bzip2, cái nào nhỏ hơn (`tools\mpqpack.py`, `MapGen\mpq.py` dùng chung). Game 1.31 đọc được (người chơi đã thử 2026-12-23).
+   - `tight.py` — **bước cuối trước khi đóng gói**: lưu texture và model gọn thêm một mức để map dưới 100 MiB (giới hạn một file của GitHub), kết quả nhớ theo nội dung trong `_build\tight\`. JPEG do `jpegrd.exe` làm (biên dịch từ `jpegrd.cs` lúc cần, từ 2026-12-27): cùng mức giống ảnh gốc mà nhỏ hơn khoảng một phần năm;
+   - ghi MPQ mới bằng `tools\mpqwrite.py` (giữ nguyên các file khác). File được nén theo khối 1 MB, mỗi khối dùng zlib hoặc bzip2, cái nào nhỏ hơn (`tools\mpqpack.py`, `MapGen\mpq.py` dùng chung). Game 1.31 đọc được (người chơi đã thử 2026-12-23). Từ 2026-12-27 các file giống hệt nhau chỉ nằm trong map một lần, mỗi tên một mục cùng trỏ tới đó (chưa thử trong game).
 3. **Kiểm tra** script vừa ghi (`_build\scripts\<map>.j`; script của map cuối được chép ra `last_war3map.j`): pjass phải báo `Parse successful`, và mọi `ExecuteFunc("X")` phải có `function X`.
    Cả hai kiểm tra đều cần: pjass **không** bắt lỗi ExecuteFunc thiếu target, và `force` là tên kiểu dành riêng của JASS nên không được đặt làm tên biến.
 
@@ -145,12 +146,14 @@ _aiw_src/
   hb_assets.py       model / texture / icon của Highborne: chuyển và dựng lại, giữ bản đã làm trong assets\highborne\
   hb_debug.py        nối Highborne vào script (inject), dò id trùng chữ hoa / thường, dựng map thử AIWarDebug
                      (các lệnh -vall, -varmy của vd_debug.j hiện tộc Highborne ở map này)
-  vh_debug.py/.j     dựng map thử chung của Void và Highborne [VOID + HIGHBORNE TEST] (-vkit, -vheroes, -vfoes, -vready...)
+  vh_debug.py/.j     dựng map thử chung của Void và Highborne [VOID + HIGHBORNE TEST] (-vkit, -vheroes, -vfoes, -vready, -valtar...)
   hb_remake.py, hb_rider.py, hb_servant.py, hb_warden.py, hb_energy.py, hb_construct.py, hb_bombard.py
                      dựng lại sáu unit Highborne ít đa giác (dùng kitbash.py, texatlas.py, forge.py, rfbake.py)
   hb_halls.py, hb_kit.py, hb_art.py, hb_statue.py
                      mười nhà Highborne (14 hình): ghép từng nhà, các bộ phận, vẽ texture, tượng (chuyển động và
                      biểu tượng dùng chung vd_kit.py, vd_icon.py)
+  hb_altar.py        Altar of the Queen: tượng Azshara tạc từ chính model nữ hoàng, gương sao sau lưng (altar cũ còn trong
+                     hb_halls.py vì ba tộc Naga, Nerubian, High Elf dùng chung file đó: sửa nó là dựng lại hết art của họ)
   hb_build.py, hb_walls.py, pnmesh.py   tường gạch, pha lê và cách vẽ bề mặt dùng chung cho nhà Highborne
   hb_artifice.py     model nhà Sanctum of Artifice
   ng_globals.j, ng_code.j   tộc Naga (tiền tố NG_): nhận ra người chơi hay máy có Handicap 70%, nhà khởi đầu, thủy triều và
@@ -175,6 +178,11 @@ _aiw_src/
   rf_shade.py        bóng ở chỗ khuất: gộp vào texture của unit, thành lớp riêng (bộ tọa độ texture thứ hai) trên nhà
   rf_race.py         phần chung của nb_assets.py và he_assets.py: bảng hình, icon, chân dung, assets\, stamp.txt
   tight.py           bước lưu gọn cuối cùng (xem mục 3)
+  jpegrd.cs          bộ nén JPEG của tight.py và hud_art.py: cân từng hệ số để file nhỏ nhất ở cùng độ giống ảnh gốc
+  hud_data.py        HUD của 9 tộc: chỗ đặt từng mảnh, HUD.fdf / HUD.toc, files() và inject() (patch_map.build, rc_sandbox.build gọi)
+  hud_code.j, hud_globals.j   nạp hình của tộc người chơi, tấm che túi đồ, làm lại khung khi tải ván đã lưu (tiền tố HU_)
+  hud_art.py, hud/   vẽ HUD (C#): hud_forge / light / model / parts là bộ vẽ, hud_plan.cs là vị trí các ô (Lay), r_<tộc>.cs từng tộc;
+                     kết quả trong assets/hud. Công cụ xem trước: AIWarDebug\hud\tools (README.txt)
   lf_data.py         điền đủ mọi cấp của ability, chặn thời gian bằng 0 (apply(), patch_map.build và rc_sandbox.build gọi sau tộc cuối cùng)
   ra_globals.j, ra_code.j   máy chơi năm tộc mới (tiền tố RA_): thợ, nhà, mỏ mới, lính, nâng cấp, tướng, luật riêng từng tộc
   ra_data.py         bảng của ra_code.j: ROWS (mọi thứ máy mua), MIX (tỉ lệ lính của ba kiểu quân), HEROES (skill tướng)
@@ -271,6 +279,8 @@ python testmap.py                # (4)TestSandbox.w3x
 - Đã kiểm tra (2026-12-02): build từ MapGen và `install_all.py ..\backup_before_aiw` trên cùng máy cho **12 map + TestSandbox giống từng byte**.
 
 ## 7. Chưa kiểm chứng
+
+HUD của 9 tộc (2026-12-27) **chưa xem trong game**: đồng hồ ngày đêm cùng tám đèn giờ, tấm che túi đồ khi chọn nhà hay lính, bốn nút trên cùng khi rê chuột, khung sau khi tải ván đã lưu, màn hình rộng hơn 16:9.
 
 Máy chơi Void / Highborne (2026-12-23) đã được người chơi thử trong game: sảnh cho đổi Handicap của ô máy, máy xây, đào mỏ và đánh được. **Chưa thử lại trong game** ba chỗ sửa sau trận đó: hồi sinh tướng Strength đã chết, không xếp lệnh sau một nghiên cứu dài, luyện Servant quá con thứ 8.
 Naga, Nerubian và High Elf (2026-12-26) **chưa thử trong game** chút nào, mới kiểm tra bằng ván mô phỏng và trình dựng hình riêng. Cần xem trong game: ánh sáng, hoạt ảnh, chân dung và cỡ của các model đổi từ bản Reforged; mặt nước ngập, nằm ẩn và lặn; xiềng nô lệ; Tender chui vào nhà, trứng và đường hầm; phúc lành mặt trời khi trời tối và Captive Sun; cân bằng giữa các tộc; máy chơi; độ mượt khi nhiều quân mới cùng trên màn hình; thời gian tải map 100 MB; năm altar và hai căn cứ mới trong TestSandbox. Cánh cổng đã sửa của các nhà Highborne cũng chưa xem lại trong game.

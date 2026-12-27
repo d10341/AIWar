@@ -587,6 +587,10 @@ def build(src, dst, label=None, last=None):
     vd_files.update(ng_files)
     vd_files.update(nb_files)
     vd_files.update(he_files)
+    # 2026-12-27: every race sees a console of its own (hud_data.py, hud_code.j)
+    import hud_data
+    j = hud_data.inject(j)
+    vd_files.update(hud_data.files())
     for k in sorted(vd_files):
         replace['war3map.imp'] = vw_data.imp_add(replace['war3map.imp'], k)
     replace.update(vd_files)

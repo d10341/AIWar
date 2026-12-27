@@ -25,7 +25,7 @@ import hb_assets, hb_data, hb_debug
 import ng_assets, ng_data
 import nb_assets, nb_data
 import he_assets, he_data
-import lf_data, lv_data
+import hud_data, lf_data, lv_data
 import vw_data
 from install_all import check
 
@@ -79,6 +79,8 @@ def inject(j):
     j = sub1(j, "        set hall = 'nG20'\n",
              "        set hall = 'nG20'\n        set NG_Is[p] = true\n        if NG_On and GetLocalPlayer() == Player(p) then\n"
              '            call TimerDialogDisplay(NG_Dlg, true)\n        endif\n')
+    # a base from the menu brings the console of its race (hud_code.j)
+    j = sub1(j, "    if r == 1 then\n        set hall = 'ogre'\n", "    set HU_Pick[p] = r + 1\n    if r == 1 then\n        set hall = 'ogre'\n")
     # a base from the menu makes its player one of the race: the last eggs of the Nerubians, two Engineers for the elves
     j = sub1(j, "        set hall = 'nN20'\n", "        set hall = 'nN20'\n        set NB_Is[p] = true\n")
     j = sub1(j, "        set hall = 'hE20'\n", "        set hall = 'hE20'\n        set HE_Is[p] = true\n"
@@ -134,6 +136,7 @@ def build(src, dst):
     a = lf_data.apply(a)                                        # every level filled in, no timer of 0 (2026-12-26)
     u = houses(u, far_buy)
     j = lv_data.skills(j, u, a)                                 # what every hero can learn (lv_code.j, 2026-12-27)
+    j = hud_data.inject(j)                                      # every race has a console of its own (2026-12-27)
     clash = hb_debug.case_clashes(u, a, q, t, h)
     assert not clash, clash                                     # ids that differ only in letter case mix their data
     files = dict(vd_assets.files())
@@ -141,6 +144,7 @@ def build(src, dst):
     files.update(ng_assets.files())
     files.update(nb_assets.files())
     files.update(he_assets.files())
+    files.update(hud_data.files())
     probs = vd_assets.check(files)
     if probs:
         raise SystemExit('race model problems:\n  ' + '\n  '.join(probs[:30]))
@@ -159,7 +163,7 @@ def build(src, dst):
     m.f.close()
     os.replace(tmp, dst)
     ok, missing, pj = check(last)
-    print('%-28s %s  %d bytes  %s  missing=%s  (Void, Highborne, Naga, Nerubians, High Elves: %d files)' % (
+    print('%-28s %s  %d bytes  %s  missing=%s  (Void, Highborne, Naga, Nerubians, High Elves, consoles: %d files)' % (
         os.path.basename(dst), 'OK' if ok and not missing else 'FAIL', size, pj, missing, len(files)))
     return 0 if ok and not missing else 1
 

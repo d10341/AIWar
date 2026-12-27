@@ -141,6 +141,7 @@ ReplaceableTextures\CommandButtons\BTNHighborne_vashj.blp
 ReplaceableTextures\CommandButtons\BTNHighborne_vigor.blp
 ReplaceableTextures\CommandButtons\BTNHighborne_warden.blp
 war3mapImported\Highborne\AltarOfTheQueen.mdx
+war3mapImported\Highborne\AltarQueen.blp
 war3mapImported\Highborne\ArcaneConclave.mdx
 war3mapImported\Highborne\ArcaneConstruct.mdx
 war3mapImported\Highborne\ArcaneForge.mdx

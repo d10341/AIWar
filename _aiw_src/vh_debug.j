@@ -44,6 +44,7 @@ function VH_Kit takes player p, boolean high, real x, real y returns nothing
         call SetPlayerTechResearched(p, 'RB12', 1)
         call SetPlayerTechResearched(p, 'RB13', 1)
         call CreateUnit(p, 'hB22', x - 900.0, y, bj_UNIT_FACING)
+        call CreateUnit(p, 'hB26', x - 900.0, y + 750.0, bj_UNIT_FACING)
         call CreateUnit(p, 'hB23', x - 100.0, y + 700.0, bj_UNIT_FACING)
         call CreateUnit(p, 'hB23', x + 900.0, y + 700.0, bj_UNIT_FACING)
         call CreateUnit(p, 'hB23', x + 1900.0, y + 700.0, bj_UNIT_FACING)
@@ -129,6 +130,12 @@ function VH_OnChat takes nothing returns nothing
         call VH_Heroes(p, true, x, y)
     elseif s == "-vheroes" then
         call VD_Say(p, "-vheroes void   or   -vheroes high")
+    elseif s == "-valtar" then
+        // the first place of -vall: -vbirth, -vwork and -vdie play on it
+        set u = CreateUnit(p, 'hB26', x, y, bj_UNIT_FACING)
+        call SaveUnitHandle(VD_HT, 77, 0, u)
+        set u = null
+        call VD_Say(p, "The Altar of the Queen. -vbirth: it is built (faster than in a game), -vwork: it works, -vdie: it falls.")
     elseif s == "-vfoes heroes" then
         call VH_Row(Player(PLAYER_NEUTRAL_AGGRESSIVE), "HpalHamg", 1, x, y)
     elseif s == "-vfoes" then
@@ -347,11 +354,99 @@ function VH_Tick takes nothing returns nothing
     endif
 endfunction
 
+//---- the consoles of the nine races (hud_code.j): -hud = the next one, -hud naga = that one, -hud show = all of them, -hud own
+function VH_HudSet takes integer i, integer n returns nothing
+    set HU_Pick[i] = n
+    if n == 0 then
+        call VD_Say(Player(i), "HUD: your own race again.")
+    else
+        call VD_Say(Player(i), "HUD " + I2S(n) + " of 9: " + VH_HudS[n] + ".   -hud = the next, -hud show = all nine, -hud own = yours")
+    endif
+endfunction
+
+function VH_OnHud takes nothing returns nothing
+    local player p = GetTriggerPlayer()
+    local integer i = GetPlayerId(p)
+    local string s = StringCase(GetEventPlayerChatString(), false)
+    local integer n = StringLength(s)
+    local integer k = 1
+    set VH_HudT[i] = 0
+    if s == "-hud" then
+        call VH_HudSet(i, ModuloInteger(HU_RaceOf(p), 9) + 1)
+    elseif s == "-hud own" then
+        call VH_HudSet(i, 0)
+    elseif s == "-hud show" then
+        set VH_HudT[i] = 9
+        call VH_HudSet(i, ModuloInteger(HU_RaceOf(p), 9) + 1)
+    elseif n > 5 then
+        set s = SubString(s, 5, n)
+        loop
+            exitwhen k > 9 or s == I2S(k) or SubString(VH_HudK[k], 0, n - 5) == s or StringCase(VH_HudS[k], false) == s
+            set k = k + 1
+        endloop
+        if k > 9 then
+            call VD_Say(p, "-hud human, orc, undead, nightelf, void, highborne, naga, nerubian, highelf")
+        else
+            call VH_HudSet(i, k)
+        endif
+    endif
+    set p = null
+endfunction
+
+// five seconds for each console of -hud show
+function VH_HudTick takes nothing returns nothing
+    local integer i = 0
+    loop
+        exitwhen i >= bj_MAX_PLAYERS
+        if VH_HudT[i] > 0 then
+            set VH_HudT[i] = VH_HudT[i] - 1
+            if VH_HudT[i] == 0 then
+                call VH_HudSet(i, 0)
+            else
+                call VH_HudSet(i, ModuloInteger(HU_RaceOf(Player(i)), 9) + 1)
+            endif
+        endif
+        set i = i + 1
+    endloop
+endfunction
+
+function VH_HudInit takes nothing returns nothing
+    local trigger t = CreateTrigger()
+    local integer i = 0
+    loop
+        exitwhen i >= bj_MAX_PLAYERS
+        call TriggerRegisterPlayerChatEvent(t, Player(i), "-hud", false)
+        set i = i + 1
+    endloop
+    call TriggerAddAction(t, function VH_OnHud)
+    set VH_HudK[1] = "human"
+    set VH_HudK[2] = "orc"
+    set VH_HudK[3] = "undead"
+    set VH_HudK[4] = "nightelf"
+    set VH_HudK[5] = "void"
+    set VH_HudK[6] = "highborne"
+    set VH_HudK[7] = "naga"
+    set VH_HudK[8] = "nerubian"
+    set VH_HudK[9] = "highelf"
+    set VH_HudS[1] = "Human"
+    set VH_HudS[2] = "Orc"
+    set VH_HudS[3] = "Undead"
+    set VH_HudS[4] = "Night Elf"
+    set VH_HudS[5] = "Void"
+    set VH_HudS[6] = "Highborne"
+    set VH_HudS[7] = "Naga"
+    set VH_HudS[8] = "Nerubian"
+    set VH_HudS[9] = "High Elf"
+    call TimerStart(CreateTimer(), 5.0, true, function VH_HudTick)
+    set t = null
+endfunction
+
 function VH_Hello takes nothing returns nothing
     local integer i = 0
     loop
         exitwhen i >= bj_MAX_PLAYERS
         if GetPlayerSlotState(Player(i)) == PLAYER_SLOT_STATE_PLAYING and GetPlayerController(Player(i)) == MAP_CONTROL_USER then
+            call VD_Say(Player(i), "[HUD TEST] -hud: the console of the next race. -hud show: all nine, five seconds each. -hud own: yours. Also -hud naga, -hud void ...")
             if VD_Is[i] then
                 call VD_Say(Player(i), "[TEST] You are the Void. Type -vkit for an army and a base of the third tier where you look.")
             elseif HB_Is[i] then
@@ -359,7 +454,7 @@ function VH_Hello takes nothing returns nothing
             else
                 call VD_Say(Player(i), "[TEST] Handicap 90% = the Void, 80% = the Highborne (set it in the lobby). Or type -vkit void or -vkit high here.")
             endif
-            call VD_Say(Player(i), "-vheroes: the four heroes at level 10. Also: -vfoes  -vfoes heroes  -vready  -vgold  -vfast  -vsee   the Void: -vfeed -vstarve   the Highborne: -vwater -vdry")
+            call VD_Say(Player(i), "-vheroes: the four heroes at level 10. Also: -vfoes  -vfoes heroes  -vready  -vgold  -vfast  -vsee   the Void: -vfeed -vstarve   the Highborne: -vwater -vdry -valtar")
         endif
         set i = i + 1
     endloop
@@ -374,6 +469,7 @@ function VH_Init takes nothing returns nothing
         set i = i + 1
     endloop
     call TriggerAddAction(t, function VH_OnChat)
+    call VH_HudInit()
     // (said twice: at the start many other messages come)
     call TimerStart(CreateTimer(), 4.0, false, function VH_Hello)
     call TimerStart(CreateTimer(), 25.0, false, function VH_Hello)

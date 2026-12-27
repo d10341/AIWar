@@ -6,6 +6,8 @@ takes, so the art that is already stored small (MapGen\\squeeze.py) is stored a 
              to 45 dB (nobody sees a difference above 40)
              2026-12-26: a level that is finer than the screen can show gets less still (FINER; how fine a picture is on the
              map is measured on the models that wear it), and a level that even a portrait cannot show is left out (TOO_FINE)
+             2026-12-27: the JPEGs themselves are made by jpegrd.exe (jpegrd.cs, built with the C# compiler every Windows
+             has), which weighs every coefficient: as close to the picture as the plain JPEG of the same goal, a fifth smaller
   models     no part of a unit may move by more than MOVE units on the map (a pixel is about 1.2 units at the usual
              distance; half of it where a unit stands still), portraits stay as they are; points, normals and picture places
              are rounded (POINT, NORMAL), the boxes that catch mouse clicks no longer wobble with the breath of the unit
@@ -26,6 +28,7 @@ import json
 import math
 import os
 import struct
+import subprocess
 import sys
 import time
 import zlib
@@ -43,6 +46,10 @@ TOO_FINE = 6.0
 MOVE, KEYS = 0.4, 3.0           # the keys of the animations are rounded to a KEYSth of MOVE
 POINT, NORMAL = 1 / 16.0, 1 / 24.0
 VERSION = 3
+ENCODER = 1                     # another number: every picture is made again (the models are not)
+LOWEST, UNSEEN = 50, 44         # JPEG quality no level goes below; the finest one of a big picture that is finer than the
+CLOSEST = 1.5                   # closest zoom shows (points on a unit of the map), so that only a portrait sees it
+LOSS = (1.0, 0.0, 0.4, 1.0)     # dB that blue, green, red and alpha may be worse than in a plain JPEG of the same goal
 WHERE = ('war3mapimported\\', 'textures\\')
 
 
@@ -56,6 +63,65 @@ def _pillow():
     _paths()
     import squeeze
     return squeeze._pillow()
+
+
+def encoder():
+    """jpegrd.exe, built from jpegrd.cs when it is missing; None on a machine without the compiler: then blpsmall's plain
+    JPEGs are taken"""
+    src = os.path.join(HERE, 'jpegrd.cs')
+    with open(src, 'rb') as fh:
+        exe = os.path.join(ROOT, '_build', 'tools', 'jpegrd_%s.exe' % hashlib.sha1(fh.read().replace(b'\r\n', b'\n')).hexdigest()[:10])
+    if os.path.isfile(exe):
+        return exe
+    csc = os.path.join(os.environ.get('WINDIR', 'C:\\Windows'), 'Microsoft.NET', 'Framework64', 'v4.0.30319', 'csc.exe')
+    if not os.path.isfile(csc):
+        return None
+    os.makedirs(os.path.dirname(exe), exist_ok=True)
+    tmp = '%s.%d.exe' % (exe[:-4], os.getpid())
+    r = subprocess.run([csc, '/nologo', '/optimize+', '/platform:anycpu', '/out:' + tmp, src], capture_output=True, text=True)
+    if r.returncode or not os.path.isfile(tmp):
+        raise SystemExit('jpegrd.cs: ' + r.stdout)
+    try:
+        os.replace(tmp, exe)
+    except OSError:                                             # another build was faster and runs it already
+        os.remove(tmp)
+    return exe
+
+
+def jpegs(imgs, qualities, loss=LOSS, threads=1):
+    """RGBA pictures as JPEGs in two parts, as blpsmall._shared takes them (qualities: of the plain JPEG they shall equal)"""
+    where = os.path.join(CACHE, 'jpeg.%d' % os.getpid())
+    losses = loss if isinstance(loss[0], (tuple, list)) else [loss] * len(imgs)
+    os.makedirs(CACHE, exist_ok=True)
+    with open(where + '.in', 'wb') as fh:
+        fh.write(struct.pack('<i', len(imgs)))
+        for im, q, x in zip(imgs, qualities, losses):
+            fh.write(struct.pack('<iii4f', im.size[0], im.size[1], q, *x) + im.convert('RGBA').tobytes())
+    subprocess.run([encoder(), where + '.in', where + '.out', str(threads)], check=True)
+    with open(where + '.out', 'rb') as fh:
+        d = fh.read()
+    os.remove(where + '.in')
+    os.remove(where + '.out')
+    out, p = [], 4
+    for _ in imgs:
+        head, n = struct.unpack_from('<ii', d, p)
+        out.append((d[p + 8:p + 8 + head], d[p + 8 + head:p + 8 + n]))
+        p += 8 + n
+    return out
+
+
+def _enough(im, goal, alpha, lowest=LOWEST):
+    """blpsmall._enough with a lower end of its own"""
+    import blpsmall as B
+    lo, hi = lowest, 97
+    while lo < hi:
+        m = (lo + hi) // 2
+        y, a = B.quality(im, B._back(B._jpeg(im, m)))
+        if y >= goal and a >= alpha:
+            hi = m
+        else:
+            lo = m + 1
+    return lo
 
 
 def _picture(data, fine=None):
@@ -73,8 +139,19 @@ def _picture(data, fine=None):
             now, goals, fine = now[1:], goals[:-1], fine / 2.0
             info[2], info[3] = now[0].size
         goals = [min([g] + [dB for n, dB in FINER if fine / 2.0 ** k >= n]) for k, g in enumerate(goals)]
-    q = [B._enough(im, goals[k], max(38.0, goals[k])) for k, im in enumerate(now)]
-    new = B._pack(tuple(info), now, q)
+    q = [_enough(im, goals[k], max(38.0, goals[k]), UNSEEN if k == 0 and fine and fine >= CLOSEST and max(im.size) >= 512 else LOWEST)
+         for k, im in enumerate(now)]
+    if encoder():
+        # alpha bits, type and mipmap mark as blpsmall._pack sets them
+        if info[0] == 0:
+            alpha, kind, mark = info[1], info[4], info[5]
+        elif all(im.getchannel('A').getextrema() == (255, 255) for im in now):
+            alpha, kind, mark = 0, 5, 1
+        else:
+            alpha, kind, mark = 8, 4, 1
+        new = B._join((0, alpha, now[0].size[0], now[0].size[1], kind, mark), *B._shared(jpegs(now, q)))
+    else:
+        new = B._pack(tuple(info), now, q)
     back = B.pictures(new)
     if not back or [x.size for x in back] != [x.size for x in now]:
         return data
@@ -295,6 +372,8 @@ def _kind(name, data):
         return 'trees'
     if not n.startswith(WHERE):
         return None
+    if n.startswith('war3mapimported\\hud\\'):                  # the consoles are stored as small as they should be (hud_art.py)
+        return None
     if n.endswith('.blp') and data[:4] == b'BLP1' and max(struct.unpack_from('<II', data, 12)) >= GOALS[-1][0]:
         return 'picture'
     if n.endswith('.mdx') and data[:4] == b'MDLX' and not n.endswith('_portrait.mdx') and len(data) > 60000:
@@ -362,6 +441,7 @@ def files(got, w3u, log=print, workers=None):
     fine = fineness(got, scale, workers) if pillow else {}
     low = {k.lower(): k for k in got}
     out, jobs, names, sums, lack = dict(got), [], [], {}, {}
+    made = (ENCODER, LOSS, LOWEST, UNSEEN, CLOSEST) if pillow and encoder() else ()        # what the pictures are made with is part of their key
     for k, data in got.items():
         kind = _kind(k, data)
         if not kind:
@@ -373,7 +453,7 @@ def files(got, w3u, log=print, workers=None):
         elif kind == 'picture' and k.lower() in fine:
             arg = round(fine[k.lower()], 1)
         old = hashlib.sha1(data).hexdigest()
-        key = hashlib.sha1(('%s|%d|%s|' % (kind, VERSION, {'model': (MOVE, KEYS, POINT, NORMAL), 'picture': (GOALS, FINER, TOO_FINE)}.get(kind)) + '%s|' % (arg,)).encode()
+        key = hashlib.sha1(('%s|%d|%s|' % (kind, VERSION, {'model': (MOVE, KEYS, POINT, NORMAL), 'picture': (GOALS, FINER, TOO_FINE) + made}.get(kind)) + '%s|' % (arg,)).encode()
                            + data).hexdigest()
         path = os.path.join(CACHE, key[:2], key)
         sums[k] = old

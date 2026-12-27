@@ -2,7 +2,66 @@
 
 ## 2026-12-27
 
-**Mọi thay đổi trong game của ngày này đã có trong 12 map và sandbox.** Mới kiểm tra ngoài game; trong game mới có một trận thử bản đầu (VH1). So với bản trước, dữ liệu quân, nhà và phép chỉ đổi ở Void và Highborne; script đổi thêm phần điểm skill (mọi tướng) và chỗ máy Naga, High Elf tìm nơi đánh. Mười ba map nặng từ 103,5 đến 104,2 triệu byte; map nặng nhất (Great River) còn cách mức GitHub nhận khoảng 0,7 MB.
+**Mọi thay đổi trong game của ngày này đã có trong 12 map và sandbox.** Mới kiểm tra ngoài game; trong game mới có một trận thử bản đầu (VH1). So với bản trước, dữ liệu quân, nhà và phép chỉ đổi ở Void và Highborne; script đổi thêm phần điểm skill (mọi tướng) và chỗ máy Naga, High Elf tìm nơi đánh. Mười ba map nặng từ 103,2 đến 103,9 triệu byte; map nặng nhất (Great River) còn cách mức GitHub nhận khoảng 1,0 MB.
+
+### HUD riêng cho cả 9 tộc
+
+Người chơi muốn dựng lại HUD cho mọi tộc sao cho hợp với từng tộc. Trước đây năm tộc mới phải dùng khung của tộc chọn ở sảnh (Human, Orc, Undead hay Night Elf). Giờ cả chín tộc có khung vẽ mới, mỗi người chơi thấy khung của tộc mình.
+
+| Tộc | Khung | Nhân vật ở hai bên |
+|---|---|---|
+| Human | Tường thành đá xám, đuốc, cờ xanh thêu hoa loa kèn | Varian |
+| Orc | Gỗ, đai sắt, da căng, cặp ngà lớn, huy hiệu Horde đỏ | Nazgrim |
+| Undead | Đá ziggurat, xương và sọ, ký tự xanh của dịch bệnh | Lich King |
+| Night Elf | Gỗ sống quấn thường xuân, bạc và đá trăng, cú trên cành | Tyrande trước vầng trăng |
+| Void | Đá vỡ quanh lửa tím, pha lê, xúc tu, con mắt | Void Lord |
+| Highborne | Cẩm thạch trắng, vàng, trời sao xanh thẫm | Tượng Azshara, giống tượng trên altar mới |
+| Naga | Vỏ sò, ngọc trai, san hô, đồng xanh, rắn biển, đinh ba | Azshara dạng naga |
+| Nerubian | Đá Azjol-Nerub, tơ nhện, trứng, bọ hung vàng | Brood Queen |
+| High Elf | Đá ngà và vàng, cánh đại bàng, mặt trời, kính màu | Ranger Captain |
+
+- Bản đồ nhỏ, chân dung, ô đồ, nút lệnh và dòng tài nguyên nằm đúng chỗ như trong HUD gốc.
+- Ô đồ trống có biểu tượng của tộc. Chọn đơn vị không có túi đồ thì chỗ đó hiện tấm che riêng của tộc.
+- Khung lặp tiếp ra hai bên, nên màn hình 21:9 không còn hở ở hai mép như HUD gốc.
+- Trong sandbox, chọn căn cứ tộc nào ở menu thì HUD đổi theo tộc đó.
+
+**Không đổi được cho riêng từng người**, vì game 1.31 không có lệnh nào làm việc đó: con trỏ chuột, nút thợ rảnh và các menu vẫn theo tộc chọn ở sảnh. Nắp của ô đồ bị khóa và mặt bốn nút trên cùng thì mọi tộc dùng chung một kiểu trung tính.
+
+Cách làm: bốn khung của game trong map là hình trống; script đặt các mảnh y như vậy thành khung của mình, máy của ai nạp hình của tộc người đó. Cách đặt khung này là của Tasyen (CustomConsoleUI, Hive Workshop). Hình thì vẽ mới hoàn toàn bằng chương trình trong `_aiw_src\hud`; các nhân vật dựng từ model đang có trong map.
+
+Đã kiểm tra: chín máy giả lập, mỗi máy một tộc, chạy cùng một chuỗi lệnh như nhau (không lệch máy) và nạp đúng hình của tộc mình, kể cả sau khi tải ván đã lưu; màn hình dựng lại từ dữ liệu trong map khớp bản vẽ, mọi ô và chữ nằm đúng chỗ. **Chưa xem trong game.** Các lệnh sau chỉ có trong map thử `AIWarDebug\(12)GreatRiver_HUD1.w3x`: `-hud` (tộc kế tiếp), `-hud naga` (một tộc), `-hud show` (cả chín, mỗi tộc 5 giây), `-hud own` (về tộc mình).
+
+Code: `hud_art.py`, `hud\*.cs`, `hud_data.py`, `hud_code.j`, `hud_globals.j`, `assets\hud`.
+
+### Map nhẹ hơn, đủ chỗ cho HUD
+
+| Việc | Great River (triệu byte) |
+|---|---|
+| Trước khi làm, đã gồm altar mới | 104,41 |
+| Bộ nén JPEG riêng: giống ảnh gốc như cũ mà nhỏ hơn khoảng một phần năm | 100,91 |
+| File giống hệt nhau chỉ lưu một lần; mức mịn nhất của các hình lớn, chỉ chân dung mới thấy, lưu nhẹ hơn | 99,87 |
+| Thêm HUD của 9 tộc | 103,87 |
+
+Great River giờ cách mức 104,86 triệu byte GitHub nhận 0,99 triệu (bản trước: 0,69). Đã so cả 343 hình nén lại với bản trước, không hình nào hỏng; xem cạnh nhau những hình lệch nhiều nhất và chân dung tám đơn vị thì mắt thường không thấy khác.
+
+Code: `jpegrd.cs`, `tight.py`, `tools\mpqwrite.py`.
+
+### Altar of the Queen: tượng Azshara thay tượng vàng
+
+Người chơi thấy tượng màu vàng trên altar Highborne xấu và muốn đặt tượng Azshara vào đó. Tượng cũ là một người mặc áo chùng do script nặn, lên hình ngả vàng nâu, không nhận ra là ai; sau lưng là trăng lưỡi liềm vàng to. Cả hai đã bỏ.
+
+| Phần | Mới |
+|---|---|
+| Tượng | Tạc từ chính model Azshara thời Highborne đang có trong map: đủ khuôn mặt, tóc, vương miện, váy. Đá trắng, trang sức vàng, hoa văn váy bằng đá lam, ngọc tím. Một tay chống hông, một tay nâng ánh sáng của Giếng, khoác áo choàng màu người chơi |
+| Sau lưng | Tấm gương sao tròn viền đá trắng, vòng ký tự quay trước mặt gương. Gương tối màu nên đầu tượng và ánh sáng nổi rõ trên mọi loại đất |
+| Bệ | Rộng hơn để hai chân đứng gọn trên mặt bệ |
+| Chân dung và nút | Khung chân dung thấy trọn nữ hoàng, ngọn ánh sáng và tấm gương; nút altar vẽ lại từ hình mới |
+
+Hồ nước, hàng cột, rèm và lò pha lê giữ như cũ. Chỉ số, tướng, script và vị trí nút không đổi. Altar mới làm mỗi map nặng thêm khoảng 0,24 triệu byte.
+
+Người chơi đã duyệt hình mới. Các lệnh xem riêng altar chỉ có trong map thử `AIWarDebug\(12)GreatRiver_VH4.w3x`: `-valtar` để hiện altar giữa màn hình, rồi `-vbirth` (lúc xây), `-vwork` (lúc làm việc), `-vdie` (lúc sập).
+
+Code: `hb_altar.py`, `hb_assets.py`.
 
 ### Sửa lỗi: qua cấp 10 không học được skill còn thiếu
 
