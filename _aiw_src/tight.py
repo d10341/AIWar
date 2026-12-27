@@ -254,7 +254,10 @@ def _worn(job):
     tmp = '%s.%d.tmp' % (path, os.getpid())
     with open(tmp, 'w') as fh:
         json.dump(out, fh)
-    os.replace(tmp, path)
+    try:
+        os.replace(tmp, path)
+    except OSError:             # another map of the same build just wrote it and is reading it: the same numbers
+        os.remove(tmp)
     return out
 
 

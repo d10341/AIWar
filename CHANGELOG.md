@@ -2,7 +2,7 @@
 
 ## 2026-12-27
 
-**Cả bốn mục của ngày này đã có trong 12 map và sandbox.** Mới kiểm tra ngoài game; trong game mới có một trận thử bản đầu (VH1). So với bản trước, dữ liệu quân, nhà và phép chỉ đổi ở Void và Highborne; script đổi thêm phần điểm skill (mọi tướng) và chỗ máy Naga, High Elf tìm nơi đánh. Mười ba map nặng từ 103,5 đến 104,2 triệu byte; map nặng nhất (Great River) còn cách mức GitHub nhận khoảng 0,7 MB.
+**Mọi thay đổi trong game của ngày này đã có trong 12 map và sandbox.** Mới kiểm tra ngoài game; trong game mới có một trận thử bản đầu (VH1). So với bản trước, dữ liệu quân, nhà và phép chỉ đổi ở Void và Highborne; script đổi thêm phần điểm skill (mọi tướng) và chỗ máy Naga, High Elf tìm nơi đánh. Mười ba map nặng từ 103,5 đến 104,2 triệu byte; map nặng nhất (Great River) còn cách mức GitHub nhận khoảng 0,7 MB.
 
 ### Sửa lỗi: qua cấp 10 không học được skill còn thiếu
 
@@ -50,6 +50,10 @@ Trước đây Vashj, Dath'Remar và Illidan dùng nguyên bốn phép của gam
 **Chưa xem trong game**, mới chạy thử bằng bộ mô phỏng. Các con số là điểm xuất phát. Map thử: `AIWarDebug\(12)GreatRiver_VH3.w3x`, thêm lệnh `-vheroes [void|high]` (bốn tướng cấp 10 đủ phép) và `-vfoes heroes` (có cả Paladin và Archmage để thử phép trên tướng); `-vready` giờ đổ đầy mana cho tướng. Nhật ký ghi thêm cấp, sát thương và số lần dùng từng phép của mỗi tướng.
 
 Phép ở `vd_heroes.j`, `hb_heroes.j`; con số ở `vd_data.py`, `hb_data.py`; máy tính ở `ra_code.j`.
+
+### Build trên máy khác
+
+Máy có Pillow mà chưa có `_build\tight` (vừa clone về) có thể bị dừng giữa chừng với `PermissionError`: hai map dựng song song cùng ghi một file bộ nhớ đệm trong `tight.py`. Đã sửa; nội dung map không đổi.
 
 ### Sửa sau trận thử VH1
 
