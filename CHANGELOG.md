@@ -2,7 +2,30 @@
 
 ## 2026-12-27
 
-**Mọi thay đổi trong game của ngày này đã có trong 12 map và sandbox.** Mới kiểm tra ngoài game; trong game mới có một trận thử bản đầu (VH1). So với bản trước, dữ liệu quân, nhà và phép chỉ đổi ở Void và Highborne; script đổi thêm phần điểm skill (mọi tướng) và chỗ máy Naga, High Elf tìm nơi đánh. Mười ba map nặng từ 103,2 đến 103,9 triệu byte; map nặng nhất (Great River) còn cách mức GitHub nhận khoảng 1,0 MB.
+**Mọi thay đổi trong game của ngày này đã có trong 12 map và sandbox.** Mới kiểm tra ngoài game; trong game mới có một trận thử bản đầu (VH1) và ảnh chụp khung HUD của Orc. So với ngày trước, dữ liệu quân, nhà và phép chỉ đổi ở Void và Highborne, cộng giá và luật thuê tướng của mọi tộc; script đổi thêm phần điểm skill (mọi tướng) và chỗ máy Naga, High Elf tìm nơi đánh. Mười ba map nặng từ 103,2 đến 103,9 triệu byte; map nặng nhất (Great River) còn cách mức GitHub nhận khoảng 1,0 MB.
+
+### Gọi, hồi sinh và thuê tướng như map gốc, cho mọi tộc
+
+Người chơi gửi ảnh Blademaster đầu tiên tốn 425 vàng, 100 gỗ và muốn altar, hồi sinh, tavern y hệt map thường. Số liệu gốc lấy từ dữ liệu của game 1.31 và 103 map đấu thường đi kèm (49 map có tavern).
+
+| | Map gốc, và giờ là mọi map ở đây | Trước đây ở đây |
+|---|---|---|
+| Tướng đầu tiên, ở altar hay tavern | Không tốn vàng, gỗ; chỉ tốn 5 food | 425 vàng, 100 gỗ |
+| Tướng thứ hai và thứ ba ở altar | 425 vàng, 100 gỗ, 5 food, 55 giây; cần nhà chính cấp 2, cấp 3 | Đã đúng |
+| Hồi sinh ở altar | 40% giá vàng ở cấp 1, thêm 10% mỗi cấp, nhiều nhất 700, không tốn gỗ. Cấp 1: 170, cấp 5: 340, cấp 10: 552. Mất khoảng 36 giây mỗi cấp, nhiều nhất 110 giây | Người chơi đã đúng; tướng do script của máy hồi sinh chỉ tốn 100 + 15 × cấp |
+| Tavern | 8 tướng, 425 vàng, 135 gỗ, thuê được từ 2:15, phải có altar; tướng thứ hai và thứ ba cần nhà chính cấp 2, cấp 3 | 5 tướng, 425 vàng, 100 gỗ |
+| Hồi sinh ngay ở tavern | 80% giá ở cấp 1, thêm 20% mỗi cấp, nhiều nhất 1400 vàng và 350 gỗ; tướng dậy với nửa máu, không mana | Đã đúng, chỉ khác giá gỗ của tướng tavern |
+
+- **27 tướng của ba Hall** (Light, Dead, Void) theo luật tavern: 425 vàng, 135 gỗ, từ 2:15, phải có altar và nhà chính cấp 2, cấp 3 của chính tộc mình. Trước đây họ tốn 425/100, có ngay từ đầu trận, không cần altar, và tướng thứ hai lại đòi nhà chính của tộc khác. Thuê xong là có lại ngay, nên nhiều người thuê được cùng một tướng.
+- **Năm tộc mới:** altar và nhà chính của họ giờ được tavern, ba Hall và các cửa hàng công nhận như của bốn tộc gốc.
+- **Máy tính** theo đúng luật của người chơi: tướng đầu tiên miễn phí, tướng huyền thoại tốn 425 vàng, 135 gỗ và phải có altar, hồi sinh cùng giá và cùng thời gian với altar.
+- **Hủy tướng miễn phí** thì được chọn lại miễn phí. Tướng vượt giới hạn cấp nhà vẫn bị trả lại, và người chơi nhận lại đúng thứ đã trả.
+- **Sandbox** chỉ đổi giá: vẫn thuê được không cần altar, và không có tướng miễn phí.
+- Khác map gốc một điểm: ô Random Hero ở sảnh vẫn không có tác dụng, ai cũng tự chọn tướng đầu tiên.
+
+Đã kiểm tra ngoài game: luật chạy trên script của map cho cả chín tộc, người lẫn máy, với đủ 35 tướng thuê được; 15 bài chạy thử cũ của các tộc cho kết quả y như trước. **Chưa xem trong game.**
+
+Code: `hl_data.py`, `hl_code.j`, `hl_globals.j`, `patch_map.py`, `ra_code.j`, `ra_data.py`, `rc_sandbox.py`.
 
 ### HUD: Dimensius đại diện cho Void, Lich King đổi tư thế
 
@@ -45,7 +68,7 @@ Người chơi muốn dựng lại HUD cho mọi tộc sao cho hợp với từn
 
 Cách làm: bốn khung của game trong map là hình trống; script đặt các mảnh y như vậy thành khung của mình, máy của ai nạp hình của tộc người đó. Cách đặt khung này là của Tasyen (CustomConsoleUI, Hive Workshop). Hình thì vẽ mới hoàn toàn bằng chương trình trong `_aiw_src\hud`; các nhân vật dựng từ model đang có trong map, trừ Lich King (model World of Warcraft, xem mục trên).
 
-Đã kiểm tra: chín máy giả lập, mỗi máy một tộc, chạy cùng một chuỗi lệnh như nhau (không lệch máy) và nạp đúng hình của tộc mình, kể cả sau khi tải ván đã lưu; màn hình dựng lại từ dữ liệu trong map khớp bản vẽ, mọi ô và chữ nằm đúng chỗ. **Chưa xem trong game.** Các lệnh sau chỉ có trong map thử `AIWarDebug\(12)GreatRiver_HUD1.w3x`: `-hud` (tộc kế tiếp), `-hud naga` (một tộc), `-hud show` (cả chín, mỗi tộc 5 giây), `-hud own` (về tộc mình).
+Đã kiểm tra: chín máy giả lập, mỗi máy một tộc, chạy cùng một chuỗi lệnh như nhau (không lệch máy) và nạp đúng hình của tộc mình, kể cả sau khi tải ván đã lưu; màn hình dựng lại từ dữ liệu trong map khớp bản vẽ, mọi ô và chữ nằm đúng chỗ. **Trong game mới thấy khung Orc** (ảnh người chơi gửi cùng ngày): nhân vật, đồng hồ, tấm che túi và nút lệnh đúng chỗ; tám khung kia chưa xem. Các lệnh sau chỉ có trong map thử `AIWarDebug\(12)GreatRiver_HUD1.w3x`: `-hud` (tộc kế tiếp), `-hud naga` (một tộc), `-hud show` (cả chín, mỗi tộc 5 giây), `-hud own` (về tộc mình).
 
 Code: `hud_art.py`, `hud\*.cs`, `hud_data.py`, `hud_code.j`, `hud_globals.j`, `assets\hud`.
 

@@ -362,13 +362,6 @@ def inject(j, w3u, w3q):
     a = '    return I2R(GetUnitFoodUsed(u))' + nl
     j = sub1(j, a, nl.join(["    if GetUnitTypeId(u) == 'hB14' then", '        return 4.0', '    elseif i > 0 then',
                             '        return I2R(GetUnitFoodUsed(u)) * (1.0 + 0.25 * I2R(VD_BeS[i - 1] - 1))', '    endif', '']) + a)
-    # a legendary hero is not hired into the slot of a hero that is still in the altar
-    a = '    if not HL_CanAdd(p) then' + nl
-    k = j.index('function CH_Hire takes integer p returns nothing')
-    k = j.index(a, k)
-    assert k < j.index('endfunction', j.index('function CH_Hire takes integer p returns nothing'))
-    j = j[:k] + ('    if RA_Race[p] > 0 and HL_Count(p) + HL_InTraining(p) >= HL_Allowed(p) then' + nl + '        return' + nl
-                 + '    endif' + nl) + j[k:]
     # their heroes in the spell table
     rows = ''
     for n, (hero, spells) in enumerate(HEROES):

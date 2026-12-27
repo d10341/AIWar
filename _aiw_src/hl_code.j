@@ -27,6 +27,9 @@
 //  hero orders come every two seconds, often without the gold, while they spend
 //  on other things in the same moment; they are checked at TRAIN_START, where a
 //  hero past the limit is already paid for and is always cancelled (paid = true).
+//  Heroes cost what they cost in the stock melee maps (2026-12-27): 425 gold, 100 lumber, 5 food at an altar, 425 and 135 at
+//  the Tavern and the Halls (hl_data.py), and the first one is free: every player starts with the hero token the melee
+//  start gives (HL_Tokens), and the game takes it instead of the gold and the lumber wherever he gets his first hero.
 //  The Void halls (vd_data.py: uV21 Nethershrine, uV22 The Great Rift) and the Highborne halls (hb_data.py:
 //  hB21 Spire of Eternity, hB22 Palace of Zin-Azshari) are tier 2 and 3; so are the Naga ones (ng_data.py: nG21
 //  Queen's Court, nG22 The Eternal Palace) and those of the Nerubians (nb_data.py: nN21 Spider Hold, nN22 Throne of the
@@ -74,10 +77,6 @@ function HL_Count takes integer p returns integer
     return n
 endfunction
 
-function HL_CanAdd takes integer p returns boolean
-    return HL_Count(p) < HL_Allowed(p)
-endfunction
-
 // units of a type the player really has (a dead hero waiting for revival is still there); id 0 = every hero
 function HL_Real takes integer p, integer id returns integer
     local group gr = CreateGroup()
@@ -123,6 +122,49 @@ function HL_InTraining takes integer p returns integer
     return HL_UN
 endfunction
 
+// a free place for one hero more (one in training has taken his already)
+function HL_CanAdd takes integer p returns boolean
+    return HL_Count(p) + HL_InTraining(p) < HL_Allowed(p)
+endfunction
+
+// the hero token of the melee start: one hero without gold or lumber, whatever the race and wherever he comes from
+function HL_Tokens takes nothing returns nothing
+    local integer p = 0
+    loop
+        exitwhen p > 11
+        if GetPlayerSlotState(Player(p)) == PLAYER_SLOT_STATE_PLAYING then
+            call SetPlayerState(Player(p), PLAYER_STATE_RESOURCE_HERO_TOKENS, bj_MELEE_STARTING_HERO_TOKENS)
+        endif
+        set HL_Tok[p] = GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_HERO_TOKENS)
+        set p = p + 1
+    endloop
+endfunction
+
+function HL_Free takes integer p returns boolean
+    return GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_HERO_TOKENS) > 0
+endfunction
+
+// has the player an altar? (a Tavern hires to nobody without one, and a fallen hero comes back there)
+function HL_Altar takes integer p returns boolean
+    local group gr = CreateGroup()
+    local unit u
+    local integer id
+    local boolean ok = false
+    call GroupEnumUnitsOfPlayer(gr, Player(p), null)
+    loop
+        set u = FirstOfGroup(gr)
+        exitwhen u == null
+        call GroupRemoveUnit(gr, u)
+        set id = GetUnitTypeId(u)
+        if (id == 'halt' or id == 'oalt' or id == 'eate' or id == 'uaod' or id == 'uV26' or id == 'hB26' or id == 'nG26' or id == 'nN24' or id == 'hE24') and GetWidgetLife(u) > 0.405 then
+            set ok = true
+        endif
+    endloop
+    call DestroyGroup(gr)
+    set gr = null
+    return ok
+endfunction
+
 // the hero slot (hl_data.py, RHL1): researched while the player may add a hero; at the limit the game greys out
 // the hero buttons of the altar and the Halls
 function HL_Update takes integer p returns nothing
@@ -143,6 +185,11 @@ function HL_Update takes integer p returns nothing
         endif
     elseif lv > 0 then
         call BlzDecPlayerTechResearched(Player(p), 'RHL1', lv)
+    endif
+    set HL_Tok[p] = GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_HERO_TOKENS)
+    if HL_Tok[p] > 0 then
+        // (a token in hand: no free hero is in training)
+        set HL_Gift[p] = false
     endif
     if HL_Debug and (lv > 0) != (n + t < tier) then
         set HL_Note = "hero slot p" + I2S(p) + " now " + I2S(GetPlayerTechCount(Player(p), 'RHL1', true)) + " (heroes " + I2S(n) + ", queued " + I2S(t) + ", tier " + I2S(tier) + ")"
@@ -251,6 +298,8 @@ endfunction
 function HL_Check takes unit u returns nothing
     local integer p
     local integer allowed
+    local integer l = 100
+    local string back
     if u == null or not IsUnitType(u, UNIT_TYPE_HERO) or IsUnitIllusion(u) then
         return
     endif
@@ -260,9 +309,19 @@ function HL_Check takes unit u returns nothing
     endif
     set allowed = HL_Allowed(p)
     if HL_Count(p) > allowed then
-        call SetPlayerState(Player(p), PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_GOLD) + 425)
-        call SetPlayerState(Player(p), PLAYER_STATE_RESOURCE_LUMBER, GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_LUMBER) + 100)
-        call MsgTo(Player(p), "|cffff4040Hero limit:|r your town hall tier allows |cffffcc00" + I2S(allowed) + "|r hero(es) (tier 1 = 1, tier 2 = 2, tier 3 = 3, dead heroes count). " + GetUnitName(u) + " was refunded (425 gold, 100 lumber).")
+        // he gets back what the hero took: the token of the free hero, or the price of an altar / of a Tavern
+        if HL_Gift[p] then
+            call SetPlayerState(Player(p), PLAYER_STATE_RESOURCE_HERO_TOKENS, GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_HERO_TOKENS) + 1)
+            set back = "the next hero is free"
+        else
+            if HL_Sold then
+                set l = 135
+            endif
+            call SetPlayerState(Player(p), PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_GOLD) + 425)
+            call SetPlayerState(Player(p), PLAYER_STATE_RESOURCE_LUMBER, GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_LUMBER) + l)
+            set back = "425 gold, " + I2S(l) + " lumber"
+        endif
+        call MsgTo(Player(p), "|cffff4040Hero limit:|r your town hall tier allows |cffffcc00" + I2S(allowed) + "|r hero(es) (tier 1 = 1, tier 2 = 2, tier 3 = 3, dead heroes count). " + GetUnitName(u) + " was refunded (" + back + ").")
         if HL_N < 64 then
             set HL_U[HL_N] = u
             set HL_P[HL_N] = p
@@ -289,6 +348,11 @@ function HL_Took takes unit a, integer g, integer l returns boolean
     return took
 endfunction
 
+// the same for a hero: the first one takes the token (t of them at the order) and neither gold nor lumber
+function HL_Paid takes unit a, integer g, integer l, integer t returns boolean
+    return GetPlayerState(GetOwningPlayer(a), PLAYER_STATE_RESOURCE_HERO_TOKENS) < t or HL_Took(a, g, l)
+endfunction
+
 // a hero ordered past the limit: cancelled a moment later - the newest item of a queue is the one a cancel takes.
 // An order the game refused queued nothing: a cancel would take another item, so none goes out
 function HL_DoCancel takes nothing returns nothing
@@ -297,7 +361,7 @@ function HL_DoCancel takes nothing returns nothing
     loop
         exitwhen i >= HL_CN
         if HL_CA[i] != null and GetWidgetLife(HL_CA[i]) > 0.405 then
-            if HL_Took(HL_CA[i], HL_CG[i], HL_CL[i]) then
+            if HL_Paid(HL_CA[i], HL_CG[i], HL_CL[i], HL_CT[i]) then
                 call IssueImmediateOrderById(HL_CA[i], 851976)
                 call MsgTo(GetOwningPlayer(HL_CA[i]), "|cffff4040Hero limit:|r your town hall tier allows no more heroes (tier 1 = 1, tier 2 = 2, tier 3 = 3, dead heroes and heroes in training count). The extra hero was cancelled.")
             else
@@ -326,6 +390,7 @@ function HL_Cancel takes unit a, boolean paid returns nothing
             set HL_CG[HL_CN] = 2147483647
         endif
         set HL_CL[HL_CN] = GetPlayerState(GetOwningPlayer(a), PLAYER_STATE_RESOURCE_LUMBER)
+        set HL_CT[HL_CN] = GetPlayerState(GetOwningPlayer(a), PLAYER_STATE_RESOURCE_HERO_TOKENS)
         set HL_CN = HL_CN + 1
         if HL_T3 == null then
             set HL_T3 = CreateTimer()
@@ -342,14 +407,17 @@ function HL_Event takes string what, unit a, integer id returns nothing
     endif
 endfunction
 
-// a counted hero order, checked a moment later: refused by the game (it took no gold or lumber), it is not counted
+// a counted hero order, checked a moment later: refused by the game (it took no gold, lumber or token), it is not counted
 function HL_DoVerify takes nothing returns nothing
     local integer i = 0
     local integer k
     loop
         exitwhen i >= HL_VN
         set k = GetHandleId(HL_VA[i])
-        if HL_VA[i] != null and not HL_Took(HL_VA[i], HL_VG[i], HL_VL[i]) and LoadInteger(HL_HT, k, 3) == 0 then
+        if HL_VA[i] != null and GetPlayerState(GetOwningPlayer(HL_VA[i]), PLAYER_STATE_RESOURCE_HERO_TOKENS) < HL_VT[i] then
+            set HL_Gift[GetPlayerId(GetOwningPlayer(HL_VA[i]))] = true
+        endif
+        if HL_VA[i] != null and not HL_Paid(HL_VA[i], HL_VG[i], HL_VL[i], HL_VT[i]) and LoadInteger(HL_HT, k, 3) == 0 then
             if LoadInteger(HL_HT, k, 0) > 0 then
                 call SaveInteger(HL_HT, k, 0, LoadInteger(HL_HT, k, 0) - 1)
             endif
@@ -370,6 +438,7 @@ function HL_Verify takes unit a, integer id returns nothing
         set HL_VId[HL_VN] = id
         set HL_VG[HL_VN] = GetPlayerState(GetOwningPlayer(a), PLAYER_STATE_RESOURCE_GOLD)
         set HL_VL[HL_VN] = GetPlayerState(GetOwningPlayer(a), PLAYER_STATE_RESOURCE_LUMBER)
+        set HL_VT[HL_VN] = GetPlayerState(GetOwningPlayer(a), PLAYER_STATE_RESOURCE_HERO_TOKENS)
         set HL_VN = HL_VN + 1
         if HL_T4 == null then
             set HL_T4 = CreateTimer()
@@ -379,12 +448,17 @@ function HL_Verify takes unit a, integer id returns nothing
 endfunction
 
 function HL_OnSell takes nothing returns nothing
+    local integer p = GetPlayerId(GetOwningPlayer(GetSoldUnit()))
+    local boolean gift = HL_Gift[p]
     set HL_From = GetSellingUnit()
     set HL_Sold = true
+    // hired with the token? (HL_Tok is what he had before the sale)
+    set HL_Gift[p] = GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_HERO_TOKENS) < HL_Tok[p]
     call HL_Check(GetSoldUnit())
+    set HL_Gift[p] = gift
     set HL_From = null
     if IsUnitType(GetSoldUnit(), UNIT_TYPE_HERO) then
-        call HL_Update(GetPlayerId(GetOwningPlayer(GetSoldUnit())))
+        call HL_Update(p)
     endif
 endfunction
 
@@ -403,6 +477,7 @@ function HL_OnTrain takes nothing returns nothing
     endif
     call HL_Check(u)
     if IsUnitType(u, UNIT_TYPE_HERO) then
+        set HL_Gift[GetPlayerId(GetOwningPlayer(u))] = false
         call HL_Update(GetPlayerId(GetOwningPlayer(u)))
     endif
     set HL_From = null
@@ -464,6 +539,9 @@ function HL_OnTrainStart takes nothing returns nothing
         call SaveInteger(HL_HT, k, 3, 1)
         if LoadInteger(HL_HT, k, 0) < 1 then
             // an order HL_OnOrder did not see (a computer player's): checked now
+            if GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_HERO_TOKENS) < HL_Tok[p] then
+                set HL_Gift[p] = true
+            endif
             if HL_Count(p) + HL_InTraining(p) >= HL_Allowed(p) then
                 call HL_Cancel(a, true)
             else

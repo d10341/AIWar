@@ -25,7 +25,7 @@ import hb_assets, hb_data, hb_debug
 import ng_assets, ng_data
 import nb_assets, nb_data
 import he_assets, he_data
-import hud_data, lf_data, lv_data
+import hl_data, hud_data, lf_data, lv_data
 import vw_data
 from install_all import check
 
@@ -133,6 +133,8 @@ def build(src, dst):
     a, u, q, h, t = ng_data.apply(a, u, q, h, rd('war3map.w3t'))
     a, u, q, h, t = nb_data.apply(a, u, q, h, t)
     a, u, q, h, t = he_data.apply(a, u, q, h, t)
+    # the prices of the big maps (hl_data.py); the houses here go on hiring without an altar
+    u = hl_data.tavern(u, False, ('n0T1', 'n0T2', 'n0T3'))
     a = lf_data.apply(a)                                        # every level filled in, no timer of 0 (2026-12-26)
     u = houses(u, far_buy)
     j = lv_data.skills(j, u, a)                                 # what every hero can learn (lv_code.j, 2026-12-27)
@@ -152,6 +154,7 @@ def build(src, dst):
     for k in sorted(files):
         imp = vw_data.imp_add(imp, k)
     replace = {'war3map.j': j.replace('\n', nl).encode('utf-8'), 'war3map.w3a': a, 'war3map.w3u': u, 'war3map.w3q': q,
+               'war3mapMisc.txt': hl_data.misc(rd('war3mapMisc.txt')),
                'war3map.w3b': b, 'war3map.w3h': h, 'war3map.w3t': t, 'war3map.imp': imp, 'war3map.w3i': vd_debug.unfix_players(rd('war3map.w3i'))}
     replace.update(files)
     last = os.path.join(HERE, 'last_sandbox.j')

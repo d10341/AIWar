@@ -34,3 +34,9 @@ unit array HL_VA
 integer array HL_VId
 integer array HL_VG
 integer array HL_VL
+// the free hero (HL_Tokens): the tokens a player was last seen with, those at an order (HL_CT, HL_VT), and whether his free
+// hero is in training now
+integer array HL_Tok
+integer array HL_CT
+integer array HL_VT
+boolean array HL_Gift

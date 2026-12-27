@@ -736,6 +736,10 @@ function RA_Want takes integer id, integer n returns nothing
         set l = RA_Lm[k]
         if RA_Kd[k] == 6 then
             set l = l + RA_Ln[k] * more
+        elseif RA_Kd[k] == 3 and HL_Free(RA_P) then
+            // the first hero is free (HL_Tokens)
+            set g = 0
+            set l = 0
         endif
         if not RA_Can(g, l) then
             set RA_Go = RA_Go - g
@@ -1655,6 +1659,7 @@ function RA_Heroes takes integer p, integer altar, integer first returns nothing
     if have >= 1 and CH_Count(p) == 0 and RA_L >= 1 and RA_T - RA_SlotT[p] < 60.0 then
         // money for the hire
         set RA_Go = RA_Go - 600
+        set RA_Lu = RA_Lu - 135
         return
     endif
     if GetPlayerTechCount(Player(p), 'RHL1', true) < 1 then
@@ -1697,7 +1702,7 @@ function RA_HeroTick takes nothing returns nothing
                 endif
             elseif RA_HrT[s] == 0.0 then
                 set RA_HrT[s] = RA_T
-            elseif RA_T - RA_HrT[s] >= 30.0 + 5.0 * I2R(GetHeroLevel(h)) and GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_GOLD) >= CH_ReviveCost(h) and RA_Alive(RA_Home[p]) then
+            elseif RA_T - RA_HrT[s] >= CH_ReviveTime(h) and GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_GOLD) >= CH_ReviveCost(h) and RA_Alive(RA_Home[p]) and HL_Altar(p) then
                 if ReviveHero(h, RA_HX[p], RA_HY[p] - 300.0, true) then
                     call SetPlayerState(Player(p), PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_GOLD) - CH_ReviveCost(h))
                     set RA_HrT[s] = 0.0

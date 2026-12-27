@@ -32,6 +32,43 @@ def patch_script(j):
              '    if have >= want or chN == 0 then\n        return\n    endif\n    if not HL_CanAdd(p) then\n        return\n    endif\n')
     # the AI scripts now build and spend on their own
     j = sub1(j, '            call CM_Supply(p)\n            call CM_Spend(p)\n', '')
+    # 2026-12-27: a computer hires, pays and revives a legendary hero as the stock maps ask of everyone: an altar first, the
+    # price of a Tavern hero (the first hero of a player is free, HL_Tokens), the gold and the time of a revival at an altar
+    j = sub1(j, '    if cmT < tmin or GetPlayerStructureCount(Player(p), true) == 0 then\n', '    if cmT < tmin or not HL_Altar(p) then\n')
+    j = sub1(j, '''    set cost = 425
+    if GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_GOLD) < cost + 150 then
+        return
+    endif
+    call SetPlayerState(Player(p), PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_GOLD) - cost)
+''', '''    if HL_Free(p) then
+        call SetPlayerState(Player(p), PLAYER_STATE_RESOURCE_HERO_TOKENS, GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_HERO_TOKENS) - 1)
+    else
+        set cost = 425
+        if GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_GOLD) < cost + 150 or GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_LUMBER) < 135 then
+            return
+        endif
+        call SetPlayerState(Player(p), PLAYER_STATE_RESOURCE_GOLD, GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_GOLD) - cost)
+        call SetPlayerState(Player(p), PLAYER_STATE_RESOURCE_LUMBER, GetPlayerState(Player(p), PLAYER_STATE_RESOURCE_LUMBER) - 135)
+    endif
+''')
+    j = sub1(j, '''// revival price of a legendary hero
+function CH_ReviveCost takes unit h returns integer
+    return 100 + 15 * GetHeroLevel(h)
+endfunction
+''', '''// a revival at an altar costs 40% of the hero's 425 gold at level 1 and 10% more a level, 700 at most (Units\\MiscGame.txt)
+function CH_ReviveCost takes unit h returns integer
+    return IMinBJ(700, R2I(425.0 * (0.3 + 0.1 * I2R(GetHeroLevel(h))) + 0.01))
+endfunction
+
+// ... and takes 65% of the 55 seconds he is trained in for each level, twice those 55 at most
+function CH_ReviveTime takes unit h returns real
+    return RMinBJ(110.0, 35.75 * I2R(GetHeroLevel(h)))
+endfunction
+''')
+    j = sub1(j, 'elseif cmT - chDeadT[sl] >= 30.0 + 5.0 * I2R(GetHeroLevel(h)) then\n', 'elseif cmT - chDeadT[sl] >= CH_ReviveTime(h) then\n')
+    j = sub1(j, '>= CH_ReviveCost(h) and GetPlayerStructureCount(Player(p), true) > 0 then\n', '>= CH_ReviveCost(h) and HL_Altar(p) then\n')
+    # the free first hero (hl_code.j): the melee start of these maps gives no token of its own (MapGen StartingUnitsNoHero)
+    j = sub1(j, '    call StartingUnitsNoHero()\n', '    call StartingUnitsNoHero()\n    call HL_Tokens()\n')
     # tell the AI about a recruited legendary hero so it takes it along
     j = sub1(j, '    set h = CreateUnit(Player(p), id, spawnX[p], spawnY[p], 270.0)\n',
              '    set h = CreateUnit(Player(p), id, spawnX[p], spawnY[p], 270.0)\n    call CommandAI(Player(p), 7006, id)\n')
@@ -465,6 +502,9 @@ def build(src, dst, label=None, last=None):
     import gamedata
     gamedata.keep = True            # the game's tables read from here on stay in ref_124 for machines without the game
     w3q = replace.get('war3map.w3q') or (m.read('war3map.w3q') if 'war3map.w3q' in m.listfile() else None)
+    # 2026-12-27: heroes are hired at the Tavern and the Halls as at the Tavern of the stock melee maps, by all nine races
+    replace['war3map.w3u'] = hl_data.tavern(replace['war3map.w3u'])
+    replace['war3mapMisc.txt'] = hl_data.misc(replace['war3mapMisc.txt'])
     replace['war3map.w3u'], replace['war3map.w3q'], _ = hl_data.apply(replace['war3map.w3u'], w3q)
     # hero spells grow with the main attribute (ss_data.py) - last, so it sees every ability the layers above made
     import ss_data
@@ -566,6 +606,9 @@ def build(src, dst, label=None, last=None):
                                   replace['war3map.w3t'], replace['war3map.w3h'])
     if clash:
         raise SystemExit('object ids that differ only in letter case (the game mixes their data):\n  ' + '\n  '.join(clash))
+    probs = hl_data.problems(replace['war3map.w3u'], replace['war3mapMisc.txt'])
+    if probs:
+        raise SystemExit('heroes not hired as in the stock maps:\n  ' + '\n  '.join(probs[:30]))
     # 2026-12-26: the last word on the abilities: every level is filled in and no timer is 0, which the game takes for
     # "for ever" (lf_data.py; heroes put to sleep stayed out of control)
     import lf_data
