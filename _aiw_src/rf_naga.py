@@ -4,7 +4,9 @@ which only a Reforged installation has; their bodies are met again in these comm
 
   VictorZ             Hero Naga Royal Guard (four colours): the HD Myrmidon - here Myrmidon, Slavemaster, Royal Guard
   Mr Ogre man         Naga lord: High Warlord Naj'entus, Coral Gardener
-  Varendis            Queen Azshara, empress of Nazjatar: the HD Siren - here Siren, Lady Vashj, the statue of the altar
+  Varendis            Queen Azshara, empress of Nazjatar: the HD Siren - here Siren, the plates of Lady Vashj, the statue of the altar
+  InsaneMonster,
+  Ardenaso            Zarjira Re-Reforged: the HD Lady Vashj - here Lady Vashj (rf_vashj)
   the map             Queen Azshara, the Waverider and her steed (the Couatl), Sharkray, Mind Flayer
 
 What a model borrows from the game (pictures 1.31 does not have) is painted here from its form; weapons, fins, shells and
@@ -383,75 +385,6 @@ def _ramped(ramp, hue, sat=(60, 255), soft=22, **kw):
     return lambda im: K.dye(im, ramp, hue=hue, sat=sat, soft=soft, **kw)
 
 
-def _snakes(b, hd, tris=6):
-    """the snakes that are Lady Vashj's hair"""
-    head, chest = hd.m.byname['bone_head'], hd.m.byname['bone_chest']
-    c = add(head['pivot'], (-3.0, 0, 7.5))
-    green = [(0, (8, 18, 8)), (60, (34, 58, 20)), (120, (92, 118, 36)), (180, (176, 178, 74)), (255, (246, 238, 168))]
-    s = G.Shop({head['id']: 1.0}, {'snake': (green, 1.0, .10, G.scales(26, 5, .20)), 'tongue': (CORAL, .6, .05, None)})
-    import random
-    rnd = random.Random(11)
-    n = 0
-    for ring_, (up, count, l, r) in enumerate(((.62, 5, 30, 1.75), (.18, 7, 38, 1.9), (-.24, 6, 44, 1.85))):
-        for i in range(count):
-            a = math.radians(78 + (204.0 * (i + .5) / count))              # round the back of the skull, from ear to ear
-            out = KB.unit((math.cos(a), math.sin(a), up))
-            p = add(c, (out[0] * 9.5, out[1] * 9.0, out[2] * 9.0))
-            q = add(add(p, out, l * .26), (0, 0, 1), l * (.10 if up > 0 else -.04))
-            w = add(add(q, (out[0], out[1], 0), l * .20), (0, 0, -1), l * (.22 + .10 * ring_))
-            side = KB.unit((-out[1], out[0], 0))
-            v = add(add(add(w, (out[0], out[1], 0), l * .06), side, (rnd.random() - .5) * l * .30), (0, 0, -1), l * .26)
-            e_ = add(add(add(v, (out[0], out[1], 0), l * .20), side, (rnd.random() - .5) * l * .24), (0, 0, 1), l * .05)
-            line = G.F.even(G.F.curve([p, q, w, v, e_], 16), 12)
-            wave = b.sway('Snake%d_' % n, head['id'], line, 3, 6.0, 2300 + 200 * (n % 4), KB.unit(add(side, (0, 0, .7))), .9, n * 1.7)
-            s.snake(line, r, 'snake', True, wave, 12, 7)
-            n += 1
-    g, pic = s.done((256, 256), 3)
-    b.material('snakes', *pic)
-    b.add(g, 'snakes')
-
-
-def _bow(b, hd):
-    """a bow of coral and gold where the empress has her staff: it aims along it"""
-    n = hd.m.byname
-    W = {n['weapon_bind_jnt']['id']: 1.0}
-    c = add(n['weapon_bind_jnt']['pivot'], (10.0, 0, 0))
-    x, z = (1.0, 0.0, 0.0), (0.0, 0.0, 1.0)
-    s = G.Shop(W, {'coral': (CORAL, 1.1, .16, None), 'grip': (K.LEATHER, .9, .12, G.folds(6)), 'fin': FIN, 'string': ([(0, (150, 210, 220)), (255, (240, 255, 255))], .4, .02, None),
-                   'ice': ([(0, (30, 110, 170)), (128, (110, 206, 240)), (255, (240, 255, 255))], .8, .14, None)})
-    at = lambda f, h: add(add(c, x, f), z, h)
-    for h in (1, -1):
-        s.rod([at(0, 5 * h), at(6, 20 * h), at(4, 36 * h), at(-8, 50 * h), at(-15, 58 * h), at(-12, 66 * h)], lambda f: 2.7 * (1 - f) ** .5 + .55, 'gold', 9, 18, up=(0, 1, 0), wide=.8)
-        for q, (f0, f1, l) in enumerate(((8, 18, 11), (8, 27, 12), (4, 37, 10), (-3, 45, 8))):
-            s.spike(at(f0 - 1, f1 * h), at(f0 + l, (f1 + 5) * h), 2.0, 'coral', 6, (0, 0, 1.4 * h))
-        s.ring(at(3, 11 * h), KB.unit((6, 0, 15 * h)), 3.0, 1.1, 'coral', 12, 6)
-        s.rod([at(-15.5, 58 * h), at(-17, 0)], .32, 'string', 4, 1)
-    s.rod([at(-1, -7), at(1, 0), at(-1, 7)], 2.7, 'grip', 9, 5)
-    # an arrow of ice on the string
-    s.rod([at(-17, 0), at(22, 0)], .55, 'ice', 5, 1)
-    s.blade(at(20, 0), at(34, 0), (0, 0, 1), 6.0, 2.2, 'ice', None, 6)
-    g, pic = s.done((256, 256), 6)
-    b.material('bow', *pic)
-    b.add(g, 'bow', K.TWO_SIDED)
-    # and a quiver on her back
-    chest = n['bone_chest']
-    k = add(chest['pivot'], (-11.0, 3.0, 9.0))
-    s = G.Shop({chest['id']: 1.0}, {'coral': (CORAL, 1.1, .16, None), 'hide': (K.LEATHER, .9, .12, G.scales(9, 7, .16)), 'ice': ([(0, (30, 110, 170)), (128, (110, 206, 240)), (255, (240, 255, 255))], .8, .14, None)})
-    d = KB.unit((-.18, .52, .84))
-    s.rod([add(k, d, -20), add(k, d, 14)], lambda f: 3.4 + 1.4 * f, 'hide', 12, 6)
-    for f in (-19, -3, 13):
-        s.ring(add(k, d, f), d, 3.5 + 1.4 * (f + 20) / 34.0, .9, 'gold', 14, 6)
-    for i in range(6):
-        a = 2 * math.pi * i / 6
-        o = (2.3 * math.cos(a), 2.3 * math.sin(a) * .8, 0)
-        p, q = add(add(k, d, 12), o), add(add(k, d, 23 + 2 * (i % 2)), o, 1.5)
-        s.rod([p, q], .42, 'ice', 5, 1)
-        s.spike(add(q, d, -5), add(q, d, 2), 1.5, 'coral', 4)
-    g, pic = s.done((128, 128), 6)
-    b.material('quiver', *pic)
-    b.add(g, 'quiver')
-
-
 VIOLET = [(0, (10, 8, 34)), (60, (38, 34, 98)), (110, (78, 72, 158)), (165, (142, 138, 210)), (255, (232, 228, 250))]
 LILAC = [(0, (28, 18, 52)), (70, (88, 74, 132)), (128, (154, 140, 194)), (185, (210, 200, 232)), (255, (250, 246, 255))]
 ORCHID = [(0, (40, 4, 40)), (70, (138, 20, 112)), (128, (222, 66, 156)), (185, (255, 142, 178)), (255, (255, 226, 214))]
@@ -467,12 +400,8 @@ def siren():
 
 
 def vashj():
-    same = lambda im: im
-    b = _woman('LadyVashj', same, same, same, (0, 2, 3, 4, 5, 7, 8), size=(512, 512), share=.62)
-    _snakes(b, b.hd)
-    _bow(b, b.hd)
-    b.halo(95)
-    return b
+    import rf_vashj
+    return rf_vashj.vashj(IMP)
 
 
 def azshara():
@@ -1009,7 +938,8 @@ _MAN, _LORD, _WOMAN = ('hd_anim_bind_jnt', (34, 0, 150), 80, 26, 3), ('bone_head
 LACKS = {'slave': (('Head', (31, 0, 63), 56, 30, 2), None, ()),
          'reaver': (('Head', (28, 0, 57), 62, 30, 4), None, ()),
          'myrmidon': (_MAN, None, ()), 'slavemaster': (_MAN, None, ()), 'royalguard': (_MAN, None, ()),
-         'gardener': (_LORD, None, ()), 'najentus': (_LORD, None, ()), 'siren': (_WOMAN, None, ()), 'vashj': (_WOMAN, None, ()),
+         'gardener': (_LORD, None, ()), 'najentus': (_LORD, None, ()), 'siren': (_WOMAN, None, ()),
+         'vashj': (('bone_head', (7, -1, 151), 75, -15, 3), None, ()),
          'couatl': (('mount_hd_anim_bind_jnt', (74, 0, 174), 92, 34, 4), None, ()),
          'waverider': (('bone_head', (6, 0, 200), 74, -34, 2), None, ()),
          'sharkray': (('Head Ref', (62, 0, 104), 110, 36, 8), None, ()),
@@ -1027,8 +957,9 @@ def being(key):
 
 def sources():
     """the files of the user's folder the beings are made of (the rest comes out of the maps of rf_map)"""
+    import rf_vashj
     out = [QUEEN]
-    for d in (rf_map.NAGA + r'\Unit\Hero Naga Royal Guard Reforged', LORD, os.path.dirname(QUEEN), CREEPS):
+    for d in (rf_map.NAGA + r'\Unit\Hero Naga Royal Guard Reforged', LORD, os.path.dirname(QUEEN), CREEPS, os.path.dirname(rf_vashj.ZARJIRA)):
         for at, dirs, names in os.walk(d):
             dirs.sort()
             out += [os.path.join(at, n) for n in sorted(names) if n.lower().endswith(('.mdx',) + K.EXT)]

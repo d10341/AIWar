@@ -2,6 +2,33 @@
 
 ## 2027-01-01
 
+### Naga: Lady Vashj có model mới, một đuôi, tóc rắn như Zarjira
+
+Người chơi thấy tóc rắn cũ quá xấu, và ba đuôi làm Lady Vashj giống Queen Azshara. Model mới vẫn theo kiểu cũ (da xanh, bụng trắng băng, giáp vàng khảm màu đội, vây cam, cung) nhưng dựng trên thân của **Zarjira Re-Reforged**.
+
+| | Trước | Bây giờ |
+|---|---|---|
+| Đuôi | Ba đuôi, chung thân với Queen Azshara | Một đuôi dài có vây, bụng xếp vảy |
+| Tóc | Rắn vẽ bằng script, xanh lá, trơn | Rắn của Zarjira: đầu há miệng có nanh, vòng vàng ở cổ, hai lọn bên má |
+| Mặt | Dùng lại mặt của Azshara | Mặt riêng, mắt hổ phách, vết sẫm quanh mắt |
+| Giáp | Vài mảnh vàng trơn | Vương miện, giáp vai, vòng cổ, vòng tay, thắt lưng chạm hoa văn; tấm hông khảm màu đội |
+| Vũ khí | Cung san hô cứng, không uốn | Cung vàng chạm trổ, hai đầu là hai đầu rắn, cánh cung và dây biết uốn; ống tên trên lưng; tay dưới cầm đao cong |
+| Đòn bắn | Vung cung như vung trượng, dây không kéo | Kéo dây tới má, buông tên, với tay ra ống tên, lắp mũi mới. Có cả bản khi bơi |
+
+Nút tướng và chân dung vẽ lại theo model mới. **Chiêu, chỉ số, tầm, tốc đánh không đổi;** chỉ chỗ mũi tên bay ra dời theo cây cung mới. Lady Vashj của Highborne và Vashj trong khảo nghiệm Lich King không đổi.
+
+Model gốc không có động tác bắn (tác giả đã bỏ), nên động tác được tính bằng script từ thế đứng sẵn sàng của chính model. Mẫu gốc còn phát hai tiếng chết cùng lúc, bản này chỉ giữ tiếng Sea Witch.
+
+Đã kiểm tra ngoài game: vẽ thử đủ mọi hoạt ảnh trên cạn và khi bơi, tay kéo luôn dính dây cung; model đạt kiểm tra định dạng; 13 map không lỗi script, và ngoài Lady Vashj không file nào khác đổi; dựng thử trên bản sao không có game và thư mục model thì ra map giống từng byte. **Chưa xem trong game.**
+
+Map thử: `AIWarDebug\(12)GreatRiver_NG3.w3x` (gõ `-vunit HG01`, chọn tướng, gõ `-vlvl 10`). Ảnh trước và sau: `AIWarDebug\NG3_Lady_Vashj.png`.
+
+Mười ba map nặng từ 103,84 đến 104,49 triệu byte, mỗi map thêm khoảng 0,04 triệu; map nặng nhất (Great River) còn cách mức GitHub nhận 0,36 triệu.
+
+Nguồn: Zarjira Re-Reforged của InsaneMonster và Ardenaso (https://www.hiveworkshop.com/threads/zarjira-re-reforged.330076/), dùng tự do khi ghi tên tác giả; tấm hông từ model Queen Azshara của Varendis như trước.
+
+Code: `rf_vashj.py` (màu, giáp, vũ khí), `rf_shot.py` (động tác bắn), `rf_naga.py`, `ng_assets.py`, `ng_data.py`, `ng_debug.py`.
+
 ### Highborne: hiệu ứng mới cho 16 chiêu của bốn tướng, 16 biểu tượng kiểu Warcraft III gốc
 
 Người chơi thấy hiệu ứng của bốn tướng Highborne chưa đủ lộng lẫy, và muốn bộ biểu tượng giống kiểu tướng Warcraft III gốc. Bản thiết kế được duyệt ngày 30-12 (`AIWarDebug\Highborne_thiet_ke.html`). **Sát thương, thời gian, tầm và phím không đổi.**

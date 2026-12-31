@@ -171,15 +171,11 @@ war3mapImported\Naga\Gripped.mdx
 war3mapImported\Naga\GuardianBolt.mdx
 war3mapImported\Naga\Judgment.mdx
 war3mapImported\Naga\LadyVashj.mdx
+war3mapImported\Naga\LadyVashj_arms.blp
 war3mapImported\Naga\LadyVashj_body.blp
-war3mapImported\Naga\LadyVashj_bow.blp
 war3mapImported\Naga\LadyVashj_face.blp
 war3mapImported\Naga\LadyVashj_fins.blp
-war3mapImported\Naga\LadyVashj_plate2.blp
-war3mapImported\Naga\LadyVashj_plate3.blp
-war3mapImported\Naga\LadyVashj_plate4.blp
-war3mapImported\Naga\LadyVashj_quiver.blp
-war3mapImported\Naga\LadyVashj_snakes.blp
+war3mapImported\Naga\LadyVashj_gold.blp
 war3mapImported\Naga\Lash.mdx
 war3mapImported\Naga\Maelstrom.mdx
 war3mapImported\Naga\MindBolt.mdx

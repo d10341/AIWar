@@ -185,6 +185,8 @@ _aiw_src/
   rf_kit.py, rf_lod.py, rf_motion.py, rf_gear.py, rf_paint.py
                      đổi model HD sang dạng 1.31: gộp các lớp texture, bớt tam giác, hoạt ảnh, vẽ phần map không có hình
   rf_naga.py, rf_nerub.py, rf_elf.py   unit và tướng của ba tộc (nguồn của từng hình ghi ở đầu file)
+  rf_vashj.py, rf_shot.py   Lady Vashj của Naga trên model Zarjira Re-Reforged: màu, giáp, cung hai đầu rắn; rf_shot tự tính
+                     động tác bắn (kéo dây, buông tên, rút tên mới) vì model gốc không có
   rf_nest.py, rf_spire.py   nhà của Nerubian và nhà của High Elf
   rf_house.py, rf_mason.py, rf_trim.py, rf_tiles.py
                      dùng chung cho nhà hai tộc: xương và cảnh xây / sập, lớp áo của từng tộc (dải hoa văn, tường, sàn), đồ vật
@@ -222,14 +224,14 @@ Máy không có thư mục model không chạy được `MapGen\` (thiếu model
 - **Chỉnh ba tộc Naga / Nerubian / High Elf**: mọi con số nằm trong `ng_data.py`, `nb_data.py`, `he_data.py`; các số của luật riêng ở đầu file (con nước `EBB`, `HIGH`, `REACH`, `SPEED`, `HEAL`, `DRAG`, `RISING`; trứng `EGG_GOLD`, `EGG_LESS`, `FOOD_*`; mặt trời `BLESS_LIFE`, `BLESS_GUARD`, `CAPTIVE_TIME`, `FURY`), script và lời mô tả đều lấy từ đó. Tướng có đúng Q/W/E 3 cấp, R 1 cấp. Map thử có log, làm từ Great River đã build:
 
   ```powershell
-  python -X utf8 -I ng_debug.py   # (12)GreatRiver_NG2.w3x, log CustomMapData\AIWarNaga
+  python -X utf8 -I ng_debug.py   # (12)GreatRiver_NG3.w3x, log CustomMapData\AIWarNaga
   python -X utf8 -I nb_debug.py   # (12)GreatRiver_NB1.w3x, log CustomMapData\AIWarNerubians
   python -X utf8 -I he_debug.py   # (12)GreatRiver_HE1.w3x, log CustomMapData\AIWarHighElves
   ```
 
   Sửa file làm hình (`rf_*.py`, `ng_halls.py`, `nb_fx.py`...) thì lần build sau tự chuyển lại model của tộc đó; cần Pillow và map nguồn, mất vài phút.
   Những điều dễ sai khi chuyển model:
-  - Phần cắt viền nhỏ nằm trên thân (màng mào của Siren, Vashj, Azshara) phải tách ra vẽ riêng như `rf_naga._crest`, nếu không góc màng thành màu đen. Vây và gai có màu người chơi thì dùng `wear(..., cut=True)`: lưới được cắt theo mép khoét của ảnh.
+  - Phần cắt viền nhỏ nằm trên thân (màng mào của Siren, Azshara) phải tách ra vẽ riêng như `rf_naga._crest`, nếu không góc màng thành màu đen. Vây và gai có màu người chơi thì dùng `wear(..., cut=True)`: lưới được cắt theo mép khoét của ảnh.
   - Phần bán trong suốt (mạng nhện, cánh màng) phải dùng `filter_=2`, vì với kiểu cắt viền game bỏ mọi điểm có độ đục dưới 75%.
   - Texture lặp lại phải giữ cờ lặp (`rf_kit.repeating` tự đặt), nếu không mép ảnh bị kéo thành vệt. Phần hai mặt ghép với phần một mặt phải giữ cờ hai mặt (`rf_nerub.wear`).
   - Khung hình cuối của Death có thể đã thuộc cảnh sau, Decay riêng có thể không có khóa nào: `rf_kit.fallen` xử lý cả hai.

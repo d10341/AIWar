@@ -110,7 +110,7 @@ def dis_path(key):
 # --------------------------------------------------------------------------- building the files
 MADE = frozenset(UNITS) | frozenset(BUILDINGS) | frozenset(WARDS) | frozenset(FX)
 # a being's button is what the eye of its portrait sees: (nearer by, moved right by, moved up by (shares of what is seen), moment of Stand)
-BUST = {'ng_%s' % k: v for k, v in {'royalguard': (1.08, .06, 0, .3), 'couatl': (1.08, 0, 0, .3), 'mindflayer': (.94, 0, .08, .5)}.items()}
+BUST = {'ng_%s' % k: v for k, v in {'royalguard': (1.08, .06, 0, .3), 'couatl': (1.08, 0, 0, .3), 'mindflayer': (.94, 0, .08, .5), 'vashj': (2.1, .03, 0, .02)}.items()}
 QUEEN = os.path.join(HERE, 'assets', 'azshara', 'highborne', 'AzsharaHB.mdx')      # her statue wears this head
 
 
@@ -264,8 +264,8 @@ def _build():
 
 
 # --------------------------------------------------------------------------- vendored copy
-MODULES = tuple('ng_%s.py' % n for n in ('assets', 'art', 'fx', 'halls', 'kit', 'ward')) + tuple('rf_%s.py' % n for n in ('gear', 'kit', 'lod', 'map', 'naga')) + (
-    'forge.py', 'kitbash.py', 'pnmesh.py', 'texatlas.py', 'hb_art.py', 'hb_energy.py', 'hb_halls.py', 'hb_kit.py', 'hb_statue.py', 'hb_walls.py', 'hb_warden.py',
+MODULES = tuple('ng_%s.py' % n for n in ('assets', 'art', 'fx', 'halls', 'kit', 'ward')) + tuple('rf_%s.py' % n for n in ('gear', 'kit', 'lod', 'map', 'naga', 'shot', 'vashj')) + (
+    'forge.py', 'kitbash.py', 'pnmesh.py', 'texatlas.py', 'hb_art.py', 'hb_energy.py', 'hb_halls.py', 'hb_kit.py', 'hb_moves.py', 'hb_statue.py', 'hb_walls.py', 'hb_warden.py',
     'vd_assets.py', 'vd_clay.py', 'vd_icon.py', 'vd_kit.py')
 
 

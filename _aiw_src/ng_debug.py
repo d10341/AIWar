@@ -21,8 +21,8 @@ import vd_debug
 import ra_debug
 
 SRC = os.path.join(os.path.dirname(HERE), '(12)GreatRiver_6v6_AI.w3x')
-DST = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'AIWarDebug', '(12)GreatRiver_NG2.w3x')
-NAME = '[NAGA TEST 2] Great River 6v6'
+DST = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'AIWarDebug', '(12)GreatRiver_NG3.w3x')
+NAME = '[NAGA TEST 3] Great River 6v6'
 
 # what -vall and -varmy show, in rows of five and of four
 BUILDINGS = 'nG20 nG21 nG22 nG23 nG24 nG26 nG25 nG27 nG28 nG29 nG30 nG31 nG33 nG32 nG34'.split()

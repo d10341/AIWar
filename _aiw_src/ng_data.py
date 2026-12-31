@@ -507,7 +507,7 @@ def _units(recs):
         g.update(f)
         _unit(recs, nid, base, cls, M(mk), I(mk), x, 0, key, tip, g)
     H(VASHJ, 'Emoo', 'Coilfang Matron', 'Lady Vashj', 'vashj', 0, 'V', 'Summon Lady @Vashj', 'AGI', (18, 1.9), (22, 1.8), (17, 2.2),
-      'AGv1,AGv2,AGv3,AGv4', dict(HB.DAY, **dict(walk(295), **dict(launch(10, 85, 100, 20), **{
+      'AGv1,AGv2,AGv3,AGv4', dict(HB.DAY, **dict(walk(295), **dict(launch(-7, 80, 138, 54), **{
           'usca': 1.1, 'ussc': 1.8, 'usnd': 'SeaWitch', 'udp1': 0.5, 'ubs1': 0.5, 'ua1m': FX('vasharrow'), 'ua1r': 600, 'ua1z': 1200, 'uimz': 90.0,
           '_text': "Ranged hero, Matron of the Coilfang and once Azshara's handmaiden. Lightning, arrows of ice and the storm of "
                    "Serpentshrine. |n|nCan learn Forked Lightning, Static Charge, Frost Arrows and Tempest of Serpentshrine."}))))
