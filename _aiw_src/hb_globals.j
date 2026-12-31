@@ -74,6 +74,7 @@ integer HB_GiN = 0
 timer HB_GiClock = CreateTimer()
 integer HB_OrdHold = 0
 integer HB_OrdDome = 0
+integer HB_OrdFists = 0
 // Arcanists who channel, and the domes they raise
 unit array HB_ChU
 real array HB_ChT
@@ -115,36 +116,51 @@ real array HB_FyA
 real array HB_FyB
 integer array HB_FyK
 integer HB_FyN = 0
-unit array HB_ArC
+integer HB_Sn = 0
 unit array HB_ArU
+real array HB_ArX
+real array HB_ArY
 real array HB_ArT
 real array HB_ArD
 real array HB_ArS
+boolean array HB_ArF
 lightning array HB_ArL
+effect array HB_ArC
 effect array HB_ArE
+effect array HB_ArG
 integer HB_ArN = 0
-unit array HB_SwC
-unit array HB_SwU
-real array HB_SwR
-integer HB_SwN = 0
-unit array HB_RkU
-real HB_RkT = 0.0
-unit array HB_LnC
-real array HB_LnT
-effect array HB_LnE
-trigger HB_LnG = null
-integer HB_LnN = 0
-unit array HB_SvU
-unit array HB_SvC
-effect array HB_SvE
-integer HB_SvN = 0
+unit array HB_GlC
+effect array HB_GlE
+effect array HB_GlM
+real array HB_GlX
+real array HB_GlY
+real array HB_GlA
+real array HB_GlB
+integer array HB_GlK
+integer array HB_GlH
+real array HB_GlD
+integer HB_GlN = 0
+unit array HB_PtC
+effect array HB_PtE
+effect array HB_PtF
+real array HB_PtX
+real array HB_PtY
+real array HB_PtA
+integer array HB_PtK
+integer array HB_PtH
+real array HB_PtD
+real array HB_PtV
+integer HB_PtN = 0
 unit array HB_OfU
 real array HB_OfT
 real array HB_OfL
+real array HB_OfB
 effect array HB_OfE
 integer HB_OfN = 0
 unit array HB_MiC
 effect array HB_MiE
+effect array HB_MiM
+real array HB_MiF
 real array HB_MiX
 real array HB_MiY
 real array HB_MiT
@@ -157,6 +173,7 @@ real array HB_HlY
 real array HB_HlT
 real array HB_HlV
 integer array HB_HlH
+effect array HB_HlE
 integer array HB_HlS
 integer HB_HlN = 0
 integer HB_HlK = 0
@@ -170,22 +187,54 @@ unit array HB_SpC
 unit array HB_SpU
 real array HB_SpM
 real array HB_SpW
-effect array HB_SpE
+unit array HB_SpV
+lightning array HB_SpL
 integer HB_SpN = 0
 unit array HB_SuC
 real array HB_SuX
 real array HB_SuY
 real array HB_SuT
 integer array HB_SuF
-real array HB_SuA
+real array HB_SuZ
 effect array HB_SuE
 integer HB_SuN = 0
 fogmodifier array HB_FgM
 real array HB_FgT
 integer HB_FgN = 0
-unit array HB_WhC
-real array HB_WhX
-real array HB_WhY
-real array HB_WhT
-real array HB_WhD
-integer HB_WhN = 0
+unit array HB_RuC
+effect array HB_RuE
+real array HB_RuX
+real array HB_RuY
+real array HB_RuA
+real array HB_RuB
+real array HB_RuF
+integer array HB_RuK
+integer array HB_RuW
+integer array HB_RuH
+real array HB_RuD
+real array HB_RuS
+integer HB_RuN = 0
+unit array HB_FuC
+unit array HB_FuT
+effect array HB_FuE
+boolean HB_Blue = false
+integer array HB_FuK
+real array HB_FuD
+real array HB_FuS
+integer HB_FuN = 0
+unit array HB_UpU
+integer array HB_UpK
+integer HB_UpN = 0
+effect array HB_ImE
+real array HB_ImX
+real array HB_ImY
+integer array HB_ImK
+integer HB_ImN = 0
+unit array HB_LpC
+real array HB_LpX
+real array HB_LpY
+real array HB_LpA
+real array HB_LpB
+integer array HB_LpK
+real array HB_LpD
+integer HB_LpN = 0

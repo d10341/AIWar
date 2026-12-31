@@ -3546,31 +3546,20 @@ function RA_HighHero takes integer p, unit u, integer id returns nothing
     local integer i = 0
     local integer n = 0
     local real d
-    local unit v
     call RA_Look(me, u, 900.0)
     if RA_Near == null then
         set me = null
         return
     endif
     if id == 'HH01' then
-        if RA_Foes >= 4 and RA_NearD < 600.0 and RA_HasSpell(u, 'ABj4', 125.0) then
-            // when he or three around him are about to fall
-            call GroupEnumUnitsInRange(RA_G2, x, y, 700.0, null)
-            loop
-                set v = FirstOfGroup(RA_G2)
-                exitwhen v == null
-                call GroupRemoveUnit(RA_G2, v)
-                if BZ_Friend(v, me) and GetWidgetLife(v) < 0.4 * GetUnitState(v, UNIT_STATE_MAX_LIFE) then
-                    set n = n + 1
-                endif
-            endloop
-        endif
-        if n >= 3 or (n > 0 and life < 0.35) then
-            call IssueImmediateOrder(u, "roar")
-        elseif life > 0.55 and RA_Hurt != null and not IsUnitType(RA_Hurt, UNIT_TYPE_FLYING) and RA_HasSpell(u, 'ABj2', 60.0) and IsUnitInRange(u, RA_Hurt, 500.0 + 200.0 * I2R(GetUnitAbilityLevel(u, 'ABj2'))) and GetWidgetLife(RA_Hurt) < 0.35 * GetUnitState(RA_Hurt, UNIT_STATE_MAX_LIFE) and (IsUnitType(RA_Hurt, UNIT_TYPE_HERO) or GetUnitFoodUsed(RA_Hurt) >= 3) and BZ_Foes(me, GetUnitX(RA_Hurt), GetUnitY(RA_Hurt), 400.0) > 0 then
-            call IssueTargetOrder(u, "innerfire", RA_Hurt)
-        elseif RA_Big != null and RA_HasSpell(u, 'ABj1', 75.0 + RA_Keep(u, 'ABj4', 125.0, RA_Foes >= 4)) and IsUnitInRange(u, RA_Big, 700.0) then
+        set d = RA_Keep(u, 'ABj4', 150.0, RA_Foes >= 4)
+        if RA_Foes >= 5 and RA_HasSpell(u, 'ABj4', 150.0) then
+            // the riders go through the thick of them
+            call IssuePointOrder(u, "carrionswarm", GetUnitX(RA_Near), GetUnitY(RA_Near))
+        elseif RA_Big != null and RA_HasSpell(u, 'ABj1', 75.0 + d) and IsUnitInRange(u, RA_Big, 700.0) then
             call IssueTargetOrder(u, "thunderbolt", RA_Big)
+        elseif RA_Foes >= 2 and RA_NearD < 700.0 and RA_HasSpell(u, 'ABj2', 85.0 + d) then
+            call IssuePointOrder(u, "shockwave", GetUnitX(RA_Near), GetUnitY(RA_Near))
         endif
     elseif id == 'HH02' then
         if RA_Foes >= 4 and RA_NearD < 600.0 and RA_HasSpell(u, 'ABv4', 150.0) then
@@ -3597,15 +3586,25 @@ function RA_HighHero takes integer p, unit u, integer id returns nothing
         endif
     else
         set d = CM_Dist(x, y, RA_HX[p], RA_HY[p])
-        if life < 0.3 and RA_NearD < 500.0 and d > 1500.0 and RA_HasSpell(u, 'ABi3', 60.0) then
+        if life < 0.3 and RA_NearD < 500.0 and d > 1500.0 and RA_HasSpell(u, 'ABi1', 70.0) then
             // homeward, out of the fight
-            set d = (700.0 + 100.0 * I2R(GetUnitAbilityLevel(u, 'ABi3'))) / d
-            call IssuePointOrder(u, "blink", x + (RA_HX[p] - x) * d, y + (RA_HY[p] - y) * d)
-        elseif RA_Foes >= 5 and HB_W[p] >= 300.0 and HB_GiU[p] == null and RA_NearD < 850.0 and RA_HasSpell(u, 'ABi4', 150.0) and BZ_Foes(me, GetUnitX(RA_Near), GetUnitY(RA_Near), 450.0) >= 4 then
-            // (not while a giant hangs in chains that need the water)
-            call IssuePointOrder(u, "flamestrike", GetUnitX(RA_Near), GetUnitY(RA_Near))
-        elseif RA_Big != null and RA_HasSpell(u, 'ABi1', 80.0 + RA_Keep(u, 'ABi4', 150.0, RA_Foes >= 5 and HB_W[p] >= 200.0)) and IsUnitInRange(u, RA_Big, 800.0) then
-            call IssueTargetOrder(u, "manaburn", RA_Big)
+            set d = (500.0 + 100.0 * I2R(GetUnitAbilityLevel(u, 'ABi1'))) / d
+            call IssuePointOrder(u, "shockwave", x + (RA_HX[p] - x) * d, y + (RA_HY[p] - y) * d)
+        elseif RA_HasSpell(u, 'ABi4', 150.0) and RA_NearD < 750.0 and life > 0.25 and (RA_BigL >= 100.0 or RA_Foes >= 4) then
+            // on a hero it could kill, or on four of them
+            if RA_BigL >= 100.0 and IsUnitInRange(u, RA_Big, 700.0) and GetWidgetLife(RA_Big) < 350.0 + 2.0 * I2R(GetHeroInt(u, true)) then
+                call IssuePointOrder(u, "flamestrike", GetUnitX(RA_Big), GetUnitY(RA_Big))
+            elseif RA_Foes >= 4 and BZ_Foes(me, GetUnitX(RA_Near), GetUnitY(RA_Near), 400.0) >= 4 then
+                call IssuePointOrder(u, "flamestrike", GetUnitX(RA_Near), GetUnitY(RA_Near))
+            endif
+        endif
+        if CM_Free(u) and life > 0.25 then
+            set d = RA_Keep(u, 'ABi4', 150.0, RA_Foes >= 4)
+            if RA_Big != null and RA_HasSpell(u, 'ABi2', 85.0 + d) and IsUnitInRange(u, RA_Big, 250.0) then
+                call IssueTargetOrder(u, "thunderbolt", RA_Big)
+            elseif RA_Big != null and life > 0.45 and RA_HasSpell(u, 'ABi1', 70.0 + d) and IsUnitInRange(u, RA_Big, 500.0 + 100.0 * I2R(GetUnitAbilityLevel(u, 'ABi1'))) and not IsUnitInRange(u, RA_Big, 250.0) then
+                call IssuePointOrder(u, "shockwave", GetUnitX(RA_Big), GetUnitY(RA_Big))
+            endif
         endif
     endif
     set me = null

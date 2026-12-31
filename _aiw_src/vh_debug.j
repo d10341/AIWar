@@ -74,13 +74,28 @@ function VH_Kit takes player p, boolean high, real x, real y returns nothing
     endif
 endfunction
 
-// the four heroes of the race, level 10 with every spell
+// a hero of level 10 with every spell; ids: his own id and those of his four spells
+function VH_Hero takes player p, string ids, real x, real y returns nothing
+    local unit u = CreateUnit(p, VD_Id(SubString(ids, 0, 4)), x, y, 270.0)
+    local integer k = 0
+    local integer n
+    call SetHeroLevel(u, 10, false)
+    loop
+        exitwhen k > 9
+        set n = 4 + 4 * ModuloInteger(k, 3)
+        if k == 9 then
+            set n = 16
+        endif
+        call SelectHeroSkill(u, VD_Id(SubString(ids, n, n + 4)))
+        set k = k + 1
+    endloop
+    set u = null
+endfunction
+
+// the four heroes of the race
 function VH_Heroes takes player p, boolean high, real x, real y returns nothing
     local string ids = "HV01AVn1AVn2AVn3AVn4HV02AVa1AVa2AVa3AVa4HV03AVh1AVh2AVh3AVh4HV04AVd1AVd2AVd3AVd4"
     local integer i = 0
-    local integer k
-    local integer n
-    local unit u
     if high then
         set ids = "HH01ABj1ABj2ABj3ABj4HH02ABv1ABv2ABv3ABv4HH03ABd1ABd2ABd3ABd4HH04ABi1ABi2ABi3ABi4"
         set HB_Is[GetPlayerId(p)] = true
@@ -91,22 +106,24 @@ function VH_Heroes takes player p, boolean high, real x, real y returns nothing
     endif
     loop
         exitwhen i > 3
-        set u = CreateUnit(p, VD_Id(SubString(ids, 20 * i, 20 * i + 4)), x - 300.0 + 200.0 * I2R(i), y, 270.0)
-        call SetHeroLevel(u, 10, false)
-        set k = 0
-        loop
-            exitwhen k > 9
-            set n = 20 * i + 4 + 4 * ModuloInteger(k, 3)
-            if k == 9 then
-                set n = 20 * i + 16
-            endif
-            call SelectHeroSkill(u, VD_Id(SubString(ids, n, n + 4)))
-            set k = k + 1
-        endloop
+        call VH_Hero(p, SubString(ids, 20 * i, 20 * i + 20), x - 300.0 + 200.0 * I2R(i), y)
         set i = i + 1
     endloop
-    set u = null
     call VD_Say(p, "Four heroes of level 10. -vready ends their cooldowns, -vfoes brings enemies, -vfoes heroes brings a Paladin and an Archmage.")
+endfunction
+
+// the casters of p around (x, y) have used up their mana: the Wellspring has somebody to feed
+function VH_Dry takes player p, real x, real y returns nothing
+    local unit u
+    call GroupEnumUnitsInRange(VH_G, x, y, 700.0, null)
+    loop
+        set u = FirstOfGroup(VH_G)
+        exitwhen u == null
+        call GroupRemoveUnit(VH_G, u)
+        if GetOwningPlayer(u) == p and not IsUnitType(u, UNIT_TYPE_HERO) then
+            call SetUnitState(u, UNIT_STATE_MANA, 0.0)
+        endif
+    endloop
 endfunction
 
 function VH_OnChat takes nothing returns nothing
@@ -129,7 +146,24 @@ function VH_OnChat takes nothing returns nothing
     elseif s == "-vheroes high" or (s == "-vheroes" and HB_Is[i]) then
         call VH_Heroes(p, true, x, y)
     elseif s == "-vheroes" then
-        call VD_Say(p, "-vheroes void   or   -vheroes high")
+        call VD_Say(p, "-vheroes void   or   -vheroes high   or one of them: -vjarod, -vvashj, -vdath, -villidan")
+    elseif s == "-villidan" or s == "-vjarod" or s == "-vvashj" or s == "-vdath" then
+        call HB_Go()
+        if s == "-vjarod" then
+            call VH_Hero(p, "HH01ABj1ABj2ABj3ABj4", x, y)
+            // (the archers and Rangers who shoot at the mark)
+            call VH_Row(p, "hB03", 4, x - 200.0, y - 200.0)
+        elseif s == "-vvashj" then
+            call VH_Hero(p, "HH02ABv1ABv2ABv3ABv4", x, y)
+        elseif s == "-vdath" then
+            call VH_Hero(p, "HH03ABd1ABd2ABd3ABd4", x, y)
+            // (casters without mana, for the Wellspring)
+            call VH_Row(p, "hB05hB06", 3, x - 200.0, y - 250.0)
+            call VH_Dry(p, x, y)
+        else
+            call VH_Hero(p, "HH04ABi1ABi2ABi3ABi4", x, y)
+        endif
+        call VD_Say(p, "Level 10 with every spell. -vfoes brings enemies, -vfoes heroes a Paladin and an Archmage, -vready ends the cooldowns.")
     elseif s == "-valtar" then
         // the first place of -vall: -vbirth, -vwork and -vdie play on it
         set u = CreateUnit(p, 'hB26', x, y, bj_UNIT_FACING)
@@ -454,7 +488,7 @@ function VH_Hello takes nothing returns nothing
             else
                 call VD_Say(Player(i), "[TEST] Handicap 90% = the Void, 80% = the Highborne (set it in the lobby). Or type -vkit void or -vkit high here.")
             endif
-            call VD_Say(Player(i), "-vheroes: the four heroes at level 10. Also: -vfoes  -vfoes heroes  -vready  -vgold  -vfast  -vsee   the Void: -vfeed -vstarve   the Highborne: -vwater -vdry -valtar")
+            call VD_Say(Player(i), "-vheroes: the four heroes at level 10, or one: -vjarod -vvashj -vdath -villidan. Also: -vfoes  -vfoes heroes  -vready  -vgold  -vfast  -vsee   the Void: -vfeed -vstarve   the Highborne: -vwater -vdry -valtar")
         endif
         set i = i + 1
     endloop

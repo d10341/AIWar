@@ -1,5 +1,103 @@
 ﻿# Changelog
 
+## 2027-01-01
+
+### Highborne: hiệu ứng mới cho 16 chiêu của bốn tướng, 16 biểu tượng kiểu Warcraft III gốc
+
+Người chơi thấy hiệu ứng của bốn tướng Highborne chưa đủ lộng lẫy, và muốn bộ biểu tượng giống kiểu tướng Warcraft III gốc. Bản thiết kế được duyệt ngày 30-12 (`AIWarDebug\Highborne_thiet_ke.html`). **Sát thương, thời gian, tầm và phím không đổi.**
+
+Mỗi tướng có một màu và một con dấu riêng. Con dấu in xuống đất rộng đúng bằng vùng phép chạm tới, nên nhìn là biết đứng đâu thì trúng.
+
+| Tướng | Phím | Chiêu | Nhìn thấy gì |
+|---|---|---|---|
+| **Jarod** (bạc trăng, lam đêm) | Q | Under Arrest | Glaive bay trong vầng trăng rồi cắm giữa con dấu của đội tuần. Xích trải trên mặt đất, giãn ra và gập lại theo bước kẻ bị bắt; hai vòng xích quanh người, trăng khuyết trên đầu. Niệm phép thì trăng lóe và xích siết lại |
+| | W | Round of the Watch | Glaive quay trong đĩa trăng tròn, kéo dải ánh trăng và lông cú; trăng tròn lóe ở chỗ quay đầu; vết chém hình lưỡi liềm trên từng kẻ trúng |
+| | E | On My Mark | Ba lưỡi liềm khép vào mục tiêu, tên của cung thủ lao tới như sao chổi bạc, mũi cuối làm dấu vỡ thành sao |
+| | R | The Night Patrol | Trăng khổng lồ mọc sau lưng Jarod, màn đêm đầy sao phủ xuống đường phi, kỵ binh để lại vệt sáng và dấu chân báo rồi tan thành bụi trăng |
+| **Vashj** (hồng tím, vàng) | Q | Out of Favour | Mũi tên vàng hồng có đuôi lông công; vương miện nứt đôi rơi cánh hồng trên đầu kẻ trúng, tới khi hồi máu được lại |
+| | W | The Queen's Mirror | Gương bầu dục khung vàng mọc lên sau hình phản chiếu, mặt gương lóe mỗi lần bắn, hết giờ thì vỡ |
+| | E | Borrowed Splendour | Chiếc quạt ánh sáng hình đuôi công sau lưng, bừng lên khi đòn của địch trượt; sao vàng quay trên đầu kẻ bị choáng ngợp |
+| | R | Hall of Mirrors | Sàn hoa mở ra, năm tấm gương cao thành vòng, ánh sáng chạy từ gương này sang gương kia, cuối cùng cả năm cùng vỡ |
+| **Dath'Remar** (vàng nắng, lửa) | Q | Wave of the Hand | Bàn tay ánh sáng khổng lồ quét qua vùng trước mặt, kéo quạt tia nắng và lông phượng; ai đập vào tường thì lóe chớp mặt trời |
+| | W | Wellspring | Suối có model mới: bồn vàng chạm lộng, tia nước phép màu lam, hoa sen sáng. Sợi sáng nối tới từng đồng minh đang được hồi mana (tối đa tám) |
+| | E | Felo'melorn | Mỗi lượt tích là một mặt trời nhỏ bay quanh người, tối đa tám, và lửa trên kiếm lớn dần; đòn xả chém ra một con phượng hoàng lửa, tích càng nhiều càng to |
+| | R | Like the Sun | Kiếm cắm xuống đất, cột lửa, mặt trời giữa ba vòng vàng xoay; tranh khảm tám phượng hoàng rộng đúng vùng bị đốt, ba phượng hoàng lửa bay quanh; mỗi lần bùng một vòng lửa chạy ra tận mép |
+| **Illidan** (tím ley, lam của Giếng) | Q | Ley Rush | Dòng ley sáng lên trước rồi mới lao; vệt chữ cháy ở lại hơn một giây; chỗ dừng bật ra con dấu dựng đứng và sóng xung kích |
+| | W | Hundred Fists | Quạt cánh tay ánh sáng sau lưng, đòn tím và lam xen kẽ, cú móc cuối dựng lên một cột phun năng lượng ley |
+| | E | Spellfists | Găng chữ ma pháp trên hai tay, cú thứ ba in con dấu xuống đất và làm pha lê trồi lên |
+| | R | Fist of Eternity | Vòng xoáy của Giếng mở ra trên trời, nắm đấm nện xuống giữa vương miện nước, pha lê và tám cột sáng; con dấu cháy trên đất khoảng hai giây |
+
+**Biểu tượng:** 16 hình mới vẽ theo lối tranh sơn dầu của game gốc. Bốn chiêu bị động (On My Mark, Borrowed Splendour, Felo'melorn, Spellfists) không có khung trên bảng lệnh, như chiêu bị động của game gốc; ở bảng học phép thì có khung.
+
+**Khác trước, ngoài phần nhìn:** năm hình phản chiếu của Hall of Mirrors luôn đứng ở năm chỗ cố định quanh Vashj (trước: góc ngẫu nhiên), để ánh sáng chạy đúng từ gương này sang gương kia.
+
+**Mặt đất gồ ghề:** con dấu tự nâng lên theo chỗ đất cao nhất dưới nó (tối đa 30) để không bị đất che mất một phần.
+
+**Giữ cho nhẹ:** kẻ bị kỵ binh tuần đêm xích, và địch bay bị bắt, dùng bản xích gọn hơn. Phần lớn hiệu ứng tự chạy một lần rồi mất, không phải trông chừng.
+
+Mọi hình vẽ, con dấu và model hiệu ứng đều dựng mới bằng script. Bàn tay ánh sáng và các nắm đấm lấy từ bàn tay của chính model Illidan, glaive từ model Jarod. Mười hiệu ứng cũ và bảy biểu tượng cũ không còn ai dùng đã bỏ khỏi map.
+
+Đã kiểm tra ngoài game: mô phỏng đủ 16 chiêu trên map mới và map cũ, sát thương và thời gian giống hệt nhau, không hiệu ứng nào còn sót lại; vẽ thử từng chiêu bằng đúng các model đã vào map; 13 map không lỗi script, đủ mọi hình và model, và ngoài Highborne không tộc nào đổi. **Chưa xem trong game.**
+
+Map thử: `AIWarDebug\(12)GreatRiver_VH6.w3x`. Ảnh xem trước: `AIWarDebug\VH6_hieu_ung.png`. Lệnh mới `-vvashj` và `-vdath` (kèm sáu pháp sư cạn mana để thử suối), cùng `-vjarod`, `-villidan` đã có: mỗi lệnh cho một tướng cấp 10 đủ phép.
+
+Mười ba map nặng từ 103,80 đến 104,45 triệu byte, mỗi map thêm khoảng 0,5 triệu; map nặng nhất (Great River) còn cách mức GitHub nhận 0,40 triệu.
+
+Code: `hb_heroes.j`, `hb_code.j`, `hb_globals.j`, `vd_code.j`, `hb_data.py`, `hb_assets.py`, `hb_lux.py` (chất liệu, bộ khung hiệu ứng), `hb_seals.py` (con dấu và hình), `hb_watch.py`, `hb_glass.py`, `hb_dawn.py`, `hb_ley.py` (mỗi tướng một file), `hb_fists.py`, `hb_icons.py` và `assets\highborne_icons\`, `vh_debug.py`.
+
+## 2026-12-30
+
+### Highborne: Illidan đánh cận chiến bằng nắm đấm ma thuật, Jarod đánh xa bằng glaive
+
+Người chơi muốn Illidan trẻ là một võ sư ma thuật đánh cận chiến, còn Jarod đánh xa, và cả hai có bộ chiêu mới theo lore. Bảy phép cũ bỏ hẳn, Under Arrest làm lại. Phím, vị trí nút, model và giọng nói giữ nguyên.
+
+| | Illidan Stormrage (Spellfist) | Jarod Shadowsong (Captain of the Guard) |
+|---|---|---|
+| Đòn đánh | Cận chiến, tầm 100 (trước: đánh xa) | Ném glaive, tầm 600 (trước: cận chiến) |
+| Chỉ số chính | INT như cũ | AGI (trước: STR) |
+| STR / AGI / INT, cộng mỗi cấp | 21 +2,5 / 17 +1,6 / 21 +2,7 | 19 +2,1 / 22 +2,0 / 15 +1,7 |
+
+Số ở cấp 1 / 2 / 3; chỉ số chính cộng thêm sát thương cho mọi phép như các tướng khác.
+
+#### Illidan
+
+| Phím | Chiêu | Tác dụng |
+|---|---|---|
+| Q | **Ley Rush** | Lao tới 600 / 700 / 800, đấm mọi địch trên đường 70 / 130 / 190. Dừng ở kẻ nào thì kẻ đó choáng 0,75 / 1 / 1,25 giây và Illidan đánh tiếp luôn. 70 mana, hồi 9 / 8 / 7 giây |
+| W | **Hundred Fists** | Một tràng bảy cú đấm rồi một cú móc, tổng 120 / 220 / 320. Mục tiêu không làm gì được trong lúc đó, bị hất tung lên trời rồi choáng 1 giây; địch đứng cạnh chịu một nửa. 85 mana, hồi 12 / 11 / 10 giây |
+| E | **Spellfists** | Mỗi cú đấm thêm 10 / 18 / 26 sát thương. Sau mỗi phép, ba cú đấm kế tiếp nhanh hơn 50 / 70 / 90%, cú thứ ba làm rung đất: 50 / 85 / 120 quanh đó, địch bị chậm 3 giây |
+| R | **Fist of Eternity** | Nhảy lên tới 700 rồi giáng xuống một nắm đấm ánh sáng to như tòa tháp: 350, cộng tới 150 nếu Giếng cho mượn 300 nước. Địch trong tầm 400 văng ra và choáng 1,5 giây (tướng 1 giây). Đang ở trên không thì không gì làm Illidan bị thương. 150 mana, hồi 110 giây |
+
+#### Jarod
+
+| Phím | Chiêu | Tác dụng |
+|---|---|---|
+| Q | **Under Arrest** | Phóng glaive kèm dây xích ghim địch xuống đất: 80 / 150 / 220 sát thương, trong 4 / 5 / 6 giây nó không đi xa quá 200 khỏi chỗ ghim. Niệm phép khi bị xích thì hỏng phép và ngã 1 / 1,25 / 1,5 giây. 75 mana, hồi 12 giây |
+| W | **Round of the Watch** | Glaive lớn bay 800 rồi quay về tay Jarod, dù Jarod đã đi chỗ khác. Mỗi lượt cắt 60 / 100 / 140, và để lộ đường nó bay qua 4 giây. 85 mana, hồi 10 giây |
+| E | **On My Mark** | Cứ ba đòn thì một đòn đánh dấu mục tiêu: thêm 12 / 20 / 28 sát thương, và 2 / 3 / 4 cung thủ hoặc lính đánh xa của phe mình gần đó cùng bắn, mỗi người 12 / 18 / 24 |
+| R | **The Night Patrol** | Bảy kỵ binh tuần đêm phi từ sau lưng Jarod qua 1700: 300 sát thương, ai bị giẫm phải thì dạt ra và nằm trong xích 5 giây (tướng 3 giây). 150 mana, hồi 120 giây |
+
+#### Hình và hoạt ảnh
+
+- **Illidan có bộ động tác võ mới** dựng trên khung xương của chính model đang dùng: đấm thẳng, đấm móc, vung tay, tràng đấm, cú móc hất tung và cú giáng xuống đất. Sát thương ra đúng lúc nắm đấm chạm.
+- Hiệu ứng mới, đều dựng từ chính hai model: nắm đấm khổng lồ là bàn tay của Illidan, glaive bay là vũ khí của Jarod. Thêm vệt sáng khi lao, ảnh mờ để lại phía sau, vòng rung đất, ánh sáng trên hai tay khi Spellfists đã nạp. Sáu biểu tượng mới thay sáu cái cũ.
+- **Sửa kèm:** ảnh của tướng và quân dùng làm hiệu ứng (bóng của Vashj, Nữ hoàng hiện hình) lúc biến mất vẫn phát tiếng chết và để máu trên đất. Giờ thì không.
+
+#### Phần theo lore, phần tự đặt
+
+- **Illidan:** đôi mắt hổ phách báo trước vận mệnh lớn, thử druid rồi bị phép thuật cuốn hút, từng lấy sức mạnh của pháp sư khác cho phép của mình, liều lĩnh. Các trang lore đã đọc không nói Illidan thời trẻ đánh tay không. Lối võ là ý của người chơi, hợp với model: thế đứng võ, hai bàn tay phát sáng.
+- **Jarod:** đội trưởng Guard of Suramar, không dùng phép, bắt giữ kẻ lạ (từng bắt Krasus), về sau chỉ huy liên quân. Từ đó có xích, đội tuần tra và hiệu lệnh cho cung thủ. Lore không nói rõ vũ khí; glaive lấy theo model.
+
+Máy tính dùng đủ sáu phép bấm tay: Jarod xích con lớn nhất, ném glaive khi có từ hai địch, gọi kỵ binh khi có từ năm địch. Illidan lao vào rồi tung tràng đấm, để dành chiêu cuối cho tướng sắp chết hoặc đám đông, gần chết thì lao về nhà.
+
+Đã kiểm tra bằng bộ mô phỏng: từng chiêu ở mọi cấp, địch miễn phép, tường và rừng chắn đường, tướng chết giữa chiêu, máy tính cầm hai tướng. Script và dữ liệu của 12 map cùng sandbox không có lỗi, và ngoài hai tướng này không tướng hay quân nào đổi. **Chưa xem trong game.** Các con số là điểm xuất phát.
+
+Map thử: `AIWarDebug\(12)GreatRiver_VH5.w3x`. Ảnh xem trước: `AIWarDebug\VH5_Illidan_Jarod.png`. Lệnh mới `-villidan` và `-vjarod` cho một tướng cấp 10 đủ phép (Jarod kèm bốn Archer); `-vfoes`, `-vfoes heroes` gọi địch, `-vready` hồi chiêu, `-vwater` đổ đầy Giếng.
+
+Mười ba map nặng từ 103,30 đến 103,96 triệu byte; map nặng nhất (Great River) còn cách mức GitHub nhận 0,90 triệu.
+
+Code: `hb_heroes.j`, `hb_code.j`, `hb_globals.j`, `hb_data.py`, `hb_moves.py` (động tác), `hb_fists.py` (hiệu ứng, biểu tượng), `hb_assets.py`, `ra_code.j`, `vh_debug.py`.
+
 ## 2026-12-27
 
 **Mọi thay đổi trong game của ngày này đã có trong 12 map và sandbox.** Mới kiểm tra ngoài game; trong game mới có một trận thử bản đầu (VH1) và ảnh chụp khung HUD của Orc. So với ngày trước, dữ liệu quân, nhà và phép chỉ đổi ở Void và Highborne, cộng giá và luật thuê tướng của mọi tộc; script đổi thêm phần điểm skill (mọi tướng) và chỗ máy Naga, High Elf tìm nơi đánh. Mười ba map nặng từ 103,2 đến 103,9 triệu byte; map nặng nhất (Great River) còn cách mức GitHub nhận khoảng 1,0 MB.

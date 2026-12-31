@@ -2019,7 +2019,9 @@ function VD_Tick takes nothing returns nothing
             if VD_Alive(VD_BlC[i]) then
                 call BZ_Blast(VD_BlC[i], VD_BlX[i], VD_BlY[i], VD_BlR[i], VD_BlD[i], VD_BlS[i], 3.0, null)
             endif
-            call DestroyEffect(AddSpecialEffect(VD_BlFx[i], VD_BlX[i], VD_BlY[i]))
+            if VD_BlFx[i] != null then
+                call DestroyEffect(AddSpecialEffect(VD_BlFx[i], VD_BlX[i], VD_BlY[i]))
+            endif
             set VD_BlN = VD_BlN - 1
             set VD_BlC[i] = VD_BlC[VD_BlN]
             set VD_BlX[i] = VD_BlX[VD_BlN]

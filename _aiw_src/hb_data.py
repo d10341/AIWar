@@ -14,6 +14,10 @@ Illidan Stormrage.
 
 ids: units hB01..hB17, buildings hB20..hB34, heroes HH01..HH04, abilities AB**, upgrades RB01..RB13, buffs BHB*.
 
+Jarod and Illidan were made anew 2026-12-29 (the user: the young Illidan is a fighter, with magic fists; Jarod throws his glaive from afar):
+Illidan is melee now, Jarod ranged. Their models for it: hb_fists.py. What the spells of all four look like (user 2026-12-30: grander, and
+buttons like the original game's): hb_lux.py and the modules it names, hb_icons.py.
+
 Test 3 (2026-12-22, the user: an empty place in the build menu wants a lore building; grander, nobler attack and
 spell art): the Sanctum of Artifice takes the Blacksmith's place - the sorcerers of Zin-Azshari bind the power of the
 Well into stone and crystal there, the Highborne's siege the Human Workshop's (Crystal Bombard for the Mortar Team,
@@ -101,6 +105,8 @@ SPRING, SPRING_BUFF, SPRING_SHINE = 'hB17', 'BHB9', 10     # Dath'Remar's spring
 SHINE_BUFFS = ['BHB4', 'BHB5', 'BHB6', 'BHB7', 'BHB8']
 # hidden ability hb_code.j adds: Borrowed Splendour's move speed
 GRACE_SPEED = 'ABvm'
+# and the speed of Illidan's blows after a spell (Spellfists)
+FIST_SPEED = 'ABih'
 TIERS = ['', HALL2, HALL3]
 
 # --------------------------------------------------------------------------- the Well of Eternity (code() gives these to hb_code.j)
@@ -119,15 +125,24 @@ RUN_DOWN, BURST, BURST_MAX, KEEP_R, CHAMPION_W = 40, 25, 120, 300, 10
 # each Channel spell of a unit needs an order of its own (Ncl6); ra_code.j RA_HighMagic gives these orders too
 ORDERS = {'ABhz': 'thunderclap', 'ABll': 'blizzard', 'ABsd': 'earthquake', 'ABdm': 'tranquility', 'ABch': 'starfall',
           'ABrw': 'flamestrike', 'ABre': 'innerfire', 'ABrr': 'invisibility',
-          'ABj1': 'thunderbolt', 'ABj2': 'innerfire', 'ABj4': 'roar', 'ABv1': 'shadowstrike', 'ABv2': 'healingward', 'ABv4': 'starfall',
-          'ABd1': 'shockwave', 'ABd2': 'healingward', 'ABd4': 'monsoon', 'ABi1': 'manaburn', 'ABi4': 'flamestrike'}
+          'ABj1': 'thunderbolt', 'ABj2': 'shockwave', 'ABj4': 'carrionswarm', 'ABv1': 'shadowstrike', 'ABv2': 'healingward', 'ABv4': 'starfall',
+          'ABd1': 'shockwave', 'ABd2': 'healingward', 'ABd4': 'monsoon', 'ABi1': 'shockwave', 'ABi2': 'thunderbolt',
+          'ABi4': 'flamestrike'}
+
+# what they fight with: Jarod's glaive flies, Illidan strikes with his fists (his blows meet at 0.35 s: hb_fists.ILLIDAN)
+JAROD_ARMS = {'ua1w': 'missile', 'ua1m': FX('MoonGlaive'), 'ua1z': 900, 'ua1r': 600, 'uacq': 600.0, 'ua1c': 2.2, 'ua1d': 2, 'ua1s': 6, 'ua1b': 0, 'udp1': 0.45,
+              'ubs1': 0.5, 'ucpt': 0.4, 'ucbs': 0.5, 'ulpx': 0.0, 'ulpy': 30.0, 'ulpz': 66.0, 'umvs': 300}
+ILLIDAN_ARMS = {'ua1w': 'normal', 'ua1m': '', 'ua1r': 100, 'ua1c': 1.7, 'ua1d': 2, 'ua1s': 8, 'ua1b': 2, 'udp1': 0.35, 'ubs1': 0.4, 'ucs1': 'WoodMediumBash',
+                'ucpt': 0.1, 'ucbs': 0.4, 'umvs': 310}
 
 # --------------------------------------------------------------------------- the heroes (hb_heroes.j gets these too; three numbers: levels 1, 2, 3)
 HERO = {
-    # Jarod - Under Arrest: damage, seconds, how far the chain reaches, seconds he strikes a spell down; Changing of the Guard: share he does
-    # not take, seconds; Close Ranks: share, reach of Jarod, how near a comrade is; Hold the Line: seconds, reach, what those saved have after it
-    'ARREST': (75, 150, 225), 'ARREST_T': (5, 6, 7), 'LEASH': 350, 'DOWN': (1.0, 1.25, 1.5), 'ARREST_M': 75, 'RELIEF': (0.30, 0.40, 0.50),
-    'RELIEF_T': 4, 'RELIEF_M': 60, 'RANK': (0.08, 0.12, 0.16), 'RANK_R': 600, 'RANK_NEAR': 200, 'LINE_T': 6, 'LINE_R': 700, 'LINE_H': 0.25,
+    # Jarod - Under Arrest: damage, seconds, how far the chain reaches, seconds a spell in chains strikes him down; Round of the Watch: damage
+    # each way, how far it flies, how wide it cuts; On My Mark: more damage, archers, the damage of each, how near they are; The Night Patrol:
+    # damage, seconds in chains (heroes), seconds a spell strikes them down, how far they ride, half the front
+    'ARREST': (80, 150, 220), 'ARREST_T': (4, 5, 6), 'LEASH': 200, 'DOWN': (1.0, 1.25, 1.5), 'ARREST_M': 75, 'ROUND': (60, 100, 140),
+    'ROUND_L': 800, 'ROUND_R': 125, 'MARK': (12, 20, 28), 'MARK_N': (2, 3, 4), 'MARK_A': (12, 18, 24), 'MARK_R': 700, 'PATROL': 300,
+    'PATROL_T': 5, 'PATROL_H': 3, 'PATROL_S': 1.5, 'PATROL_L': 1700, 'PATROL_W': 310,
     # Vashj - Out of Favour: damage, seconds; The Queen's Mirror: share of her damage, seconds; Borrowed Splendour: share of the blows, seconds
     # of awe; Hall of Mirrors: seconds, size of the ring, damage of an arrow, reflections
     'FAVOUR': (100, 190, 280), 'FAVOUR_T': (5, 6, 7), 'FAVOUR_M': 75, 'MIRROR': (0.5, 0.7, 0.9), 'MIRROR_T': (12, 15, 18),
@@ -137,10 +152,12 @@ HERO = {
     'WAVE': (90, 165, 240), 'WAVE_L': (300, 350, 400), 'WAVE_S': (1.0, 1.25, 1.5), 'SPRING_L': (250, 350, 450), 'SPRING_L1': 250,
     'SPRING_T': (30, 40, 50), 'SPRING_M': (1.5, 2.5, 3.5), 'SPRING_W': (0.6, 1.0, 1.4), 'SPRING_R': 500, 'EMBER': (8, 12, 16), 'EMBER_N': 8,
     'SUN_T': 8, 'SUN_R': 500, 'SUN_D': 50, 'FLARE': 40, 'FLARE_N': 8,
-    # Illidan - Borrowed Power: damage, what each caster adds, their mana, how many; Amber Eyes: reach, share; Ley Walk: damage, mana; The
-    # Whole Well: damage, for each water, at most, reach
-    'BORROW': (80, 145, 210), 'BORROW_M': 80, 'LEND': (25, 35, 45), 'LEND_M': 15, 'LEND_N': 4, 'EYES_R': (1400, 1800, 2200), 'EYES': (0.10, 0.15, 0.20),
-    'LEY': (40, 70, 100), 'LEY_M': (40, 60, 80), 'LEY_R': (800, 900, 1000), 'WHOLE': 300, 'WHOLE_W': 0.5, 'WHOLE_MAX': 900, 'WHOLE_R': 450}
+    # Illidan - Ley Rush: damage, reach, seconds the last one is stunned; Hundred Fists: damage in all, reach beside the target, seconds it is
+    # stunned; Spellfists: more damage, seconds they wait, percent faster, the shock: damage, reach, seconds it slows; Fist of Eternity: damage, water
+    # it takes, damage of one water, reach, seconds stunned (heroes)
+    'RUSH': (70, 130, 190), 'RUSH_R': (600, 700, 800), 'RUSH_S': (0.75, 1.0, 1.25), 'FLURRY': (120, 220, 320), 'FLURRY_M': 85, 'FLURRY_R': 150,
+    'FLURRY_S': 1.0, 'FIST': (10, 18, 26), 'FIST_T': 8, 'FIST_F': (0.5, 0.7, 0.9), 'SHOCK': (50, 85, 120), 'SHOCK_R': 250, 'SHOCK_T': 3,
+    'ETERNITY': 350, 'ETERNITY_W': 300, 'ETERNITY_F': 0.5, 'ETERNITY_R': 400, 'ETERNITY_S': 1.5, 'ETERNITY_H': 1.0}
 
 
 def code(j):
@@ -158,13 +175,18 @@ def code(j):
              'DISPEL': DISPEL_W, 'STEAL': STEAL, 'STEAL2': STEAL2, 'RUNDOWN': 1 + RUN_DOWN / 100.0, 'BURST': BURST / 100.0,
              'BURST_MAX': BURST_MAX, 'KEEP_R': KEEP_R, 'CHAMPION': CHAMPION_W}
     marks = {k: real(v) for k, v in marks.items()}
-    marks.update(HOLD=ORDERS['ABch'], DOME=ORDERS['ABdm'], VASHJ=M('vashj').replace('\\', '\\\\'))
+    path = lambda s: s.replace('\\', '\\\\')
+    marks.update(HOLD=ORDERS['ABch'], DOME=ORDERS['ABdm'], FISTS=ORDERS['ABi2'], VASHJ=path(M('vashj')), ILLIDAN=path(M('illidan')),
+                 RIDER=path(M('rider')), FX=path(HA.IMP + 'FX_'))
     for mark, text in VD.numbers(HERO).items():
         assert mark[1:-1] not in marks, mark
         marks[mark[1:-1]] = text
     for mark, text in marks.items():
         assert '@%s@' % mark in j or mark in HERO, mark         # (some of the heroes' numbers are for the object data alone)
         j = j.replace('@%s@' % mark, text)
+    shown = set(re.findall(r'HA_FX_(\w+)', j.replace(marks['FX'], 'HA_FX_'))) - {HA._fx_name(k)[3:] for k in HA.MAP_FX}
+    want = {n for n in HA.OWN_FX if not n.startswith('Suns')} | {'Suns'}
+    assert shown == want, ('spell art without a model, or a model without a spell', shown ^ want)
     left = re.findall('@[A-Z0-9_]+@', j)
     assert not left, left
     return j
@@ -174,7 +196,8 @@ def code(j):
 def _abilities(recs):
     def hero(nid, base, name, key, x, icon, lines, learn_text, fields):
         f = dict(fields)
-        f.update({'anam': name, 'aher': 1, 'abpx': x, 'abpy': 2, 'aart': icon, 'arar': icon})
+        bare = HA.passive_path(icon) if base == 'ACev' else I(icon)     # (the game shows a skill that works by itself without a frame, but where one learns it)
+        f.update({'anam': name, 'aher': 1, 'abpx': x, 'abpy': 2, 'aart': bare, 'arar': I(icon)})
         f.update(tips(name, key, lines))
         f.update(learn(name, key, learn_text, x))
         if len(lines) == 1:
@@ -198,95 +221,99 @@ def _abilities(recs):
     skill = {'Eev1': [0.0, 0.0, 0.0]}
     secs = lambda s: '1 second' if s == 1 else '%g seconds' % s
     pct = lambda p: round(p * 100)
-    # ---- Jarod Shadowsong: a guard, no mage
-    hero('ABj1', 'ANcl', 'Under Arrest', 'Q', 0, BTN % 'BTNHighElf_sk_shackle',
-         ['Jarod puts an enemy in chains: %d damage (more with strength), and for %d seconds it cannot get farther than %d from him, and where he goes, it '
-          'goes. A spell it begins in chains fails, and it is struck down for %s. He holds one prisoner at a time.|n|n%s 12 seconds.'
+    # ---- Jarod Shadowsong: a captain of the guard, no mage; his glaive, his archers, his riders
+    hero('ABj1', 'ANcl', 'Under Arrest', 'Q', 0, 'sk_arrest',
+         ['Jarod nails an enemy to the ground where it stands, with a glaive and a chain: %d damage (more with agility), and for %d seconds it cannot get '
+          'farther than %d from the glaive. A spell it begins in chains fails, and it is struck down for %s.|n|n%s 12 seconds.'
           % (d, s, H['LEASH'], secs(w), CD) for d, s, w in zip(H['ARREST'], H['ARREST_T'], H['DOWN'])],
-         'Puts an enemy in chains: it cannot leave him, and its spells fail.',
-         channel('ABj1', 1, 12.0, H['ARREST_M'], 600.0, targets=ENEMY))
-    hero('ABj2', 'ANcl', 'Changing of the Guard', 'W', 1, I('sk_rally'),
-         ['Jarod changes places with a friendly ground unit up to %d away. The enemies around it (not heroes) turn on him, and for %d seconds he takes %d%% less '
-          'damage.|n|n%s 14 seconds.' % (r, H['RELIEF_T'], pct(p), CD) for r, p in zip((700, 900, 1100), H['RELIEF'])],
-         'Jarod takes the place of a friend in danger.',
-         channel('ABj2', 1, 14.0, H['RELIEF_M'], [700.0, 900.0, 1100.0], targets='ground,friend,player,nonself,organic,mechanical'))
-    hero('ABj3', 'ACev', 'Close Ranks', 'E', 2, BTN % 'BTNDefend',
-         ['Friendly melee units within %d of Jarod that have two comrades within %d of them take %d%% less damage; so does he.'
-          % (H['RANK_R'], H['RANK_NEAR'], pct(p)) for p in H['RANK']],
-         'Friendly melee units side by side take less damage.', skill)
-    hero('ABj4', 'ANcl', 'Hold the Line', 'R', 3, I('sk_hold'),
-         ['For %d seconds no friendly unit within %d of Jarod falls, nor does he: a wound that would kill leaves 1 hit point. When it is over, those who would '
-          'have fallen have at least %d%% of their hit points.|n|n%s 120 seconds.' % (H['LINE_T'], H['LINE_R'], pct(H['LINE_H']), CD)],
-         'For a while nobody in the line falls.',
-         channel('ABj4', 0, 120.0, 125))
+         'Chains an enemy to the ground: it cannot get away, and its spells fail.',
+         channel('ABj1', 1, 12.0, H['ARREST_M'], 700.0, targets=ENEMY))
+    hero('ABj2', 'ANcl', 'Round of the Watch', 'W', 1, 'sk_round',
+         ['Throws a great glaive that flies %d far and comes home to him wherever he is. It cuts every enemy on the way out and once more on the way back: %d '
+          'damage each time (more with agility). What it passes stays in sight for 4 seconds.|n|n%s 10 seconds.' % (H['ROUND_L'], d, CD) for d in H['ROUND']],
+         'A glaive that cuts all enemies on its way, out and back.',
+         dict(channel('ABj2', 2, 10.0, 85, float(H['ROUND_L'])), aani='attack'))
+    hero('ABj3', 'ACev', 'On My Mark', 'E', 2, 'sk_mark',
+         ['Every third throw of Jarod marks its target: %d more damage, and up to %d friendly archers or other ranged units within %d of him loose at it '
+          'at once, %d damage each. (Not at buildings; heroes and machines do not join in.)' % (d, n, H['MARK_R'], x)
+          for d, n, x in zip(H['MARK'], H['MARK_N'], H['MARK_A'])],
+         'With every third throw of his the archers near him loose together.', skill)
+    hero('ABj4', 'ANcl', 'The Night Patrol', 'R', 3, 'sk_patrol',
+         ['Seven riders of the night patrol charge from behind Jarod, %d far, through everything on the ground in their way: %d damage (more with agility). '
+          'Whom they ride down is thrown aside and lies in chains like those of Under Arrest for %d seconds (heroes %d).|n|n%s 120 seconds.'
+          % (H['PATROL_L'], H['PATROL'], H['PATROL_T'], H['PATROL_H'], CD)],
+         'Riders charge through the enemies and leave them in chains.',
+         channel('ABj4', 2, 120.0, 150, 1200.0))
     # ---- Lady Vashj: the Queen's handmaiden, her favour and her mirrors
-    hero('ABv1', 'ANcl', 'Out of Favour', 'Q', 0, I('sk_arrows'),
+    hero('ABv1', 'ANcl', 'Out of Favour', 'Q', 0, 'sk_favour',
          ['An arrow that tells the whole court: %d damage (more with agility), and for %d seconds nothing mends the enemy - no spell, no potion, no fountain, '
           'no rest.|n|n%s 10 seconds.' % (d, s, CD) for d, s in zip(H['FAVOUR'], H['FAVOUR_T'])],
          'An arrow; nothing heals whom it strikes for a while.',
          channel('ABv1', 1, 10.0, H['FAVOUR_M'], 900.0, targets=ENEMY))
-    hero('ABv2', 'ANcl', "The Queen's Mirror", 'W', 1, I('sk_mirror'),
+    hero('ABv2', 'ANcl', "The Queen's Mirror", 'W', 1, 'sk_mirror',
          ['Sets her reflection at a point up to 800 away for %d seconds. Whenever Vashj strikes an enemy, the reflection looses an arrow too, at the same '
           'enemy or at the one nearest to it within 700, for %d%% of the damage. Nothing can touch it.|n|n%s 18 seconds.' % (s, pct(p), CD)
           for s, p in zip(H['MIRROR_T'], H['MIRROR'])],
          'Her reflection shoots whenever she does.',
          channel('ABv2', 2, 18.0, 90, 800.0))
-    hero('ABv3', 'ACev', 'Borrowed Splendour', 'E', 2, I('sk_grace'),
+    hero('ABv3', 'ACev', 'Borrowed Splendour', 'E', 2, 'sk_splendour',
          ['She wears what the Queen wore: %d%% of the attacks on Vashj falter, and whoever struck stands in awe and cannot attack for %g seconds (heroes %g). '
           'She moves %d faster.' % (pct(p), H['AWE_T'], H['AWE_T'] / 2, m) for p, m in zip(H['SPLENDOUR'], (20, 30, 40))],
          'Some attacks on Vashj falter and leave the attacker in awe; she moves faster.', skill)
     ability(recs, GRACE_SPEED, 'AIms', {'anam': 'Borrowed Splendour (speed)', 'alev': 3, 'Imvb': [20, 30, 40]})
-    hero('ABv4', 'ANcl', 'Hall of Mirrors', 'R', 3, I('sk_mirrors'),
+    hero('ABv4', 'ANcl', 'Hall of Mirrors', 'R', 3, 'sk_hall',
          ['%d reflections of Vashj stand in a ring around her for %d seconds. Every 0.8 seconds each looses an arrow of %d damage (more with agility) at an enemy '
           'within 700 of it, at most two at the same one. Nothing can touch them.|n|n%s 90 seconds.' % (H['HALL_N'], H['HALL_T'], H['HALL_D'], CD)],
          'A ring of reflections shoots at her enemies.',
          channel('ABv4', 0, 90.0, 150))
     # ---- Dath'Remar Sunstrider
-    hero('ABd1', 'ANcl', 'Wave of the Hand', 'Q', 0, I('sk_wave'),
+    hero('ABd1', 'ANcl', 'Wave of the Hand', 'Q', 0, 'sk_wave',
          ['He waves his hand, and the enemies in front of him within 600 fly %d away: %d damage (more with intelligence). Whoever is thrown against a wall, a '
           'cliff or anything else that stops him is stunned for %s.|n|n%s 9 seconds.' % (l, d, secs(s), CD)
           for d, l, s in zip(H['WAVE'], H['WAVE_L'], H['WAVE_S'])],
          'Throws the enemies in front of him away.',
          channel('ABd1', 2, 9.0, 90, 600.0))
-    hero('ABd2', 'ANcl', 'Wellspring', 'W', 1, I('sk_spring'),
+    hero('ABd2', 'ANcl', 'Wellspring', 'W', 1, 'sk_spring',
          ['Draws a spring of the Well at a point up to 700 away: %d hit points, %d seconds. Friendly units within %d move and attack %d%% faster on top of the '
           'radiance of the Well and regain %g mana a second, and %g water a second flows into the Well. He keeps one spring at a time.|n|n%s 25 seconds.'
           % (l, s, H['SPRING_R'], SPRING_SHINE, m, w, CD) for l, s, m, w in zip(H['SPRING_L'], H['SPRING_T'], H['SPRING_M'], H['SPRING_W'])],
          'A small well anywhere: speed, mana, and water for the Well of Eternity.',
          channel('ABd2', 2, 25.0, 100, 700.0, float(H['SPRING_R'])))
-    hero('ABd3', 'ACev', "Felo'melorn", 'E', 2, BTN % 'BTNArcaniteMelee',
+    hero('ABd3', 'ACev', "Felo'melorn", 'E', 2, 'sk_felo',
          ['The blade of the Sunstriders drinks from magic: each spell he or a friendly unit within 800 casts gives it a charge (at most %d). His next attack '
           'spends them all: %d more damage for each, and half as much to the enemies within 200 of the target.' % (H['EMBER_N'], d) for d in H['EMBER']],
          'Spells cast near him feed the fire of his next attack.', skill)
-    hero('ABd4', 'ANcl', 'Like the Sun', 'R', 3, BTN % 'BTNHolyBolt',
+    hero('ABd4', 'ANcl', 'Like the Sun', 'R', 3, 'sk_sun',
          ["Plants Felo'melorn in the ground at a point up to 700 away, and for %d seconds it burns like the sun: %d damage a second (more with intelligence) to the "
           "enemies within %d. Each spell of a friendly unit within 800 makes it flare for %d damage more, %d times at most. Meanwhile the blade gathers no "
           'charges.|n|n%s 120 seconds.' % (H['SUN_T'], H['SUN_D'], H['SUN_R'], H['FLARE'], H['FLARE_N'], CD)],
          'His blade burns like the sun; spells make it flare.',
          channel('ABd4', 2, 120.0, 175, 700.0, float(H['SUN_R'])))
-    # ---- Illidan Stormrage: the prodigy with the amber eyes
-    hero('ABi1', 'ANcl', 'Borrowed Power', 'Q', 0, I('sk_siphon'),
-         ['Strikes an enemy for %d damage (more with intelligence). Up to %d friendly casters within 800 (not heroes) lend him %d mana each: %d more damage for '
-          'each of them.|n|n%s 8 seconds.' % (d, H['LEND_N'], H['LEND_M'], x, CD) for d, x in zip(H['BORROW'], H['LEND'])],
-         'A strike that grows with the casters who lend him their power.',
-         channel('ABi1', 1, 8.0, H['BORROW_M'], 700.0, targets=ENEMY))
-    hero('ABi2', 'ACev', 'Amber Eyes', 'W', 1, I('sk_eyes'),
-         ['His eyes see magic: he sees enemies that have mana through fog and forest within %d, and his spells deal %d%% more damage to them.' % (r, pct(p))
-          for r, p in zip(H['EYES_R'], H['EYES'])],
-         'Sees enemies with mana through the fog and strikes them harder.', skill)
-    hero('ABi3', 'AEbl', 'Ley Walk', 'E', 2, I('sk_leywalk'),
-         ['Walks a ley line to a point up to %d away. The enemies he passes take %d damage (more with intelligence) and lose %d mana to him.'
-          '|n|n%s %d seconds.' % (r, d, m, CD, c) for r, c, d, m in zip(H['LEY_R'], (12, 10, 8), H['LEY'], H['LEY_M'])],
-         'A step along the ley lines that takes mana from the enemies on the way.',
-         {'Ebl1': [float(r) for r in H['LEY_R']], 'Ebl2': 200.0, 'acdn': [12.0, 10.0, 8.0], 'amcs': 60,
-          # (what he leaves behind is the spell's special art, what meets him there its area art)
-          'asat': FX('blink_out'), 'aaea': FX('blink_in')})
-    hero('ABi4', 'ANcl', 'The Whole Well', 'R', 3, I('sk_wholewell'),
-         ['He pours all the water of the Well into one blow: after 1 second %d damage, and 1 more for each %d water, up to %d (more with intelligence), to '
-          'every enemy within %d of the point. The Well is empty afterwards, and its radiance is gone.|n|n%s 120 seconds.'
-          % (H['WHOLE'], round(1 / H['WHOLE_W']), H['WHOLE_MAX'], H['WHOLE_R'], CD)],
-         'Spends all the water of the Well in one blow.',
-         channel('ABi4', 2, 120.0, 150, 800.0, float(H['WHOLE_R'])))
+    # ---- Illidan Stormrage: the prodigy who fights with his fists and the magic of the Well
+    hero('ABi1', 'ANcl', 'Ley Rush', 'Q', 0, 'sk_ley',
+         ['Illidan rushes along a ley line to a point up to %d away and strikes every enemy on his way: %d damage (more with intelligence). The enemy he '
+          'stops at is stunned for %s.|n|n%s %d seconds.' % (r, d, secs(s), CD, c) for r, d, s, c in zip(H['RUSH_R'], H['RUSH'], H['RUSH_S'], (9, 8, 7))],
+         'Rushes through the enemies and stuns the last one.',
+         dict(channel('ABi1', 2, [9.0, 8.0, 7.0], 70, [float(r) for r in H['RUSH_R']]), aani='spell,throw'))
+    hero('ABi2', 'ANcl', 'Hundred Fists', 'W', 1, 'sk_hundred',
+         ['Seven blows in one breath and an uppercut: %d damage in all (more with intelligence). The target cannot do anything meanwhile; the uppercut throws it '
+          'into the air and stuns it for %s. The enemies beside it take half of every blow.|n|n%s %d seconds.' % (d, secs(H['FLURRY_S']), CD, c)
+          for d, c in zip(H['FLURRY'], (12, 11, 10))],
+         'A storm of blows on one enemy; the last one throws it into the air.',
+         dict(channel('ABi2', 1, [12.0, 11.0, 10.0], H['FLURRY_M'], 140.0, targets=ENEMY), aani='spell,channel', Ncl1=1.7))
+    hero('ABi3', 'ACev', 'Spellfists', 'E', 2, 'sk_spell',
+         ['The magic of the Well burns on his fists: each blow deals %d more damage. After each of his spells his next three blows within %d seconds come '
+          '%d%% faster, and the third shakes the ground: %d damage (more with intelligence) to all enemies within %d, and they move slower for %d seconds.'
+          % (d, H['FIST_T'], pct(f), s, H['SHOCK_R'], H['SHOCK_T']) for d, f, s in zip(H['FIST'], H['FIST_F'], H['SHOCK'])],
+         'Stronger blows; after a spell the next three are fast, and the third shakes the ground.', skill)
+    ability(recs, FIST_SPEED, 'AIsx', {'anam': 'Spellfists (speed)', 'alev': 3, 'Isx1': list(H['FIST_F'])})
+    hero('ABi4', 'ANcl', 'Fist of Eternity', 'R', 3, 'sk_eternity',
+         ['Illidan leaps to a point up to 700 away and comes down with a fist of light as great as a tower: %d damage (more with intelligence) to all enemies '
+          'within %d, and they are thrown back and stunned for %s (heroes %s). The Well lends him up to %d water, 1 more damage for each %d. Nothing '
+          'wounds him in the air.|n|n%s 110 seconds.' % (H['ETERNITY'], H['ETERNITY_R'], secs(H['ETERNITY_S']), secs(H['ETERNITY_H']), H['ETERNITY_W'],
+                                                         round(1 / H['ETERNITY_F']), CD)],
+         'Falls from the sky with the weight of the Well.',
+         dict(channel('ABi4', 2, 110.0, 150, 700.0, float(H['ETERNITY_R'])), aani='stand,ready'))
     # (what the spring gives: an aura with a buff of its own, so it comes on top of the radiance of the halls)
     ability(recs, 'ABsw', 'AOae', {
         'anam': 'Radiance of the Spring', 'aher': 0, 'alev': 1, 'arlv': 0, 'aart': I('sk_spring'), 'abpx': 0, 'abpy': 2, 'areq': '', 'atat': '',
@@ -496,9 +523,9 @@ def _units(recs):
         'uabi': 'ABpx,ACrk,ACmi', 'usca': 1.0, '_text': 'An Arcane Phoenix will hatch from it.'})
 
     # ---- the spring Dath'Remar draws (hb_heroes.j)
-    _unit(recs, SPRING, 'ohwd', 'Wellspring', M('font'), I('sk_spring'), 0, 0, None, '', {
-        'uabi': 'ABsw', 'usca': 0.5, 'ussc': 2.2, 'ureq': '', 'ufoo': 0, 'ugol': 0, 'ulum': 0, 'uhpm': HERO['SPRING_L'][0], 'uhpr': 0.0, 'ulev': 3,
-        'usid': 900, 'usin': 900, 'ubdg': 0, 'udea': 0, 'udtm': 2.8, 'ucol': 32.0, 'usnd': '', 'uimz': 60.0,
+    _unit(recs, SPRING, 'ohwd', 'Wellspring', M('spring'), I('sk_spring'), 0, 0, None, '', {
+        'uabi': 'ABsw', 'usca': 1.0, 'ussc': 2.0, 'ureq': '', 'ufoo': 0, 'ugol': 0, 'ulum': 0, 'uhpm': HERO['SPRING_L'][0], 'uhpr': 0.0, 'ulev': 3,
+        'usid': 900, 'usin': 900, 'ubdg': 0, 'udea': 0, 'udtm': 1.4, 'ucol': 32.0, 'usnd': '', 'uimz': 60.0,
         '_text': "A spring of the Well of Eternity, drawn by Dath'Remar. Friendly units near it are faster and regain mana, and its water flows into "
                  'the Well.'})
 
@@ -598,12 +625,11 @@ def _units(recs):
                   'uint': it[0], 'uinp': it[1], 'uhab': abil, 'uabi': 'AInv'})
         g.update(f)
         _unit(recs, nid, base, cls, M(mk), icon, x, 0, key, tip, g)
-    H(JAROD, 'Hpal', 'Captain of the Guard', 'Jarod Shadowsong', 'jarod', I('jarod'), 0, 'J',
-      'Summon @Jarod Shadowsong', 'STR', (24, 2.7), (13, 1.5), (16, 1.8), 'ABj1,ABj2,ABj3,ABj4', {
-          'usnd': 'Furion', 'usca': 1.0,
-          '_text': 'Melee hero, a captain of the Guard of Suramar who needs no magic. Puts enemies in chains, takes the place of a friend in '
-                   'danger, and in his line nobody falls. |n|nCan learn Under Arrest, Changing of the Guard, Close Ranks and Hold the '
-                   'Line.'})
+    H(JAROD, 'Hblm', 'Captain of the Guard', 'Jarod Shadowsong', 'jarod', I('jarod'), 0, 'J',
+      'Summon @Jarod Shadowsong', 'AGI', (19, 2.1), (22, 2.0), (15, 1.7), 'ABj1,ABj2,ABj3,ABj4', {
+          'usnd': 'Furion', 'usca': 1.0, **JAROD_ARMS,
+          '_text': 'Ranged hero, a captain of the Guard of Suramar who needs no magic. Chains enemies to the ground, sends his glaive on its round, and '
+                   'the archers near him loose at his mark. |n|nCan learn Under Arrest, Round of the Watch, On My Mark and The Night Patrol.'})
     H(VASHJ, 'Emoo', "Handmaiden of the Queen", 'Lady Vashj', 'vashj', I('vashj'), 1, 'V', 'Summon Lady @Vashj',
       'AGI', (17, 1.9), (20, 1.6), (16, 2.4), 'ABv1,ABv2,ABv3,ABv4', {
           'usnd': 'SeaWitch', 'usca': 1.05, **DAY, 'ua1m': FX('arrow'),
@@ -614,12 +640,12 @@ def _units(recs):
           'usnd': 'Kael', 'usca': 1.05, 'ua1m': FX('magister_bolt'),
           '_text': "Ranged caster of the elite circle of the Highborne. Throws enemies away with a wave of his hand and draws springs of the Well; "
                    "his blade feeds on the spells of his people. |n|nCan learn Wave of the Hand, Wellspring, Felo'melorn and Like the Sun."})
-    H(ILLIDAN, 'Hblm', 'Highborne Sorcerer', 'Illidan Stormrage', 'illidan', I('illidan'), 3, 'I',
-      'Summon @Illidan Stormrage', 'INT', (18, 2.0), (16, 1.6), (21, 2.9), 'ABi1,ABi2,ABi3,ABi4', {
-          'usnd': 'Illidan', 'usca': 1.05, 'ua1m': FX('sentinel_bolt'),
-          '_text': 'Ranged caster, the young prodigy with the amber eyes. Other casters lend him their power, he sees magic through the fog, walks '
-                   'the ley lines and can spend the whole Well in one blow. |n|nCan learn Borrowed Power, Amber Eyes, Ley Walk and The Whole '
-                   'Well.'})
+    H(ILLIDAN, 'Hpal', 'Spellfist', 'Illidan Stormrage', 'illidan', I('illidan'), 3, 'I',
+      'Summon @Illidan Stormrage', 'INT', (21, 2.5), (17, 1.6), (21, 2.7), 'ABi1,ABi2,ABi3,ABi4', {
+          'usnd': 'Illidan', 'usca': 1.05, **ILLIDAN_ARMS,
+          '_text': 'Melee hero, the young prodigy with the amber eyes, who will not wait behind the lines: his fists strike with the magic of the Well. '
+                   'Rushes through the enemies, strikes a hundred blows in one breath and falls from the sky. |n|nCan learn Ley Rush, Hundred Fists, '
+                   'Spellfists and Fist of Eternity.'})
 
 
 # --------------------------------------------------------------------------- upgrades

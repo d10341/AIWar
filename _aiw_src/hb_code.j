@@ -121,8 +121,22 @@ function HB_FxTick takes nothing returns nothing
 endfunction
 
 //---------------------------------------------------------------------------  Borrowed Splendour (Vashj): move speed
+// the fan of light behind her while she lives (HB_HT 45)
+function HB_GraceFan takes unit h, boolean on returns nothing
+    local integer k = GetHandleId(h)
+    if on then
+        if not HaveSavedHandle(HB_HT, k, 45) then
+            call SaveEffectHandle(HB_HT, k, 45, AddSpecialEffectTarget("@FX@PeacockFan.mdl", h, "origin"))
+        endif
+    elseif HaveSavedHandle(HB_HT, k, 45) then
+        call DestroyEffect(LoadEffectHandle(HB_HT, k, 45))
+        call RemoveSavedHandle(HB_HT, k, 45)
+    endif
+endfunction
+
 function HB_GraceSync takes unit h returns nothing
     local integer lv = GetUnitAbilityLevel(h, 'ABv3')
+    call HB_GraceFan(h, lv > 0 and VD_Alive(h))
     if lv > 0 then
         if GetUnitAbilityLevel(h, 'ABvm') == 0 then
             call UnitAddAbility(h, 'ABvm')
@@ -175,7 +189,7 @@ function HB_OnLearn takes nothing returns boolean
         call GroupAddUnit(HB_Graced, h)
         call HB_GraceSync(h)
         set h = null
-    elseif id == 'ABj3' or id == 'ABd3' or id == 'ABi2' then
+    elseif id == 'ABd3' or id == 'ABi3' then
         call HB_HeroAdd(GetTriggerUnit())
     endif
     return false
@@ -211,6 +225,25 @@ function HB_BigFx takes string path, real x, real y, real size, real dur returns
         set HB_FxEnd[HB_FxN] = HB_Now + dur
         set HB_FxN = HB_FxN + 1
     endif
+endfunction
+
+// the image of a unit at (x, y) is taken away. An effect that ends plays the death of its model, with the cry and the blood on the ground: not here,
+// but in the farthest corner of the map, too small to be seen and under the ground
+function HB_Vanish takes effect e, real x, real y returns nothing
+    if x > GetRectCenterX(bj_mapInitialPlayableArea) then
+        set x = GetRectMinX(bj_mapInitialPlayableArea) + 64.0
+    else
+        set x = GetRectMaxX(bj_mapInitialPlayableArea) - 64.0
+    endif
+    if y > GetRectCenterY(bj_mapInitialPlayableArea) then
+        set y = GetRectMinY(bj_mapInitialPlayableArea) + 64.0
+    else
+        set y = GetRectMaxY(bj_mapInitialPlayableArea) - 64.0
+    endif
+    call BlzSetSpecialEffectAlpha(e, 0)
+    call BlzSetSpecialEffectScale(e, 0.01)
+    call BlzSetSpecialEffectPosition(e, x, y, -1000.0)
+    call DestroyEffect(e)
 endfunction
 
 // a blue beam for a moment
@@ -557,7 +590,7 @@ function HB_Sweep takes integer i returns nothing
             elseif n < 300 and not IsUnitIllusion(u) and (t == 'hB14' or HB_Thirst(u, t) > 0.0) then
                 set HB_Dr[n] = u
                 set n = n + 1
-                if t == 'HH01' or t == 'HH03' or t == 'HH04' then
+                if t == 'HH03' or t == 'HH04' then
                     call HB_HeroAdd(u)
                 endif
             endif
@@ -697,13 +730,13 @@ function HB_Queen takes unit hall, real x, real y returns nothing
 endfunction
 
 // u cannot attack for dur seconds: it stands in awe (HB_HT 15 until, 22 the sign over it)
-function HB_Awe takes unit u, real dur returns nothing
+function HB_Awe takes unit u, real dur, string sign returns nothing
     local integer k = GetHandleId(u)
     call SaveReal(HB_HT, k, 15, RMaxBJ(LoadReal(HB_HT, k, 15), HB_Now + dur))
     if not IsUnitInGroup(u, HB_Awed) then
         call GroupAddUnit(HB_Awed, u)
         call UnitAddAbility(u, 'ABcu')
-        call SaveEffectHandle(HB_HT, k, 22, AddSpecialEffectTarget("Abilities\\Spells\\Other\\Silence\\SilenceTarget.mdl", u, "overhead"))
+        call SaveEffectHandle(HB_HT, k, 22, AddSpecialEffectTarget(sign, u, "overhead"))
     endif
 endfunction
 
@@ -732,11 +765,8 @@ function HB_Queens takes nothing returns nothing
     loop
         exitwhen i >= HB_QuN
         if HB_Now >= HB_QuT[i] then
-            // (the model would play its death: the image is made too small to be seen first)
             call HB_BigFx("war3mapImported\\Highborne\\FX_WarpInnonloop.mdl", HB_QuX[i], HB_QuY[i], 2.5, 1.5)
-            call BlzSetSpecialEffectAlpha(HB_QuE[i], 0)
-            call BlzSetSpecialEffectScale(HB_QuE[i], 0.01)
-            call DestroyEffect(HB_QuE[i])
+            call HB_Vanish(HB_QuE[i], HB_QuX[i], HB_QuY[i])
             call DestroyEffect(HB_QuR[i])
             set HB_QuN = HB_QuN - 1
             set HB_QuP[i] = HB_QuP[HB_QuN]
@@ -762,7 +792,7 @@ function HB_Queens takes nothing returns nothing
                     set a = a + 360.0
                 endif
                 if RAbsBJ(a) <= 75.0 and ((IsUnitType(u, UNIT_TYPE_HERO) and HB_Now < HB_QuH[i]) or (not IsUnitType(u, UNIT_TYPE_HERO) and GetUnitLevel(u) <= 10)) then
-                    call HB_Awe(u, 0.3)
+                    call HB_Awe(u, 0.3, "Abilities\\Spells\\Other\\Silence\\SilenceTarget.mdl")
                 endif
                 set k = k + 1
             endloop
@@ -1349,13 +1379,6 @@ function HB_OnDamage takes nothing returns boolean
     local integer i
     local integer t
     if HB_Busy or d <= 0.0 then
-        // (the half a Palace Guard takes over: the line holds for him too)
-        if d > 0.0 and HB_LnN > 0 then
-            set x = HB_LineHolds(GetTriggerUnit(), d)
-            if x != d then
-                call BlzSetEventDamage(x)
-            endif
-        endif
         return false
     endif
     set s = GetEventDamageSource()
@@ -1375,7 +1398,7 @@ function HB_OnDamage takes nothing returns boolean
             if x > 0.0 and IsUnitEnemy(v, GetOwningPlayer(s)) and not IsUnitIllusion(s) then
                 if t >= 'hB03' and t <= 'hB11' then
                     set x = HB_Blow(s, v, t, i, x)
-                elseif t == 'HH02' or t == 'HH03' then
+                elseif t >= 'HH01' and t <= 'HH04' then
                     set x = HB_HeroBlow(s, v, t, x)
                 endif
             endif
@@ -1403,9 +1426,6 @@ function HB_OnDamage takes nothing returns boolean
                 set x = 0.0
                 call HB_Recall(i)
             endif
-        endif
-        if HB_LnN > 0 and x > 0.0 then
-            set x = HB_LineHolds(v, x)
         endif
     endif
     if x != d then
@@ -1588,6 +1608,8 @@ function HB_OnDeath takes nothing returns boolean
         call HB_Still(u, false)
     elseif t == 'HH03' then
         call HB_EmberOut(u)
+    elseif t == 'HH04' then
+        call HB_FistsOut(u)
     endif
     set u = null
     return false
@@ -1618,6 +1640,7 @@ function HB_Go takes nothing returns nothing
     set HB_On = true
     set HB_OrdHold = OrderId("@HOLD@")
     set HB_OrdDome = OrderId("@DOME@")
+    set HB_OrdFists = OrderId("@FISTS@")
     set t = CreateTrigger()
     call TriggerRegisterAnyUnitEventBJ(t, EVENT_PLAYER_UNIT_DAMAGED)
     call TriggerAddCondition(t, Condition(function HB_OnDamage))

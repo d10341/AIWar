@@ -3,7 +3,8 @@
 files() -> {archive path: bytes}; model_path(key) / icon_path(key) are the paths unit data writes.
 
 The buildings are made here (hb_halls.py, hb_kit.py, hb_art.py; the Altar of the Queen: hb_altar.py; the Sanctum of Artifice: hb_artifice.py),
-with buttons drawn from them (vd_icon.py). The rest comes from the user's downloads (untrusted data: only read, never
+with buttons drawn from them (vd_icon.py), and so are the spells of the four heroes (hb_lux.py is the kit; hb_watch.py Jarod, hb_glass.py Vashj,
+hb_dawn.py Dath'Remar, hb_ley.py Illidan; their buttons: hb_icons.py). The rest comes from the user's downloads (untrusted data: only read, never
 executed - run with python -I):
   * the Nightborne v2.02 map (E:\\War3\\Model\\Highborne\\Map): the tower missile, the siege units, spell art and icons. Its
     ten buildings stood here until 2026-12-24 (user: more beautiful, more polygons and texture, new shapes welcome)
@@ -32,6 +33,7 @@ VENDOR = os.path.join(HERE, 'assets', 'highborne')
 ICON_DIR = 'ReplaceableTextures\\CommandButtons\\'
 TEX_CAP = 256
 DIS_DIR = 'ReplaceableTextures\\CommandButtonsDisabled\\'
+PAS_DIR = 'ReplaceableTextures\\PassiveButtons\\'
 
 # key (of hb_halls.MAKERS): archive name
 BUILDINGS = {
@@ -59,15 +61,25 @@ MAP_UNITS = {
 # target and script art) are those whose sequence does not loop; Daemonic Arrow and Boomer Scroll SD were left out
 # for their Reforged-only (_hd.w3mod) textures, which 1.31 does not have.
 MAP_FX = {
-    'arrow': 'ArrowMissile', 'distort_bolt': 'Dimensional Distort Missile', 'star_bolt': 'Warden Missile',
-    'counsel_bolt': 'First Councellor Attack', 'astro_bolt': 'AstroProj', 'magister_bolt': 'Magistrix Missile',
-    'sentinel_bolt': 'SentinelMissile', 'spellblade': 'Spellblade Missile', 'verdict': 'Final Verdict Missile',
-    'crystal_shot': 'Construct Missile', 'royal_wave': 'Valiant Charge Royal', 'glaive': 'VoiletGlaive2',
+    'arrow': 'ArrowMissile', 'counsel_bolt': 'First Councellor Attack', 'astro_bolt': 'AstroProj', 'magister_bolt': 'Magistrix Missile',
+    'spellblade': 'Spellblade Missile', 'verdict': 'Final Verdict Missile',
+    'crystal_shot': 'Construct Missile', 'glaive': 'VoiletGlaive2',
     'blink_out': 'Blink Blue Target', 'blink_in': 'Warp In (non-loop)', 'claws': "Reaper's Claws Blue",
-    'discharge': 'Soul Discharge Blue', 'nova': 'Supernova Pulse', 'starfire': 'Magistrix Starfire Volley',
-    'cometstorm': 'Cometstorm', 'rays': 'Restoring Rays 2', 'fated': 'Fated Path Buff', 'band': 'Focusing Band',
-    'concordance': 'Concordance Aura', 'mana_aura': 'ManaAura', 'nullbomb': 'NullBomb',
+    'discharge': 'Soul Discharge Blue', 'nova': 'Supernova Pulse', 'rays': 'Restoring Rays 2',
+    'band': 'Focusing Band', 'concordance': 'Concordance Aura', 'mana_aura': 'ManaAura',
 }
+# and the art of the heroes' spells, made here (user 2026-12-30: grander; the design was approved the same day). fx_path(name)
+OWN_FX = (
+    # Jarod (hb_watch.py)
+    'MoonGlaive', 'WatchSeal', 'WatchBond', 'WatchLeash', 'WatchEnd', 'WatchSnap', 'WatchStake', 'RoundMoon', 'MoonTurn', 'MoonCut', 'MoonMark', 'MoonArrow', 'PatrolMoon',
+    'PatrolNight', 'PatrolTrail', 'PatrolPaws', 'MoonDust',
+    # Vashj (hb_glass.py)
+    'RoseArrow', 'FallenCrown', 'QueenMirror', 'GlassFlash', 'PeacockFan', 'FanFlare', 'AweStars', 'HallFloor',
+    # Dath'Remar (hb_dawn.py)
+    'RoyalHand', 'SunWall', 'PhoenixSlash', 'RoyalSun', 'SunFlare', 'Suns1', 'Suns2', 'Suns3', 'Suns4', 'Suns5', 'Suns6', 'Suns7', 'Suns8',
+    # Illidan (hb_ley.py)
+    'LeyLine', 'LeyRush', 'LeyTrail', 'LeyStop', 'FistFan', 'FistBlow', 'LeyGeyser', 'FistLight', 'FistShock', 'Eternity')
+SPRING = 'Wellspring'                                           # the unit Dath'Remar draws (hb_dawn.wellspring)
 # units whose death type decays but whose models have no Decay sequence: mdxdown.retime gives them one on frames of its own,
 # else the corpse stood in the bind pose
 DECAY_UNITS = ('sorceress', 'archer', 'champion', 'warden', 'bombard')
@@ -186,10 +198,7 @@ MAP_ICONS = {
     'ranged2': 'RangedT2', 'ranged3': 'RangedT3', 'silk1': 'AegisArmor1', 'silk2': 'AegisArmor2', 'silk3': 'AegisArmor3',
     'vigor': 'Undefeated', 'rs_arc1': 'Archivist - Binding Codex', 'rs_arc2': 'Archivist - Grand Archivum',
     'rs_sor1': 'Astrologer T1', 'rs_sor2': 'Astrologer T2',
-    # spells (the heroes', then the units' and halls')
-    'sk_rally': 'Blessing of the Nightwell', 'sk_hold': 'Aegis of the Nightwell', 'sk_arrows': 'Scryer - W', 'sk_mirror': 'Distortion On',
-    'sk_grace': 'DispersingArmor2', 'sk_mirrors': 'Spatial Ferry', 'sk_wave': 'Allay Magic', 'sk_spring': 'Magistrix - R',
-    'sk_siphon': 'First Counselor - Q', 'sk_leywalk': 'Magistrix - W', 'sk_wholewell': 'Magical Dome',
+    # spells of the units and halls (the heroes': hb_icons.py)
     'sk_shield': 'First Counselor - R Forcefield', 'sk_wblink': 'Redevelop', 'sk_knives': 'VioletGlaive2', 'sk_devotion': 'First Counselor - E', 'sk_font': 'Archivist - Echo of the Past',
     'sk_breath': 'Ethereal Wave', 'sk_infusion': 'First Counselor - W', 'sk_heal': 'Restoring Rays',
     # the Sanctum of Artifice and its units and researches
@@ -213,8 +222,8 @@ def _fx_name(key):
 
 
 def fx_path(key):
-    """the path ability, unit and script data write for spell or missile art of MAP_FX (with .mdl)"""
-    return IMP + _fx_name(key) + '.mdl'
+    """the path ability, unit and script data write for spell or missile art of MAP_FX and OWN_FX (with .mdl)"""
+    return IMP + ('FX_' + key if key in OWN_FX else _fx_name(key)) + '.mdl'
 
 
 def model_path(key):
@@ -224,13 +233,18 @@ def model_path(key):
     for table in (MAP_UNITS, CLASSIC, REFORGED):
         if key in table:
             return IMP + table[key][1] + '.mdl'
-    if key in ('warden', 'artifice'):
-        return IMP + {'warden': WARDEN, 'artifice': ARTIFICE}[key] + '.mdl'
+    if key in ('warden', 'artifice', 'spring'):
+        return IMP + {'warden': WARDEN, 'artifice': ARTIFICE, 'spring': SPRING}[key] + '.mdl'
     raise KeyError(key)
 
 
 def icon_path(key):
     return ICON_DIR + 'BTNHighborne_%s.blp' % key
+
+
+def passive_path(key):
+    """the same without a frame, for the command card of a skill that works by itself"""
+    return PAS_DIR + 'PASBTNHighborne_%s.blp' % key
 
 
 def have_pack():
@@ -260,6 +274,30 @@ def _icon(out, key, rgba):
     rgba = rgba.convert('RGBA').resize((64, 64))
     VA._add(out, icon_path(key), VA.blp_encode(rgba, (64, 64)), key)
     VA._add(out, DIS_DIR + 'DISBTNHighborne_%s.blp' % key, VA.blp_encode(_disabled(rgba), (64, 64)), key)
+
+
+def _skill_icons(out):
+    """sk_<name>: the buttons of the heroes' sixteen skills"""
+    import hb_icons
+    for n in hb_icons.NAMES:
+        _icon(out, 'sk_' + n, hb_icons.framed(n))
+    for n in hb_icons.PASSIVE:
+        im = hb_icons.bare(n).convert('RGBA')
+        VA._add(out, passive_path('sk_' + n), VA.blp_encode(im), n)
+        VA._add(out, DIS_DIR + 'DISPASBTNHighborne_sk_%s.blp' % n, VA.blp_encode(_disabled(im)), n)
+
+
+def _spells(illidan, jarod):
+    """what the heroes' spells look like (hb_lux.py): the hands of light are Illidan's own, the glaive is Jarod's"""
+    import hb_dawn, hb_fists, hb_glass, hb_ley, hb_lux, hb_watch
+    arts = {}
+    for more in (hb_watch.effects(hb_fists.glaive(jarod)), hb_glass.effects(), hb_dawn.effects(hb_fists.fist(illidan, *hb_fists.OPEN)), hb_ley.effects(hb_fists.fist(illidan))):
+        arts.update(more)
+    assert sorted(arts) == sorted(OWN_FX)
+    out = {IMP + 'FX_%s.mdx' % n: d for n, d in arts.items()}
+    out[IMP + SPRING + '.mdx'] = hb_dawn.wellspring()
+    out.update(hb_lux.pictures())
+    return out
 
 
 def _from_map(out, missing, src, arc_name):
@@ -305,19 +343,6 @@ def _nightborne(out, missing):
             missing.append('map icon ' + icon)
             continue
         _icon(out, key, VA.blp_rgba(d))
-    _icon(out, 'sk_eyes', _amber())
-
-
-def _amber():
-    """Illidan's eyes before the fall: the green eyes in the dark of the game's Aura of Darkness icon, turned to amber"""
-    import gamedata
-    from PIL import Image
-    r, g, b, a = VA.blp_rgba(gamedata.read(ICON_DIR + 'BTNAuraOfDarkness.blp')).convert('RGBA').split()
-    px = [(min(255, int(y * 1.25)), int(y * 0.72), int(y * 0.10), q) if y > x + 14 and y > z + 14 else (x, y, z, q)
-          for x, y, z, q in zip(r.getdata(), g.getdata(), b.getdata(), a.getdata())]
-    out = Image.new('RGBA', r.size)
-    out.putdata(px)
-    return out
 
 
 def _classic(out, missing):
@@ -614,8 +639,15 @@ def _build():
     _retime(out)
     if missing:
         raise SystemExit('Highborne files not found in the pack, the map nor the game:\n  ' + '\n  '.join(missing))
+    import hb_fists
+    he, jarod = IMP + REFORGED['illidan'][1] + '.mdx', IMP + REFORGED['jarod'][1] + '.mdx'
+    arts = _spells(out[he], out[jarod])                         # (from the models before _slim takes anything out)
+    out[he] = hb_fists.illidan(out[he])
     _slim(out)
+    for k, d in arts.items():
+        VA._add(out, k, d, 'spells')
     _remake(out)
+    _skill_icons(out)
     import slim
     out = {k: slim.round_mdx(slim.trim_keys(v)) if k.lower().endswith('.mdx') else v for k, v in out.items()}
     import hb_data
@@ -637,7 +669,8 @@ def _sources():
     import hb_remake, hb_servant
     fs += [os.path.join(PACK, r) for r in hb_remake.SRC.values()] + [os.path.join(PACK, hb_servant.FILES % 'Mage_Main')]
     fs += [TYRANDE_MAIN[1], os.path.join(PACK, HUNTRESS_MAIN[1])]
-    return fs + [QUEEN] + _queen_wears()
+    import hb_icons
+    return fs + [QUEEN] + _queen_wears() + hb_icons.files()
 
 
 def _stamp():
@@ -648,7 +681,8 @@ def _stamp():
     for f in VA.SHRINK + ('hb_assets.py', 'vd_assets.py', 'rfbake.py', 'mdxdown.py',
               'kitbash.py', 'texatlas.py', 'forge.py', 'hb_remake.py', 'hb_rider.py', 'hb_servant.py', 'hb_warden.py', 'hb_energy.py',
               'hb_construct.py', 'hb_bombard.py', 'pnmesh.py', 'hb_walls.py', 'hb_build.py', 'hb_artifice.py', 'hb_art.py',
-              'hb_kit.py', 'hb_halls.py', 'hb_statue.py', 'hb_altar.py', 'vd_kit.py', 'vd_clay.py', 'vd_icon.py', 'rf_kit.py', 'rf_lod.py'):
+              'hb_kit.py', 'hb_halls.py', 'hb_statue.py', 'hb_altar.py', 'hb_moves.py', 'hb_fists.py', 'hb_seals.py', 'hb_lux.py', 'hb_watch.py',
+              'hb_glass.py', 'hb_dawn.py', 'hb_ley.py', 'hb_icons.py', 'he_fx.py', 'ng_fx.py', 'vd_kit.py', 'vd_clay.py', 'vd_icon.py', 'rf_kit.py', 'rf_lod.py'):
         p = os.path.join(HERE, f)
         if not os.path.isfile(p):
             p = os.path.join(MAPGEN, os.path.basename(f))
@@ -663,7 +697,10 @@ def files():
 
 
 def check(out):
-    return VA.check(out)
+    """what is wrong with the files; the golden light of Dath'Remar's spells is the High Elves' (he_fx.py), whose pictures every map has too"""
+    import he_assets
+    wear = {x.lower() for k, v in out.items() if k.lower().endswith('.mdx') for x in VA.textures(v) if x and x.lower().startswith('war3mapimported\\highelf\\')}
+    return VA.check(dict({k: v for k, v in he_assets.files().items() if k.lower() in wear}, **out))
 
 
 if __name__ == '__main__':

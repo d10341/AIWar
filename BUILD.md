@@ -154,6 +154,18 @@ _aiw_src/
   hb_halls.py, hb_kit.py, hb_art.py, hb_statue.py
                      mười nhà Highborne (14 hình): ghép từng nhà, các bộ phận, vẽ texture, tượng (chuyển động và
                      biểu tượng dùng chung vd_kit.py, vd_icon.py)
+  hb_moves.py        động tác võ của Illidan, ghép thêm vào model đang dùng (đòn đánh và các phép của tướng)
+  hb_fists.py        ánh sáng ma pháp dùng chung (dòng chảy, sóng, vết nứt), nắm đấm của Illidan và glaive của Jarod lấy từ chính model
+                     hai tướng
+  hb_lux.py, hb_seals.py
+                     bộ đồ nghề cho hiệu ứng phép của bốn tướng Highborne: chất liệu, dải sáng, cánh hoa, và bốn con dấu cùng
+                     mọi hình vẽ của chúng (pictures())
+  hb_watch.py, hb_glass.py, hb_dawn.py, hb_ley.py
+                     hiệu ứng phép của Jarod, Vashj, Dath'Remar (kèm model Wellspring) và Illidan: effects() trả về từng model.
+                     Tên phải có trong OWN_FX của hb_assets.py; script gọi bằng "@FX@Tên.mdl", hb_data.code() dừng build nếu hai
+                     bên lệch nhau
+  hb_icons.py        16 biểu tượng phép của bốn tướng, lấy hình từ assets\highborne_icons\*.png rồi đóng khung (chiêu bị động: bản
+                     không khung cho bảng lệnh)
   hb_altar.py        Altar of the Queen: tượng Azshara tạc từ chính model nữ hoàng, gương sao sau lưng (altar cũ còn trong
                      hb_halls.py vì ba tộc Naga, Nerubian, High Elf dùng chung file đó: sửa nó là dựng lại hết art của họ)
   hb_build.py, hb_walls.py, pnmesh.py   tường gạch, pha lê và cách vẽ bề mặt dùng chung cho nhà Highborne
