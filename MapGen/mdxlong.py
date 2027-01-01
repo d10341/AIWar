@@ -13,7 +13,7 @@ import struct
 
 import mdxsmall as S
 
-MOST = 30000
+MOST = 30000                    # another number needs another VERSION in _aiw_src/tight.py too
 
 
 def longest(data):

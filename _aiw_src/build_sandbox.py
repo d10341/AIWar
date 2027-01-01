@@ -68,4 +68,9 @@ def build(src, dst):
 if __name__ == '__main__':
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    sys.exit(build(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, SANDBOX)))
+    to = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, SANDBOX)
+    code = build(sys.argv[1], to)
+    if not code:
+        import mapparts
+        mapparts.done(to)                                 # what GitHub carries instead of the map
+    sys.exit(code)

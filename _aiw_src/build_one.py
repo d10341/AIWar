@@ -7,6 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cm_layer
 import patch_map
+import mapparts                     # tools\ (patch_map put it on the path)
 from install_all import check
 
 
@@ -19,6 +20,8 @@ def main(src, dst):
     ok, missing, last = check(os.path.join(HERE, 'last_war3map.j'))
     status = 'OK' if ok and not missing else 'FAIL'
     print('AIWar %-30s %s  %d bytes  %s  missing=%s' % (os.path.basename(dst), status, size, last, missing))
+    if status == 'OK':
+        mapparts.done(dst)          # what GitHub carries instead of the map
     return 0 if status == 'OK' else 1
 
 

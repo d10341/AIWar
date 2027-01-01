@@ -1,7 +1,9 @@
 # Cách build AIW (AIWar) vào map
 
 Tài liệu này mô tả cách các map `(12)*_6v6_AI.w3x` được tạo ra từ map gốc, để bạn build lại hoặc dùng ở nơi khác.
-Đã kiểm tra: build lại từ `backup_before_aiw` cho ra **12 map giống từng byte** với các map hiện tại trong repo.
+**Chỉ cần map để chơi thì không phải build:** `git pull` rồi bấm đúp `GhepMap.bat` (mục 4b).
+Đã kiểm tra (2027-01-01): build lại từ `backup_before_aiw` cho ra **13 map giống từng byte** với bản đã phát hành, cả bằng
+Python 3.14 trên máy có đủ mọi thứ lẫn bằng Python 3.13 trên bản sao không có game, thư mục model, Pillow và map sẵn.
 
 > **Gốc của map là `MapGen\` trên máy có thư mục model** (`E:\War3\Model`, máy của người chơi). Mọi máy khác build từ
 > `backup_before_aiw\`, nên hai backup phải luôn theo MapGen: `build_map.py` / `testmap.py` tự chép lại
@@ -13,8 +15,9 @@ Tài liệu này mô tả cách các map `(12)*_6v6_AI.w3x` được tạo ra t�
 
 | Thứ cần | Chi tiết |
 |---|---|
-| Python 3 | Chỉ dùng thư viện chuẩn (`struct`, `zlib`, `bz2`, `re`...), không cần `pip install`. Riêng việc **chuyển lại** model của tộc Void / Highborne từ thư mục tải về cần Pillow; không có thư mục tải về thì build dùng bản đã chuyển trong `assets\void`, `assets\highborne`. Naga, Nerubian và High Elf cũng vậy (nguồn: map Reforged trong `E:\War3\Model\Naga`, xem `rf_map.py`; bản đã chuyển trong `assets\naga`, `assets\nerubian`, `assets\highelf`). `MapGen\` cũng dùng Pillow để lưu texture gọn hơn (`squeeze.py`); thiếu Pillow thì texture giữ nguyên và map to hơn. Pillow nằm trong thư mục Python của người dùng, nên `MapGen\testmap.py` phải chạy **không có** `-I`. |
+| Python 3.10 trở lên | Chỉ dùng thư viện chuẩn (`struct`, `zlib`, `bz2`, `re`...), không cần `pip install`. Riêng việc **chuyển lại** model của tộc Void / Highborne từ thư mục tải về cần Pillow; không có thư mục tải về thì build dùng bản đã chuyển trong `assets\void`, `assets\highborne`. Naga, Nerubian và High Elf cũng vậy (nguồn: map Reforged trong `E:\War3\Model\Naga`, xem `rf_map.py`; bản đã chuyển trong `assets\naga`, `assets\nerubian`, `assets\highelf`). `MapGen\` cũng dùng Pillow để lưu texture gọn hơn (`squeeze.py`); thiếu Pillow thì texture giữ nguyên và map to hơn. Pillow nằm trong thư mục Python của người dùng, nên `MapGen\testmap.py` phải chạy **không có** `-I`. |
 | Map gốc **chưa vá** | `backup_before_aiw\`: 12 file `(12)*_6v6_AI.w3x` = MapGen + lớp AI Commander (`cm_layer`), cùng `(4)TestSandbox.w3x` (sandbox của MapGen + phần hero của `cm_layer`). Nằm trong repo, do máy có MapGen cập nhật sau mỗi lần build (`backup_original\` = map của MapGen, chưa có lớp nào). Map đã vá sẽ báo lỗi `already patched`. |
+| `map_parts\` (có trong repo) | 13 map hoàn chỉnh chia thành mảnh (mục 4b). Build lấy từ đây dạng nén của mọi file đã phát hành, cùng các ảnh và model mà `tight.py` đã lưu gọn, nên máy nào build cũng ra map giống nhau. Thiếu thư mục này vẫn build được, nhưng map không còn giống từng byte, và máy không có Pillow thì ra map to hơn khoảng 12 triệu byte. |
 | pjass (không bắt buộc) | Trình kiểm tra cú pháp JASS đi kèm game 1.31 (`JassHelper\pjass.exe`). Đặt biến `AIW_PJASS` hoặc để `pjass` trong PATH. Không có pjass thì script được kiểm bằng `MapGen\jasscheck.py` (bộ kiểm cú pháp + kiểu kiểu pjass, dùng `ref_131`); không có cả MapGen thì bước này bị bỏ qua. |
 | `_aiw_src\assets\` (có trong repo) | Bản sao **8 file** model/texture/icon được import vào map: `GodEmperor.mdx` (Emperor) và 7 file của Xavius (`war3mapImported\KX\*`, 2 icon `BTN/DISBTN_EyeOfShadows`). Lưu nguyên gốc (chưa `retexture`), đường dẫn bên trong = đường dẫn trong map. `kx_data.py` / `vw_data.py` đọc ở đây **trước**, nên máy nào clone repo về cũng build ra map đủ model mà không cần `Skill\` / `Model\`. |
 | `Skill\` (không bắt buộc) | Các map skill người dùng tải về (`Dark Possession v1.0`, `Dark Matter v2.1`; thư mục bị gitignore). Chỉ dùng khi `assets\` thiếu file, hoặc để chạy `vendor_assets.py`. |
@@ -35,8 +38,9 @@ python -I install_all.py <thư mục map gốc> [thư mục xuất]
 - `<thư mục map gốc>`: thư mục chứa các `(12)*_6v6_AI.w3x` chưa vá.
 - `[thư mục xuất]`: nơi ghi map đã vá. Mặc định là thư mục cha của `_aiw_src`, tức **ghi đè** map ở đó, nên nên chỉ định một thư mục khác.
 - Mỗi map in một dòng `OK` hoặc `FAIL`; kết thúc bằng `failed: 0` là đạt. Exit code khác 0 nếu có map lỗi.
-- Các map được build song song, tối đa 4 map một lúc (mỗi map khoảng 1,4 GB RAM). Máy ít RAM: đặt `$env:AIW_JOBS = 1` để build lần lượt. File lớn đã nén được nhớ trong `_build\packed\`, nên các map và các lần build sau không nén lại. Từ 2026-12-26 mỗi map khoảng 97 MiB (mức GitHub nhận là 100 MiB), nên thêm model mới thì phải giảm texture trước.
-- Map nào vượt 100 MB thì bị báo `TOO BIG FOR GITHUB` và tính là lỗi, vì GitHub từ chối file lớn hơn.
+- Các map được build song song, tối đa 4 map một lúc và tự giảm theo RAM còn trống (mỗi map cần khoảng 1,7 GB). Muốn tự chọn thì đặt `$env:AIW_JOBS`, ví dụ `1` để build lần lượt. File lớn đã nén được nhớ trong `_build\packed\`, nên các map và các lần build sau không nén lại.
+- Build vào thư mục gốc của repo thì cuối cùng map được chia lại thành mảnh trong `map_parts\`. Dòng `map_parts: 13 maps, ... 0 new, 0 thrown away` nghĩa là map vừa build giống hệt bản đã phát hành. Commit thì đưa cả `map_parts\` và `assets\tight.txt` lên cùng mã nguồn; map hoàn chỉnh không nằm trong git.
+- Map không còn bị giới hạn 100 MB của GitHub. Mức của game: từ bản 1.27b là 128 MB, các bản sau được cho là 256 MB (chưa thử trên 1.31). Map nào quá 128 MB thì build in `note: ... over 128 MB` để nhớ thử trong game trước.
 - Nếu thư mục map gốc có `(4)TestSandbox.w3x` (như `backup_before_aiw\`), TestSandbox cũng được build lại qua `build_sandbox.py` (các lớp sandbox bên dưới), không cần vá tay.
 
 Build một map riêng, có thêm nhãn trước tên lobby:
@@ -73,7 +77,7 @@ python -I patch_map.py <map gốc.w3x> <map ra.w3x> "[AIW test]"
    - `ra_data.inject()` — **máy chơi năm tộc mới**: chèn `ra_globals.j` + `ra_code.j` cùng bảng giá, yêu cầu, thời gian xây lấy từ dữ liệu thật của các tộc; thay `MeleeStartingAI` bằng `RA_StartAI`; thêm hai mươi tướng của các tộc vào bảng skill `CH_`. Bảng không khớp dữ liệu (thiếu nhà, sai yêu cầu) thì build dừng và in lý do;
    - `hud_data.inject()` + `hud_data.files()` (2026-12-27) — **HUD riêng cho cả 9 tộc**: hình trống thay bốn khung của game, `HUD.fdf` / `HUD.toc` đặt lại các mảnh thành khung có tên, `hud_code.j` nạp hình của tộc người chơi vào khung trên máy người đó. Hình lấy sẵn từ `assets\hud\`; muốn vẽ lại thì chạy `python -I hud_art.py [tộc ...]` (cần Pillow, trình biên dịch C# có sẵn trong Windows và các nhân vật đã tạo dáng trong `AIWarDebug\hud\mesh`; cả chín tộc mất khoảng 25 giây);
    - thêm `Scripts\human.ai`, `orc.ai`, `undead.ai`, `elf.ai`, `void.ai`, `highborne.ai`, `naga.ai`, `nerubian.ai`, `highelf.ai` từ `out\`;
-   - `tight.py` — **bước cuối trước khi đóng gói**: lưu texture và model gọn thêm một mức để map dưới 100 MiB (giới hạn một file của GitHub), kết quả nhớ theo nội dung trong `_build\tight\`. JPEG do `jpegrd.exe` làm (biên dịch từ `jpegrd.cs` lúc cần, từ 2026-12-27): cùng mức giống ảnh gốc mà nhỏ hơn khoảng một phần năm. Mức mịn nhất của một ảnh bị bỏ khi màn hình không thể hiện được: từ 6 điểm ảnh trên một đơn vị bản đồ (`TOO_FINE`), hoặc từ 4 điểm (`STILL`, từ 2027-01-01) nếu chỉ nhà cửa và vật không có cận cảnh mặc nó. Đây cũng là chỗ cắt những lưới quá dài của mọi model trong map (`MapGen\mdxlong.py`, xem "Lưới không được quá dài" ở mục 6b);
+   - `tight.py` — **bước cuối trước khi đóng gói**: lưu texture và model gọn thêm một mức, kết quả nhớ theo nội dung trong `_build\tight\`. `assets\tight.txt` ghi ảnh và model nào đã thành mảnh nào trong `map_parts\`, nên máy khác lấy đúng bản đã phát hành mà không cần Pillow và không phải tính lại. Vì vậy **đổi quy tắc trong `tight.py` thì phải đổi số `VERSION`** (riêng ảnh: `ENCODER`), nếu không kết quả cũ vẫn được lấy lại. JPEG do `jpegrd.exe` làm (biên dịch từ `jpegrd.cs` lúc cần, từ 2026-12-27): cùng mức giống ảnh gốc mà nhỏ hơn khoảng một phần năm. Mức mịn nhất của một ảnh bị bỏ khi màn hình không thể hiện được: từ 6 điểm ảnh trên một đơn vị bản đồ (`TOO_FINE`), hoặc từ 4 điểm (`STILL`, từ 2027-01-01) nếu chỉ nhà cửa và vật không có cận cảnh mặc nó. Đây cũng là chỗ cắt những lưới quá dài của mọi model trong map (`MapGen\mdxlong.py`, xem "Lưới không được quá dài" ở mục 6b);
    - ghi MPQ mới bằng `tools\mpqwrite.py` (giữ nguyên các file khác). File được nén theo khối 1 MB, mỗi khối dùng zlib hoặc bzip2, cái nào nhỏ hơn (`tools\mpqpack.py`, `MapGen\mpq.py` dùng chung). Game 1.31 đọc được (người chơi đã thử 2026-12-23). Từ 2026-12-27 các file giống hệt nhau chỉ nằm trong map một lần, mỗi tên một mục cùng trỏ tới đó (chưa thử trong game).
 3. **Kiểm tra** script vừa ghi (`_build\scripts\<map>.j`; script của map cuối được chép ra `last_war3map.j`): pjass phải báo `Parse successful`, và mọi `ExecuteFunc("X")` phải có `function X`.
    Cả hai kiểm tra đều cần: pjass **không** bắt lỗi ExecuteFunc thiếu target, và `force` là tên kiểu dành riêng của JASS nên không được đặt làm tên biến.
@@ -212,11 +216,31 @@ _aiw_src/
   ref_131/           file tham chiếu Blizzard 1.31 (common.j, Blizzard.j, common.ai, *_ai.txt)
   ref_124/           18 bảng dữ liệu gốc của game 1.24 mà các bước build đọc (máy có game tự cập nhật)
   tools/             mpq.py (đọc), mpqwrite.py (ghi), mpqpack.py (nén file trong map), w3a.py, w3o.py (w3u/w3t lossless), w3t.py, casc.py
+                     mapparts.py (chia map hoàn chỉnh thành mảnh; chạy một mình thì kiểm tra kho mảnh), ghep_map.ps1 (ghép lại, GhepMap.bat gọi)
 ```
 
 ## 4b. Mang sang máy khác
 
-Chỉ cần `git clone` repo: `_aiw_src\` (kèm `assets\`), `MapGen\`, `backup_before_aiw\` và `backup_original\` đều nằm trong git, không cần zip hay thư mục bản sao nào. Máy mới chạy lệnh ở mục 2 là build được (12 map + TestSandbox), không cần cài game, thư mục model hay Pillow.
+Từ 2027-01-01 GitHub **không giữ 13 file map hoàn chỉnh** nữa: mỗi map đã gần 100 MB, mức mà GitHub từ chối, và mỗi commit lại thêm gần 1,4 GB vào kho git. Thay vào đó repo có `map_parts\`: các file bên trong map, mỗi file một mảnh. 13 map dùng chung gần hết art nên cả kho chỉ khoảng 115 triệu byte, và mỗi commit chỉ thêm những mảnh thay đổi.
+
+**Để chơi** (chỉ cần Windows, không cần Python, không cần game cài sẵn):
+
+1. `git pull`. Lần đầu sau thay đổi này, 13 map trong thư mục sẽ biến mất vì git không giữ chúng nữa; bước 2 đưa chúng trở lại.
+2. Bấm đúp `GhepMap.bat`. Vài giây sau đủ 13 map ở thư mục gốc, mỗi map được so mã SHA-256 với bản gốc. Map nào đã đúng thì bỏ qua.
+
+Chạy lại hai bước này sau mỗi lần có bản mới: git không tự đổi map nữa, quên bước 2 thì vẫn đang chơi map cũ.
+
+| Nếu | Thì |
+|---|---|
+| `git pull` báo `Your local changes ... would be overwritten` với file `.w3x` (máy đó từng tự build) | `git checkout -- "*.w3x"`, rồi `git pull` lại. Chỉ gặp ở lần đầu |
+| `GhepMap.bat` báo thiếu mảnh hoặc ghép ra không đúng | `git checkout -- map_parts`, rồi chạy lại |
+| Báo map đang được mở | Thoát game rồi chạy lại; map cũ vẫn còn nguyên |
+| Hai máy cùng commit map, git báo xung đột trong `map_parts\` | Chọn bản của máy kia: `git checkout --theirs -- "map_parts/*.w3x.txt"`, `git add map_parts`, commit. Nếu hai bên đều sửa mã nguồn thì build lại 13 map rồi commit lần nữa |
+| Máy mới, chưa có repo | `git clone --depth 1 <địa chỉ repo>`: chỉ lấy bản mới nhất. Lịch sử cũ giữ 13 map của từng commit nên rất nặng. Tải ZIP từ trang GitHub cũng dùng được |
+| Git đứng rất lâu, ngốn RAM khi pull hoặc commit | Git đang tự dọn lịch sử cũ (mỗi commit trước 2027-01-02 giữ cả 13 map, tới hàng chục GB). Dừng nó, `git clone --depth 1` vào một thư mục mới rồi dùng thư mục đó: commit và push vẫn bình thường |
+| Cần ghép ra chỗ khác, hoặc gọi từ script khác | `powershell -NoProfile -ExecutionPolicy Bypass -File _aiw_src\tools\ghep_map.ps1 -Out <thư mục>` (không dừng chờ phím) |
+
+**Để build lại từ nguồn**: `_aiw_src\` (kèm `assets\`), `MapGen\`, `backup_before_aiw\`, `backup_original\` và `map_parts\` đều nằm trong git. Cài Python 3.10 trở lên rồi chạy lệnh ở mục 2; không cần game, thư mục model hay Pillow, cũng không cần ghép map trước. Không sửa gì thì ra đúng 13 map đã phát hành, từng byte một.
 
 Máy không có thư mục model không chạy được `MapGen\` (thiếu model của các tướng), nên chỉ sửa được những gì nằm trong `_aiw_src\`. Muốn đổi thứ do MapGen sinh ra (địa hình, mỏ, tướng trong `heroes*.py`, item...) thì sửa và build trên máy có MapGen, commit cả hai thư mục backup, rồi máy khác `git pull`.
 
@@ -277,7 +301,7 @@ python testmap.py                # (4)TestSandbox.w3x
 |---|---|---|
 | 1. MapGen | `MapGen\build_map.py` | `_build\clean\<map>` (= `backup_original`) |
 | 2. Lớp AI Commander | `_aiw_src\cm_layer.py` + `_aiw_src\cm_layer\` | `_build\base\<map>` (= `backup_before_aiw`) |
-| 3. AIW | `_aiw_src\build_one.py` → `patch_map.build()` + kiểm tra | `<map>` ở gốc repo |
+| 3. AIW | `_aiw_src\build_one.py` → `patch_map.build()` + kiểm tra | `<map>` ở gốc repo, rồi mảnh của nó trong `map_parts\` |
 | 4. Backup | `build_map.py` (`sync_backups`) | chép bước 1 vào `backup_original\`, bước 2 vào `backup_before_aiw\` |
 
 - `cm_layer` là phần đã biến map MapGen thành `backup_before_aiw` (AI Commander `CM_/CH_/Nav_`, Vault Key rơi xuống đất, Jan-xi và Mor'Ladim làm lại, text help). Mã nguồn gốc của phần này không có trong repo, nên nó được ghi lại thành patch: 30 chỗ sửa `war3map.j` (tìm theo các dòng xung quanh), bảng `Nav_Rows` riêng từng map (`cm_layer\nav\`), và các bản ghi w3u/w3a/w3t đã đổi (`objects.json`). TestSandbox chỉ nhận phần hero (`sandbox_script.json`, `sandbox_objects.json`).

@@ -2,6 +2,39 @@
 
 ## 2027-01-01
 
+### Map lên GitHub theo từng mảnh: hết vướng mức 100 MB, máy khác ghép lại bằng một lần bấm
+
+Mỗi map hoàn chỉnh đã nặng 103,8 đến 104,5 triệu byte và Great River chỉ còn cách mức GitHub từ chối 0,39 triệu. Vì vậy **13 map hoàn chỉnh không còn nằm trên GitHub**. Thay vào đó repo có thư mục `map_parts\`: từng file bên trong map, mỗi file một mảnh, kèm danh sách mảnh của từng map. 13 map dùng chung gần hết hình và âm thanh, nên cả kho chỉ bằng khoảng một map.
+
+| | Trước | Bây giờ |
+|---|---|---|
+| Phần map trong mỗi commit | Cả 13 map, 1.355 triệu byte, cộng dần vào kho git (trên máy này đã 62 GB) | Chỉ những mảnh thay đổi. Đợt sửa model Naga hôm nay, nếu theo cách này, là 14,8 triệu byte |
+| Toàn bộ file trong repo | 2.255 triệu byte | 1.016 triệu byte |
+| File lớn nhất của phần map | 104,5 triệu byte | 1,36 triệu byte |
+| Giới hạn cho một map | 100 MB của GitHub | Mức của game: 128 MB từ bản 1.27b |
+
+**Ở máy khác:** `git pull`, rồi bấm đúp **`GhepMap.bat`** ở thư mục gốc. Vài giây sau đủ 13 map, mỗi map được so mã với bản gốc; map nào đã đúng thì bỏ qua. Chỉ cần Windows, không cần Python hay game. Lần pull đầu tiên sau thay đổi này, 13 map trong thư mục sẽ biến mất vì git không giữ chúng nữa; bấm `GhepMap.bat` là chúng trở lại. Sau mỗi lần pull bản mới cũng phải bấm, nếu không thì vẫn đang chơi map cũ. Máy chưa có repo nên dùng `git clone --depth 1`: chỉ tải bản mới nhất thay vì cả lịch sử hàng chục GB, vẫn commit, push và pull bình thường.
+
+**Build từ nguồn ở máy khác** giờ cũng không cần map có sẵn. Trước đây máy không có Pillow phải lấy ảnh đã thu gọn từ 13 map trong repo, thiếu chúng thì map ra nặng 116,7 triệu byte. Ngoài ra mỗi bản Python nén ra khác nhau (Python 3.14 dùng thư viện nén mới), nên map khác byte dù nội dung như nhau, tức là chơi mạng LAN phải tải lại map của nhau. Giờ cả dạng nén lẫn ảnh và model đã thu gọn đều lấy từ `map_parts\`, nên máy nào build cũng ra đúng bản đã phát hành.
+
+**13 map không đổi một byte nào**, không cần chơi thử lại.
+
+Sau mỗi lần build, `install_all.py`, `build_map.py` và `testmap.py` tự chia map mới thành mảnh và bỏ mảnh không còn dùng. Lỗi `TOO BIG FOR GITHUB` không còn nữa; map nào quá 128 MB thì build in một dòng nhắc thử trong game trước. Số map build cùng lúc giờ cũng theo RAM còn trống (mỗi map cần khoảng 1,7 GB), trước đây luôn là 4.
+
+Đã kiểm tra:
+
+- Ghép 13 map từ mảnh mất 2 giây, giống từng byte bản gốc.
+- Hai repo nháp đóng vai hai máy: máy kia đang giữ map cũ, `git pull`, map biến mất, bấm `GhepMap.bat`, 13 map đúng, git không báo thay đổi gì.
+- Bản sao không có game, thư mục model, Pillow và map sẵn, chạy bằng **Python 3.13**: build đủ 13 map trong 6 phút, giống từng byte bản phát hành (làm bằng Python 3.14).
+- Cũng bản sao như vậy, đổi một ảnh và một model của Naga rồi build một map: trong map chỉ hai file đó khác, kho mảnh tự cập nhật và ghép lại đúng map vừa build.
+- Thiếu một mảnh, hỏng một bit, map đang bị chương trình khác mở, thư mục có dấu tiếng Việt và ký tự `&`: báo đúng lỗi hoặc chạy đúng, map cũ không mất.
+
+Chưa thử trên một máy khác thật.
+
+Nguồn về mức của game: https://warcraft.wiki.gg/wiki/Warcraft_III/Patch_1.27b (8 MB lên 128 MB). Một bài trên diễn đàn Blizzard dẫn lời nhân viên rằng các bản sau đã là 256 MB (https://us.forums.blizzard.com/en/warcraft3/t/is-the-size-of-custom-map-still-limited-to-128mb-or-bigger/7137), chưa thử trên 1.31.
+
+Code: `GhepMap.bat`, `tools\ghep_map.ps1`, `tools\mapparts.py`, `tools\mpqpack.py`, `tight.py`, `install_all.py`, `build_one.py`, `build_sandbox.py`; hướng dẫn cho máy khác ở `BUILD.md` mục 4b.
+
 ### Naga: sửa các model lỗi, Siren một đuôi cùng kiểu Lady Vashj
 
 Người chơi gửi hai ảnh chụp: nhà chính cấp 3 của Naga vỡ thành các tấm và dải, và Siren có ba đuôi, thứ chỉ nữ hoàng mới được có. Cả tộc được soi lại từng model: 16 lính và tướng, 14 nhà, 3 vật triệu hồi, 39 hiệu ứng.

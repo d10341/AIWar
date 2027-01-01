@@ -1,5 +1,6 @@
-"""The very last step before a map is packed (2026-12-25): with nine races in it a map no longer fits into the 100 MB GitHub
-takes, so the art that is already stored small (MapGen\\squeeze.py) is stored a little tighter still:
+"""The very last step before a map is packed (2026-12-25): with nine races in it a map no longer fitted into the 100 MB GitHub
+takes of one file, so the art that is already stored small (MapGen\\squeeze.py) is stored a little tighter still. (Since
+2027-01-01 GitHub gets the maps in pieces, tools\\mapparts.py, and the size of a map is only the game's business.)
 
   pictures   from 256 x 256 up: every level as a JPEG that is GOALS dB close to today's. The finest level of a big picture
              is only seen when the camera sits in the unit's face, so it gets the least; what the map view shows keeps 42
@@ -20,13 +21,15 @@ takes, so the art that is already stored small (MapGen\\squeeze.py) is stored a 
 Only the map gets these: the vendored art of the races and MapGen's own maps keep their files. Results lie in
 _build\\tight by content, so only the first map of the first build pays (about a minute).
 
-A machine without Pillow cannot make the pictures: it takes them from the maps of the last build in the repo, which
-INDEX (path, sha1 before, sha1 after) lets it recognize.
+What the published maps hold comes first: INDEX says what became of every picture and model (key: how it is made, for which
+size on the map, and the file itself; then the name of its piece in map_parts, and the path), so that another machine gets
+the same maps without Pillow, without making anything, and whatever its Python adds up differently. So a rule that changes,
+in here or in mdxsmall.py, mdxlong.py, blpsmall.py, squeeze.py or jpegrd.cs, needs another number in VERSION (pictures alone:
+ENCODER), or the published results are taken again.
 
     files = tight.files(files, w3u)         {archive path: bytes} -> the same with smaller pictures and models
     replace = tight.into(m, replace, w3u)   the same for a map that is about to be written: m (tools\\mpq.MPQ) with `replace`
 """
-import glob
 import hashlib
 import json
 import math
@@ -415,68 +418,38 @@ def _kind(name, data):
     return None
 
 
-def _from_maps(want):
-    """{path: (sha1 before, data)} of what this machine cannot make -> {path: bytes} out of the maps of the last build"""
-    from mpq import MPQ
-    known = {}
-    if os.path.isfile(INDEX):
+def _known():
+    """INDEX as {key: (name of the piece, path in the archive)}"""
+    try:
         with open(INDEX, encoding='utf-8') as fh:
-            known = {(a, p.rstrip('\n')): b for a, b, p in (ln.split(' ', 2) for ln in fh if ln.count(' ') >= 2)}
-    out = {}
-    for path in sorted(glob.glob(os.path.join(ROOT, '(*)*.w3x'))):
-        left = [k for k in want if k not in out and (want[k], k) in known]
-        if not left:
-            break
-        try:
-            m = MPQ(path)
-        except Exception:
-            continue
-        for k in left:
-            if m.find(k) is not None:
-                d = m.read(k)
-                if hashlib.sha1(d).hexdigest() == known[want[k], k]:
-                    out[k] = d
-    return out
+            return {a: (b, p) for a, b, p in (ln.rstrip('\n').split(' ', 2) for ln in fh if ln.count(' ') >= 2)}
+    except OSError:
+        return {}
 
 
-class _Turn:
-    """one build at a time makes what is missing (install_all builds several maps side by side); the others wait and find it"""
-    path = os.path.join(CACHE, 'busy')
-
-    def __enter__(self):
-        os.makedirs(CACHE, exist_ok=True)
-        while True:
-            try:
-                os.close(os.open(self.path, os.O_CREAT | os.O_EXCL))
-                return self
-            except (FileExistsError, PermissionError):
-                try:
-                    if time.time() - os.path.getmtime(self.path) > 900:         # left by a build that was stopped
-                        os.remove(self.path)
-                        continue
-                except OSError:
-                    pass
-                time.sleep(.5)
-
-    def __exit__(self, *_):
-        try:
-            os.remove(self.path)
-        except OSError:
-            pass
+ROWS = {}                       # what this process made or took, as _known(): for index()
 
 
 def files(got, w3u, log=print, workers=None):
     """got: {archive path: bytes} of a whole map; w3u: its unit data (how large each model is shown)"""
     _paths()
+    import mapparts
+    import mdxlong
+    import mpqpack
     import squeeze
-    workers = workers or max(1, min(12, (os.cpu_count() or 4) - 6))
+    cpu = os.cpu_count() or 4
+    workers = workers or max(1, min(12, max(cpu - 6, cpu // 2)))
     scale = squeeze.scales(w3u)
     pillow = _pillow()
-    fine = fineness(got, scale, workers) if pillow else {}
-    need = needed(got, scale) if pillow else {}
+    fine, need = fineness(got, scale, workers), needed(got, scale)
+    known, sizes = _known(), {k: n for rows in mapparts.lists().values() for k, n in rows}
     low = {k.lower(): k for k in got}
-    out, jobs, names, sums, lack = dict(got), [], [], {}, {}
-    made = (ENCODER, LOSS, LOWEST, UNSEEN, CLOSEST) if pillow and encoder() else ()        # what the pictures are made with is part of their key
+    out, jobs, names, keys, lack, taken = dict(got), [], [], {}, [], 0
+    best = (ENCODER, LOSS, LOWEST, UNSEEN, CLOSEST)             # what the pictures are made with is part of their key
+    made = best if pillow and encoder() else ()
+
+    def short(k, d):
+        return mdxlong.split(d) if k.lower().endswith('.mdx') and mdxlong.longest(d) > mdxlong.MOST else d
     for k, data in got.items():
         kind = _kind(k, data)
         if not kind:
@@ -489,24 +462,33 @@ def files(got, w3u, log=print, workers=None):
             arg = round(fine[k.lower()], 1)
             if arg >= STILL and need[k.lower()] <= CLOSEST:
                 arg = (arg, STILL)
-        old = hashlib.sha1(data).hexdigest()
-        key = hashlib.sha1(('%s|%d|%s|' % (kind, VERSION, {'model': (MOVE, KEYS, POINT, NORMAL), 'picture': (GOALS, FINER, TOO_FINE) + made}.get(kind)) + '%s|' % (arg,)).encode()
-                           + data).hexdigest()
-        path = os.path.join(CACHE, key[:2], key)
-        sums[k] = old
+
+        def key(how):
+            return hashlib.sha1(('%s|%d|%s|' % (kind, VERSION, {'model': (MOVE, KEYS, POINT, NORMAL), 'picture': (GOALS, FINER, TOO_FINE) + how}.get(kind)) + '%s|' % (arg,)).encode()
+                                + data).hexdigest()
+        keys[k] = (key(best), kind)
+        path = os.path.join(CACHE, key(made)[:2], key(made))
+        d, want = None, known.get(keys[k][0], ('',))[0]
         if os.path.isfile(path):
             with open(path, 'rb') as fh:
-                out[k] = fh.read()
+                d = short(k, fh.read())
+        if want in sizes and (d is None or mpqpack.name(d) != want):        # the published one goes before the one made here
+            z = mpqpack.piece(want)
+            if z is not None:
+                d = mpqpack.unpacked(z, sizes[want])
+                taken += 1
+        if d is not None:
+            out[k] = d
         elif kind == 'picture' and not pillow:
-            lack[k] = old
+            lack.append(k)
         else:
             names.append(k)
             jobs.append((path, kind, data, arg))
     if jobs:
         from concurrent.futures import ProcessPoolExecutor
         order = sorted(range(len(jobs)), key=lambda i: -len(jobs[i][2]) * (1 if jobs[i][1] == 'model' else 3))
-        with _Turn():
-            for i in [i for i in order if os.path.isfile(jobs[i][0])]:          # another map's build just made it
+        with mapparts.Turn(os.path.join(CACHE, 'busy')):        # one build at a time makes what is missing (install_all builds
+            for i in [i for i in order if os.path.isfile(jobs[i][0])]:      # several maps side by side); the others wait and find it
                 with open(jobs[i][0], 'rb') as fh:
                     out[names[i]] = fh.read()
                 order.remove(i)
@@ -514,16 +496,16 @@ def files(got, w3u, log=print, workers=None):
                 with ProcessPoolExecutor(workers) as pool:
                     for i, new in zip(order, pool.map(_job, [jobs[i] for i in order])):
                         out[names[i]] = new
-    if lack:
-        out.update(_from_maps(lack))
-    import mdxlong
     for k in got:
-        if k.lower().endswith('.mdx') and mdxlong.longest(out[k]) > mdxlong.MOST:
-            out[k] = mdxlong.split(out[k])
-    if jobs or lack:
-        log('tight: %d files, %d made now%s: %.2f MB -> %.2f MB raw' % (
-            len(sums), len(jobs), ', %d pictures left as they are (no Pillow)' % sum(1 for k in lack if out[k] is got[k]) if lack else '',
-            sum(len(got[k]) for k in sums) / 1e6, sum(len(out[k]) for k in sums) / 1e6))
+        out[k] = short(k, out[k])
+    for k, (key_, kind) in keys.items():
+        new = mpqpack.name(out[k])
+        if kind == 'model' or kind == 'picture' and (made or known.get(key_, ('',))[0] == new):     # not what a machine without
+            ROWS[key_] = (new, k)                                                                   # Pillow had to leave as it was
+    if jobs or lack or taken:
+        log('tight: %d files, %d out of map_parts, %d made now%s: %.2f MB -> %.2f MB raw' % (
+            len(keys), taken, len(jobs), ', %d pictures left as they are (no Pillow)' % len(lack) if lack else '',
+            sum(len(got[k]) for k in keys) / 1e6, sum(len(out[k]) for k in keys) / 1e6))
     return out
 
 
@@ -532,25 +514,23 @@ def into(m, replace, w3u):
     whole = {n: m.read(n) for n in m.listfile() if n not in replace}
     whole.update(replace)
     small = files(whole, w3u)
-    if _pillow():
-        index(whole, small)
     return dict(replace, **{n: small[n] for n in small if small[n] != whole[n]})
 
 
-def index(got, small):
-    """keeps what became what (INDEX), for machines without Pillow"""
-    rows = {k: '%s %s %s' % (hashlib.sha1(got[k]).hexdigest(), hashlib.sha1(small[k]).hexdigest(), k)
-            for k in got if k.lower().endswith('.blp') and small[k] != got[k]}
-    with _Turn():
+def index(rows, all_maps=False):
+    """INDEX after a build whose maps are in map_parts already: rows (ROWS of every process that built) are added, or are all
+    there is when every map was built; what no finished map holds any more goes"""
+    _paths()
+    import mapparts
+    with mapparts.Turn(os.path.join(CACHE, 'busy')):
+        used = {k for m in mapparts.lists().values() for k, _ in m}
+        keep = dict({} if all_maps else _known(), **rows)
+        text = ''.join('%s %s %s\n' % (a, b, p) for a, (b, p) in sorted(keep.items(), key=lambda r: (r[1][1], r[0])) if b in used)
         try:
             with open(INDEX, encoding='utf-8') as fh:
                 old = fh.read()
         except OSError:
             old = ''
-        keep = {ln.split(' ', 2)[2]: ln for ln in old.splitlines() if ln.count(' ') >= 2}
-        for k in got:
-            keep.pop(k, None)
-        text = '\n'.join(sorted(list(keep.values()) + list(rows.values()), key=lambda r: r.split(' ', 2)[2])) + '\n'
         if text != old:
             with open(INDEX, 'w', encoding='utf-8', newline='\n') as fh:
                 fh.write(text)
