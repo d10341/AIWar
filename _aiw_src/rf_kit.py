@@ -235,12 +235,12 @@ class HD(object):
         self.base = skeleton(self.data)
         tex, mats = VA.textures(self.data), layers(self.data)
         self.rids = VA.replaceable_ids(self.data)
-        self.parts = []
+        self.parts, self.apart = [], {}                         # apart: see always()
         for i, g in enumerate(self.m.geos):
             shader, lays = mats[g.mat]
             names = [_file(tex[q[2]]) for q in lays]
             low = [n.lower() for n in names]
-            if g.lod or not lays or any('portrait_bg' in n or '_corpse_' in n for n in low[:1]):
+            if g.lod > 0 or not lays or any('portrait_bg' in n or '_corpse_' in n for n in low[:1]):
                 continue
             p = Part()
             g = welded(g)
@@ -251,8 +251,23 @@ class HD(object):
             if 'emissive' in p.maps and ('black' in p.maps['emissive'].lower() or not p.maps['emissive']):
                 del p.maps['emissive']
             g.geoa, g.tag = i, '%d' % i
-            self.parts.append(p)
+            if g.lod < 0:
+                self.apart[i] = p
+            else:
+                self.parts.append(p)
         self.seen = {}
+
+    def always(self, *ids):
+        """the parts the file shows at every distance (level -1), mostly what its author put on top of a body of the game: [Part].
+        Whoever builds a model must take each of them or leave() it, Body.finish asks: until 2027-01-01 they were passed over in
+        silence, and Naj'entus went without the mask that is his face, his shells, his claw and his belt"""
+        out = [self.apart.pop(i) for i in ids]
+        self.parts += out
+        return out
+
+    def leave(self, *ids):
+        for i in ids:
+            del self.apart[i]
 
     def part(self, i):
         return next(p for p in self.parts if p.i == i)
@@ -795,7 +810,7 @@ def coat(geos, zones, level=(4, 60), boxes=(), detail=1.0):
         l = g.point([max(0, min(255, int((i - lo) * 255.0 / max(1, hi - lo)))) for i in range(256)])
         if detail != 1.0:
             wide = l.filter(F.GaussianBlur(im.size[0] / 14.0))
-            l = TA.to_l(TA.calc(lambda a: a['w'] + (a['l'] - a['w']) * detail, w=wide, l=l))
+            l = TA.to_l(TA.calc(lambda a: a['w'] + (a['l'] - a['w']) * detail, w=wide.convert('F'), l=l.convert('F')))
         out = TA.ramp(l, zones[0][0]).convert('RGB')
         for r, f in zones[1:]:
             out.paste(TA.ramp(l, r).convert('RGB'), (0, 0), zone(geos, im.size, f))
@@ -1127,6 +1142,8 @@ class Body(object):
 
     def finish(self, decay=('Decay Flesh', 'Decay Bone'), slots=6, info=None):
         """(model bytes, {path: BLP bytes})"""
+        if getattr(self.hd, 'apart', None):
+            raise SystemExit('%s: parts %s of %s are neither worn nor left out' % (self.name, sorted(self.hd.apart), os.path.basename(self.hd.path)))
         if self.sky is not None:
             self.skylight(**self.sky)
         repeating(self.k, self.own)

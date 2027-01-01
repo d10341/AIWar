@@ -2,6 +2,43 @@
 
 ## 2027-01-01
 
+### Naga: sửa các model lỗi, Siren một đuôi cùng kiểu Lady Vashj
+
+Người chơi gửi hai ảnh chụp: nhà chính cấp 3 của Naga vỡ thành các tấm và dải, và Siren có ba đuôi, thứ chỉ nữ hoàng mới được có. Cả tộc được soi lại từng model: 16 lính và tướng, 14 nhà, 3 vật triệu hồi, 39 hiệu ứng.
+
+| Model | Lỗi | Bây giờ |
+|---|---|---|
+| **Nhà chính cấp 2 và 3** (Queen's Court, Eternal Palace) | Tường, mái vỡ thành các tấm và dải kéo lung tung | Hiện đủ hình |
+| **Naga Siren** | Ba đuôi như Queen Azshara | Thân Zarjira như Lady Vashj: **một đuôi có vây**, bốn tay, da tím. Khác Vashj ở mào vây hồng, hai quạt vây sau vai, trượng san hô ngọc trai; không tóc rắn, không vương miện, không cung |
+| **Mur'gul Slave, Mur'gul Reaver** | Không có mặt, màng vây to che cả người | Dựng lại: đầu to có mặt nạ sừng và mắt cá, tay chân có màng, lưng gai; Slave đeo gông, Reaver mặc giáp vỏ ốc và sọ. Xương và động tác vẫn của game |
+| **High Warlord Naj'entus** | Không có mặt; thiếu vỏ gai trên vai, càng tay phải, đai, áo choàng | Đủ như model gốc |
+| **Coral Gardener** | Không có mặt; thiếu gai đầu và đai | Đủ |
+| **Mind Flayer** | Thiếu ba dải xúc tu quanh mắt | Đủ |
+| **Snap Dragon** | Bốn vây bay lơ lửng cạnh chân, sừng gần như rời khỏi mũi | Vây mọc ra từ chân, sừng liền vào mũi |
+| **Dragon Turtle** | Mép mai đè lên cổ, ô mai bệt | Mép mai uốn lên trên cổ, mỗi ô có vân năm |
+| **Waverider** | Ô chân dung bị vây của thú cưỡi che mất mặt; chết không có tiếng | Thấy rõ mặt; có tiếng chết |
+| **Couatl** | Chết không có tiếng | Có tiếng chết của rắn bay |
+| **Mắt** của Tentacle Spy, Old One, Touch of N'Zoth, Confusion và cầu phép của Mind Flayer | Mí mắt dán nhầm trang hình mái ngói | Mí da tím như các xúc tu quanh nó |
+| **Lady Vashj** | Chết dưới nước thì dao và cung treo lơ lửng | Nằm xuống đáy cùng cô ấy |
+
+**Vì sao nhà vỡ:** game 1.31 không vẽ nổi một lưới có quá nhiều góc tam giác, khi đó nó dùng nhầm danh sách của lưới đứng trước (tìm ra bằng cách vẽ lại nhà ở đúng góc máy của ảnh chụp). Nhà chính cấp 2 và 3 có lưới hơn 52.000 góc. Giờ bước đóng gói tự cắt mọi lưới dài hơn 30.000 góc thành nhiều lưới, hình và hoạt ảnh giữ nguyên. Việc này cũng cắt lưới của 23 model thuộc các tộc khác, trong đó 13 model dài tới mức có thể cũng đã vẽ hỏng (Crystal Bombard, Sanctum of Artifice, Dath'Remar, Spire of Eternity, Warden, Palace of Zin-Azshari, Nethershrine, Dark Shrine, Shatter Spire, Great Rift, Bastion of Lament, Altar of the Abyss, Xal'atath Voidflame).
+
+**Vì sao thiếu bộ phận:** file Reforged đánh dấu một số lưới là "hiện ở mọi khoảng cách", và bộ chuyển đổi bỏ qua chúng. Giờ còn sót phần nào thì nó dừng lại báo lỗi.
+
+**Chỉ số, phép, giá không đổi.** Riêng Siren: quả cầu bay ra từ bàn tay của model mới, và rời tay ở giây 0,53 cho khớp động tác.
+
+**Dung lượng:** model mới nặng thêm gần nửa triệu byte, nên 15 ảnh chỉ nhà cửa và Progenitor mặc đã bỏ mức mịn nhất, mức mà lúc phóng gần nhất trên màn hình 2560×1440 cũng không hiện ra; các mức còn lại của ảnh nhà cửa giữ nguyên từng điểm. Mười ba map nặng từ 103,81 đến 104,47 triệu byte, mỗi map nhẹ hơn bản trước 0,03 triệu; Great River còn cách mức GitHub nhận 0,39 triệu byte.
+
+Đã kiểm tra ngoài game: vẽ thử từng model lấy ra từ map đã build, đủ mọi động tác trên cạn và khi bơi; mọi model trong 13 map đạt kiểm tra định dạng; mã script không đổi một dòng, trong bảng đơn vị chỉ Siren khác; dựng thử trên bản sao không có game và thư mục model thì ra map giống từng byte. **Chưa xem trong game.**
+
+Map thử: `AIWarDebug\(12)GreatRiver_NG4.w3x`. Ảnh trước và sau: `AIWarDebug\NG4_model_Naga.png`; Siren, Vashj và nữ hoàng cạnh nhau: `AIWarDebug\NG4_Siren_Vashj_Azshara.png`.
+
+Trên máy không có model Mur'gul nhiều chi tiết nào, nên hai con này ghép từ bộ phận của Naga lord.
+
+Nguồn: Zarjira Re-Reforged của InsaneMonster và Ardenaso (https://www.hiveworkshop.com/threads/zarjira-re-reforged.330076/), mào vây từ Queen Azshara của Varendis, bộ phận Mur'gul, Naj'entus và Coral Gardener từ Naga lord của Mr Ogre man.
+
+Code: `rf_siren.py`, `rf_murgul.py`, `rf_naga.py`, `rf_vashj.py`, `rf_shot.py`, `rf_kit.py`, `rf_elf.py`, `ng_fx.py`, `ng_ward.py`, `ng_assets.py`, `ng_data.py`, `ng_debug.py`, `tight.py`, `MapGen\mdxlong.py`, `MapGen\mdxstrict.py`.
+
 ### Naga: Lady Vashj có model mới, một đuôi, tóc rắn như Zarjira
 
 Người chơi thấy tóc rắn cũ quá xấu, và ba đuôi làm Lady Vashj giống Queen Azshara. Model mới vẫn theo kiểu cũ (da xanh, bụng trắng băng, giáp vàng khảm màu đội, vây cam, cung) nhưng dựng trên thân của **Zarjira Re-Reforged**.

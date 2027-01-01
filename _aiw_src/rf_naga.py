@@ -4,10 +4,13 @@ which only a Reforged installation has; their bodies are met again in these comm
 
   VictorZ             Hero Naga Royal Guard (four colours): the HD Myrmidon - here Myrmidon, Slavemaster, Royal Guard
   Mr Ogre man         Naga lord: High Warlord Naj'entus, Coral Gardener
-  Varendis            Queen Azshara, empress of Nazjatar: the HD Siren - here Siren, the plates of Lady Vashj, the statue of the altar
+  Varendis            Queen Azshara, empress of Nazjatar: the HD Siren - here the statue of the altar, the crest of the Siren, the plates
+                      on the hips of Siren and Lady Vashj
   InsaneMonster,
-  Ardenaso            Zarjira Re-Reforged: the HD Lady Vashj - here Lady Vashj (rf_vashj)
+  Ardenaso            Zarjira Re-Reforged: the HD Lady Vashj - here Lady Vashj (rf_vashj) and the Siren (rf_siren); ONE tail: three are
+                      the privilege of the queen (user 2027-01-01)
   the map             Queen Azshara, the Waverider and her steed (the Couatl), Sharkray, Mind Flayer
+  the game            skeletons and moves of the Mur'gul Slave and Reaver, whose bodies are parts of the Naga lord (rf_murgul)
 
 What a model borrows from the game (pictures 1.31 does not have) is painted here from its form; weapons, fins, shells and
 snakes that no model has are made in rf_gear.
@@ -142,12 +145,166 @@ def royalguard():
 
 
 # --------------------------------------------------------------------------- the Naga lord: Naj'entus, Coral Gardener
+# what the author of the Naga lord hung on him comes from other creatures of the game, whose pictures 1.31 does not have (a mask of
+# horn that is his face, shells, the claws of a lobster, corals, kelp, a belt): each is painted here from its form
+HORN = [(0, (30, 16, 12)), (52, (92, 62, 42)), (112, (176, 142, 102)), (172, (228, 206, 164)), (255, (255, 250, 232))]
+CONCH = [(0, (44, 12, 26)), (56, (128, 50, 58)), (112, (214, 124, 98)), (168, (248, 204, 160)), (255, (255, 250, 234))]
+NAVY = [(0, (4, 8, 24)), (56, (18, 36, 82)), (112, (44, 88, 142)), (168, (112, 176, 200)), (255, (238, 252, 250))]
+JADEHORN = [(0, (14, 26, 26)), (52, (52, 86, 78)), (112, (132, 172, 148)), (172, (210, 230, 200)), (255, (252, 255, 240))]
+KELP = [(0, (6, 16, 8)), (70, (26, 62, 28)), (128, (62, 116, 46)), (190, (138, 176, 78)), (255, (222, 232, 150))]
+AMBER = [(0, (70, 18, 4)), (80, (226, 108, 14)), (150, (255, 196, 48)), (255, (255, 252, 196))]
+
+
+def _pieces(g, near=.02):
+    """the connected pieces of a mesh, each a mesh of its own, the largest first"""
+    out = []
+    for q in KB.pieces(g, near):
+        o = g.copy()
+        o.T = [g.T[t] for t in q]
+        o = KB.tidy(o)
+        o.geoa = getattr(g, 'geoa', None)
+        out.append(o)
+    return out
+
+
+def _mid(g):
+    return tuple(sum(p[k] for p in g.P) / len(g.P) for k in range(3))
+
+
+def _painted(b, tag, looks, size=(512, 512)):
+    """parts in one picture of their own. looks: [(mesh, ramp, share of the picture, {form, grain, level, pattern...})]; all become one mesh"""
+    A = TA.Atlas(*size)
+    for k, (g, stops, scale, how) in enumerate(looks):
+        u0, v0 = min(u for u, _ in g.UV) // 1, min(v for _, v in g.UV) // 1
+        g.UV = [(u - u0, v - v0) for u, v in g.UV]
+        for n in ('pattern', 'team'):
+            if n in how:
+                setattr(g, n, how[n])
+        A.add(g, K.bake([g], stops, how.get('fine', 512), k + 3, form=how.get('form', 1.25), grain=how.get('grain', .10), level=how.get('level', .52), tile=how.get('tile'))[0], scale)
+    sheet, used = A.build()
+    b.material(tag, TA.bleed(sheet, used))
+    g = KB.join(*[q[0] for q in looks])
+    g.geoa = getattr(looks[0][0], 'geoa', None)
+    b.add(g, tag, K.TWO_SIDED, geoa=g.geoa)
+
+
+def _eyeball(stops, size=(64, 32), slit=.16):
+    """the picture of an eye that glows: a slit in an iris, dark at its rim"""
+    from PIL import Image
+    im = Image.new('L', size)
+    px = im.load()
+    for y in range(size[1]):
+        for x in range(size[0]):
+            u, v = (x + .5) / size[0] * 2 - 1, (y + .5) / size[1] * 2 - 1
+            r = math.hypot(u * 1.25, v * .9)
+            l = .98 - .55 * F_step(.25, 1.0, r) + .07 * math.sin(math.atan2(v, u) * 13)
+            l *= 1 - .95 * F_step(slit, slit * .4, abs(u) / max(.05, 1 - v * v * .8))
+            px[x, y] = int(255 * max(0.0, min(1.0, l * F_step(1.16, .90, math.hypot(u, v)))))
+    return TA.ramp(im, stops).convert('RGBA')
+
+
+def _eyes(b, g, spots, stops, tag='eyes', lift=.22, swell=.7, slit=.16):
+    """eyes on the skin of the mesh g. spots: [(place, the way it looks, half its width, half its height, how steep)]; each lies on the
+    skin there, goes with what carries the skin, and glows in the dark"""
+    near, out = K.carried(g), []
+    for at, way, a, h, tilt in spots:
+        d = KB.unit(way)
+        r = KB.unit(KB.cross((0, 0, 1), d))
+        u = KB.cross(d, r)
+        c, s = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+        r, u = tuple(c * x + s * y for x, y in zip(r, u)), tuple(c * y - s * x for x, y in zip(r, u))
+        rows, uvs = [], []
+        for j in range(-3, 4):
+            row = []
+            for i in range(-5, 6):
+                x, y = i / 5.0, j / 3.0 * (1 - (i / 5.0) ** 2) ** .62
+                o = add(add(at, r, a * x), u, h * y)
+                deep = _first(g, add(o, d, 14.0), tuple(-q for q in d), 28.0)
+                row.append(add(o, d, (14.0 - deep if deep is not None else 0.0) + lift + swell * max(0.0, 1 - x * x - (j / 3.0) ** 2) ** .5))
+            rows.append(row)
+            uvs.append([(.5 + i / 10.2, .5 - j / 6.2) for i in range(-5, 6)])
+        out.append(G.outward(G.F.loft(rows, uvs, near, False, 60)))
+    b.material(tag, _eyeball(stops, slit=slit))
+    e = KB.join(*out)
+    b.add(e, tag, K.TWO_SIDED | 1, geoa=getattr(g, 'geoa', None))
+
+
+def _first(g, o, d, far):
+    """how far from o along d a mesh begins, or None"""
+    best = None
+    for t in g.T:
+        p, q, r = [sub(g.P[i], o) for i in t]
+        e1, e2 = sub(q, p), sub(r, p)
+        h = KB.cross(d, e2)
+        det = KB.dot(e1, h)
+        if abs(det) < 1e-9:
+            continue
+        m = tuple(-x for x in p)
+        u = KB.dot(m, h) / det
+        if u < 0 or u > 1:
+            continue
+        k = KB.cross(m, e1)
+        v = KB.dot(d, k) / det
+        if v < 0 or u + v > 1:
+            continue
+        x = KB.dot(e2, k) / det
+        if 0 < x < far and (best is None or x < best):
+            best = x
+    return best
+
+
+def _horned(u, v, p):
+    """the look of the Naga lord's mask: cracks that run up from the nose, pits, sockets under the brow"""
+    import vd_clay
+    y, z = abs(p[1]), p[2]
+    a = math.atan2(y + 1.5, z - 158.0)
+    crack = vd_clay.noise(a * 15.0, p[0] * .10, z * .07)
+    pit = vd_clay.noise(p[0] * 1.3, p[1] * 1.3, z * 1.3)
+    return -.30 * F_step(.60, .80, crack) - .16 * F_step(.62, .85, pit) - .62 * math.exp(-((y - 6.9) / 3.7) ** 2 - ((z - 176.0 - (y - 6.9) * .22) / 2.1) ** 2)
+
+
+def _grown(u, v, p):
+    """growth lines and cracks of horn"""
+    import vd_clay
+    return -.26 * F_step(.60, .82, vd_clay.noise(p[0] * .22, p[1] * .55, p[2] * .09 + 7.0)) - .10 * F_step(.55, .85, vd_clay.noise(p[0] * 1.1, p[1] * 1.1, p[2] * 1.1))
+
+
 def najentus():
+    """with all his author gave him: the mask of horn, the spiked shell on his shoulder, the claw that is his right hand"""
     hd = K.HD(LORD + r'\Naga lord (Najentus)\naga lord.mdx', LORD)
     b = K.Body(hd, IMP, 'Najentus', share=.85)
     for p in hd.parts:
         if p.hd:
             b.wear(p, 'body', size=(512, 512), colour=1.12, cut=True)
+    fin, face, sleeve, shell, crest, knobs, belt, strap, thorns, weed, coral, weed2, thumb, claws, cape = [p for p in hd.always(*range(4, 19))]
+    for p in (fin, thorns):
+        b.wear(p, 'body', tris=len(p.geo.T))
+    looks = [(face.geo, HORN, 1.0, dict(form=1.9, pattern=_horned, level=.50, grain=.12, tile=1.1))]
+    for g in _pieces(crest.geo):
+        looks.append((g, HORN, .8 if len(g.T) > 99 else .4, dict(form=1.9, fine=256, level=.42, grain=.2, pattern=_grown)))
+    c = (-14.0, 44.0, 172.0)
+    for i, g in enumerate(_pieces(shell.geo)):
+        if i:
+            looks.append((g, HORN, .4, dict(form=1.2, fine=256)))
+        else:
+            looks.append((g, CONCH, .8, dict(form=1.3, pattern=lambda u, v, p: .15 * math.sin(math.dist(p, c) * 1.15))))
+    looks.append((sleeve.geo, CONCH, .9, dict(form=1.6, pattern=lambda u, v, p: .22 * F_step(168, 214, p[2]) - .16 * F_step(150, 118, p[2]) + .10 * math.sin(p[2] * .95 + .25 * p[1]) + _grown(u, v, p) * .7)))
+    for g in _pieces(knobs.geo):
+        looks.append((g, PEARL, .3, dict(fine=128)))
+    for i, g in enumerate(_pieces(belt.geo)):
+        looks.append((g, NAVY if i else K.GOLD, .9 if not i else .5, dict(form=1.35, fine=256)))
+    looks.append((strap.geo, K.LEATHER, .7, dict(form=1.2)))
+    for g in _pieces(weed.geo) + _pieces(weed2.geo):
+        looks.append((g, KELP, .3, dict(form=.9, grain=.2, fine=128)))
+    for g in _pieces(coral.geo):
+        star = _mid(g)[1] < 0
+        looks.append((g, AMBER if star and len(g.T) == 53 else KELP if star else CORAL, .5, dict(form=1.1, grain=.2, fine=256)))
+    for g in _pieces(thumb.geo) + _pieces(claws.geo):
+        looks.append((g, NAVY, .7, dict(form=2.0, level=.24, pattern=lambda u, v, p: .46 * F_step(74, 60, p[2]))))
+    _painted(b, 'gear', looks)
+    b.material('cape', *K.cloth([cape.geo], 64, form=1.4))
+    b.add(cape.geo, 'cape', K.TWO_SIDED, geoa=cape.i)
+    _eyes(b, face.geo, [((36.0, 6.9 * s, 176.2), (.86, .46 * s, .10), 2.7, 1.25, 17 * s) for s in (1, -1)], AMBER)
     b.halo(90)
     return b
 
@@ -181,6 +338,14 @@ def gardener():
     for p in hd.parts:
         if p.hd:
             b.wear(p, 'body', cap=512, change=_coralled, cut=True)
+    face, crest, belt, strap = [p.geo for p in hd.always(5, 8, 10, 11)]
+    hd.leave(4, 6, 7, 9, 12, 13, 14, 15, 16, 17, 18)                # the shells, the claw and the cape of the High Warlord
+    looks = [(face, JADEHORN, 1.0, dict(form=1.9, pattern=_horned, level=.50, grain=.12, tile=1.1))]
+    looks += [(g, JADEHORN, .6 if len(g.T) > 99 else .3, dict(form=1.9, fine=256, level=.42, grain=.2, pattern=_grown)) for g in _pieces(crest)]
+    looks += [(g, CORAL if i else PEARL, .5 if i else .8, dict(form=1.5, fine=256, level=.44)) for i, g in enumerate(_pieces(belt))]
+    looks.append((strap, KELP, .6, dict(form=1.3, grain=.2)))
+    _painted(b, 'gear', looks, (256, 512))
+    _eyes(b, face, [((36.0, 6.9 * s, 176.2), (.86, .46 * s, .10), 2.7, 1.25, 17 * s) for s in (1, -1)], AMBER)
     # living coral on his back and shoulders
     s, rnd = G.Shop({}, {'coral': (CORAL, 1.1, .22, None), 'shell': (PEARL, 1.0, .08, G.rings(9, .10))}), random.Random(7)
     at = lambda n: hd.m.byname[n]
@@ -214,6 +379,9 @@ def sharkray():
 EYE = [(0, (30, 6, 8)), (90, (190, 70, 18)), (150, (255, 176, 48)), (200, (255, 236, 130)), (255, (255, 255, 236))]
 
 
+FEELER = [(0, (14, 6, 24)), (60, (54, 24, 66)), (118, (112, 52, 104)), (176, (196, 112, 128)), (255, (255, 214, 196))]
+
+
 def mindflayer():
     hd = K.HD('mindbender.mdx')
     b = K.Body(hd, IMP, 'MindFlayer')
@@ -232,6 +400,8 @@ def mindflayer():
     b.add(ball, 'eye', geoa=1)
     lids.stops = [(0, (12, 6, 26)), (80, (48, 26, 82)), (140, (92, 52, 128)), (255, (196, 150, 214))]
     b.wear(1, 'lids', K.bake([lids], lids.stops, 128, 4, form=1.2, grain=.18), geo=lids, filter_=0, flags=K.TWO_SIDED)
+    looks = [(p.geo, FEELER, 1.0, dict(form=1.3, grain=.2, fine=128)) for p in hd.always(2, 3, 4)]
+    _painted(b, 'feelers', looks, (128, 128))
     return b
 
 
@@ -277,21 +447,7 @@ def waverider():
     return b
 
 
-# --------------------------------------------------------------------------- the women: Siren, Lady Vashj, the statue
-def _hue(im, turn, sat=1.0, val=1.0, hue=(0, 360), smin=0):
-    """the colours of a picture turned by `turn` degrees (those of the given hues)"""
-    from PIL import Image
-    h, s, v = im.convert('RGB').convert('HSV').split()
-    t = int(turn / 360.0 * 256)
-    new = Image.merge('HSV', (h.point([(i + t) % 256 for i in range(256)]), s.point([min(255, int(i * sat)) for i in range(256)]),
-                              v.point([min(255, int(i * val)) for i in range(256)]))).convert('RGB')
-    lo, hi = [int(x / 360.0 * 255) for x in hue]
-    m = h.point([255 if (lo <= i <= hi if lo <= hi else i >= lo or i <= hi) else 0 for i in range(256)])
-    if smin:
-        m = K._pil()[1].multiply(m, s.point([255 if i > smin else 0 for i in range(256)]))
-    out = Image.composite(new, im.convert('RGB'), m).convert('RGBA')
-    out.putalpha(im.getchannel('A'))
-    return out
+# --------------------------------------------------------------------------- the women: Queen Azshara, her statue (Siren and Lady Vashj: rf_siren, rf_vashj)
 
 
 def _panels(im):
@@ -304,21 +460,6 @@ def _panels(im):
     q = (int(.415 * W), int(.625 * H), int(.81 * W), int(.885 * H))
     out.paste(m.crop(q), q[:2])
     return out.filter(ImageFilter.GaussianBlur(.7)).point([int(i * .94) for i in range(256)])
-
-
-def _woman(name, body, face, hair, wear=(0, 1, 5, 7, 8, 9, 10), plates=K.GOLD, size=(256, 512), share=1):
-    """Varendis' empress in other colours. body, face, hair: functions of their pictures"""
-    hd = K.HD(QUEEN)
-    b = K.Body(hd, IMP, name, share=share)
-    for i, tag, change, c in ((0, 'body', body, 512), (7, 'body', body, 512), (8, 'body', body, 512), (5, 'face', face, 512), (1, 'hair', hair, 256), (6, 'hair', hair, 256),
-                              (9, 'staff', None, 256), (10, 'eyes', None, 128)):
-        if i in wear:
-            b.wear(i, tag, geo=_crest(b, hd.part(i), change) if tag == 'body' else None, cap=c, size={'body': size, 'face': (256, 256)}.get(tag), change=change,
-                   colour=1.12, gain=1.12, his=_panels if tag == 'body' else None)
-    for i in (2, 3, 4):
-        if i in wear:
-            b.wear(i, 'plate%d' % i, K.bake([hd.part(i).geo], plates, 128, i, form=1.3), filter_=0, flags=K.TWO_SIDED)
-    return b
 
 
 def _crest_skin(hd, part):
@@ -381,22 +522,9 @@ def _crest(b, part, change=None):
     return rest
 
 
-def _ramped(ramp, hue, sat=(60, 255), soft=22, **kw):
-    return lambda im: K.dye(im, ramp, hue=hue, sat=sat, soft=soft, **kw)
-
-
-VIOLET = [(0, (10, 8, 34)), (60, (38, 34, 98)), (110, (78, 72, 158)), (165, (142, 138, 210)), (255, (232, 228, 250))]
-LILAC = [(0, (28, 18, 52)), (70, (88, 74, 132)), (128, (154, 140, 194)), (185, (210, 200, 232)), (255, (250, 246, 255))]
-ORCHID = [(0, (40, 4, 40)), (70, (138, 20, 112)), (128, (222, 66, 156)), (185, (255, 142, 178)), (255, (255, 226, 214))]
-
-
 def siren():
-    """the empress' kin in violet, without crown of hair and staff"""
-    def body(im):
-        im = K.dye(im, ORCHID, hue=(2, 48), sat=(140, 255), soft=14)             # the fins of the head; gold and hide are paler
-        return K.dye(im, VIOLET, hue=(150, 215), sat=(20, 255), soft=20)
-    b = _woman('Siren', body, _ramped(LILAC, (150, 230), (10, 255)), None, (0, 2, 3, 4, 5, 7, 8), PEARL, share=.52)
-    return b
+    import rf_siren
+    return rf_siren.siren(IMP)
 
 
 def vashj():
@@ -487,14 +615,6 @@ HORNS = [(0.0, .235, .895, 1.0), (.20, .315, .85, .99)]         # the horns
 FIN = (WING, 1.4, .10, G.rays(9), G.skin_of(.20, .66, .55))
 
 
-def _hues(*turns):
-    def change(im):
-        for t in turns:
-            im = _hue(im, *t[:3], **(t[3] if len(t) > 3 else {}))
-        return im
-    return change
-
-
 def _ridge(g, x0, x1, n, wide=7.0):
     """points along the top of a back from x0 to x1"""
     out = []
@@ -539,7 +659,8 @@ def _lit(g):
 
 
 def _horn(g, box, k):
-    """the horn whose picture lies in `box`, k times as long: its points come nearer to its root (the points it shares with the skull)"""
+    """the horn whose picture lies in `box`, k times as long: its points come nearer to its root (the points it shares with the
+    skull), the more the further off they are: the root itself keeps its width, for the skull is open below it"""
     u0, u1, v0, v1 = box
     part = {i for i, (u, v) in enumerate(g.UV) if u0 <= u <= u1 and v0 <= v <= v1}
     near = {}
@@ -548,8 +669,21 @@ def _horn(g, box, k):
     rest = {tuple(round(x, 1) for x in g.P[i]) for t in g.T for i in t if i not in part}
     root = [p for p in near if p in rest] or sorted(near, key=lambda p: p[2])[:max(3, len(near) // 5)]
     c = tuple(sum(p[a] for p in root) / len(root) for a in range(3))
-    g.P = [tuple(c[a] + (p[a] - c[a]) * k for a in range(3)) if i in part else p for i, p in enumerate(g.P)]
+    far = lambda p: math.sqrt(sum((p[a] - c[a]) ** 2 for a in range(3)))
+    lo, hi = max(far(p) for p in root), max(far(g.P[i]) for i in part)
+    size = lambda p: 1 - (1 - k) * min(1.0, max(0.0, (far(p) - lo) / (hi - lo))) ** .8
+    g.P = [tuple(c[a] + (p[a] - c[a]) * size(p) for a in range(3)) if i in part else p for i, p in enumerate(g.P)]
     return g
+
+
+def _leg_fin(s, g, x, y, z0, z1, high):
+    """a fin that grows out of the back edge of a leg (its middle at x, y) between the heights z0 and z1"""
+    q = 1 if y > 0 else -1
+    way = KB.unit((-.72, .69 * q, 0.0))
+    root = [_skin_at(g, (x, y, z1 + (z0 - z1) * i / 12.0), way, 0.0, 74.0) for i in range(13)]
+    for _ in range(3):
+        root = [root[0]] + [mix(b, mix(a, c, .5), .5) for a, b, c in zip(root, root[1:], root[2:])] + [root[-1]]
+    return _back_fin(s, root, lambda f: high * (.30 + .70 * math.sin(math.pi * (.12 + .80 * f)) ** .9), .50, 5, .70, up=KB.unit((-.66, .66 * q, .18)), sink=9.0)
 
 
 def _fan(s, at, dirs, long_, W=None, low=.72, spread=1, kind='fin'):
@@ -562,24 +696,6 @@ def _fan(s, at, dirs, long_, W=None, low=.72, spread=1, kind='fin'):
     l = long_ if callable(long_) else lambda f: long_
     rows = [[add(at, d, l(i / float(n)) * q * (1.0 if i % 2 == 0 else 1 - (1 - low) * q)) for i, d in enumerate(line)] for q in (.05, .35, .7, 1.0)]
     return s.sheet(rows, kind, W, crease=80)
-
-
-def _dragon_head(b, hd, at, on, jaw, scale, pitch, cap=256):
-    """the head of the Waverider's steed on another neck"""
-    src = K.HD('waverider1.mdx')
-    g = src.part(4).geo
-    m = src.m.byname
-    M = KB.shift(m['mount_hd_anim_bind_jnt']['pivot'], at, scale, KB.axis_rot((0, 1, 0), pitch))
-    g = KB.place(src.m, g, {None: M}, {None: {on: 1.0}, 'mount_jaw_bind_jnt': {jaw: 1.0}, 'mount_tongue_01_bind_jnt': {jaw: 1.0}})
-    c = KB.apply(M, (66.0, 0.0, 180.0))
-    n = KB.unit(KB.turn(M, (-.62, 0.0, .78)))
-    frill = lambda q, t: KB.dot(sub(q, c), n) > 5.5 * scale
-    skull, crest = KB.pick(g, lambda q, t: not frill(q, t)), KB.pick(g, frill)
-    crest.stops, crest.form, crest.team = WING, 1.6, G.skin_of(.22, .66, .55)
-    b.material('dragon', *K.bake([skull, crest], SEA, cap, 3, form=1.35, grain=.16, far=.06), flags=K.TWO_SIDED)
-    b.add(skull, 'dragon', K.TWO_SIDED)
-    b.add(crest, 'dragon', K.TWO_SIDED)
-    return KB.join(skull, crest)
 
 
 DEEP = [(0, (8, 10, 34)), (70, (26, 40, 104)), (130, (54, 88, 168)), (190, (112, 158, 214)), (255, (214, 236, 250))]
@@ -605,12 +721,12 @@ def snapdragon():
     b = K.Body(hd, IMP, 'SnapDragon')
     B = hd.m.byname
     bare = K.cut(hd.part(0).geo, BACK + TAIL + HORNS[1:])
-    g = _horn(K.filled(bare, 60, 5.0, (.13, .42, .055)), HORNS[0], .55)
+    g = _horn(K.filled(bare, 60, 5.0, (.13, .42, .055)), HORNS[0], .66)
     top = lambda p, n: F_step(.10, .75, n[2]) * F_step(70, 130, p[2]) if p[0] < 60 else F_step(.2, .8, n[2]) * F_step(70, 100, p[2])
     low = lambda p, n: F_step(.25, -.55, n[2]) * F_step(34, 60, p[2]) if p[0] < 70 else F_step(.1, -.5, n[2])
     b.wear(0, 'hide', geo=g, cap=512, sharp=.9, change=K.coat([bare], [(TEAL, None), (DEEP, top), (SAND, low)], (3, 12), CLAWS + [((.30, .366, .912, 1.0), EYE)]))
     near = K.carried(g)
-    kinds = {'fin': FIN, 'long': (MEMBRANE, 1.3, .08, G.rays(14), _his()), 'frill': (MEMBRANE, 1.3, .08, G.rays(6), _his(.10))}
+    kinds = {'fin': FIN, 'long': (MEMBRANE, 1.3, .08, G.rays(14), _his()), 'frill': (MEMBRANE, 1.3, .08, G.rays(6), _his(.10)), 'leg': (MEMBRANE, 1.3, .08, G.rays(5), _his(.14))}
     s = G.Shop(near, kinds)
     back = min(p[0] for p in g.P)
     root = _ridge(g, back + 12, 20, 70)
@@ -624,8 +740,10 @@ def snapdragon():
         # the frill of the neck: three fans, one behind the other
         for x, z, l, tilt in ((60, 100, 74, .0), (44, 82, 66, .16)):
             _fan(s, (x, 34 * y, z), [(-.50, .30 * y, 1.0), (-.62, .70 * y, .72), (-.66, .98 * y, .28), (-.62, 1.0 * y, -.18), (-.48, .82 * y, -.62)], lambda f: l * (1.12 - .5 * abs(f - .35)))
-        for q, l in (((-36, 112 * y, 92), 66), ((-196, 92 * y, 96), 60)):      # fins of the elbows
-            _fan(s, q, [(-.2, .75 * y, .9), (-.65, .8 * y, .5), (-.95, .7 * y, .05), (-.8, .6 * y, -.45)], l)
+    s.kinds['fin'] = kinds['leg']
+    for y in (1, -1):
+        _leg_fin(s, g, -4, 68 * y, 52, 150, 58)
+        _leg_fin(s, g, -200, 60 * y, 48, 138, 52)
     f, pic = s.done((512, 256), 4)
     b.material('fins', *pic, flags=K.TWO_SIDED)
     b.add(f, 'fins', K.TWO_SIDED)
@@ -642,8 +760,9 @@ def _dome(a, h, out=0.0):
     c, r = DOME
     t = h * math.pi / 2
     k = math.sin(t) ** .86
-    p = (c[0] + (r[0] + out) * k * math.cos(a), c[1] + (r[1] + out) * k * math.sin(a), c[2] + (r[2] + out) * math.cos(t) ** .82)
-    return p
+    a = (a + math.pi) % (2 * math.pi) - math.pi
+    arch = 46.0 * math.exp(-(a / .46) ** 2) * F_step(.50, 1.0, h)            # the rim rises over the neck
+    return (c[0] + (r[0] + out) * k * math.cos(a) - .30 * arch, c[1] + (r[1] + out) * k * math.sin(a), c[2] + (r[2] + out) * math.cos(t) ** .82 + arch)
 
 
 def _plates():
@@ -689,13 +808,19 @@ def turtle():
         shell_.T, shell_.N = [t[::-1] for t in shell_.T], [tuple(-x for x in n_) for n_ in shell_.N]
     def grow(u, v, p):
         d, e, i = cell(p)
-        return -.34 * math.exp(-(e / 5.0) ** 2) + .07 * math.sin(d / 3.4) * F_step(4, 12, d) * F_step(2, 9, e) + .15 * max(0.0, 1 - d / 26.0) + .10 * F_step(12, 4, e) * F_step(3, 6, e)
+        import vd_clay
+        o = c[i][0]
+        ray = vd_clay.noise(math.atan2(p[1] - o[1], p[0] - o[0]) * 7.0 + i * 3.1, p[2] * .05, i * 1.7) - .5
+        x = e / 4.6 + 1.3 * ray                                             # a new ring at the edge of the plate every year
+        ring = abs(math.sin(math.pi * x)) ** .6
+        return (-.36 * math.exp(-(e / 4.6) ** 2) + .15 * (ring - .62) * F_step(3, 8, e) * F_step(46, 22, e) + .26 * ray * F_step(4, 12, e)
+                + .16 * F_step(34, 60, e) - .10 * F_step(20, 4, e))
     shell_.pattern = grow
     def his(u, v, p, l):
         d, e, i = cell(p)
-        return .56 * F_step(9, 16, e) * F_step(14, 22, d)
+        return .62 * F_step(11, 22, e) * F_step(52, 34, e)
     shell_.team = his
-    b.material('shell', *K.bake([shell_], SHELL, 512, 6, form=.8, grain=.12, level=.50))
+    b.material('shell', *K.bake([shell_], SHELL, 512, 6, form=.9, grain=.16, level=.50))
     b.add(shell_, 'shell')
     s = G.Shop(W)
     for q, k in c:                                                  # a spike on every plate, leaning back
@@ -713,165 +838,16 @@ def turtle():
 
 # --------------------------------------------------------------------------- the Mur'guls: the Naga lord's kin, small and on two legs
 CREEPS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref_124', 'Units', 'Creeps')
-# places of the stock skeleton: hip, shoulders, neck; arm: shoulder, elbow, wrist, finger tip; leg: hip, knee, ankle
-MUR = {'slave': dict(file='MurgulSlave', trunk=((-23, 0, 41), (-5, 0, 50), (13, 0, 59)), head=(25, 0, 63), arm=((9, 13, 60), (12, 18.5, 38), (27, 17.5, 36.5), (44, 18, 27)),
-                     leg=((-20, 7, 36), (6.5, 9, 29), (-8, 8, 7)), size=.98),
-       'reaver': dict(file='MurgulReaver', trunk=((-22, 0, 37), (-5, 0, 45), (12, 0, 54)), head=(22, 0, 55), arm=((8, 13, 55), (10, 18, 34), (25, 17, 33), (42, 17.5, 24)),
-                      leg=((-19, 7, 33), (5, 9, 27), (-8, 8, 7)), size=1.02)}
-LORD_TAIL = [(2.4, 0, 105.3), (5.0, 0, 88.1), (7.6, 0, 70.8), (9.3, 0, 53.4), (6.7, 0, 36.3), (-7.0, 0, 26.3), (-24.2, 0, 23.8), (-41.7, 0, 23.5), (-59.2, 0, 23.9), (-76.7, 0, 23.5),
-             (-94.1, 0, 21.8), (-111.4, 0, 19.5), (-128.8, 0, 17.7), (-146.3, 0, 16.9), (-164.0, 0, 16.0)]
-
-
-def _mur_place(b, m, how, key):
-    """where the parts of an upright Naga (model m) go on a Mur'gul: (body: segments, bones; [(side, leg segments, bones)])"""
-    n = b.k.node
-    at = lambda x: m.byname[x]['pivot']
-    T0, T1, T2 = how['trunk']
-    skull = 'bone_head' if 'bone_head' in m.byname else 'hd_anim_bind_jnt'
-    P0, C0, N0, H0 = [at(x) for x in ('pelvis_bind_jnt', 'bone_chest', 'neck_bind_jnt', skull)]
-    k = how['size']
-    waist = n('Spine') if key == 'reaver' else n('Ass')
-    seg = {None: KB.limb(P0, C0, T0, T1, .47), 'bone_chest': KB.limb(C0, N0, T1, T2, .43), 'neck_bind_jnt': KB.limb(N0, H0, T2, how['head'], .66),
-           skull: KB.shift(H0, how['head'], k, KB.axis_rot((0, 1, 0), 4)), 'pelvis_bind_jnt': KB.limb(P0, C0, T0, T1, .47)}
-    bind = {None: {waist: 1.0}, 'bone_chest': {n('chest'): 1.0}, 'neck_bind_jnt': {n('chest'): .5, n('Head'): .5}, skull: {n('Head'): 1.0},
-            'jaw_bind_jnt': {n('Mouth01'): 1.0}, 'pelvis_bind_jnt': {n('Mesh04'): 1.0}}
-    # the tail: short, held off the ground, waving
-    line = G.F.even(G.F.curve([(T0[0] + 3, 0, T0[2] + 1), (T0[0] - 9, 0, T0[2] - 2), (T0[0] - 22, 0, T0[2] - 10), (T0[0] - 36, 0, T0[2] - 21), (T0[0] - 52, 0, T0[2] - 27), (T0[0] - 68, 0, T0[2] - 24)], 24), 14)
-    if not hasattr(b, 'wag'):
-        b.wag = b.sway('Tail', n('Mesh04'), line, 4, 5.0, 1900, (0, 0, 1))
-    for i in range(14):
-        seg['tail_%d_bind_jnt' % i] = KB.limb(LORD_TAIL[i], LORD_TAIL[i + 1], line[i], line[i + 1], .42 - .10 * i / 13.0)
-        bind['tail_%d_bind_jnt' % i] = b.wag(mix(line[i], line[i + 1], .5))
-    bones = {1: ('ShoulderL', 'Wrist2', 'Hand2', 'leg2', 'Shin2', 'Foot2'), -1: ('ShoulderR', 'Wrist1', 'Hand1', 'leg1' if key == 'slave' else 'Mesh04', 'Shin1', 'Foot1')}
-    limbs = []
-    for s, c in ((1, 'L'), (-1, 'R')):
-        side = lambda p: (p[0], p[1] * s, p[2])
-        hand = 'bone_hand_left' if s > 0 else 'bone_hand_right'
-        A1, A2, A3 = at(c + '_upr_arm_bind_jnt'), at(c + '_lwr_arm_bind_jnt'), at(hand)
-        F0 = add(at(c + '_mid_finger_03_bind_jnt'), (0, 0, 0))
-        S1, S2, S3, S4 = [side(p) for p in how['arm']]
-        seg.update({c + '_upr_arm_bind_jnt': KB.limb(A1, A2, S1, S2, .50), c + '_lwr_arm_bind_jnt': KB.limb(A2, A3, S2, S3, .52), hand: KB.limb(A3, F0, S3, S4, .74)})
-        sh, el, wr, th, kn, an = [n(x) for x in bones[s]]
-        bind.update({c + '_upr_arm_bind_jnt': {sh: 1.0}, c + '_lwr_arm_bind_jnt': {el: 1.0}, hand: {wr: 1.0}, c + '_shoulder_bind_jnt': {n('chest'): 1.0}})
-        # legs: the same limbs once more, the hands as webbed feet
-        L1, L2, L3 = [side(p) for p in how['leg']]
-        fs = KB.frame(sub(F0, A3), (0.0, -.79 * s, -.6))
-        fd = KB.frame((1.0, .18 * s, -.10), (0.0, 0.0, -1.0))
-        ls = {None: KB.limb(A1, A2, L1, L2, .60), c + '_lwr_arm_bind_jnt': KB.limb(A2, A3, L2, L3, .46), hand: KB.shift(A3, L3, .74, KB.fit_frames(fs, fd))}
-        limbs.append((c, ls, {None: {th: 1.0}, c + '_lwr_arm_bind_jnt': {kn: 1.0}, hand: {an: 1.0}}))
-    return seg, bind, limbs
-
-
-def _murgul(key, name, change, tris=5200, cap=512):
-    how = MUR[key]
-    hd = K.HD(LORD + r'\Naga lord - no hero glow\naga lordnoglow.mdx', LORD)
-    b = K.Body(hd, IMP, name, open(os.path.join(CREEPS, how['file'], how['file'] + '.mdx'), 'rb').read())
-    m = hd.m
-    seg, bind, limbs = _mur_place(b, m, how, key)
-    names = {v['id']: x for x, v in m.byname.items()}
-    arm = lambda c: {i for i, x in names.items() if x.startswith((c + '_upr_arm', c + '_lwr_arm', c + '_tmb', c + '_ind_', c + '_mid_')) or x == ('bone_hand_left' if c == 'L' else 'bone_hand_right')}
-    share = lambda g, bones, t: sum(sum(w for i, w in g.W[j].items() if i in bones) for j in t) / 3.0
-    beard = {i for i, x in names.items() if '_bearded_' in x}
-    skin_, fins = sorted(hd.parts[:2], key=lambda p: -len(p.geo.T))
-    big = KB.pick(skin_.geo, lambda c, t: share(skin_.geo, beard, t) < .35)
-    shown = 1 if key == 'reaver' else 0                             # the old mesh whose coming and going the body shares
-    import rf_lod
-    def put(p, g, s, w):
-        g = KB.place(m, g, s, w)
-        g.geoa = shown
-        b.wear(p, 'hide', geo=g, cap=cap, change=change, cut=True)
-    put(skin_, rf_lod.lighter(big, int(tris * .64)), seg, bind)
-    put(fins, fins.geo, seg, bind)
-    for c, ls, lb in limbs:
-        put(skin_, rf_lod.lighter(KB.pick(big, lambda q, t: share(big, arm(c), t) > .55), int(tris * .15)), ls, lb)
-    b.shown = shown
-    return b, how
-
-
-def _on(g, i):
-    g.geoa = i
-    return g
-
-
-MOSS = [(0, (8, 18, 10)), (60, (34, 66, 30)), (110, (78, 122, 54)), (160, (146, 176, 92)), (255, (238, 246, 196))]
-PLUM = [(0, (16, 6, 26)), (60, (64, 26, 78)), (110, (118, 54, 126)), (160, (180, 112, 176)), (255, (246, 220, 242))]
-
-
-def _skin(ramp):
-    return lambda im: K.dye(im, ramp, hue=(330, 26), sat=(90, 255), soft=26)
 
 
 def slave():
-    b, how = _murgul('slave', 'MurgulSlave', _skin(MOSS))
-    n = b.k.node
-    S1, S2, S3, S4 = how['arm']
-    L1, L2, L3 = how['leg']
-    s = G.Shop({n('chest'): 1.0})
-    # irons on neck, wrists and ankles, with what is left of their chains
-    neck = mix(how['trunk'][2], how['head'], .25)
-    s.ring(neck, sub(how['head'], how['trunk'][1]), 12.5, 2.2, 'iron', 18, 6, oval=1.05, W={n('chest'): 1.0}, high=1.5)
-    s.chain(add(neck, (4, 0, -12)), add(neck, (6, 2, -29)), 6.0, .85, 'iron', W={n('chest'): 1.0})
-    for q, arm_, leg_ in ((1, 'Wrist2', 'Shin2'), (-1, 'Wrist1', 'Shin1')):
-        y = lambda p: (p[0], p[1] * q, p[2])
-        p = mix(y(S2), y(S3), .74)
-        s.ring(p, sub(y(S3), y(S2)), 5.9, 1.6, 'iron', 12, 6, W={n(arm_): 1.0}, high=1.5)
-        s.chain(add(p, (0, 0, -6)), add(p, (-2, 2 * q, -20 if q > 0 else -15)), 5.4, .75, 'iron', W={n(arm_): 1.0})
-        p = mix(y(L2), y(L3), .74)
-        s.ring(p, sub(y(L3), y(L2)), 5.2, 1.5, 'iron', 12, 6, W={n(leg_): 1.0}, high=1.5)
-    # his pick
-    R = {n('Hand1'): 1.0}
-    grip = (39, -17.5, 27.5)
-    w, u = KB.unit((-.30, .12, .94)), KB.unit((.94, .05, .30))
-    X = lambda a_, c: add(add(grip, w, c), u, a_)
-    s.rod([X(0, -17), X(.4, 6), X(0, 34)], 1.7, 'wood', 8, 6, W=R)
-    s.rod([X(-17, 25), X(-9, 32), X(0, 34.5), X(9, 32), X(18, 24)], lambda f: 3.1 * math.sin(math.pi * min(1, max(0, f))) ** .55 + .15, 'iron', 8, 14, W=R, wide=.75)
-    s.ring(X(0, 33), w, 2.7, 1.2, 'iron', 10, 6, W=R)
-    f, pic = s.done((256, 256), 5)
-    b.material('irons', *pic)
-    b.add(f, 'irons', geoa=0)
-    # a cloth in his master's colour over the back, held by a strap
-    skin_ = K.KB.join(*[p for p in b.k.parts[:2]])
-    c = G.Shop(K.carried(skin_), {'cloth': (K.CLOTH, 1.3, .10, None)})
-    rows = []
-    for i in range(8):
-        x = -26 + 27 * i / 7.0
-        row = []
-        for j in range(11):
-            t = math.radians(-92 + 184 * j / 10.0)
-            row.append(_skin_at(skin_, (x, 0, 44 + (x + 26) * .42), (0, math.sin(t), math.cos(t)), 1.3 + .8 * math.sin(j * 1.9 + i)))
-        rows.append(row)
-    c.sheet(rows, 'cloth')
-    g, _ = c.done((128, 128))
-    b.material('cloth', *K.cloth([g], 128, form=1.4))
-    b.add(g, 'cloth', K.TWO_SIDED, geoa=0)
-    # what he carries: a net of gold on the back; the ribs of a wreck on his shoulder
-    s = G.Shop({n('chest'): 1.0})
-    import random
-    rnd = random.Random(3)
-    c0 = (-10, 0, 71)
-    s.ball(c0, 13.5, 'leather', 14, 9, axis=(.45, 0, 1), tall=.92)
-    s.ring(add(c0, (3.6, 0, 9.0)), (.45, 0, 1), 9.0, 1.6, 'leather', 16, 6)
-    for i in range(17):
-        a_, r_ = rnd.uniform(0, 6.283), 8.0 * math.sqrt(rnd.random())
-        p = (c0[0] + 4.4 + r_ * math.cos(a_), r_ * math.sin(a_), c0[2] + 12.2 - r_ * .18 - r_ * math.cos(a_) * .42)
-        s.rod([p, add(p, KB.unit((rnd.uniform(-.7, .7), rnd.uniform(-.7, .7), 1)), 1.6)], 3.0, 'gold', 8, 1)
-    f, pic = s.done((128, 128), 5)
-    b.material('gold', *pic)
-    b.add(f, 'gold', geoa=1)
-    s = G.Shop({n('ShoulderL'): 1.0})
-    a_, z = (-24, 38, 53), (46, 12, 77)
-    d = KB.unit(sub(z, a_))
-    o = KB.unit(KB.cross(d, (0, 0, 1)))
-    v = KB.cross(o, d)
-    for x, y, r_, f0, f1 in ((0, 0, 4.6, 0, 1), (5.2, -5.0, 3.9, .05, .94), (-5.0, -4.8, 4.1, .09, 1.05), (.8, 6.4, 3.4, -.05, .9)):
-        q = [add(add(mix(a_, z, f0 + (f1 - f0) * t), o, x + math.sin(4 * t + x)), v, y + math.cos(3 * t + y)) for t in (0, .33, .66, 1)]
-        s.rod(q, lambda f: r_ * (1.05 - .12 * f), 'wood', 9, 8)
-    for t in (.24, .72):
-        s.ring(mix(a_, z, t), d, 10.4, 1.2, 'leather', 16, 6, ref=o, oval=1.0)
-    f, pic = s.done((128, 128), 5)
-    b.material('wood', *pic)
-    b.add(f, 'wood', geoa=3)
-    return b
+    import rf_murgul
+    return rf_murgul.slave()
+
+
+def reaver():
+    import rf_murgul
+    return rf_murgul.reaver()
 
 
 def _skin_at(g, c, d, off, most=19.0):
@@ -898,31 +874,6 @@ def _skin_at(g, c, d, off, most=19.0):
     return add(c, d, (best or most * .7) + off)
 
 
-def reaver():
-    b, how = _murgul('reaver', 'MurgulReaver', _skin(PLUM))
-    n = b.k.node
-    rg = K.HD(GUARD % ('Purple-Green', 'PurpleGreen'))
-    seg, bind, limbs = _mur_place(b, rg.m, how, 'reaver')
-    for i, tag, tris in ((2, 'armor', 500), (4, 'armor', 500), (3, 'armor', 900)):
-        g = rf_lod_(rg.part(i).geo, tris)
-        b.wear(rg.part(i), tag, geo=_on(KB.place(rg.m, g, seg, bind), b.shown), cap=256, hd=rg)
-    # his blade is a smaller one of the guard's glaives on a short grip
-    p, q, d = _axis(rg, 5)
-    w = KB.unit((-64, 47, 6))
-    grip = (37.5, -17.5, 26.5)
-    M = KB.shift(add(q, d, -6), add(grip, w, 7), .66, KB.fit_frames(KB.frame(d, (0, 0, 1)), KB.frame(w, (0, 0, -1))))
-    B = n('Blade')
-    b.wear(rg.part(9), 'blade', geo=_on(KB.place(rg.m, rg.part(9).geo, {None: M}, {None: {B: 1.0}}), b.shown), cap=256, hd=rg)
-    s = G.Shop({B: 1.0}, {'leather': (K.LEATHER, .9, .12, G.folds(6))})
-    s.rod([add(grip, w, -13), add(grip, w, 10)], lambda f: 1.9 + .5 * math.sin(math.pi * f), 'leather', 9, 5)
-    s.ball(add(grip, w, -15), 3.0, 'gold', 10, 6)
-    s.ring(add(grip, w, 9.5), w, 2.8, 1.1, 'gold', 12, 6)
-    f, pic = s.done((128, 128), 5)
-    b.material('grip', *pic)
-    b.add(f, 'grip', geoa=b.shown)
-    return b
-
-
 def rf_lod_(g, tris):
     import rf_lod
     return rf_lod.lighter(g, tris)
@@ -934,14 +885,14 @@ BEINGS = {'myrmidon': myrmidon, 'slavemaster': slavemaster, 'royalguard': royalg
           'snapdragon': snapdragon, 'turtle': turtle, 'slave': slave, 'reaver': reaver}
 # (the eye of the portrait, where a click finds it, the sounds of its death) for rf_kit.fitted: the Reforged portraits have
 # cameras of their own files, which look at nothing here, and some of the models have no click box and make no sound
-_MAN, _LORD, _WOMAN = ('hd_anim_bind_jnt', (34, 0, 150), 80, 26, 3), ('bone_head', (34, 0, 172), 88, 26, 3), ('bone_head', (9, 1, 145), 52, 22, 0)
-LACKS = {'slave': (('Head', (31, 0, 63), 56, 30, 2), None, ()),
-         'reaver': (('Head', (28, 0, 57), 62, 30, 4), None, ()),
+_MAN, _LORD = ('hd_anim_bind_jnt', (34, 0, 150), 80, 26, 3), ('bone_head', (34, 0, 172), 88, 26, 3)
+LACKS = {'slave': (('Head', (34, 0, 47), 82, 30, 4), None, ()),
+         'reaver': (('Head', (31, 0, 43), 82, 30, 4), None, ()),
          'myrmidon': (_MAN, None, ()), 'slavemaster': (_MAN, None, ()), 'royalguard': (_MAN, None, ()),
-         'gardener': (_LORD, None, ()), 'najentus': (_LORD, None, ()), 'siren': (_WOMAN, None, ()),
+         'gardener': (_LORD, None, ()), 'najentus': (_LORD, None, ()), 'siren': (('bone_head', (5, 0, 156), 74, 16, 4), None, ()),
          'vashj': (('bone_head', (7, -1, 151), 75, -15, 3), None, ()),
-         'couatl': (('mount_hd_anim_bind_jnt', (74, 0, 174), 92, 34, 4), None, ()),
-         'waverider': (('bone_head', (6, 0, 200), 74, -34, 2), None, ()),
+         'couatl': (('mount_hd_anim_bind_jnt', (74, 0, 174), 92, 34, 4), None, (('SNDxDWDS', 'Death 1', 0),)),
+         'waverider': (('bone_head', (7, 0, 199), 66, 52, 13), None, (('SNDxDWDS', 'Death 1', 0), ('SNDxDNSR', 'Death 1', 120))),
          'sharkray': (('Head Ref', (62, 0, 104), 110, 36, 8), None, ()),
          'mindflayer': (('hd_anim_bind_jnt', (14, 2, 2), 52, 28, 4), None, ()),
          'azshara': (('hd_anim_bind_jnt', (2, -1, 150), 58, 22, 0), (-42, -42, 0, 42, 42, 178), ()),

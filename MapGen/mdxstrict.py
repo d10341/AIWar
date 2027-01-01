@@ -255,6 +255,13 @@ def problems(data):
     return m.out
 
 
+def too_long(data):
+    """only for a finished map: tight.py cuts long meshes when it packs one, so the builds before it may have them"""
+    import mdxlong
+    n = mdxlong.longest(data)
+    return ['a mesh of %d corners: the game draws one that long with the corners of another (mdxlong.py)' % n] if n > mdxlong.MOST else []
+
+
 def main(paths):
     """python -I mdxstrict.py <map.w3x> ...: every model of finished maps"""
     sys.path.insert(0, os.path.join(os.path.dirname(HERE), '_aiw_src', 'tools'))
@@ -267,7 +274,7 @@ def main(paths):
                 d = m.read(name)
                 n += 1
                 if d not in known:
-                    known[d] = problems(d)
+                    known[d] = problems(d) + too_long(d)
                 for p in known[d]:
                     bad += 1
                     print('%s: %s: %s' % (os.path.basename(path), name, p))

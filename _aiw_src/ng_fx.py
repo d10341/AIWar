@@ -1093,12 +1093,13 @@ def oldeye(k, name, c, r, on, way=(1, 0, 0), up=UP, blink=5200, lid='arm', n=22,
             y, z = math.cos(a), math.sin(a) * s
             t0 = 1 / math.hypot(y / wide[0], z / wide[1])        # the almond between the lids
             col = []
-            for t, q in ((t0, 1.01), (t0 - 1.5, 1.10), (t0 + 3, 1.18), (t0 + 13, 1.13), (t0 + 30, 1.09), (102, 1.05), (125, .96)):
+            back = tuple((t0 + 13 + f * (112 - t0), q) for f, q in ((.25, 1.10), (.5, 1.08), (.75, 1.05), (1, 1.0)))    # close enough that the eye stays under it
+            for t, q in ((t0, 1.01), (t0 - 1.5, 1.10), (t0 + 3, 1.18), (t0 + 13, 1.13)) + back:
                 g = math.radians(t)
                 col.append(X(r * q * math.cos(g), r * q * math.sin(g) * y, r * q * math.sin(g) * z))
             rows.append(col)
-            uvs.append([A.uv(lid, .9 * i / N_, v) for v in (.42, .46, .50, .60, .74, .86, .97)])
-        k.put('shells', outward(F.loft(rows, uvs, {b: 1.0}, False, 60), c))
+            uvs.append([A.uv(lid, .09 * (i / float(N_) - .5) + .31 * s, v) for v in (.60, .52, .44, .34, .26, .18, .11, .05)])      # its back, as large as on an arm
+        k.put(N.HIDES[lid], outward(F.loft(rows, uvs, {b: 1.0}, False, 60), c))
     return X
 
 

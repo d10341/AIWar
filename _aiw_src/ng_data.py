@@ -390,8 +390,8 @@ def _units(recs):
         '_text': 'A guard of Queen Azshara. Sends crushing waves, stuns, shrugs off spells, strikes from under water and can learn to call Sea Elementals. '
                  '|n|n|cffffcc00You can have only 2 of them.|r'}))
     # ---- the Shrine of Azshara: casters
-    U(SIREN, 'nnsw', 'Naga Siren', 'siren', 0, 0, 'S', 'Train Naga @Siren', dict(walk(245), **dict(launch(10, 105, 65), **{
-        'usca': 0.9, 'ussc': 1.35, 'uimz': 75.0, 'uabi': 'AGpa,AGfa,AGgy,AGtp,' + hide + inv, 'uhpm': 350, 'ugol': 130, 'ulum': 20, 'ufoo': 2, 'ubld': 28, 'umpm': 200, 'umpi': 75, 'umpr': 0.667,
+    U(SIREN, 'nnsw', 'Naga Siren', 'siren', 0, 0, 'S', 'Train Naga @Siren', dict(walk(245), **dict(launch(2, 100, 88, 21), **{
+        'usca': 0.9, 'udp1': 0.53, 'ubs1': 0.6, 'ussc': 1.35, 'uimz': 75.0, 'uabi': 'AGpa,AGfa,AGgy,AGtp,' + hide + inv, 'uhpm': 350, 'ugol': 130, 'ulum': 20, 'ufoo': 2, 'ubld': 28, 'umpm': 200, 'umpi': 75, 'umpr': 0.667,
         'ua1m': FX('sirenbolt'), 'upgr': ups(SIREN_TR),
         '_text': 'She sends parasites into enemies and calls pools of the sea; once trained she covers friends in ice (Adept) and lifts enemies on a geyser '
                  '(Master).'})))

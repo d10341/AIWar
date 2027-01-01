@@ -6,12 +6,16 @@ takes, so the art that is already stored small (MapGen\\squeeze.py) is stored a 
              to 45 dB (nobody sees a difference above 40)
              2026-12-26: a level that is finer than the screen can show gets less still (FINER; how fine a picture is on the
              map is measured on the models that wear it), and a level that even a portrait cannot show is left out (TOO_FINE)
+             2027-01-01: a building has no portrait from close by, so the pictures only buildings wear lose the level that is
+             finer than the closest zoom shows (STILL; needed() asks the portrait camera of every model)
              2026-12-27: the JPEGs themselves are made by jpegrd.exe (jpegrd.cs, built with the C# compiler every Windows
              has), which weighs every coefficient: as close to the picture as the plain JPEG of the same goal, a fifth smaller
   models     no part of a unit may move by more than MOVE units on the map (a pixel is about 1.2 units at the usual
              distance; half of it where a unit stands still), portraits stay as they are; points, normals and picture places
              are rounded (POINT, NORMAL), the boxes that catch mouse clicks no longer wobble with the breath of the unit
   trees      their places to 1/16 of a unit, sizes to 1/128 (war3map.doo)
+  long meshes  are cut into shorter ones (MapGen/mdxlong.py, 2027-01-01): the game draws one of some 50000 corners with the
+             corners of the mesh before it, which tore the Naga's second and third hall to shreds
 
 Only the map gets these: the vendored art of the races and MapGen's own maps keep their files. Results lie in
 _build\\tight by content, so only the first map of the first build pays (about a minute).
@@ -43,6 +47,9 @@ GOALS = ((1024, (36, 39, 42, 44)), (512, (37, 40, 43, 45)), (256, (38, 41, 44, 4
 # closest zoom 1.5, a portrait 3 to 4
 FINER = ((4.0, 33.0), (2.4, 35.0), (1.6, 38.0))
 TOO_FINE = 6.0
+STILL = 4.0                     # the same for pictures no portrait shows closer than the closest zoom does: half of it, 2 points a unit, is
+                                # all the closest zoom shows on a screen of 2560 x 1440 (1.5 on one of 1080 lines, as all numbers here)
+WINDOW = 210.0                  # points the portrait is high on a screen of 1080 lines
 MOVE, KEYS = 0.4, 3.0           # the keys of the animations are rounded to a KEYSth of MOVE
 POINT, NORMAL = 1 / 16.0, 1 / 24.0
 VERSION = 3
@@ -126,8 +133,9 @@ def _enough(im, goal, alpha, lowest=LOWEST):
 
 def _picture(data, fine=None):
     """a BLP1 with every level at the quality GOALS asks for, or less where the map cannot show it (fine: its points on
-    one unit of the map, None when it is not known)"""
+    one unit of the map, None when it is not known; or (points, from how many on the finest level is left out))"""
     import blpsmall as B
+    fine, most = fine if isinstance(fine, tuple) else (fine, TOO_FINE)
     now = B.pictures(data)
     if not now:
         return data
@@ -135,11 +143,12 @@ def _picture(data, fine=None):
     goals = [goals[min(k, 3)] for k in range(len(now))]
     info = list(struct.unpack_from('<6I', data, 4))
     if fine:
-        while fine >= TOO_FINE and len(now) > 3 and min(now[0].size) >= 64 and [n * 2 for n in now[1].size] == list(now[0].size):
-            now, goals, fine = now[1:], goals[:-1], fine / 2.0
+        while fine >= most and len(now) > 3 and min(now[0].size) >= 64 and [n * 2 for n in now[1].size] == list(now[0].size):
+            now, fine = now[1:], fine / 2.0
+            goals = goals[1:] if most == STILL else goals[:-1]          # a building: what stays keeps the quality it had
             info[2], info[3] = now[0].size
         goals = [min([g] + [dB for n, dB in FINER if fine / 2.0 ** k >= n]) for k, g in enumerate(goals)]
-    q = [_enough(im, goals[k], max(38.0, goals[k]), UNSEEN if k == 0 and fine and fine >= CLOSEST and max(im.size) >= 512 else LOWEST)
+    q = [_enough(im, goals[k], max(38.0, goals[k]), UNSEEN if k == 0 and most == TOO_FINE and fine and fine >= CLOSEST and max(im.size) >= 512 else LOWEST)
          for k, im in enumerate(now)]
     if encoder():
         # alpha bits, type and mipmap mark as blpsmall._pack sets them
@@ -366,6 +375,31 @@ def fineness(got, scale, workers):
     return {t: f for t, f in out.items() if f > 0}
 
 
+def needed(got, scale):
+    """{picture path in small letters: how many of its points one unit of the map takes on the screen at the most}: CLOSEST (the
+    closest zoom), or what the portraits of the models that wear it show. A model that walks and has no camera: nobody knows"""
+    _paths()
+    import mdxsmall as S
+    import squeeze
+    out = {}
+    for k, data in got.items():
+        if not k.lower().endswith('.mdx') or data[:4] != b'MDLX' or struct.unpack_from('<I', data, 12)[0] != 800:
+            continue
+        d = dict(S._chunks(data))
+        cams, p, most = d.get(b'CAMS', b''), 0, CLOSEST
+        while p < len(cams):
+            far = math.dist(struct.unpack_from('<3f', cams, p + 84), struct.unpack_from('<3f', cams, p + 108))
+            wide = 2 * far * math.tan(struct.unpack_from('<f', cams, p + 96)[0] / 1.5 / 2)      # the game shows 1 / 1.5 of the angle
+            most = max(most, WINDOW / max(wide, 1e-3) / max(scale.get(k.lower().replace('_portrait.mdx', '.mdx'), 1.0), .05))
+            p += struct.unpack_from('<I', cams, p)[0]
+        seqs = d.get(b'SEQS', b'')
+        if not cams and any(seqs[i:i + 4].lower() == b'walk' for i in range(0, len(seqs), 132)):
+            most = 1e9
+        for _, t in squeeze._textures(data):
+            out[t] = max(out.get(t, 0.0), most)
+    return out
+
+
 def _kind(name, data):
     n = name.lower().replace('/', '\\')
     if n == 'war3map.doo':
@@ -439,6 +473,7 @@ def files(got, w3u, log=print, workers=None):
     scale = squeeze.scales(w3u)
     pillow = _pillow()
     fine = fineness(got, scale, workers) if pillow else {}
+    need = needed(got, scale) if pillow else {}
     low = {k.lower(): k for k in got}
     out, jobs, names, sums, lack = dict(got), [], [], {}, {}
     made = (ENCODER, LOSS, LOWEST, UNSEEN, CLOSEST) if pillow and encoder() else ()        # what the pictures are made with is part of their key
@@ -452,6 +487,8 @@ def files(got, w3u, log=print, workers=None):
             arg = (round(max(scale.get(k.lower(), 1.0), .05), 4), 1 / 2048.0 if side > 512 else 1 / 1024.0)
         elif kind == 'picture' and k.lower() in fine:
             arg = round(fine[k.lower()], 1)
+            if arg >= STILL and need[k.lower()] <= CLOSEST:
+                arg = (arg, STILL)
         old = hashlib.sha1(data).hexdigest()
         key = hashlib.sha1(('%s|%d|%s|' % (kind, VERSION, {'model': (MOVE, KEYS, POINT, NORMAL), 'picture': (GOALS, FINER, TOO_FINE) + made}.get(kind)) + '%s|' % (arg,)).encode()
                            + data).hexdigest()
@@ -479,6 +516,10 @@ def files(got, w3u, log=print, workers=None):
                         out[names[i]] = new
     if lack:
         out.update(_from_maps(lack))
+    import mdxlong
+    for k in got:
+        if k.lower().endswith('.mdx') and mdxlong.longest(out[k]) > mdxlong.MOST:
+            out[k] = mdxlong.split(out[k])
     if jobs or lack:
         log('tight: %d files, %d made now%s: %.2f MB -> %.2f MB raw' % (
             len(sums), len(jobs), ', %d pictures left as they are (no Pillow)' % sum(1 for k in lack if out[k] is got[k]) if lack else '',

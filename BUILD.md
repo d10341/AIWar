@@ -73,7 +73,7 @@ python -I patch_map.py <map gốc.w3x> <map ra.w3x> "[AIW test]"
    - `ra_data.inject()` — **máy chơi năm tộc mới**: chèn `ra_globals.j` + `ra_code.j` cùng bảng giá, yêu cầu, thời gian xây lấy từ dữ liệu thật của các tộc; thay `MeleeStartingAI` bằng `RA_StartAI`; thêm hai mươi tướng của các tộc vào bảng skill `CH_`. Bảng không khớp dữ liệu (thiếu nhà, sai yêu cầu) thì build dừng và in lý do;
    - `hud_data.inject()` + `hud_data.files()` (2026-12-27) — **HUD riêng cho cả 9 tộc**: hình trống thay bốn khung của game, `HUD.fdf` / `HUD.toc` đặt lại các mảnh thành khung có tên, `hud_code.j` nạp hình của tộc người chơi vào khung trên máy người đó. Hình lấy sẵn từ `assets\hud\`; muốn vẽ lại thì chạy `python -I hud_art.py [tộc ...]` (cần Pillow, trình biên dịch C# có sẵn trong Windows và các nhân vật đã tạo dáng trong `AIWarDebug\hud\mesh`; cả chín tộc mất khoảng 25 giây);
    - thêm `Scripts\human.ai`, `orc.ai`, `undead.ai`, `elf.ai`, `void.ai`, `highborne.ai`, `naga.ai`, `nerubian.ai`, `highelf.ai` từ `out\`;
-   - `tight.py` — **bước cuối trước khi đóng gói**: lưu texture và model gọn thêm một mức để map dưới 100 MiB (giới hạn một file của GitHub), kết quả nhớ theo nội dung trong `_build\tight\`. JPEG do `jpegrd.exe` làm (biên dịch từ `jpegrd.cs` lúc cần, từ 2026-12-27): cùng mức giống ảnh gốc mà nhỏ hơn khoảng một phần năm;
+   - `tight.py` — **bước cuối trước khi đóng gói**: lưu texture và model gọn thêm một mức để map dưới 100 MiB (giới hạn một file của GitHub), kết quả nhớ theo nội dung trong `_build\tight\`. JPEG do `jpegrd.exe` làm (biên dịch từ `jpegrd.cs` lúc cần, từ 2026-12-27): cùng mức giống ảnh gốc mà nhỏ hơn khoảng một phần năm. Mức mịn nhất của một ảnh bị bỏ khi màn hình không thể hiện được: từ 6 điểm ảnh trên một đơn vị bản đồ (`TOO_FINE`), hoặc từ 4 điểm (`STILL`, từ 2027-01-01) nếu chỉ nhà cửa và vật không có cận cảnh mặc nó. Đây cũng là chỗ cắt những lưới quá dài của mọi model trong map (`MapGen\mdxlong.py`, xem "Lưới không được quá dài" ở mục 6b);
    - ghi MPQ mới bằng `tools\mpqwrite.py` (giữ nguyên các file khác). File được nén theo khối 1 MB, mỗi khối dùng zlib hoặc bzip2, cái nào nhỏ hơn (`tools\mpqpack.py`, `MapGen\mpq.py` dùng chung). Game 1.31 đọc được (người chơi đã thử 2026-12-23). Từ 2026-12-27 các file giống hệt nhau chỉ nằm trong map một lần, mỗi tên một mục cùng trỏ tới đó (chưa thử trong game).
 3. **Kiểm tra** script vừa ghi (`_build\scripts\<map>.j`; script của map cuối được chép ra `last_war3map.j`): pjass phải báo `Parse successful`, và mọi `ExecuteFunc("X")` phải có `function X`.
    Cả hai kiểm tra đều cần: pjass **không** bắt lỗi ExecuteFunc thiếu target, và `force` là tên kiểu dành riêng của JASS nên không được đặt làm tên biến.
@@ -185,8 +185,10 @@ _aiw_src/
   rf_kit.py, rf_lod.py, rf_motion.py, rf_gear.py, rf_paint.py
                      đổi model HD sang dạng 1.31: gộp các lớp texture, bớt tam giác, hoạt ảnh, vẽ phần map không có hình
   rf_naga.py, rf_nerub.py, rf_elf.py   unit và tướng của ba tộc (nguồn của từng hình ghi ở đầu file)
+  rf_murgul.py       Mur'gul Slave và Reaver: bộ phận của Naga lord trên xương và động tác của game
+  rf_siren.py        Naga Siren trên thân Zarjira Re-Reforged như Lady Vashj (một đuôi), mào của Queen Azshara, trượng ngọc
   rf_vashj.py, rf_shot.py   Lady Vashj của Naga trên model Zarjira Re-Reforged: màu, giáp, cung hai đầu rắn; rf_shot tự tính
-                     động tác bắn (kéo dây, buông tên, rút tên mới) vì model gốc không có
+                     động tác bắn (kéo dây, buông tên, rút tên mới) vì model gốc không có, và cho vũ khí rơi xuống đất khi chết
   rf_nest.py, rf_spire.py   nhà của Nerubian và nhà của High Elf
   rf_house.py, rf_mason.py, rf_trim.py, rf_tiles.py
                      dùng chung cho nhà hai tộc: xương và cảnh xây / sập, lớp áo của từng tộc (dải hoa văn, tường, sàn), đồ vật
@@ -224,16 +226,18 @@ Máy không có thư mục model không chạy được `MapGen\` (thiếu model
 - **Chỉnh ba tộc Naga / Nerubian / High Elf**: mọi con số nằm trong `ng_data.py`, `nb_data.py`, `he_data.py`; các số của luật riêng ở đầu file (con nước `EBB`, `HIGH`, `REACH`, `SPEED`, `HEAL`, `DRAG`, `RISING`; trứng `EGG_GOLD`, `EGG_LESS`, `FOOD_*`; mặt trời `BLESS_LIFE`, `BLESS_GUARD`, `CAPTIVE_TIME`, `FURY`), script và lời mô tả đều lấy từ đó. Tướng có đúng Q/W/E 3 cấp, R 1 cấp. Map thử có log, làm từ Great River đã build:
 
   ```powershell
-  python -X utf8 -I ng_debug.py   # (12)GreatRiver_NG3.w3x, log CustomMapData\AIWarNaga
+  python -X utf8 -I ng_debug.py   # (12)GreatRiver_NG4.w3x, log CustomMapData\AIWarNaga
   python -X utf8 -I nb_debug.py   # (12)GreatRiver_NB1.w3x, log CustomMapData\AIWarNerubians
   python -X utf8 -I he_debug.py   # (12)GreatRiver_HE1.w3x, log CustomMapData\AIWarHighElves
   ```
 
   Sửa file làm hình (`rf_*.py`, `ng_halls.py`, `nb_fx.py`...) thì lần build sau tự chuyển lại model của tộc đó; cần Pillow và map nguồn, mất vài phút.
   Những điều dễ sai khi chuyển model:
-  - Phần cắt viền nhỏ nằm trên thân (màng mào của Siren, Azshara) phải tách ra vẽ riêng như `rf_naga._crest`, nếu không góc màng thành màu đen. Vây và gai có màu người chơi thì dùng `wear(..., cut=True)`: lưới được cắt theo mép khoét của ảnh.
+  - Phần cắt viền nhỏ nằm trên thân (màng mào của Azshara, Siren) phải tách ra vẽ riêng như `rf_naga._crest`, nếu không góc màng thành màu đen. Vây và gai có màu người chơi thì dùng `wear(..., cut=True)`: lưới được cắt theo mép khoét của ảnh.
   - Phần bán trong suốt (mạng nhện, cánh màng) phải dùng `filter_=2`, vì với kiểu cắt viền game bỏ mọi điểm có độ đục dưới 75%.
   - Texture lặp lại phải giữ cờ lặp (`rf_kit.repeating` tự đặt), nếu không mép ảnh bị kéo thành vệt. Phần hai mặt ghép với phần một mặt phải giữ cờ hai mặt (`rf_nerub.wear`).
+  - Lưới có mức LOD **−1** trong file Reforged nghĩa là "hiện ở mọi khoảng cách", không phải "không dùng". Trước 2027-01-01 bộ chuyển bỏ qua chúng, nên Naj'entus mất mặt nạ, giáp và vũ khí. Giờ `rf_kit.HD.apart` liệt kê chúng, `HD.always(...)` lấy vào, `HD.leave(...)` cố ý bỏ; còn sót phần nào thì `Body.finish()` báo lỗi.
+  - Vùng nào của trang hình thì phải dán bằng material mặc đúng trang đó (`ng_kit.HIDES`): `AIWarDebug\sim\checks\pages.py ng` (hoặc `hb`) soi mọi nhà, vật triệu hồi và hiệu ứng.
   - Khung hình cuối của Death có thể đã thuộc cảnh sau, Decay riêng có thể không có khóa nào: `rf_kit.fallen` xử lý cả hai.
   - Lớp bóng của nhà dùng bộ tọa độ texture thứ hai; `vd_icon.py` không biết bộ này, nên `rf_race.py` bỏ lớp đó khi vẽ nút.
 - **Chỉnh máy chơi năm tộc mới**: kế hoạch xây và mốc thời gian ở `RA_PlanVoid` / `RA_PlanHigh` / `RA_PlanNaga` / `RA_PlanNerub` / `RA_PlanElves`, phép của lính ở `RA_NagaMagic` / `RA_NerubMagic` / `RA_ElfMagic`, mục tiêu quân theo cấp máy ở `RA_Target`, số mỏ ở `RA_Mines` (đều trong `ra_code.j`); tỉ lệ lính và skill tướng ở `MIX` / `HEROES` trong `ra_data.py`. Thêm lính, nhà hay nâng cấp cho các tộc này thì thêm một dòng vào `ROWS` (nhà sản xuất phải đứng trước). Thử bằng map có log:
@@ -285,6 +289,7 @@ python testmap.py                # (4)TestSandbox.w3x
 - **Thiếu file hero thì build dừng** (từ 2026-12-04): trước đây module hero thiếu model bị bỏ ra khỏi map mà không báo gì. Giờ `build_map.py` / `testmap.py` in ra các file thiếu rồi dừng; thêm `--allow-missing` nếu thật sự muốn build mà thiếu những hero đó.
 - **Kiểm tra model** (`MapGen\modelcheck.py`, chạy trước bước slim): MDX phải là bản 800, chỉ số material / texture / geoset phải hợp lệ, không có texture rỗng mà vẫn được dùng, mọi đường dẫn texture phải được import hoặc có sẵn trong game. BLP phải có alpha bits hợp lệ (paletted 0/1/4/8, JPEG 0..8), kích thước lũy thừa 2 và mipmap nằm trong file. Hai module import cùng một tên file mà nội dung khác nhau cũng làm build dừng.
 - **Model phải đúng cấu trúc** (`MapGen\mdxstrict.py`, từ 2026-12-23, `modelcheck.py` gọi cho mọi model): mọi kích thước phải khớp từng byte, mọi số thứ tự (node cha, texture, material, geoset, global sequence, xương) phải trỏ tới thứ có thật. Game không kiểm tra những điều này mà đọc bừa rồi văng, như skill Arcane Explosion của Magister. `mdxdown.mend()` sửa được bốn kiểu lỗi: track nằm ngoài ánh sáng / emitter của nó, ánh sáng kiểu Reforged, thiếu global sequence, số node bị hở. Kiểm tra map đã build: `python -I mdxstrict.py <map>...`.
+- **Lưới không được quá dài** (`MapGen\mdxlong.py`, từ 2027-01-01): game 1.31 không nhận nổi một lưới (geoset) có quá nhiều góc tam giác và vẽ nó bằng danh sách góc của lưới đứng trước, thành các tấm và dải kéo lung tung. Lưới 52.977 góc của Eternal Palace bị như vậy, còn lưới 38.712 góc trên cùng ảnh chụp thì vẽ đúng; mức đặt là 30.000 góc. `tight.py` tự cắt lưới dài hơn thành nhiều lưới (tam giác, điểm và hoạt ảnh giữ nguyên), `mdxstrict.py` báo nếu còn sót.
 - **Lưu model và texture gọn hơn** (`MapGen\squeeze.py`, từ 2026-12-23, bước cuối của art): `mdxsmall.py` bỏ mốc hoạt ảnh thừa và làm tròn số lẻ (mức cho phép 0,12 đơn vị trên map, chân dung ít hơn; đo trên mọi hoạt ảnh của 212 model, điểm lệch nhiều nhất bằng 0,37% chiều cao model); `blpsmall.py` lưu mỗi mức mipmap thành JPEG vừa đủ chất lượng (từ 45 dB so với texture đang có; texture 256 màu do bộ chuyển đổi tạo ra thì làm lại từ ảnh gốc đủ màu, phải giống ảnh gốc hơn bản cũ). Kết quả được nhớ theo nội dung trong `MapGen\_cache\squeeze` (lần đầu mất khoảng hai phút). Art của Void, Highborne và Azshara Highborne được lưu gọn ngay trong `assets\`, nên máy khác không cần Pillow.
 - File gốc của Queen Azshara (model, texture, icon, hiệu ứng DD pack, Spell Marker) được chép vào `_aiw_src\assets\azshara\` mỗi lần build, nên máy mất thư mục tải về vẫn build được hero này. Dạng Highborne (model Reforged "Highborn Azshara", từ 2026-12-20) thì được lưu bản **đã chuyển sang 1.31** trong `_aiw_src\assets\azshara\highborne\` (kèm `stamp.txt`); build chỉ chuyển lại (cần Pillow) khi model tải về hoặc `vd_assets.py` / `mdxdown.py` thay đổi.
 

@@ -412,3 +412,31 @@ def seen(data, bone, shown):
         v = (1.0,) * 3 if shown(n) else (0.0,) * 3
         data = keyed(data, n, {bone: {b'KGSC': [(0, v), (e - a, v)]}})
     return data
+
+
+def fallen(data, bone, rest, lies, name='Death 1', after=('Decay Flesh', 'Decay Bone', 'Dissipate'), leaves=.30, lands=.52):
+    """a weapon that leaves the hand of the dying and comes to lie on the ground. rest: where its bone lies then, lies: its turn
+    (rows of a matrix) there; leaves, lands: shares of the sequence `name` (None: it lies there already); in the sequences `after`
+    it stays where it lies"""
+    m = KB.load(data)
+    for n, a, e in m.seqs:
+        if n != name and n not in after:
+            continue
+        ms, at, turn_ = e - a, [], []
+        p0, r0 = rest, lies
+        if n == name:
+            b = Bones(m, KB.pose(m, n, leaves))
+            p0, r0 = b.at(bone), rot(b.world(bone))
+        for t in sorted({min(ms, k * 50) for k in range(int(math.ceil(ms / 50.0)) + 1)}):
+            b = Bones(m, KB.pose(m, n, t / float(ms)))
+            f = 1.0 if n != name else min(1.0, max(0.0, (t / float(ms) - leaves) / (lands - leaves)))
+            if f > 0:
+                q = mix(p0, rest, f)
+                b.put(bone, turns([(0, r0), (1000, lies)], 1000 * f), q[:2] + (p0[2] + (rest[2] - p0[2]) * f * f,))      # it falls faster and faster
+            r, s = b.local(bone)
+            turn_.append((t, r))
+            at.append((t, s))
+        if len(set(tuple(round(x, 3) for x in v) for _, v in turn_ + at)) == 2:     # it does not move: two keys are enough
+            turn_, at = [turn_[0], turn_[-1]], [at[0], at[-1]]
+        data = keyed(data, n, {bone: {b'KGRT': turn_, b'KGTR': at}})
+    return data

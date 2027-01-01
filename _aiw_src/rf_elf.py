@@ -39,15 +39,8 @@ def body(name, model, share=1):
 
 
 def always(hd, i):
-    """a mesh the file shows at every distance (level -1), which rf_kit.HD leaves out"""
-    g, (shader, lays) = hd.m.geos[i], K.layers(hd.data)[hd.m.geos[i].mat]
-    tex, p = K.VA.textures(hd.data), K.Part()
-    p.i, p.geo, p.lays, p.names = i, K.welded(g), lays, [K._file(tex[q[2]]) for q in lays]
-    p.filter, p.flags, p.hd = lays[0][0], lays[0][1], bool(shader)
-    p.maps = dict(zip(hd.MEANING, p.names)) if shader else {'diffuse': p.names[0]}
-    p.geo.geoa, p.geo.tag = i, '%d' % i
-    hd.parts.append(p)
-    return p
+    """a mesh the file shows at every distance (level -1), which rf_kit.HD keeps apart"""
+    return hd.always(i)[0]
 
 
 def sorted_out(g, rules, rest):

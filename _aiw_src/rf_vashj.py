@@ -17,6 +17,7 @@ import kitbash as KB
 import mdxdown as M
 import rf_gear as G
 import rf_kit as K
+import rf_lod
 import rf_map
 import rf_shot as S
 import texatlas as TA
@@ -83,7 +84,10 @@ def _scales(size, w, h):
     return out
 
 
-def coloured(hd, geo):
+LOOK = dict(ice=ICE, deep=DEEP, scale=SCALE, coal=COAL)          # her front; her sides, back and limbs; her tail; her fins and eyes
+
+
+def coloured(hd, geo, look=LOOK):
     """the picture of her body in her colours"""
     from PIL import Image, ImageChops as Ch, ImageDraw, ImageFilter as F
     im = hd.find(MAIN).convert('RGB')
@@ -96,11 +100,11 @@ def coloured(hd, geo):
     # --- skin: ice in front, teal at the sides and behind
     torso = Ch.lighter(Ch.lighter(_box(size, 0, .40, .222, .392, 3), _box(size, .355, .64, .208, .376, 3)), _box(size, .503, .66, .085, .150, 2))     # the last: her nape
     front = K.zone([geo], size, lambda p, n: step(-.05, .62, n[0] - .30 * abs(n[1])) * step(15.5, 10.0, abs(p[1])) if p[0] > -14 and 84 < p[2] < 146 else 0.0)
-    teal, ice = _ramped(l, DEEP, 60, 250, 6, 168), _ramped(l, ICE, 40, 252, 6, 236)
+    teal, ice = _ramped(l, look['deep'], 60, 250, 6, 168), _ramped(l, look['ice'], 40, 252, 6, 236)
     out.paste(teal, (0, 0), torso)
     limbs = Ch.lighter(_box(size, .415, .74, .795, .965, 2), _box(size, .33, .575, .636, .826, 2))
     f = TA.to_l(TA.calc(lambda a: (a['l'] - a['w']) * 1.5 + a['w'], l=l.convert('F'), w=l.filter(F.GaussianBlur(26)).convert('F')))
-    out.paste(_ramped(f, DEEP, 40, 250, 4, 160), (0, 0), limbs)
+    out.paste(_ramped(f, look['deep'], 40, 250, 4, 160), (0, 0), limbs)
     # scales on her back, her shoulders and the outside of her arms
     outside = K.zone([geo], size, lambda p, n: step(-.25, .45, -.7 * n[0] + .55 * n[2] + .25 * abs(n[1])))
     where = Ch.multiply(Ch.lighter(_box(size, .43, .72, .80, .945, 9), _box(size, .37, .63, .215, .368, 9)), outside)
@@ -110,11 +114,11 @@ def coloured(hd, geo):
     out.paste(ice, (0, 0), Ch.multiply(torso, front))
     # --- the tail: teal scales, scutes of ice
     tail = _box(size, -.01, .425, .384, 1.01, 2)
-    out.paste(_ramped(l, SCALE, 34, 205, 6, 196), (0, 0), tail)
+    out.paste(_ramped(l, look['scale'], 34, 205, 6, 196), (0, 0), tail)
     scutes = _shape(size, [(.150, .405), (.255, .405), (.285, .50), (.285, .60), (.272, .70), (.258, .80), (.236, .90), (.222, .968), (.198, .968), (.180, .90), (.158, .80),
                            (.142, .70), (.130, .60), (.130, .50)], 4)
     scutes = Ch.multiply(scutes, s.filter(F.GaussianBlur(3)).point(_curve(lambda i: 255 - (i - 128) * 9)))
-    out.paste(_ramped(l, ICE, 22, 205, 0, 250), (0, 0), scutes)
+    out.paste(_ramped(l, look['ice'], 22, 205, 0, 250), (0, 0), scutes)
     # --- fins: skins like coals between teal spines, darker where they grow out of her
     fins = Image.new('L', size, 0)
     d = ImageDraw.Draw(fins)
@@ -124,17 +128,17 @@ def coloured(hd, geo):
         for q in g.T:
             on_.polygon([(g.UV[i][0] * size[0], g.UV[i][1] * size[1]) for i in q], fill=255, outline=255)
     fins, spines = fins.filter(F.MaxFilter(7)), spines.filter(F.MaxFilter(7))
-    out.paste(_ramped(l, DEEP, 30, 215, 0, 150), (0, 0), spines)
+    out.paste(_ramped(l, look['deep'], 30, 215, 0, 150), (0, 0), spines)
     wide = l.filter(F.GaussianBlur(14))
     f = TA.to_l(TA.calc(lambda a: (a['w'] - 30.0) * 2.1 + (a['l'] - a['w']) * 4.2 + 34.0, w=wide.convert('F'), l=l.convert('F')))
-    out.paste(TA.ramp(f, COAL).convert('RGB'), (0, 0), fins)
+    out.paste(TA.ramp(f, look['coal']).convert('RGB'), (0, 0), fins)
     # --- the snakes stay as they are, but for the bands of gold round their necks
     snakes = Ch.lighter(_box(size, .72, 1.01, -.01, .435), _box(size, .72, 1.01, .60, 1.01))
     out.paste(_golden(hd.find(MAIN)).convert('RGB'), (0, 0), Ch.multiply(snakes, Ch.multiply(on(h, 14, 34, 5), on(s, 90, 255, 20))))
     return out
 
 
-def faced(hd, geo):
+def faced(hd, geo, look=LOOK):
     """her face: ice with dark marks, eyes of amber. geo: the mesh that wears it"""
     from PIL import Image, ImageChops as Ch, ImageFilter as F
     im = hd.find(MAIN).convert('RGB')
@@ -147,16 +151,16 @@ def faced(hd, geo):
     out = im.copy()
     skin = on(h, 118, 176, 8)
     dark = l.filter(F.GaussianBlur(2)).point(_curve(lambda i: 255 - (i - 96) * 5))
-    out.paste(_ramped(l, ICE, 30, 240, 10, 246), (0, 0), skin)
-    out.paste(_ramped(l, DEEP, 20, 170, 0, 150), (0, 0), Ch.multiply(skin, dark))
+    out.paste(_ramped(l, look['ice'], 30, 240, 10, 246), (0, 0), skin)
+    out.paste(_ramped(l, look['deep'], 20, 170, 0, 150), (0, 0), Ch.multiply(skin, dark))
     # shadows of the jaw: brown in the source
-    out.paste(_ramped(l, DEEP, 20, 240, 0, 190), (0, 0), Ch.multiply(on(h, 14, 60, 10), _box(size, 0, 1, .56, 1.0)))
+    out.paste(_ramped(l, look['deep'], 20, 240, 0, 190), (0, 0), Ch.multiply(on(h, 14, 60, 10), _box(size, 0, 1, .56, 1.0)))
     # the nape: teal like her back
     nape = K.zone([geo], size, lambda p, n: step(.30, -.25, n[0]) * step(6.5, 3.0, p[0]) * step(149.0, 145.5, p[2]))
-    out.paste(_ramped(l, DEEP, 60, 250, 6, 168), (0, 0), nape)
+    out.paste(_ramped(l, look['deep'], 60, 250, 6, 168), (0, 0), nape)
     # the ball of the eye
     ball = _box(size, .36, .64, 0, .21)
-    out.paste(_ramped(l, COAL, 10, 210, 10, 255), (0, 0), ball)
+    out.paste(_ramped(l, look['coal'], 10, 210, 10, 255), (0, 0), ball)
     return out
 
 
@@ -224,9 +228,9 @@ def body(b, hd, more=()):
     b.add(p['fins'], 'fins', K.TWO_SIDED, 1, 0)
 
 
-def _golden(im):
+def _golden(im, stops=GOLD):
     """the old gold of the pictures brighter, the way her race wears it"""
-    return K.dye(im, GOLD, hue=(12, 62), sat=(54, 255), soft=12, keep=.18)
+    return K.dye(im, stops, hue=(12, 62), sat=(54, 255), soft=12, keep=.18)
 
 
 def _white(boxes, least=112):
@@ -315,29 +319,39 @@ def _plates(b, q, hd):
     return g
 
 
+def _untailed(hd):
+    """her jewels without the plates round the tail"""
+    g, bone = hd.part(1).geo, hd.m.byname['tailpauldron_bind_jnt']['id']
+    return KB.pick(g, lambda c, t: not any(g.W[i].get(bone, 0) > .5 for i in t))
+
+
 CROWN = (.527, .771, .347, .4685)                               # ornaments of her own gold picture: (u0, u1, v0, v1)
 SPIRALS = (.562, .838, .701, .7235)
 
 
-def gold(b, hd, more=()):
-    """her jewels and plates in one picture"""
+def gold(b, hd, more=(), stops=GOLD, without=(), sheet_=(512, 512), share=1):
+    """her jewels and plates in one picture. without: names of pieces that are left out ('tail', 'shoulders', 'collar', 'tiara');
+    share: how many of their triangles they keep"""
     import rf_naga
     size = (1024, 2048)
+    golden = lambda im: _golden(im, stops)
     q = K.HD(rf_naga.QUEEN)
-    main = K.paint(hd, hd.part(1), size=size, change=_golden, his=_white([(.34, .96, .14, .60)]), gloss=.5, plain=True, detail=0, sharp=.5, colour=1.05, gain=1.12)[0]
-    old = K.paint(q, q.part(0), size=size, change=_golden, his=_white([(.42, .81, .70, .88), (.69, 1.0, .925, .985)]), gloss=.5, plain=True, colour=1.05, gain=1.12)[0]
-    A = TA.Atlas(512, 512)
+    main = K.paint(hd, hd.part(1), size=size, change=golden, his=_white([(.34, .96, .14, .60)]), gloss=.5, plain=True, detail=0, sharp=.5, colour=1.05, gain=1.12)[0]
+    old = K.paint(q, q.part(0), size=size, change=golden, his=_white([(.42, .81, .70, .88), (.69, 1.0, .925, .985)]), gloss=.5, plain=True, colour=1.05, gain=1.12)[0]
+    A = TA.Atlas(*sheet_)
     worn = []
 
     def wear(g, pic, scale=1.0):
+        if share < 1:
+            g = rf_lod.lighter(g, int(len(g.T) * share))
         A.add(g, pic, scale)
         worn.append(g)
         return g
-    wear(hd.part(1).geo, main)
+    wear(_untailed(hd) if 'tail' in without else hd.part(1).geo, main)
     wear(_plates(b, q, hd), old, .9)
     # the shoulders: the crown of her ornaments over each, its spire at the thorn outside
     sh = hd.part(5).geo
-    for k, y in ((0, -1), (1, 1)):
+    for k, y in ((0, -1), (1, 1)) if 'shoulders' not in without else ():
         wear(_laid(_piece(sh, [k]), ((0, 0, 0), (1, 0, 0), (0, -y * .9, -.25)), CROWN), main, .8)
     thorns = _piece(sh, range(2, 10))
     rings = hd.part(6).geo.copy()
@@ -349,15 +363,17 @@ def gold(b, hd, more=()):
             dark |= ids
     rings.UV = [(u, v + .0527) if i in dark else (u, v) for i, (u, v) in enumerate(rings.UV)]
     wear(rings, old, .8)
-    collar = _round(hd.part(8).geo, (1.0, 0, 137), (0, 0, 1), (1, 0, 0), SPIRALS, 2.0)
-    wear(collar, main, .8)
+    if 'collar' not in without:
+        wear(_round(hd.part(8).geo, (1.0, 0, 137), (0, 0, 1), (1, 0, 0), SPIRALS, 2.0), main, .8)
     ring = _round(hd.part(3).geo, tuple(sum(p[k] for p in hd.part(3).geo.P) / len(hd.part(3).geo.P) for k in range(3)), (.15, -.95, -.25), (0, 0, 1), SPIRALS, 2.0)
     wear(ring, main, .5)
     # the tiara: the same crown of ornaments, which fits it as if made for it
-    wear(_laid(hd.part(4).geo, ((0, 0, 0), (0, 1, 0), (0, 0, -1)), CROWN), main, .8)
+    if 'tiara' not in without:
+        wear(_laid(hd.part(4).geo, ((0, 0, 0), (0, 1, 0), (0, 0, -1)), CROWN), main, .8)
     # what has no picture of its own is painted from its form
-    for g, c, s, stops in ((thorns, 7, .3, GOLD), (hd.part(7).geo, 8, .15, ICE)):
-        wear(g, K.bake([g], stops, 512, c, form=1.35, far=.07)[0], s)
+    for g, c, s, ramp in ((thorns, 7, .3, stops), (hd.part(7).geo, 8, .15, ICE)):
+        if g is not thorns or 'shoulders' not in without:
+            wear(g, K.bake([g], ramp, 512, c, form=1.35, far=.07)[0], s)
     for g in more:
         wear(g, main, .8)
     sheet, used = A.build()
@@ -583,14 +599,15 @@ def vashj(imp='war3mapImported\\Naga\\'):
     return b
 
 
+def straight(tag, raw):
+    """a single key needs no curve (one place for a weapon has it so)"""
+    n, kind, gs = struct.unpack_from('<IIi', raw, 4)
+    return raw if kind < 2 or n > 1 else tag + struct.pack('<IIi', 1, 1, gs) + raw[16:20 + M.TRACK_SIZE[tag]]
+
+
 def _moves(d):
     """the sequences the game plays, in its order: her bow of thanks is a second way to stand, the shots begin as her ready stance"""
     same = lambda *n: [(q, None, {}) for q in n]
-
-    def straight(tag, raw):
-        """a single key needs no curve (one place for a weapon has it so)"""
-        n, kind, gs = struct.unpack_from('<IIi', raw, 4)
-        return raw if kind < 2 or n > 1 else tag + struct.pack('<IIi', 1, 1, gs) + raw[16:20 + M.TRACK_SIZE[tag]]
     d = M.edit_tracks(d, straight)
     return _seldom('Stand 2', hb_moves.splice(d, same('Stand 1') + [('Stand 2', None, {'of': 'Cinematic introduction one'})] + same('Walk 1', 'Stand Ready 1')
                            + [('Attack 1', [('Stand Ready 1', 0, 1, S.MS)], {}), ('Spell 1', None, {'of': 'Attack Spell 1'})] + same('Walk Swim 1', 'Stand Swim 1', 'Stand Ready Swim 1')
@@ -612,9 +629,27 @@ def _seldom(name, d, rarity=4.0):
     return out
 
 
+def voice(d, new):
+    """the sounds of the model under other names: new {code: code, or None: it is never heard}"""
+    out = b'MDLX'
+    for tag, body in M._chunks(d):
+        p = 0
+        while tag == b'EVTS' and p < len(body):
+            node = struct.unpack_from('<I', body, p)[0]
+            n = struct.unpack_from('<I', body, p + node + 4)[0]
+            name = body[p + 4:p + 84].split(b'\0')[0].decode('latin1')
+            if name in new:
+                if new[name]:
+                    body = body[:p + 4] + new[name].encode('latin1').ljust(80, b'\0') + body[p + 84:]
+                else:
+                    body = body[:p + node + 12] + bytes(4 * n) + body[p + node + 12 + 4 * n:]
+            p += node + 12 + 4 * n
+        out += M._chunk(tag, body)
+    return out
+
+
 def _held(d):
-    """what the game hangs on her weapon hangs on the bow (the place for it was in the hand with the blade), and she dies with one voice:
-    the source brings the cry of a siren too"""
+    """what the game hangs on her weapon hangs on the bow (the place for it was in the hand with the blade)"""
     m = KB.load(d)
     bow, place = m.byname['weapon_bind_jnt']['id'], m.byname['Weapon a Ref']['id']
     out = b'MDLX'
@@ -632,17 +667,14 @@ def _held(d):
             body = new
         elif tag == b'PIVT':
             body = body[:12 * place] + struct.pack('<3f', *BOW) + body[12 * place + 12:]
-        elif tag == b'EVTS':
-            p = 0
-            while p < len(body):
-                node = struct.unpack_from('<I', body, p)[0]
-                n = struct.unpack_from('<I', body, p + node + 4)[0]
-                if body[p + 4:p + 12] == b'SNDxDNSR':
-                    body = body[:p + node + 12] + bytes(4 * n) + body[p + node + 12 + 4 * n:]
-                p += node + 12 + 4 * n
         out += M._chunk(tag, body)
     return out
 
 
-MOVES = [_moves, _held, lambda d: S.shot(d, 'Stand Ready 1', 'Attack 1', BOW, BACK), lambda d: S.shot(d, 'Stand Ready Swim 1', 'Attack Swim 1', BOW, BACK),
+FLAT = S.carry((1, 0, 0), (0, 0, 1), (.70, -.71, 0), (0, 0, 1))
+MOVES = [_moves, _held, lambda d: voice(d, {'SNDxDNSR': None}),            # one voice: the source brings the cry of a siren too
+         lambda d: S.fallen(d, 'weapon_a_bind_jnt', (-34, -50, 2.2), FLAT),          # the source lets both hang in the air
+         lambda d: S.fallen(d, 'weapon_a_bind_jnt', (62, -24, -114), FLAT, None, ('Dissipate Swim',)),      # where she sank with them
+         lambda d: S.fallen(d, 'weapon_bind_jnt', (87, 29, -115), FLAT, None, ('Dissipate Swim',)),
+         lambda d: S.shot(d, 'Stand Ready 1', 'Attack 1', BOW, BACK), lambda d: S.shot(d, 'Stand Ready Swim 1', 'Attack Swim 1', BOW, BACK),
          lambda d: S.seen(d, 'Arrow', lambda n: None if n.startswith('Attack') else not n.startswith(('Spell', 'Death', 'Decay', 'Dissipate')))]

@@ -56,7 +56,7 @@ def spy():
     look = k.limb('Look', KB.track(b'KGRT', [(int(6300 * f), KB.turned(UP, q)) for f, q in ((0, 0), (.10, 0), (.16, 34), (.36, 34), (.42, -30), (.62, -30), (.68, 0), (1, 0))], 1, k.life.loop(6300)), at=e, on=top)
     m = add(e, d, 9)
     X_.oldeye(k, 'Eye', m, 18.5, look, d, KB.unit((-.22, 0, .93)), 4700, 'arm', 24, 14)
-    N.ball(k, add(m, d, -8), 17.5, {look: 1.0}, 'arm', 14, 9, tall=1.0)
+    N.ball(k, add(m, d, -8), 17.5, {look: 1.0}, 'arm', 14, 9, N.HIDES['arm'], lambda q: A.uv('arm', .55 + .05 * q[1], .30 - .26 * q[2]))
     for i in range(7):                                          # feelers behind the eye
         a = math.radians(360.0 * i / 7 + 12)
         Y = place(m, d, UP)
